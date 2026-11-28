@@ -93,7 +93,10 @@ def run(config: Config):
         # Generate the visualizations based on the computed data
         generate_visualization(computed_data, config, compute_flags)
 
-        # Generate the final report based on the computed data
-        generate_report(computed_data, config, "clean")
+        # Generate the final report based on the computed data. The compilation mode is left
+        # to generate_report: "clean" (pdflatex output hidden, .aux and .log removed) unless
+        # logging.level is debug. "clean" was passed here until 28/11/2026, so that debug never
+        # showed why a compilation failed (review finding 1.11).
+        generate_report(computed_data, config)
     
     return
