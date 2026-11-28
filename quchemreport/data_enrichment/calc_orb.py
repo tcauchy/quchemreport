@@ -892,7 +892,7 @@ def CDFT_plus_Indices(data_model_opt: LogData, data_model_spplus: LogData):
     A : float or None
         Electron affinity E(N) - E(N+1), in eV.
     fplus_mulliken, fplus_hirshfeld : numpy.ndarray or None
-        Condensed f+ per atom: charge(N) - charge(N+1) (empty when no Hirshfeld charges).
+        Condensed f+ per atom: charge(N) - charge(N+1) (Hirshfeld: empty unless both logs have them).
         All None when the energies or the Mulliken charges are missing.
     """
     Eref = data_model_opt.results.wavefunction.total_molecular_energy
@@ -918,17 +918,15 @@ def CDFT_plus_Indices(data_model_opt: LogData, data_model_spplus: LogData):
     SPplus_charges = np.array(Mulliken_partial_charges_spplus)
     fplus_lambda_mulliken = np.subtract(OPT_charges, SPplus_charges)
 
-    if Hirshfeld_partial_charges_opt != None:
-      OPT_charges = np.array(Hirshfeld_partial_charges_opt)
+    # A condensed Fukui function is a difference of the charges of two logs: with Hirshfeld
+    # charges in only one of them (pop=hirshfeld forgotten in the ion single point) it cannot be
+    # computed and is left empty, as when no log prints them. Before 28/11/2026 the empty list
+    # was subtracted from the array and the report stopped (review finding 1.4).
+    if Hirshfeld_partial_charges_opt is not None and Hirshfeld_partial_charges_spplus is not None:
+      fplus_lambda_hirshfeld = np.subtract(np.array(Hirshfeld_partial_charges_opt),
+                                           np.array(Hirshfeld_partial_charges_spplus))
     else:
-      OPT_charges = []
-    
-    if Hirshfeld_partial_charges_spplus != None:
-      SPplus_charges = np.array(Hirshfeld_partial_charges_spplus)
-    else:
-      SPplus_charges = []
-    
-    fplus_lambda_hirshfeld = np.subtract(OPT_charges, SPplus_charges)
+      fplus_lambda_hirshfeld = np.array([])
 
     return A, fplus_lambda_mulliken, fplus_lambda_hirshfeld
     #return A, fplus_lambda_mulliken
@@ -949,7 +947,7 @@ def CDFT_minus_Indices(data_model_opt: LogData, data_model_spminus: LogData):
     I : float or None
         Ionization potential E(N-1) - E(N), in eV.
     fminus_mulliken, fminus_hirshfeld : numpy.ndarray or None
-        Condensed f- per atom: charge(N-1) - charge(N).
+        Condensed f- per atom: charge(N-1) - charge(N) (Hirshfeld: empty unless both logs have them).
     """
     Eref = data_model_opt.results.wavefunction.total_molecular_energy
     Eminus = data_model_spminus.results.wavefunction.total_molecular_energy
@@ -974,17 +972,12 @@ def CDFT_minus_Indices(data_model_opt: LogData, data_model_spminus: LogData):
     SPminus_charges = np.array(Mulliken_partial_charges_spminus)
     fminus_lambda_mulliken = np.subtract(SPminus_charges, OPT_charges)
 
-    if Hirshfeld_partial_charges_opt != None:
-      OPT_charges = np.array(Hirshfeld_partial_charges_opt)
+    # Both logs needed, as for f+ in CDFT_plus_Indices
+    if Hirshfeld_partial_charges_opt is not None and Hirshfeld_partial_charges_spminus is not None:
+      fminus_lambda_hirshfeld = np.subtract(np.array(Hirshfeld_partial_charges_spminus),
+                                            np.array(Hirshfeld_partial_charges_opt))
     else:
-      OPT_charges = []
-    
-    if Hirshfeld_partial_charges_spminus != None:
-      SPminus_charges = np.array(Hirshfeld_partial_charges_spminus)
-    else:
-      SPminus_charges = []
-      
-    fminus_lambda_hirshfeld = np.subtract(SPminus_charges, OPT_charges)
+      fminus_lambda_hirshfeld = np.array([])
 
     return I, fminus_lambda_mulliken, fminus_lambda_hirshfeld
     #return I, fminus_lambda_mulliken
@@ -1064,7 +1057,11 @@ def CDFT_Indices(data_model_opt: LogData, data_model_spplus: LogData, data_model
 
       ## Calculations for the condensed fukui and condensed dual descriptor based on Mulliken and Hirshfeld charges 
       fdual_lambda_mulliken = np.subtract(fplus_lambda_mulliken, fminus_lambda_mulliken)
-      fdual_lambda_hirshfeld = np.subtract(fplus_lambda_hirshfeld, fminus_lambda_hirshfeld)
+      # f+ - f-: empty when one of them could not be computed (Hirshfeld charges missing in a log)
+      if len(fplus_lambda_hirshfeld) and len(fminus_lambda_hirshfeld):
+        fdual_lambda_hirshfeld = np.subtract(fplus_lambda_hirshfeld, fminus_lambda_hirshfeld)
+      else:
+        fdual_lambda_hirshfeld = np.array([])
 
     #c_Omega_plus_mulliken = np.multiply(Omega, fplus_lambda_mulliken)
     #c_Omega_minus_mulliken = np.multiply(Omega, fminus_lambda_mulliken)
