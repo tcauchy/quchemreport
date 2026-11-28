@@ -1679,6 +1679,16 @@ def compute_phosphorescence(computed_data: ComputedData, log_idx, emi_state):
     print(f"Phosphorescence of {label}: {1e7 / min(energies):.0f} nm, mean k_r = {k_mean:.3g} s-1")
 
 
+def _emitting_state_label(computed_data, log_idx, emi_index):
+    """S1, T1... of the optimized state, as in the report (naming.state_label); the console wrote
+    "S<global rank>" until 28/11/2026, "S1" for the T1 optimization of H2CO (review finding 1.13)."""
+    from quchemreport.utility_services.naming import state_label
+    sym = computed_data.results.excited_states.et_sym[log_idx]
+    if sym and 0 <= emi_index < len(sym):
+        return state_label(sym, emi_index)
+    return f"state {emi_index + 1}"
+
+
 def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogData, emi_state, log_idx, report_type, step, nproc, restart=False, verbose=False):
     """Density difference, charge-transfer indices and dipole of the emitting state of one
     optimized excited state model (skipped for text reports).
@@ -1752,7 +1762,7 @@ def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_da
     computed_data.derived.optimized_excited_states.grid_Y[log_idx] = grid_Y
     computed_data.derived.optimized_excited_states.grid_Z[log_idx] = grid_Z
     
-    print(f"\nComputing Optimized Excited State transition for S{emi_state} done.")
+    print(f"\nComputing Optimized Excited State transition for {_emitting_state_label(computed_data, log_idx, emi_index)} done.")
     
     if TD_output is not None and TD_output[0] is None:
         print("Warning: no excitation amplitudes for the emitting state: no emission EDD.")
@@ -1789,7 +1799,7 @@ def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_da
     # computed_data.derived.optimized_excited_states.e-_barycenter[emi_index] = TD_output[emi_index][2][3].tolist()
     # computed_data.derived.optimized_excited_states.hole_barycenter[emi_index] = TD_output[emi_index][2][4].tolist()
     
-    print(f"Computing Optimized Excited State EDD for S{emi_state} done")
+    print(f"Computing Optimized Excited State EDD for {_emitting_state_label(computed_data, log_idx, emi_index)} done")
 
 
 def compute_optimized_excited_states(computed_data: ComputedData, list_data_models: List[LogData], ref_data: LogData, config: Config, report_type, compute_flags: ComputeFlags, step):
