@@ -764,10 +764,12 @@ def compute_MEP_maps(computed_data, ref_data, nproc, step):
     computed_data.derived.wavefunction.MEP_maps.grid_Y = grid_Y
     computed_data.derived.wavefunction.MEP_maps.grid_Z = grid_Z
 
+    # Isovalue of the surface the MEP is drawn on, stored before the extrema so that the caption
+    # gives it even if they fail (review finding 1.13)
+    computed_data.derived.wavefunction.MEP_maps.surface_isovalue = mep_surface.MEP_SURFACE_ISOVALUE
     # Minima and maxima of the MEP on the molecular surface (pictures and table of the report)
     try:
         coords = np.asarray(ref_data.results.geometry.elements_3D_coords, dtype=float).reshape(-1, 3) / a0_to_A
-        computed_data.derived.wavefunction.MEP_maps.surface_isovalue = mep_surface.MEP_SURFACE_ISOVALUE
         computed_data.derived.wavefunction.MEP_maps.color_range = mep_surface.color_range(ref_data.molecule.charge or 0)
         extrema = mep_surface.mep_surface_extrema(rho, MEP, grid_X, grid_Y, grid_Z, coords,
                                                   atoms_Z=list(ref_data.molecule.atoms_Z or []) or None)

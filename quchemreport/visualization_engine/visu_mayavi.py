@@ -1119,7 +1119,7 @@ def _draw_extrema(figure, extrema):
 
 @_reduced_grid("smooth")
 def viz_Potential(r_data, V_data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, file_name=None, size=None,
-                  isovalue=0.002, extrema=None, color_range=None):
+                  isovalue=mep_surface.MEP_SURFACE_ISOVALUE, extrema=None, color_range=None):
     """Picture of the molecular electrostatic potential mapped on a density isosurface
     (``-MEP.png``) and its colour bar (``-MEP_colorbar.png``).
 
@@ -1137,8 +1137,7 @@ def viz_Potential(r_data, V_data, X, Y, Z, elements_3D_coords, atom_pairs, atoms
         Path prefix of the pictures.
     size : tuple of int, optional
     isovalue : float, optional
-        Density of the isosurface (e-/bohr3); the reports use
-        mep_surface.MEP_SURFACE_ISOVALUE (0.001).
+        Density of the isosurface (e-/bohr3), mep_surface.MEP_SURFACE_ISOVALUE (0.001) by default.
     extrema : list of dict, optional
         Local extrema of the MEP on that surface (mep_surface), drawn as numbered markers:
         white spheres for the minima, black ones for the maxima.

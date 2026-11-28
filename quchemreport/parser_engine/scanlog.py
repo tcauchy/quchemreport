@@ -563,14 +563,10 @@ def wavefunction_results_subsection(data_model: LogData, data_json, data):
         print(f"Warning: MO data of {getattr(data, 'quchemreport_logfile', '?')} could not be read "
               f"({type(e).__name__}: {e}); no orbital grids from this log.")
     
-    try_update_value(data_model, "results.wavefunction.total_molecular_energy", data_json, ['properties', 'energy', 'total'])
-    
-    # eV to Hartree conversion
-    try: 
-        try_update_value(data_model, "results.wavefunction.total_molecular_energy", data_json['properties']['energy']['total'] / CstHartree2eV)
-    except:
-        ## TODO: pb with SP
-        pass # SP ? failure ?
+    # cclib gives the energy in eV; stored in hartree (left None when absent)
+    total = _hartree(data_json, ['properties', 'energy', 'total'])
+    if total is not None:
+        data_model.results.wavefunction.total_molecular_energy = total
     
     try_update_value(data_model, "results.wavefunction.Mulliken_partial_charges", data_json, ['properties', 'partial charges', 'mulliken'])
     
@@ -761,6 +757,22 @@ def td_results_subsection(data_model: LogData, data_json, data):
     try_update_value(data_model, "results.excited_states.et_magdips", data_json, ['transitions', 'magnetic transition dipoles'])
 
 
+def _hartree(data_json, keys):
+    """Energy of cclib's JSON at keys (eV) in hartree, or None when it is absent.
+
+    The energies used to be written in eV, then overwritten with their conversion: if the
+    conversion failed, the eV value stayed without a message (total energy: bare except), or the
+    reading stopped (starting energy: KeyError not caught). Review finding 1.13, 28/11/2026.
+    """
+    value = data_json
+    try:
+        for key in keys:
+            value = value[key]
+        return float(value) / CstHartree2eV
+    except (KeyError, IndexError, TypeError, ValueError):
+        return None
+
+
 def molecule_section(data_model: LogData, data_json, data, verbose=False):
     """Fill ``molecule``: bonds and formula (utility_services.molecule_graph, RDKit), then
     numbers of atoms, charge, multiplicity, atomic numbers and the starting geometry and
@@ -785,13 +797,9 @@ def molecule_section(data_model: LogData, data_json, data, verbose=False):
     # try_update_value(data_model, "molecule.nuclear_QMom", data.nuclearqmom.tolist())
     # try_update_value(data_model, "molecule.nuclear_gfactors", data.nucleargfactors.tolist())
     try_update_value(data_model, "molecule.starting_geometry", data.atomcoords[0,:,:].tolist())
-    ## TODO: pb with SP
-    try_update_value(data_model, "molecule.starting_energy", data_json, ["optimization", "scf", "scf energies"]) # in eV
-    try:
-        # eV to Hartree conversion
-        try_update_value(data_model, "molecule.starting_energy", data_json["optimization"]["scf"]["scf energies"][0] / CstHartree2eV)
-    except ScanlogException:
-        pass #  SP ?
+    start = _hartree(data_json, ["optimization", "scf", "scf energies", 0])
+    if start is not None:
+        data_model.molecule.starting_energy = start
     try_update_value(data_model, "molecule.starting_nuclear_repulsion", nuclear_repulsion_energy(data, 0))
 
 

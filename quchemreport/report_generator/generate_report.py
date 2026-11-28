@@ -1229,7 +1229,9 @@ def render_ref_MEP_maps(section, output_dir, computed_data: ComputedData, report
     
     ref_id = computed_data.metadata.ref_log_file_idx
     maps = computed_data.derived.wavefunction.MEP_maps
-    isovalue = maps.surface_isovalue or 0.002
+    # the isovalue of the picture (visu_mayavi.viz_Potential); the fallback was 0.002, the
+    # isovalue used before November 2026 (review finding 1.13)
+    isovalue = maps.surface_isovalue or mep_surface.MEP_SURFACE_ISOVALUE
     extrema = maps.surface_extrema or []
     
     # MEP figure (visu_mayavi.viz_Potential): fixed, symmetric colour scale, with its colour bar
