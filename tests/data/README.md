@@ -33,6 +33,7 @@ then). Use the smallest molecule and basis set that shows the behaviour to test,
 | `gaussian/solvent` | Gaussian 09 D.01 | H2O single point in water, SMD, PBE0/6-31G(d), `pop=hirshfeld` (Hirshfeld and CM5 charges) |
 | `orca5/h2o_td` | ORCA 5.0.4 | H2O TD-DFT (frozen: ORCA 5 is no longer installed) |
 | `orca6/h2co` | ORCA 6.1 | formaldehyde, PBE0/def2-SVP: OPT+FREQ, TD, TD singlets+triplets, TD with SOC, SP+ / SP−, S1 and T1 optimisations |
+| `orca6/h2co_rotated` | ORCA 6.1 | the H2CO cation single point of `orca6/h2co` rotated by 90 degrees about x (ORCA keeps the input orientation): Fukui functions from a single point in another orientation (review finding 1.5) |
 | `orca6/nh3_plan` | ORCA 6.1 | planar NH3, OPT+FREQ (one imaginary frequency) |
 | `orca6/maxiter` | ORCA 6.1 | H2O optimisation stopped at MaxIter (not converged, but "terminated normally") |
 | `orca6/functionals` | ORCA 6.1 | H2O single points: PBE0, B3LYP-D3BJ, B3LYP-D4, ωB97X-D3, ωB97X-V, CAM-B3LYP, B2PLYP, TPSSh |

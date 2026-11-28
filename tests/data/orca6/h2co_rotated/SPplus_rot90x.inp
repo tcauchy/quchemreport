@@ -1,0 +1,16 @@
+# H2CO cation single point at the geometry of orca6/h2co/OPT_FREQ, rotated by 90 degrees about x
+# ((x, y, z) -> (x, -z, y)): ORCA keeps the input orientation, so the ion is not in the orientation
+# of the reference. Test of the Fukui functions with a rotated single point (review finding 1.5).
+! PBE0 def2-SVP
+%pal nprocs 1 end
+%maxcore 2000
+%output
+ Print[ P_Basis ] 2
+ Print[ P_MOs ] 1
+end
+* xyz 1 2
+  C      0.000000    0.520576    0.000000
+  O      0.000000   -0.675483    0.000000
+  H      0.000000    1.122454    0.944438
+  H      0.000000    1.122454   -0.944438
+*

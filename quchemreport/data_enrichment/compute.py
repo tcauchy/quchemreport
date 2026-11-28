@@ -902,7 +902,24 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
         if problem:
             print(f"Warning: Fukui functions skipped ({model.metadata.log_file}): {problem}.")
             return
-    
+
+    # The density of an ion is computed at its own coordinates on the grid of the reference:
+    # a single point in another orientation (ORCA keeps the input orientation) gives a wrong
+    # Fukui function, which the quality checks do not see (the nuclear repulsion does not
+    # change with a rotation). H2CO cation rotated by 90 degrees: f- still integrates to one
+    # electron, but its extrema are +-102 instead of +-0.3 e/bohr^3 (review finding 1.5,
+    # 28/11/2026, tests/test_fukui_orientation.py). Energies and atomic charges do not depend
+    # on the orientation: the CDFT indices and condensed Fukui functions are kept.
+    from quchemreport.quality_check_engine.conformity import same_geometry
+    if log_SP_plus is not None and not same_geometry(ref_data, log_SP_plus):
+        print(f"Warning: Fukui function f+ skipped: {log_SP_plus.metadata.log_file} is not at the geometry "
+              "and orientation of the reference.")
+        log_SP_plus = None
+    if log_SP_minus is not None and not same_geometry(ref_data, log_SP_minus):
+        print(f"Warning: Fukui function f- skipped: {log_SP_minus.metadata.log_file} is not at the geometry "
+              "and orientation of the reference.")
+        log_SP_minus = None
+
     precomp_rho_opt = precomputed_rho_opt
     
     # Fukui dicretization for SP Plus if available
@@ -965,6 +982,40 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
         )
 
 
+def ion_single_point(list_data_models, charges, charge, reference):
+    """Log of the ion of a given charge for the CDFT indices and the Fukui functions.
+
+    The conceptual DFT quantities are vertical: the ion at the geometry of the reference. With
+    several logs of that charge (an optimization of the ion next to its single point, for
+    example), the first one at the geometry and orientation of the reference is taken, else
+    the first one, and the choice is printed. Before 28/11/2026 the first log of that charge
+    was taken silently (review finding 1.5).
+
+    Parameters
+    ----------
+    list_data_models : list of LogData
+    charges : list of int
+        Charge of each model (ValidatedData.charges).
+    charge : int
+    reference : LogData
+
+    Returns
+    -------
+    LogData or None
+    """
+    from quchemreport.quality_check_engine.conformity import same_geometry
+    candidates = [i for i, c in enumerate(charges) if c == charge and i < len(list_data_models)]
+    if not candidates:
+        return None
+    same = [i for i in candidates if same_geometry(reference, list_data_models[i])]
+    chosen = list_data_models[(same or candidates)[0]]
+    if len(candidates) > 1:
+        print(f"Note: {len(candidates)} logs have the charge {charge}; {chosen.metadata.log_file} is used "
+              f"for the CDFT indices and Fukui functions"
+              + (" (at the geometry of the reference)." if same else " (none at the geometry of the reference)."))
+    return chosen
+
+
 def compute_reactivity(computed_data: ComputedData, validated_data: ValidatedData, ref_data: LogData, list_data_models: List[LogData], compute_flags: ComputeFlags, step, precomputed_rho_opt=None):
     
     # Skip if doing neither CDFT Indices or Fukui Funcions
@@ -995,39 +1046,12 @@ def compute_reactivity(computed_data: ComputedData, validated_data: ValidatedDat
     
     charge_SPm = charge_ref + 1
     charge_SPp = charge_ref - 1
-    
-    # Trying to find the index of the logfiles corresponding to SP Plus and Minus
-    SPp_index = -1
-    try:
-        SPp_index = charges.index(charge_SPp)
-    except ValueError:
-        pass
+    ref_log = list_data_models[validated_data.ref_log_file_idx]
+    log_SP_plus = ion_single_point(list_data_models, charges, charge_SPp, ref_log)
+    log_SP_minus = ion_single_point(list_data_models, charges, charge_SPm, ref_log)
 
-    SPm_index = -1
-    try:
-        SPm_index: int = charges.index(charge_SPm)
-    except ValueError:
-        pass
-    
-    # Get the logfiles for the SP Plus and Minus if they were found
-    log_SP_plus: LogData = None
-    if (
-        SPp_index >= 0
-        and SPp_index < len(list_data_models)
-    ):
-        log_SP_plus = list_data_models[SPp_index]
-    
-    log_SP_minus: LogData = None
-    if (
-        SPm_index >= 0
-        and SPm_index < len(list_data_models)
-    ):
-        log_SP_minus = list_data_models[SPm_index]
-    
-    
     # Compute CDFT global indices (energies and charges of the reference log itself)
     if compute_flags.compute_CDFT_global_indices:
-        ref_log = list_data_models[validated_data.ref_log_file_idx]
         compute_CDFT_global_indices(computed_data, ref_log, log_SP_plus, log_SP_minus)
 
     # Compute Fukui Functions
