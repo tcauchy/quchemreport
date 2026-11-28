@@ -1,0 +1,258 @@
+"""Snapshot tests: full reports compared with a stored reference (tests/snapshots/<case>/).
+
+A snapshot records what a report run produces, so that a change that must not modify the
+results (a ``[refactor]``, CONTRIBUTING.md section 1.3) can be checked exactly:
+
+- ``values.json.gz``: every number passed between the stages (LogData of each step,
+  ComputedData), compared exactly: results are bit-identical from run to run and from node
+  to node (gn02, gn03, cn04 with the same threads; measured on 28/11/2026,
+  validation/revue_complete_20261128/references/README.md), so the tolerance is 0;
+- ``report.tex``: the LaTeX source of the report, compared line by line (the PDF holds the date
+  of the run and is not compared);
+- ``files.json``: the sha256 of every picture rendered by VTK, of every text file (spectra) and of
+  every POV-Ray scene. POV-Ray pictures are random (soft light, radiosity): only their names are
+  compared, their scenes being compared exactly;
+- ``env.json``: the versions the values depend on. With another environment the comparison
+  means nothing: the test is skipped and says which versions differ (regenerate the snapshot
+  in that environment to use it there).
+
+The reports run in a subprocess with fixed thread settings (``THREADS``), whatever the caller,
+because the number of threads can change the last digits of parallel sums.
+
+Regenerating (never in the commit that changes the code it checks, CONTRIBUTING.md section 1.3):
+
+    tests/run_tests.sh --snapshots-regenerate            # all the cases
+    tests/run_tests.sh --snapshots-regenerate o2_g09     # some cases
+"""
+import copy
+import gzip
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+import yaml
+
+from tests.helpers import ROOT, report_config
+import tests.datafiles as datafiles
+
+SNAPSHOTS = os.path.join(ROOT, "tests", "snapshots")
+THREADS = 4          # OMP / OpenBLAS / MKL threads and resources.nproc of every snapshot run
+
+H2CO_G09 = [("gaussian/h2co/OPT.log", "opt"), ("gaussian/h2co/FREQ.log", "freq"),
+            ("gaussian/h2co/TD.log", "td"), ("gaussian/h2co/TD_T.log", "td"),
+            ("gaussian/h2co/OPT_ES1.log", "opt_es"), ("gaussian/h2co/OPT_ET1.log", "opt_es"),
+            ("gaussian/h2co/SPplus.log", "sp"), ("gaussian/h2co/SPminus.log", "sp")]
+ALL_SECTIONS = {"output.include.wavefunction.MEP_maps": True,
+                "output.include.reactivity.CDFT_indices": True,
+                "output.include.reactivity.fukui_functions": True,
+                "output.include.optimized_excited_states.transitions": True,
+                "output.include.optimized_excited_states.electron_density_difference": True,
+                "output.include.excited_states.selection.mode": "relevant"}
+
+# Each case: (solver, [(log of tests/data, type)], options), the first log being the reference
+# and every opt_es log the optimization of the first excited state. Why each case exists (what
+# no other report run goes through, coverage measured on 28/11/2026, tests/README.md):
+CASES = {
+    # open-shell (UKS) reference: alpha/beta MO diagram, <S2> column, IR-inactive molecule;
+    # Gaussian S1 optimized with TDA (full TD gives a negative root, REPRISE.md 26/11/2026)
+    "o2_g09": ("gaussian", [("gaussian/o2/OPT.log", "opt"), ("gaussian/o2/FREQ.log", "freq"),
+                            ("gaussian/o2/TD.log", "td"), ("gaussian/o2/SPplus.log", "sp"),
+                            ("gaussian/o2/SPminus.log", "sp"), ("gaussian/o2/OPT_ES1_TDA.log", "opt_es")],
+               ALL_SECTIONS),
+    "o2_orca": ("orca", [("orca6/o2/OPT_FREQ.out", ["opt", "freq"]), ("orca6/o2/TD.out", "td"),
+                         ("orca6/o2/SPplus.out", "sp"), ("orca6/o2/SPminus.out", "sp"),
+                         ("orca6/o2/OPT_ES1.out", "opt_es")],
+                ALL_SECTIONS),
+    # chiral molecule (CD spectrum, magnetic transition dipoles), with output options at
+    # values other than the defaults: two views, spectra in nm on a given range
+    "hcfclbr_g09": ("gaussian", [("gaussian/hcfclbr/OPT.log", "opt"), ("gaussian/hcfclbr/FREQ.log", "freq"),
+                                 ("gaussian/hcfclbr/TD.log", "td"), ("gaussian/hcfclbr/TD_T.log", "td"),
+                                 ("gaussian/hcfclbr/SPplus.log", "sp"), ("gaussian/hcfclbr/SPminus.log", "sp")],
+                    {**ALL_SECTIONS, "output.camera_views": 2, "output.spectrum_axis": "wavelength",
+                     "output.spectrum_range": [120, 300]}),
+    # chiral molecule with ORCA spin-orbit coupling; spectra in eV, other colours, less gloss
+    "hcfclbr_orca": ("orca", [("orca6/hcfclbr/OPT_FREQ.out", ["opt", "freq"]),
+                              ("orca6/hcfclbr/TD_SOC.out", "td"), ("orca6/hcfclbr/SPplus.out", "sp"),
+                              ("orca6/hcfclbr/SPminus.out", "sp")],
+                     {**ALL_SECTIONS, "output.spectrum_axis": "energy", "output.specular": 0.2,
+                      "output.colors": {"MO": {"positive": "#1F77B4", "negative": "#FFEBDC"},
+                                        "EDD": {"positive": "#2CA02C", "negative": "#FFEBDC"}}}),
+    # the two other verbosities (every other report is "full")
+    "h2co_si": ("gaussian", H2CO_G09, {**ALL_SECTIONS, "output.verbosity": "si"}),
+    "h2co_text": ("gaussian", H2CO_G09, {**ALL_SECTIONS, "output.verbosity": "text"}),
+    # transition state: one imaginary frequency
+    "hcn_ts": ("gaussian", [("gaussian/hcn_ts/OPT_FREQ.log", ["opt", "freq"])],
+               {"output.include.wavefunction.MEP_maps": True}),
+    # POV-Ray renderer: the scenes are compared, not the (random) pictures
+    "h2co_pov": ("gaussian", [e for e in H2CO_G09 if e[1] != "opt_es"],
+                 {**ALL_SECTIONS, "output.renderer": "povray"}),
+}
+
+
+def case_config(name):
+    """YAML configuration (dict) of a case: example.yaml with small pictures (tests.helpers)."""
+    solver, logs, options = CASES[name]
+    entries = []
+    for i, (path, kind) in enumerate(logs):
+        entry = {"path": path, "type": kind}
+        if i == 0:
+            entry["reference"] = True
+        if kind == "opt_es":
+            entry["excited_state_number"] = 1
+        entries.append(entry)
+    cfg = report_config(entries, solver, **copy.deepcopy(options))
+    cfg["output"]["molecule_designated_name"] = name
+    cfg["output"]["if_exists"] = "overwrite"
+    cfg["resources"]["nproc"] = THREADS
+    return cfg
+
+
+def run_case(name, run_dir):
+    """Run the report of a case in run_dir (subprocess); returns (exit status, console output)."""
+    os.makedirs(run_dir, exist_ok=True)
+    cfg = case_config(name)
+    path = os.path.join(run_dir, "report.yaml")
+    with open(path, "w") as fd:
+        yaml.safe_dump(cfg, fd, sort_keys=False)
+    env = {**os.environ, "PYTHONPATH": ROOT + os.pathsep + os.environ.get("PYTHONPATH", ""),
+           **{v: str(THREADS) for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")}}
+    data_dir = os.path.dirname(os.path.dirname(os.path.dirname(cfg["logfiles"][0]["path"])))
+    proc = subprocess.run([sys.executable, "-W", "ignore", os.path.join(ROOT, "tests", "snapshot_run.py"),
+                           path, run_dir, data_dir], cwd=run_dir, env=env,
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    return proc.returncode, proc.stdout
+
+
+def _sha(path):
+    with open(path, "rb") as fd:
+        return hashlib.sha256(fd.read()).hexdigest()
+
+
+def collect(name, run_dir):
+    """What is compared, from a run directory: (env, values, report.tex text, files)."""
+    pov = CASES[name][2].get("output.renderer") == "povray"
+    out = os.path.join(run_dir, "output")
+    files, tex = {}, None
+    for d, _, names in os.walk(out):
+        for f in names:
+            rel = os.path.relpath(os.path.join(d, f), out)
+            if f.endswith(".pdf"):
+                files[rel] = "pdf, not compared (date of the run)"
+            elif f.endswith(".png") and pov and os.path.exists(os.path.join(run_dir, "pov_scenes", f[:-4] + ".pov")):
+                files[rel] = "POV-Ray picture, not compared (random); scene compared"
+            else:
+                files[rel] = _sha(os.path.join(d, f))
+            if f.endswith(".tex"):
+                with open(os.path.join(d, f)) as fd:
+                    tex = fd.read()
+    scenes = os.path.join(run_dir, "pov_scenes")
+    if os.path.isdir(scenes):
+        for f in os.listdir(scenes):
+            files["pov_scenes/" + f] = _sha(os.path.join(scenes, f))
+    with open(os.path.join(run_dir, "env.json")) as fd:
+        env = json.load(fd)
+    with gzip.open(os.path.join(run_dir, "values.json.gz"), "rt") as fd:
+        values = json.load(fd)
+    return env, values, tex, dict(sorted(files.items()))
+
+
+def save_reference(name, run_dir):
+    env, values, tex, files = collect(name, run_dir)
+    ref = os.path.join(SNAPSHOTS, name)
+    shutil.rmtree(ref, ignore_errors=True)
+    os.makedirs(ref)
+    with open(os.path.join(ref, "env.json"), "w") as fd:
+        json.dump(env, fd, indent=1, sort_keys=True)
+    with gzip.GzipFile(os.path.join(ref, "values.json.gz"), "wb", mtime=0) as fd:
+        fd.write(json.dumps(values, sort_keys=True, indent=0).encode())
+    with open(os.path.join(ref, "report.tex"), "w") as fd:
+        fd.write(tex or "")
+    with open(os.path.join(ref, "files.json"), "w") as fd:
+        json.dump(files, fd, indent=1)
+
+
+def load_reference(name):
+    ref = os.path.join(SNAPSHOTS, name)
+    with open(os.path.join(ref, "env.json")) as fd:
+        env = json.load(fd)
+    with gzip.open(os.path.join(ref, "values.json.gz"), "rt") as fd:
+        values = json.load(fd)
+    with open(os.path.join(ref, "report.tex")) as fd:
+        tex = fd.read()
+    with open(os.path.join(ref, "files.json")) as fd:
+        files = json.load(fd)
+    return env, values, tex, files
+
+
+def differences(a, b, path="", out=None, limit=20):
+    """First differences between two JSON values (exact comparison), as 'path: a / b'."""
+    out = [] if out is None else out
+    if len(out) >= limit:
+        return out
+    if type(a) is not type(b) and not (isinstance(a, (int, float)) and isinstance(b, (int, float))
+                                       and not isinstance(a, bool) and not isinstance(b, bool)):
+        out.append(f"{path}: {str(a)[:80]} / {str(b)[:80]}")
+    elif isinstance(a, dict):
+        for k in sorted(set(a) | set(b)):
+            if k not in a or k not in b:
+                out.append(f"{path}.{k}: {'present' if k in a else 'absent'} / {'present' if k in b else 'absent'}")
+            else:
+                differences(a[k], b[k], f"{path}.{k}", out, limit)
+    elif isinstance(a, list):
+        if len(a) != len(b):
+            out.append(f"{path}: length {len(a)} / {len(b)}")
+        else:
+            for i, (x, y) in enumerate(zip(a, b)):
+                differences(x, y, f"{path}[{i}]", out, limit)
+    elif a != b:
+        out.append(f"{path}: {str(a)[:80]} / {str(b)[:80]}")
+    return out
+
+
+def environment_differences(ref_env, env):
+    return [f"{k}: reference {ref_env.get(k)!r}, here {env.get(k)!r}"
+            for k in sorted(set(ref_env) | set(env)) if ref_env.get(k) != env.get(k)]
+
+
+def compare(name, run_dir):
+    """(environment differences, list of result differences) between a run and the reference."""
+    ref_env, ref_values, ref_tex, ref_files = load_reference(name)
+    env, values, tex, files = collect(name, run_dir)
+    env_diff = environment_differences(ref_env, env)
+    problems = [f"values {d}" for d in differences(ref_values, values)]
+    for f in sorted(set(ref_files) | set(files)):
+        if f not in files:
+            problems.append(f"file missing: {f}")
+        elif f not in ref_files:
+            problems.append(f"new file: {f}")
+        elif ref_files[f] != files[f]:
+            problems.append(f"file changed: {f}")
+    if ref_tex != (tex or ""):
+        a, b = ref_tex.splitlines(), (tex or "").splitlines()
+        first = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+        problems.append(f"report.tex differs from line {first + 1}: "
+                        f"{(a[first] if first < len(a) else '<end>')[:100]!r} / "
+                        f"{(b[first] if first < len(b) else '<end>')[:100]!r}")
+    return env_diff, problems
+
+
+def regenerate(names):
+    """Run the cases and store their results as the new references (tests/snapshots)."""
+    for name in names or sorted(CASES):
+        with tempfile.TemporaryDirectory() as tmp:
+            status, output = run_case(name, tmp)
+            if status != 0:
+                print(output[-3000:])
+                raise SystemExit(f"{name}: the report failed (exit {status}), reference not written")
+            save_reference(name, tmp)
+        print(f"{name}: reference written in {os.path.join(SNAPSHOTS, name)}")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] != ["regenerate"]:
+        raise SystemExit("usage: python -m tests.snapshot regenerate [case ...]")
+    regenerate(sys.argv[2:])

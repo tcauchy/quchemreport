@@ -1,0 +1,11 @@
+%Chk=STAB
+%NProcShared=8
+%mem=2GB
+#p PBE1PBE/6-31G(d) stable=opt
+
+STAB O2 at 1.465 A: stable UKS reference for OPT_ES1c
+
+0 3
+O     0.00000    0.00000    0.00000
+O     0.00000    0.00000    1.46500
+

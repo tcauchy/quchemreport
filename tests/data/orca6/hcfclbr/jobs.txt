@@ -1,0 +1,6 @@
+OPT_FREQ
+TD
+TD_T
+TD_SOC
+SPplus
+SPminus

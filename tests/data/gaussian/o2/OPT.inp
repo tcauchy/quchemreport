@@ -1,0 +1,11 @@
+%Chk=OPT
+%NProcShared=4
+%mem=2GB
+#p PBE1PBE/6-31G(d) pop=full gfprint opt
+
+OPT O2
+
+0 3
+O     0.00000    0.00000    0.00000
+O     0.00000    0.00000    1.21000
+
