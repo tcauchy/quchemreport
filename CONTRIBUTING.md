@@ -63,12 +63,19 @@ Gaussian de-excitation amplitudes before November 2026.
 
 - **Numbers.** The report rounds its numbers, so it can hide a change in the 5th significant
   digit. The values passed between the stages (`LogData`, `ComputedData`) are saved to a file
-  and compared with a stated relative tolerance *(tool and tolerance to be set at step 0 of the
-  review plan)*. The numbers written in the report source must be strictly identical.
+  and compared exactly: with the same environment and threads, the results are bit-identical
+  from run to run and from node to node (measured on 28/11/2026 on gn02, gn03 and cn04,
+  `validation/revue_complete_20261128/references/README.md`), so the tolerance is **0**. The
+  tools: `tests/snapshot.py` (snapshot tests of `tests/test_snapshots.py`) and, for the large
+  reference reports, the scripts of that folder. The numbers written in the report source must
+  be strictly identical.
 - **Pictures.** Pictures rendered by VTK must be identical to the pixel. Pictures rendered by
-  POV-Ray may differ slightly, because its soft light is random: the tolerance is the one
-  **measured** by running the same code twice (number of different pixels, largest
-  difference), written next to the reference pictures. "A small difference" is not accepted.
+  POV-Ray are not reproducible (random soft light and radiosity): what must be identical is the
+  POV-Ray **scene** written by the code (`.pov` files, saved by the snapshot tools). The pictures
+  themselves are a second check, within the differences **measured** between runs of the same
+  code (28/11/2026, acetone at 1200 px: at most 5.06 % of the pixels, largest channel difference
+  96/255, mean difference 0.031/255; per picture in the references folder). "A small
+  difference" is not accepted.
 - **Spectra written as text files:** identical.
 - **Same environment, same settings.** Results depend on the libraries (section 5) and on the
   number of threads (sums done in parallel change the last digits). The references record
