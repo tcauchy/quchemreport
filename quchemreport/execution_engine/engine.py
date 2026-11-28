@@ -65,31 +65,35 @@ def run(config: Config):
         print("Note: natural_transition_orbitals.grid_step / nproc are ignored; the NTO images use "
               "the common grid with output.image_grid_reduction and resources.nproc.")
 
-    tmpdirname = tempfile.mkdtemp()
-        
-    # Parses the logfiles
-    print("Parsing input files...")
-    list_logs_files, list_data_models  = process_logfile_list(config, log_storage_path=tmpdirname)
-    
-    if (len(list_data_models)) == 0:
-        print("There is no valid data. Program will exit.")
-        raise ValueError("No valid data detected in the provided log files.")
-    print(len(list_data_models), "valid files detected.")
-    
-    # Check the quality of the data
-    print('\nStarting conformity tests.')
-    validated_data = conformity.tests(list_data_models, config)
-    
-    # Resolve which compute function to do based on the user-selection of outputs
-    compute_flags = resolve_compute_flags(config)
-    
-    # Compute all data needed for the visualization and the generation of the report 
-    computed_data: ComputedData = compute_data(list_data_models, validated_data, config, compute_flags)
-    
-    # Generate the visualizations based on the computed data
-    generate_visualization(computed_data, config, compute_flags)
-    
-    # Generate the final report based on the computed data
-    generate_report(computed_data, config, "clean")
+    # The log files are split into steps (<name>_step_<k>.log) in a temporary folder, read only
+    # while parsing; it is removed at the end, also when a stage stops with an error. Before
+    # 28/11/2026 it was never removed: 574 folders (2.0 GB) in /tmp on the login node (review
+    # finding 1.7). A failure to remove it does not fail a finished report.
+    with tempfile.TemporaryDirectory(prefix="quchemreport_", ignore_cleanup_errors=True) as tmpdirname:
+
+        # Parses the logfiles
+        print("Parsing input files...")
+        list_logs_files, list_data_models  = process_logfile_list(config, log_storage_path=tmpdirname)
+
+        if (len(list_data_models)) == 0:
+            print("There is no valid data. Program will exit.")
+            raise ValueError("No valid data detected in the provided log files.")
+        print(len(list_data_models), "valid files detected.")
+
+        # Check the quality of the data
+        print('\nStarting conformity tests.')
+        validated_data = conformity.tests(list_data_models, config)
+
+        # Resolve which compute function to do based on the user-selection of outputs
+        compute_flags = resolve_compute_flags(config)
+
+        # Compute all data needed for the visualization and the generation of the report 
+        computed_data: ComputedData = compute_data(list_data_models, validated_data, config, compute_flags)
+
+        # Generate the visualizations based on the computed data
+        generate_visualization(computed_data, config, compute_flags)
+
+        # Generate the final report based on the computed data
+        generate_report(computed_data, config, "clean")
     
     return
