@@ -18,22 +18,19 @@ one electron less (N-1, the cation), used for f-.
 """
 
 from collections import defaultdict
-import io
 import json
 import os
 import re
 import sys
-import threading
 from typing import Any, Dict, List, Optional, Union
 
 import numpy as np
 import multiprocessing as mp
-import psutil
 
 from quchemreport.config.config import Config
 from quchemreport.data_enrichment import TD2UVvis, calc_orb, mep_surface
 from quchemreport.data_enrichment.nto import build_nto_pairs, X_NORM_COMPLETE_THRESHOLD
-from quchemreport.data_enrichment.compute_flags import ComputeFlags, resolve_compute_flags
+from quchemreport.data_enrichment.compute_flags import ComputeFlags
 from quchemreport.utility_services.computed_data import ComputedData, FukuiData, MODiagramsComputedData, init_computed_data
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services import molecule_graph
@@ -41,7 +38,6 @@ from quchemreport.utility_services.validated_data import ValidatedData
 from quchemreport.utility_services.parameters import FWHM, obk_step
 from quchemreport.data_enrichment import state_selection
 from quchemreport.utility_services.units import a0_to_A
-from quchemreport.utility_services.naming import spin_letter
 from quchemreport.utility_services.naming import spin_letter, state_number
 
 # Number of processes/threads for the grid computations; replaced by
@@ -1255,8 +1251,6 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
     nproc : int
     restart, verbose : bool, optional
     """
-    output_dir = computed_data.metadata.output_dir
-    
     et_energies = computed_data.results.excited_states.et_energies[log_idx]
     et_oscs = computed_data.results.excited_states.et_oscs[log_idx]
     et_rotats = computed_data.results.excited_states.et_rot[log_idx]
@@ -1265,7 +1259,6 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
     moments = computed_data.results.wavefunction.moments[log_idx]
     et_magdips_raw = computed_data.results.excited_states.et_magdips[log_idx]
     et_eldips_raw = computed_data.results.excited_states.et_eldips[log_idx]
-    et_veldips_raw = computed_data.results.excited_states.et_veldips[log_idx]
     
     # Skip if missing data
     if (
@@ -1292,8 +1285,6 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
         et_rotats = []
     if et_transitions is None:
         et_transitions = []
-    # Set the transition list to process = T_list. By default all transtions are taken into account.
-    T_list = []   
 
     # TOOD : TO REMOVE : N/A replace by None
     # computed_data.derived.excited_states.Tozer_lambda = ["N/A"] * len(et_energies)
@@ -1350,13 +1341,6 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
             if TD_output is None or TD_output[k] is None:
                 continue
             
-            if (len(et_rotats) > 0) and (abs(et_rotats[k]) > 10.):
-                #calculate only the elect and magnetic dipole for chiral compounds
-                
-                # TODO : TO CHECK : et_magdips not used
-                if et_magdips_raw != None:
-                    et_magdips = (np.array(et_magdips_raw[k]), np.array([0,0,0]))
-
             # Transition density and dipole (charge density, phase of the log's dipole)
             eldip = et_eldips_raw[k] if et_eldips_raw is not None and k < len(et_eldips_raw) else None
             magdip = (et_magdips_raw[k] if et_magdips_raw is not None and k < len(et_magdips_raw)
@@ -1375,11 +1359,8 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
             if tdm is not None and tdm["dipole"] is not None:
                 data_dip["ELDIP"] = (tdm["centre"] + np.asarray(tdm["dipole"]), tdm["centre"])
         
-            # TODO : TO CHECK : VELDIP disabled for now in data_dip
-            if et_veldips_raw != None:
-                et_veldips = (np.array(et_veldips_raw[k]), np.array([0,0,0]))
-                #data_dip["VELDIP"] = et_veldips # Disabled for now
-            
+            # The velocity-gauge transition dipoles are not drawn; they give R(velocity)
+            # (rotatory_strengths_velocity). The magnetic one is drawn through transition_dipole.
             computed_data.derived.excited_states.all_data_dip[log_idx][k] = data_dip
 
             

@@ -1,7 +1,7 @@
 """Result of the conformity tests (quality_check_engine.conformity.tests)."""
 
 from dataclasses import dataclass
-from typing import List, Union
+from typing import List
 from quchemreport.utility_services.log_data import LogData
 
 @dataclass

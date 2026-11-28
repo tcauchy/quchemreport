@@ -12,7 +12,6 @@ Assignments are validated (``validate_assignment``), so a value of the wrong typ
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 from pydantic import BaseModel
-import numpy as np
 
 DISPERSION_LABELS = {"d2": "D2", "d3zero": "D3(0)", "d3bj": "D3(BJ)", "d4": "D4", "vv10": "VV10"}
 

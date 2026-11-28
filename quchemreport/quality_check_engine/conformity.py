@@ -20,7 +20,7 @@ geometry test; single points (type sp) are left out of the charge and multiplici
 from dataclasses import dataclass
 import sys
 import numpy as np
-from typing import Any, List, Optional, Tuple
+from typing import List
 
 from quchemreport.config.config import Config
 from quchemreport.utility_services.log_data import LogData, functional_label
@@ -541,7 +541,6 @@ def select_reference_data(data: ExtractedData, reference_id, verbose: bool = Fal
     ref_model = models[reference_id]
     charge_ref = data.charges[reference_id]
     multiplicity_ref = data.multiplicities[reference_id]
-    nres_ref = data.nres[reference_id]
     solvent_ref = ref_model.comp_details.general.solvent
     package_ref = data.packages[reference_id]
 

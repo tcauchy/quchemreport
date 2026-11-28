@@ -4,10 +4,7 @@ run() calls the stages in order (see docs/architecture.md): reading of the log f
 conformity tests, computations, pictures and report.
 """
 
-import json
 import tempfile
-import traceback
-from typing import List
 
 from quchemreport.config.config import Config
 from quchemreport.data_enrichment.compute_flags import resolve_compute_flags

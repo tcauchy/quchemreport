@@ -624,7 +624,6 @@ def render_molecule_identification(section, computed_data: ComputedData, designa
     """
     with section.create(LongTable("p{0.2\\textwidth} " + RAGGED + "{0.76\\textwidth}")) as mol_table:
 
-        ref_id = computed_data.metadata.ref_log_file_idx
         log_files = computed_data.metadata.log_files
         charges = computed_data.molecule.charges
         multiplicities = computed_data.molecule.multiplicity
@@ -1026,8 +1025,6 @@ def render_energies(section, computed_data: ComputedData):
     """
     n_logs = len(computed_data.results.wavefunction.MO_energies)
     ref_id = computed_data.metadata.ref_log_file_idx
-    
-    isContentAdded = False
 
     seen = defaultdict(list)
 

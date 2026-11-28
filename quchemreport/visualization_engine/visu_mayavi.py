@@ -19,11 +19,8 @@ from mayavi import mlab
 import numpy as np
 import functools
 import inspect
-from sys import exit
 import os
-from math import sqrt, acos, atan2
 
-from quchemreport.utility_services.log_data import LogData
 
 #from utils import a0_to_A
 from quchemreport.utility_services import units

@@ -7,9 +7,6 @@ with k the model index plus one; pictures of the reference only (Fukui functions
 number. The report reads the same names (report_generator.generate_report).
 """
 
-from collections import defaultdict
-import json
-import sys
 from quchemreport.config.config import Config
 from quchemreport.data_enrichment.compute_flags import ComputeFlags
 from quchemreport.data_enrichment.compute import is_chiral

@@ -19,7 +19,7 @@ inconsistent electron counts are detected before any grid is computed (electron_
 import os
 import re
 import numpy as np
-from quchemreport.utility_services.units import a0_to_A, ea0_to_D, a0_to_pm, Eh_to_eV, eA_to_D
+from quchemreport.utility_services.units import ea0_to_D, a0_to_pm, Eh_to_eV
 from quchemreport.utility_services.parameters import obk_step
 
 from quchemreport.utility_services.log_data import LogData
@@ -83,7 +83,6 @@ def _mo_index(label, homo):
     offset = int(m.group(2).replace(" ", "")) if m.group(2) else 0
     return homo + offset + (1 if m.group(1) == "lumo" else 0)
 
-from scipy import signal as sg
 
 ## Get grid parameters and initialize grid
 def _init_ORB_grid(data, grid_step=obk_step, over_s=5):
@@ -857,9 +856,6 @@ def Fdual(data_model_opt: LogData, delta_rho_plus, delta_rho_minus, grid_step=ob
     else:
         qc_opt = json2orbkit.convert_data(data_model_opt)
         X, Y, Z = _init_ORB_grid(qc_opt, grid_step=grid_step)
-
-    dx, dy, dz = (X[10,0,0] - X[9,0,0]), (Y[0,10,0] - Y[0,9,0]), (Z[0,0,10] - Z[0,0,9])
-    d3r = dx*dy*dz
 
     #rho_opt = core.rho_compute(qc_opt, numproc=4)
     #rho_spplus = core.rho_compute(qc_spplus, numproc=4)

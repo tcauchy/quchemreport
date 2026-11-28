@@ -9,10 +9,9 @@ before any log file is read, with a message naming the option.
 
 import re
 
-from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator, model_validator, validator, root_validator
-from typing import List, Optional, Tuple, Union, Dict
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator, model_validator
+from typing import List, Optional, Tuple, Union
 from pathlib import Path
-import warnings
 import os
 
 SUPPORTED_SOLVERS = {

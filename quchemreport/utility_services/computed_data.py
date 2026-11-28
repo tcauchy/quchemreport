@@ -354,7 +354,6 @@ def initialize_field(field_type, n):
     # Handle list of values for each logfile
     # List[T]
     if origin is list and args:
-        elem_type = args[0]
         return [None for _ in range(n)]
 
     # Handle unique values

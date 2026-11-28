@@ -13,14 +13,12 @@ electronic and thermal energies, and the functional of ORCA calculations.
 
 import os
 import re
-import sys
 import traceback
 import json
 import pickle
 import hashlib
 import cclib
 import numpy as np
-import sklearn.preprocessing
 
 from quchemreport.config.config import Config
 from quchemreport.utility_services.log_data import LogData
@@ -296,7 +294,7 @@ def _try_key_insertion(res_json, key, obj, obj_path=[], nullable=True):
                 for k in obj_path:
                     d = d[k]
                 res_json[key] = d
-        except Exception as e:
+        except Exception:
             if not nullable:
                 raise ScanlogException("Fatal : error occured for required key %s" % key)
             # else error occured but key is not required

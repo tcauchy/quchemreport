@@ -10,7 +10,6 @@ dipole arrows, scale the scale factors of the arrows. The camera views are chose
 geometry (visualization_engine/camera.py).
 """
 
-from quchemreport.utility_services import units
 
 ## Default parameters
 
