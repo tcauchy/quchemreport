@@ -21,7 +21,9 @@ it applies to you in full. The essentials:
 7. **Explain why** in comments, for a chemist and for a programmer; key numbers and dates in
    the code, the full study in `docs/decisions/` or `studies/`. Everything in English.
 8. **Check** with the fast and slow tests and the reference reports, in the same environment
-   and thread settings as the references. Do not regenerate a snapshot in the commit that
-   changes the code it checks.
+   and thread settings as the references, on the committed state in a frozen checkout
+   (`git worktree add`), never in the copy you are editing. Skip the slow tests only when none
+   of them goes through the changed code, and say why in the commit message. Do not
+   regenerate a snapshot in the commit that changes the code it checks.
 9. **Never** install in a shared installation, modify a shared environment, push, or open a
    pull request without a backup and the maintainer's approval.

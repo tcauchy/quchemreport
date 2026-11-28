@@ -237,7 +237,14 @@ a `[science]` change.
   commit: a move is checked mechanically (`git diff --color-moved`, and the reference reports
   must be identical), and the change that follows stays small enough to be read line by line.
 - **Checks for every commit:** fast tests, slow tests (`tests/run_tests.sh all`), the
-  reference reports compared as in section 1.3.
+  reference reports compared as in section 1.3. The slow tests and the references are run on
+  the committed state, in a checkout that does not change while they run (`git worktree add`),
+  not in a working copy being edited.
+- **Proportionate checks.** The slow tests and the reference reports may be skipped for a
+  commit when none of them goes through the code it changes, for example a branch reached only
+  with `logging.level: debug` while every slow test runs at `info`. The commit message says so
+  and why; the new test of that code is run, and so are the fast tests. The next commit that
+  runs the slow tests covers this one too.
 - **Tests.** Expected values come from an independent source (section 1.2). A saved output
   used as a reference (report source, picture checksums, saved values) is never updated in the
   same commit as the code it checks, unless the difference is shown and approved.
