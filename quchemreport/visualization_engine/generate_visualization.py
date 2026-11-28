@@ -391,7 +391,6 @@ def output_es_EDD_OIF_DIP(computed_data: ComputedData):
     
         et_transitions = computed_data.results.excited_states.et_transitions[log_idx]
         et_oscs = computed_data.results.excited_states.et_oscs[log_idx]
-        et_rotats = computed_data.results.excited_states.et_rot[log_idx]
         et_sym = computed_data.results.excited_states.et_sym[log_idx]
         
         TD_output = computed_data.derived.excited_states.TD_output[log_idx]
@@ -401,14 +400,15 @@ def output_es_EDD_OIF_DIP(computed_data: ComputedData):
         all_data_dip = computed_data.derived.excited_states.all_data_dip[log_idx]
         Tozer_lambda = computed_data.derived.excited_states.Tozer_lambda[log_idx]
         
-        # Skip if data is missing
+        # Skip if data is missing. Not the rotatory strengths, which these pictures do not use:
+        # a log without them (cclib reading none) lost its EDD, transition density and dipole
+        # pictures until 28/11/2026 (review finding 1.9).
         if (
             elements_3D_coords is None
             or atom_pairs is None
             or atoms_Z is None
             or et_transitions is None
             or et_oscs is None
-            or et_rotats is None
             or et_sym is None
             or TD_output is None
             or grid_X is None
