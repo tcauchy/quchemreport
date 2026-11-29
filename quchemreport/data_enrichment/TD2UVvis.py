@@ -22,7 +22,8 @@ depend on GaussSum's. The arithmetic is kept operation for operation (same const
 so that the spectra stay bit-identical (checked on 29/11/2026 against the former code on 300
 random sets of bands and on the snapshot reports). The constants were
 checked against CODATA 2018 at the same time (utility_services/units.py); the factor of the
-absorption heights, 0.05 % too low, was then corrected in a separate change (units.f_to_eps_peak).
+absorption heights, 0.05 % too low, and the rounded 4 ln 2 were then corrected in separate changes
+(units.f_to_eps_peak, FOUR_LN2).
 """
 
 import math
@@ -61,11 +62,11 @@ def spectrum_grid(energies, FWHM):
     end = math.ceil(end / 1000.0) * 1000.0
     return start, end, int(round((end - start) / GRID_STEP)) + 1
 
-# 4 ln 2 rounded to five digits, the value used since 2025. The exact value is 2.7725887: the
-# rounding makes the bands narrower by 2e-6 in relative terms, far below what a picture shows.
-# Using the exact value would change every spectrum in its last digits: a [science] change to
-# decide on its own.
-FOUR_LN2 = 2.7726
+# 4 ln 2: a Gaussian exp(-4 ln2 (nu - nu_i)**2 / W**2) is at half its height at nu_i +- W/2, W
+# being the full width at half maximum. Until 29/11/2026 it was rounded to 2.7726 (from GaussSum):
+# the bands were narrower by 2e-6 and at 0.4999986 of their height at +-W/2
+# (tests/test_spectrum_intensity.py).
+FOUR_LN2 = 4 * math.log(2)
 
 
 def absorption_heights(oscs, FWHM):
