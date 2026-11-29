@@ -26,7 +26,7 @@ Conventions (2026-11-28):
 - The external software is grouped by theme (reading the logs, identity of the molecule,
   wavefunction on grids, pictures, report document), one arrow per use.
 - orbkit is no longer drawn: QMCkl replaces it (faster, reliable, maintained); the remaining
-  orbkit code is removed by a separate change.
+  orbkit code was removed on 2026-11-29.
 - Open Babel is no longer drawn: RDKit replaced it on 2026-11-28 (bonds, formula, InChI,
   SMILES, mass, equivalent atoms).
 - Files are drawn as plain boxes, not as the C4 "database" cylinder: QuChemReport has no

@@ -13,7 +13,7 @@ from quchemreport.data_enrichment.compute import is_chiral
 from quchemreport.utility_services.computed_data import ComputedData, config_logfile
 from quchemreport.visualization_engine import visu_mayavi, visu_plots, visu_txt
 from quchemreport.data_enrichment import calc_orb
-from quchemreport.utility_services.parameters import obk_step
+from quchemreport.utility_services.parameters import GRID_STEP
 from quchemreport.utility_services.naming import state_label, state_number
 from quchemreport.data_enrichment.mep_surface import MEP_SURFACE_ISOVALUE
 
@@ -705,7 +705,7 @@ def output_nto_images(computed_data: ComputedData, config: Config):
                 print(f"Generating NTO images: log {log_idx+1}, state {state['state']}, pair {pair_idx}")
                 # Common grid, every k-th point (smooth images, like the MOs), evaluated directly
                 data, x, y, z = calc_orb.nto_pair(ref, pair["hole"], pair["electron"],
-                                                  grid_step=obk_step,
+                                                  grid_step=GRID_STEP,
                                                   nproc=config.resources.nproc or 20,
                                                   reduction=config.output.image_grid_reduction)
                 visu_mayavi.viz_MO(data, x, y, z, ref.results.geometry.elements_3D_coords,

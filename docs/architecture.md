@@ -112,8 +112,8 @@ The result is a `ValidatedData` object (`utility_services/validated_data.py`).
   (`compute_optimized_excited_states`).
 
 The grids are computed by `calc_orb.py`. Orbitals and densities are evaluated with QMCkl
-(`qmckl_backend.py`); the former engine, orbkit, can still be selected with the environment
-variable `QUCHEMREPORT_ORBITAL_BACKEND=orbkit` for comparisons. The MEP is the nuclear
+(`qmckl_backend.py`), which replaced orbkit (default since 19/11/2026, orbkit removed on
+29/11/2026). The MEP is the nuclear
 potential minus the Coulomb potential of the electron density, computed by FFT convolution on
 the grid; the cores of heavy atoms, badly sampled by the grid, are integrated apart
 (`calc_orb.Potential`). On the molecular surface, its root mean square difference with

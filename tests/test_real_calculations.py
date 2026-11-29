@@ -80,7 +80,7 @@ def test_mixed_basis(path):
     """Defect 2 (fixed): spherical or Cartesian is decided shell by shell."""
     model = read_steps(path)[-1]
     wf = qb.Wavefunction(model, nproc=4)
-    X, Y, Z = wf.grid(0.07, over_s=5)       # fine enough for the 1s orbitals of C and O
+    X, Y, Z = wf.grid(0.07, margin=5)       # fine enough for the 1s orbitals of C and O
     d3r = 0.07 ** 3
     mos = wf.mo(list(range(10)), 0, X, Y, Z)
     overlap = np.array([[np.sum(a * b) * d3r for b in mos] for a in mos])

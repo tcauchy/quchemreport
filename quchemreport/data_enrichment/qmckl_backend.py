@@ -1,4 +1,4 @@
-"""Evaluation of orbitals and densities on grids with QMCkl (replacement for orbkit).
+"""Evaluation of orbitals and densities on grids with QMCkl (orbkit before 19/11/2026).
 
 The basis set, the MO coefficients and the geometry are taken from the LogData
 model (cclib parsing). QMCkl only evaluates Cartesian Gaussian AOs, so the
@@ -7,7 +7,7 @@ Cartesian AO basis: phi = C_sph . chi_sph = (C_sph . T) . chi_cart.
 
 All Cartesian AOs of a shell share the normalization of the x^l component
 (ao_factor = 1); T contains the exact normalized real solid harmonics in that
-representation. Coordinates are in bohr, as in orbkit.
+representation. Coordinates are in bohr.
 """
 import re
 from math import comb, sqrt
@@ -18,7 +18,12 @@ import scipy.sparse
 import qmckl
 from threadpoolctl import threadpool_limits
 
-# Same conversion factor as orbkit.units.aa_to_a0, so that the grid is identical.
+from quchemreport.utility_services.parameters import GRID_MARGIN
+
+# Angstrom to bohr: the factor of orbkit (a0 derived from the CODATA 2014 e, me, hbar and eps0:
+# 0.5291772105 A), kept when QMCkl replaced orbkit so that the grids stay identical. It differs
+# from the 0.52917721092 A of units.a0_to_A (CODATA 2010) by 7e-10: one value for the whole
+# code is planned with the update of the constants (review of 28/11/2026, step 3).
 ANGSTROM_TO_BOHR = 1.8897261259693365
 L_OF = {"s": 0, "p": 1, "d": 2, "f": 3, "g": 4, "h": 5, "i": 6}
 POINT_CHUNK = 20000
@@ -132,7 +137,7 @@ def mo_coefficients(data_model):
 
 
 def occupations(data_model, n_mo):
-    """Occupation numbers per spin, with the same rules as json2orbkit."""
+    """Occupation numbers per spin: 1 up to the HOMO of each spin, 0 above (restricted: one set)."""
     wf = data_model.results.wavefunction
     restricted = len(wf.MO_energies) == 1
     if not restricted:
@@ -250,10 +255,11 @@ class Wavefunction:
         self.occupations = occupations(data_model, self.coefficients[0].shape[0])
 
     # ------------------------------------------------------------------ grids
-    def grid(self, grid_step, over_s=5):
-        """Same regular grid as calc_orb._init_ORB_grid (bohr)."""
-        gmax = np.around(np.amax(self.geometry, axis=0) + over_s)
-        gmin = np.around(np.amin(self.geometry, axis=0) - over_s)
+    def grid(self, grid_step, margin=GRID_MARGIN):
+        """Regular grid (numpy.mgrid, bohr) of step grid_step around the atoms, with a margin of
+        margin bohr, the bounds rounded to the bohr (the grid of orbkit, kept since 19/11/2026)."""
+        gmax = np.around(np.amax(self.geometry, axis=0) + margin)
+        gmin = np.around(np.amin(self.geometry, axis=0) - margin)
         return np.mgrid[gmin[0]:gmax[0] + grid_step:grid_step,
                         gmin[1]:gmax[1] + grid_step:grid_step,
                         gmin[2]:gmax[2] + grid_step:grid_step]

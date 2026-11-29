@@ -35,7 +35,7 @@ from quchemreport.utility_services import units
 # Range of the spectra chosen in the YAML file (output.spectrum_range), in cm-1, or None
 USER_RANGE_CM = None
 # Grid of the broadened spectra (cm-1)
-GRID_STEP = 20.0
+SPECTRUM_STEP = 20.0
 # The spectrum extends this many FWHM beyond the first and last band (3 FWHM: the Gaussian
 # is at 1e-11 of its height). Why (26/11/2026): the former rule capped the absorption grid at
 # 100000 cm-1 (emission and phosphorescence at 150000), so the curve of O2 stopped at 100 nm
@@ -60,7 +60,7 @@ def spectrum_grid(energies, FWHM):
         start, end = min(start, USER_RANGE_CM[0]), max(end, USER_RANGE_CM[1])
     start = max(LOWEST, math.floor(start / 1000.0) * 1000.0)
     end = math.ceil(end / 1000.0) * 1000.0
-    return start, end, int(round((end - start) / GRID_STEP)) + 1
+    return start, end, int(round((end - start) / SPECTRUM_STEP)) + 1
 
 # 4 ln 2: a Gaussian exp(-4 ln2 (nu - nu_i)**2 / W**2) is at half its height at nu_i +- W/2, W
 # being the full width at half maximum. Until 29/11/2026 it was rounded to 2.7726 (from GaussSum):

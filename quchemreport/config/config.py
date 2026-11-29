@@ -509,7 +509,7 @@ class LoggingSettings(BaseModel):
         return v
 
 class Resources(BaseModel):
-    # Processes (orbkit) or threads (qmckl) for the grid computations.
+    # Threads of the grid computations (QMCkl).
     # None keeps the former default of 20.
     """``resources`` section: number of threads for the grid computations (``nproc``, 20 when
     omitted). ``memory`` and ``mayavi_headless`` are not used yet.

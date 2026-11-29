@@ -579,13 +579,11 @@ def select_reference_data(data: ExtractedData, reference_id, verbose: bool = Fal
 
 
 def test_basis_and_mo_coeff(reference_data: ReferenceData, verbose: bool = False):
-    # Discretization depends on Orbkit and needs basis sets and MO coefficients.
-    # Orbkit can not work if the file have both sphericals and cartesians basis set functions.
     """Whether the basis set of the reference data can be put on a grid.
 
     The basis set is classified as Cartesian, spherical or mixed (Gaussian 6-31G(2df):
-    Cartesian d and spherical f) from the atomic orbital names. The QMCkl backend handles
-    the three cases; the former orbkit backend cannot handle mixed basis sets.
+    Cartesian d and spherical f) from the atomic orbital names. QMCkl handles the three cases
+    (mixed basis sets were refused with orbkit, the grid engine until 19/11/2026).
 
     Parameters
     ----------
@@ -646,10 +644,9 @@ def test_basis_and_mo_coeff(reference_data: ReferenceData, verbose: bool = False
                     print("Basis set with s functions only")
         if (cartesian is True) and (spherical is True) :
             # Mixed basis sets (Gaussian 6-31G(2df): Cartesian d, spherical f; 5D 10F) are
-            # handled shell by shell by the qmckl backend, not by orbkit.
-            from quchemreport.data_enrichment.calc_orb import _use_qmckl
-            discret_proc = _use_qmckl()
-            if discret_proc and verbose:
+            # handled shell by shell by qmckl_backend.
+            discret_proc = True
+            if verbose:
                 print("Mixed Cartesian/spherical basis set detected")
         elif (cartesian is True) and (spherical is False) :
             discret_proc = True
@@ -664,9 +661,7 @@ def test_basis_and_mo_coeff(reference_data: ReferenceData, verbose: bool = False
             sys.exit(1)
         if discret_proc is True :
             print("All discretization tests OK.")
-        else :
-            print("The basis set is a mixture of cartesian and spherical atomic orbitals: the orbkit backend cannot discretize it (use the default qmckl backend).")
-            
+
     return discret_proc, mo_viz_done
 
 

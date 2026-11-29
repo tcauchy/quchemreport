@@ -46,7 +46,7 @@ def test_spectrum_grid_covers_every_band():
     TD2UVvis.set_user_range(None)
     start, end, n = TD2UVvis.spectrum_grid([49534, 124733], 3000)
     assert start <= 49534 - 9000 and end >= 124733 + 9000
-    assert np.isclose((end - start) / (n - 1), TD2UVvis.GRID_STEP)
+    assert np.isclose((end - start) / (n - 1), TD2UVvis.SPECTRUM_STEP)
     TD2UVvis.set_user_range((10000, 30000))
     start, end, _ = TD2UVvis.spectrum_grid([49534], 3000)
     assert start <= 10000 and end >= 49534 + 9000

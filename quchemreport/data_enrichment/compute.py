@@ -10,7 +10,7 @@ of the excited states and of the optimized excited states.
 Grids are computed on the model chosen by the conformity tests (``data_for_discretization``):
 the reference, or a log at the same geometry that has the basis set and the MO coefficients.
 When no log has them, the grid outputs are skipped with a warning. Grids use a step of
-obk_step (0.075 bohr) and nproc threads (resources.nproc, 20 when omitted).
+GRID_STEP (0.075 bohr) and nproc threads (resources.nproc, 20 when omitted).
 
 Naming of the single points used for the Fukui functions: "SP plus" is the system with one
 more electron (N+1, the anion of a neutral molecule), used for f+; "SP minus" the system with
@@ -34,7 +34,7 @@ from quchemreport.utility_services.computed_data import ComputedData, FukuiData,
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services import molecule_graph
 from quchemreport.utility_services.validated_data import ValidatedData
-from quchemreport.utility_services.parameters import FWHM, obk_step
+from quchemreport.utility_services.parameters import FWHM, GRID_STEP
 from quchemreport.data_enrichment import state_selection
 from quchemreport.utility_services.units import a0_to_A
 from quchemreport.utility_services.naming import spin_letter, state_number
@@ -1813,7 +1813,7 @@ def _has_orbitals(model: LogData):
             and general.basis_set is not None and general.ao_names is not None)
 
 
-def compute_data(list_data_models: List[LogData], validated_data: ValidatedData, config: Config, compute_flags: ComputeFlags, step = obk_step):
+def compute_data(list_data_models: List[LogData], validated_data: ValidatedData, config: Config, compute_flags: ComputeFlags, step = GRID_STEP):
     """Run all the computations of the report.
 
     Parameters
@@ -1826,7 +1826,7 @@ def compute_data(list_data_models: List[LogData], validated_data: ValidatedData,
     compute_flags : ComputeFlags
         Computations to run.
     step : float, optional
-        Grid step (bohr), obk_step by default.
+        Grid step (bohr), GRID_STEP by default.
 
     Returns
     -------

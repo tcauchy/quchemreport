@@ -5,41 +5,25 @@
 """Grid computations: molecular orbitals, densities, density differences, electrostatic potential,
 Fukui functions, and conceptual DFT indices.
 
-Orbitals and densities are evaluated on a regular grid (bohr) that covers the molecule with a
-5 bohr margin, with a step of obk_step (0.075 bohr) by default. The evaluation engine is
-QMCkl (qmckl_backend) by default; the former engine, orbkit, can be selected with the
-environment variable ``QUCHEMREPORT_ORBITAL_BACKEND=orbkit`` (for comparisons; it does not
-handle mixed Cartesian/spherical basis sets nor the core correction of the MEP).
+Orbitals and densities are evaluated with QMCkl (qmckl_backend) on a regular grid (bohr) that
+covers the molecule with a margin of parameters.GRID_MARGIN (5 bohr), with a step of
+parameters.GRID_STEP (0.075 bohr) by default. The former engine, orbkit, was removed on
+29/11/2026 (QMCkl had replaced it by default on 19/11/2026: faster, mixed Cartesian/spherical
+basis sets, core correction of the MEP; comparisons in validation/).
 
 Effective core potentials are taken into account through the core electrons read by cclib:
 the nuclear charges seen by the orbitals are Z minus the core electrons (nuclear_charges), and
 inconsistent electron counts are detected before any grid is computed (electron_count_error).
 """
 
-import os
 import re
 import numpy as np
 from quchemreport.utility_services.units import ea0_to_D, a0_to_pm, Eh_to_eV
-from quchemreport.utility_services.parameters import obk_step
+from quchemreport.utility_services.parameters import GRID_STEP
 
 from quchemreport.utility_services.log_data import LogData
 
-## Grid evaluation of orbitals and densities: "qmckl" (default) or "orbkit" (former engine,
-## kept for comparison). orbkit is only imported when it is selected.
-ORBITAL_BACKEND = os.environ.get("QUCHEMREPORT_ORBITAL_BACKEND", "qmckl").lower()
-if ORBITAL_BACKEND not in ("qmckl", "orbkit"):
-    raise ValueError(f"Unknown QUCHEMREPORT_ORBITAL_BACKEND {ORBITAL_BACKEND!r} (qmckl or orbkit)")
-if ORBITAL_BACKEND == "orbkit":
-    from orbkit import core
-    ## Patched version of orbkit.read to read a json
-    from quchemreport.data_enrichment import json2orbkit
-else:
-    from quchemreport.data_enrichment import qmckl_backend
-
-
-def _use_qmckl():
-    """Whether the QMCkl engine is used (QUCHEMREPORT_ORBITAL_BACKEND, qmckl by default)."""
-    return ORBITAL_BACKEND == "qmckl"
+from quchemreport.data_enrichment import qmckl_backend
 
 
 def nuclear_charges(data_model: LogData):
@@ -74,7 +58,8 @@ def electron_count_error(data_model: LogData):
 
 
 def _mo_index(label, homo):
-    """Zero-based MO index from an int or a label such as 'homo', 'lumo+2' (orbkit syntax)."""
+    """Zero-based MO index from an int or a label such as 'homo', 'lumo+2' (syntax of MO_list in
+    the YAML file, docs/configuration.md)."""
     if isinstance(label, (int, np.integer)):
         return int(label)
     m = re.fullmatch(r"(homo|lumo)\s*([+-]\s*\d+)?", str(label).strip().lower())
@@ -84,53 +69,8 @@ def _mo_index(label, homo):
     return homo + offset + (1 if m.group(1) == "lumo" else 0)
 
 
-## Get grid parameters and initialize grid
-def _init_ORB_grid(data, grid_step=obk_step, over_s=5):
-    """Grid of orbkit around the molecule (orbkit engine only).
-
-    Parameters
-    ----------
-    data : orbkit QCinfo
-    grid_step : float, optional
-        Step of the grid (bohr).
-    over_s : float, optional
-        Margin around the atoms (bohr).
-
-    Returns
-    -------
-    X, Y, Z : numpy.ndarray
-        Meshgrids of the points (numpy.mgrid, bohr).
-    """
-
-    from orbkit import grid
-
-    ## Reinitialization of the grid
-    grid.is_initialized=False
-
-    ## Spacing/Number of points
-    grid.delta_ = [grid_step]*3
-
-    grid.max_ = np.around(np.amax(data.geo_spec, axis=0) + over_s)
-    grid.min_ = np.around(np.amin(data.geo_spec, axis=0) - over_s)
-
-    grid.init(force=True)
-
-    ## The meshgrid MUST be generated in this manner,
-    ## in order to be maximally consistent with ORBKIT
-    ## which uses numpy.arange to generate its grid
-    ## (i.e. start:stop+step:step)
-    X, Y, Z = np.mgrid[grid.min_[0] : grid.max_[0] + grid.delta_[0] : grid.delta_[0],
-                       grid.min_[1] : grid.max_[1] + grid.delta_[1] : grid.delta_[1],
-                           grid.min_[2] : grid.max_[2] + grid.delta_[2] : grid.delta_[2]]
-
-    ## NOTICE: numpy.arange does not return consistent results if step is a float,
-    ## specifically if (stop - start)/step overflows, resulting in
-    ## arange(start, stop, step)[-1] > stop
-
-    return X, Y, Z
-
 ## Calculations
-def MO(data_model: LogData, MO_list, spin="none", grid_step=obk_step, nproc=4):
+def MO(data_model: LogData, MO_list, spin="none", grid_step=GRID_STEP, nproc=4):
     """Molecular orbitals of a model on the grid.
 
     Parameters
@@ -154,48 +94,14 @@ def MO(data_model: LogData, MO_list, spin="none", grid_step=obk_step, nproc=4):
         Meshgrids of the points (bohr).
     """
 
-    if _use_qmckl():
-        wf = qmckl_backend.Wavefunction(data_model, nproc=nproc)
-        X, Y, Z = wf.grid(grid_step)
-        spin_index = 1 if spin == "beta" else 0
-        homo = data_model.results.wavefunction.homo_indexes[spin_index]
-        return wf.mo([_mo_index(i, homo) for i in MO_list], spin_index, X, Y, Z), X, Y, Z
-
-    ## Prepare data for ORBKIT
-    qc = json2orbkit.convert_data(data_model, all_mo=True)
-    X, Y, Z = _init_ORB_grid(qc, grid_step=grid_step)
-
-    ## Get list of orbitals
-    ## In the 1.1 version of orbkit, for unrestricted calculations, both alpha and beta orbitals are mixed in the same array !
-    if spin == "none":
-        qc.mo_spec = qc.mo_spec.select(MO_list)
-    elif spin == "alpha":
-        # get correct orbkit index for spinorbital. In fact for restricted calculations alpha_index will work and beta_index will always be zero.
-        print("List of selected alpha orbitals:", MO_list)
-        # Use  orbkit sort function in order to force the MO to be sorted by energy before getting the OM indices. 
-        qc.mo_spec.sort_by_energy()
-        MO_list_alpha = [qc.mo_spec.alpha_index[i] for i in MO_list] # seems to get a wrong answer. And orbkit seems to reorder the orbitals  during process !
-        print('orbkit MO list', MO_list_alpha)
-        qc.mo_spec = qc.mo_spec.select(MO_list_alpha)
-    elif spin == "beta":
-        # get correct orbkit index for spinorbital
-        print("List of selected beta orbitals:", MO_list)
-        qc.mo_spec.sort_by_energy()
-        MO_list_beta = [qc.mo_spec.beta_index[i] for i in MO_list]
-        qc.mo_spec = qc.mo_spec.select(MO_list_beta)
-    else:
-        print("Unknown spin detected. Treated as a restricted calculation!")
-        qc.mo_spec = qc.mo_spec.select(MO_list)
-        
-    
-
-    ## Calculate
-    out = core.rho_compute(qc, calc_mo=True, numproc=nproc)
-
-    return out, X, Y, Z
+    wf = qmckl_backend.Wavefunction(data_model, nproc=nproc)
+    X, Y, Z = wf.grid(grid_step)
+    spin_index = 1 if spin == "beta" else 0
+    homo = data_model.results.wavefunction.homo_indexes[spin_index]
+    return wf.mo([_mo_index(i, homo) for i in MO_list], spin_index, X, Y, Z), X, Y, Z
 
 
-def nto_pair(data_model: LogData, hole, electron, grid_step=obk_step, nproc=4, reduction=1):
+def nto_pair(data_model: LogData, hole, electron, grid_step=GRID_STEP, nproc=4, reduction=1):
     """Discretize two NTOs expressed in the reference atomic-orbital basis.
 
     reduction=k keeps every k-th point of the grid (the points are those of the
@@ -204,21 +110,9 @@ def nto_pair(data_model: LogData, hole, electron, grid_step=obk_step, nproc=4, r
     if any(len(c) != data_model.comp_details.general.basis_set_size for c in coefficients):
         raise ValueError("NTO coefficients do not match the reference basis")
     s = (slice(None, None, max(1, int(reduction))),) * 3
-    if _use_qmckl():
-        wf = qmckl_backend.Wavefunction(data_model, nproc=nproc)
-        X, Y, Z = (g[s] for g in wf.grid(grid_step))
-        return wf.orbitals(np.array(coefficients), X, Y, Z), X, Y, Z
-
-    from orbkit.orbitals import MOClass
-    qc = json2orbkit.convert_data(data_model, all_mo=True)
-    X, Y, Z = _init_ORB_grid(qc, grid_step=grid_step)
-    qc.mo_spec = MOClass([
-        {"coeffs": coefficients[0], "energy": 0.0, "occ_num": 1.0, "sym": "1.A"},
-        {"coeffs": coefficients[1], "energy": 1.0, "occ_num": 0.0, "sym": "2.A"},
-    ])
-    qc.mo_spec.update()
-    out = np.asarray(core.rho_compute(qc, calc_mo=True, numproc=nproc))
-    return out[(slice(None),) + s], X[s], Y[s], Z[s]
+    wf = qmckl_backend.Wavefunction(data_model, nproc=nproc)
+    X, Y, Z = (g[s] for g in wf.grid(grid_step))
+    return wf.orbitals(np.array(coefficients), X, Y, Z), X, Y, Z
 
 
 
@@ -375,16 +269,8 @@ def attachment_detachment(transitions, deexcitations, mo_coefficients):
 def _orbitals_on_grid(data_model, rows, X, grid_step, nproc):
     """Orbitals given by AO coefficient rows, on the grid of the density differences."""
     rows = [np.asarray(r, dtype=float) for r in rows]
-    if _use_qmckl():
-        wf = qmckl_backend.Wavefunction(data_model, nproc=nproc)
-        grids = wf.orbitals(np.array(rows), *wf.grid(grid_step))
-    else:
-        grids = []
-        for k in range(0, len(rows), 2):
-            pair = rows[k:k + 2] + rows[k:k + 1] * (2 - len(rows[k:k + 2]))
-            g, *_ = nto_pair(data_model, pair[0], pair[1], grid_step=grid_step, nproc=nproc)
-            grids.extend(g[:len(rows[k:k + 2])])
-        grids = np.array(grids)
+    wf = qmckl_backend.Wavefunction(data_model, nproc=nproc)
+    grids = wf.orbitals(np.array(rows), *wf.grid(grid_step))
     if grids.shape[1:] != X.shape:
         raise ValueError("The orbitals and the density differences are not on the same grid")
     return grids
@@ -433,7 +319,7 @@ def transition_density_factor(transitions):
     return np.sqrt(2.0) if spins <= {0} else 1.0
 
 
-def TD(data_model: LogData, transitions, grid_step=obk_step, nproc=4, verbose=False, deexcitations=None):
+def TD(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4, verbose=False, deexcitations=None):
     """Density differences and charge-transfer descriptors of excited states.
 
     For each state, from its excitation amplitudes X (orbital i -> a) and de-excitation
@@ -572,7 +458,7 @@ def TD(data_model: LogData, transitions, grid_step=obk_step, nproc=4, verbose=Fa
 
 
 
-def Potential(data_model: LogData, grid_step=obk_step, nproc=4):
+def Potential(data_model: LogData, grid_step=GRID_STEP, nproc=4):
     """Electron density and molecular electrostatic potential (MEP) on the grid.
 
     The MEP is the potential of the nuclei (charges Z minus the ECP core electrons) minus
@@ -608,20 +494,15 @@ def Potential(data_model: LogData, grid_step=obk_step, nproc=4):
     # nuclei are seen with the charge Z - core electrons (usual approximation, valid outside
     # the core region, i.e. on the iso-density surfaces where the MEP is drawn).
     charges = nuclear_charges(data_model)
-    if _use_qmckl():
-        wf = qmckl_backend.Wavefunction(data_model, nproc=nproc)
-        X, Y, Z = wf.grid(grid_step)
-        geo_spec = wf.geometry
-    else:
-        qc = json2orbkit.convert_data(data_model)
-        X, Y, Z = _init_ORB_grid(qc, grid_step=grid_step)
-        geo_spec = qc.geo_spec
+    wf = qmckl_backend.Wavefunction(data_model, nproc=nproc)
+    X, Y, Z = wf.grid(grid_step)
+    geo_spec = wf.geometry
     # Grid axes (regular grid from numpy.mgrid) and exact steps
     axes = [X[:, 0, 0], Y[0, :, 0], Z[0, 0, :]]
     steps = [a[1] - a[0] for a in axes]
     d3r = steps[0]*steps[1]*steps[2]
 
-    rho_raw = wf.density(X, Y, Z) if _use_qmckl() else core.rho_compute(qc, numproc=nproc)
+    rho_raw = wf.density(X, Y, Z)
 
     # Renormalization of rho to account for discretization errors
     # (expected number of electrons). rho_raw is returned unchanged so that the
@@ -634,7 +515,7 @@ def Potential(data_model: LogData, grid_step=obk_step, nproc=4):
     # Their charge is integrated exactly and seen from outside as a point charge on the
     # nucleus; only the density outside these spheres is renormalized. Without such cores
     # (light atoms, effective core potentials) the potential is computed as before.
-    cores = _badly_sampled_cores(wf, axes, rho_raw, d3r) if _use_qmckl() else []
+    cores = _badly_sampled_cores(wf, axes, rho_raw, d3r)
     rho_e = rho
     if cores:
         rho_e = rho_raw.copy()
@@ -749,7 +630,7 @@ def _coulomb_convolution(rho, steps, nproc=None):
     del spectrum
     return np.ascontiguousarray(full[tuple(slice(n - 1, 2*n - 1) for n in shape)])
 
-def Fukui(data_model_opt: LogData, data_model_sp: LogData, precomputed_rho_opt=None, label=None, grid_step=obk_step, nproc=4):
+def Fukui(data_model_opt: LogData, data_model_sp: LogData, precomputed_rho_opt=None, label=None, grid_step=GRID_STEP, nproc=4):
     """Fukui function: density difference between the reference and a single point with one
     electron more or less, at the same geometry.
 
@@ -785,18 +666,9 @@ def Fukui(data_model_opt: LogData, data_model_sp: LogData, precomputed_rho_opt=N
         The two calculations have the same charge.
     """
 
-    if _use_qmckl():
-        wf_opt = qmckl_backend.Wavefunction(data_model_opt, nproc=nproc)
-        wf_sp = qmckl_backend.Wavefunction(data_model_sp, nproc=nproc)
-        X, Y, Z = wf_opt.grid(grid_step)
-        density_opt = lambda: wf_opt.density(X, Y, Z)
-        density_sp = lambda: wf_sp.density(X, Y, Z)
-    else:
-        qc_opt = json2orbkit.convert_data(data_model_opt) # déjà fait si MEP ! 
-        qc_sp = json2orbkit.convert_data(data_model_sp) # même chose que rho ref mais avec autre état. 
-        X, Y, Z = _init_ORB_grid(qc_opt, grid_step=grid_step) # vérifier que l'on a la même ! 
-        density_opt = lambda: core.rho_compute(qc_opt, numproc=nproc)
-        density_sp = lambda: core.rho_compute(qc_sp, numproc=nproc)
+    wf_opt = qmckl_backend.Wavefunction(data_model_opt, nproc=nproc)
+    wf_sp = qmckl_backend.Wavefunction(data_model_sp, nproc=nproc)
+    X, Y, Z = wf_opt.grid(grid_step)
 
     dx, dy, dz = (X[10,0,0] - X[9,0,0]), (Y[0,10,0] - Y[0,9,0]), (Z[0,0,10] - Z[0,0,9])
     d3r = dx*dy*dz
@@ -808,9 +680,9 @@ def Fukui(data_model_opt: LogData, data_model_sp: LogData, precomputed_rho_opt=N
     else:
       if precomputed_rho_opt is not None:
         print("Warning: precomputed reference density ignored (not an array on the Fukui grid)")
-      rho_opt = density_opt()
+      rho_opt = wf_opt.density(X, Y, Z)
     
-    rho_sp = density_sp()
+    rho_sp = wf_sp.density(X, Y, Z)
     
     charge_diff = data_model_opt.molecule.charge - data_model_sp.molecule.charge
     print ("OPT and SP charges and diff", data_model_opt.molecule.charge , data_model_sp.molecule.charge, charge_diff )
@@ -834,7 +706,7 @@ def Fukui(data_model_opt: LogData, data_model_sp: LogData, precomputed_rho_opt=N
     return delta_rho, X, Y, Z, rho_opt
 
 
-def Fdual(data_model_opt: LogData, delta_rho_plus, delta_rho_minus, grid_step=obk_step):
+def Fdual(data_model_opt: LogData, delta_rho_plus, delta_rho_minus, grid_step=GRID_STEP):
 
     """Dual descriptor f+ - f- on the grid of the reference.
 
@@ -851,15 +723,7 @@ def Fdual(data_model_opt: LogData, delta_rho_plus, delta_rho_minus, grid_step=ob
     dual : numpy.ndarray
     X, Y, Z : numpy.ndarray
     """
-    if _use_qmckl():
-        X, Y, Z = qmckl_backend.Wavefunction(data_model_opt).grid(grid_step)
-    else:
-        qc_opt = json2orbkit.convert_data(data_model_opt)
-        X, Y, Z = _init_ORB_grid(qc_opt, grid_step=grid_step)
-
-    #rho_opt = core.rho_compute(qc_opt, numproc=4)
-    #rho_spplus = core.rho_compute(qc_spplus, numproc=4)
-    #rho_spminus = core.rho_compute(qc_spminus, numproc=4)
+    X, Y, Z = qmckl_backend.Wavefunction(data_model_opt).grid(grid_step)
 
     #delta_rho_plus = np.subtract(rho_spplus, rho_opt)
     #delta_rho_minus = np.subtract(rho_opt, rho_spminus)

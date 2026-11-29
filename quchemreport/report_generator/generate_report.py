@@ -3150,7 +3150,7 @@ def generate_report(computed_data: ComputedData, config:Config, mode="unset"):
     
     # 3 report types are considered. 
     # Full report have an original layout. Pretty but inappropiate for pdf2word conversion.
-    # They will print all considered data and needs discretization process: Full log verbosity. Orbkit calculations. 
+    # They will print all considered data and needs discretization process: Full log verbosity. Grid calculations. 
     # SI mode will discard the layout. Better for the Supplementary inofrmation generation througth a pdf 2word conversion
     # SI mode will also not print the Fukui values and pictures, Analysis populations, Excited states dipoles. 
     # text mode reports are the most simple ones and discard all discretization pictures and calculations

@@ -51,7 +51,7 @@ class WavefunctionTests(unittest.TestCase):
     def check_log(self, name, electrons):
         model = model_from_log(log("gaussian/h2o/" + name))
         wf = qb.Wavefunction(model)
-        X, Y, Z = wf.grid(0.1, over_s=5)
+        X, Y, Z = wf.grid(0.1, margin=5)
         d3r = 0.1 ** 3
         homo = model.results.wavefunction.homo_indexes[0]
         mos = wf.mo([homo, homo + 1], 0, X, Y, Z)

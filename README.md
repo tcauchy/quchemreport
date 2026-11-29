@@ -42,8 +42,7 @@ See [docs/](docs/README.md):
 ## Requirements
 
 Python 3.12 with NumPy, SciPy, pydantic, PyYAML, cclib, RDKit, QMCkl, Mayavi/VTK, matplotlib,
-pylatex, and a LaTeX distribution (`pdflatex`). orbkit is only
-needed to compare with the former grid engine.
+pylatex, and a LaTeX distribution (`pdflatex`).
 
 cclib: use its development version (GitHub master); the release 1.8.1 cannot read ORCA 6 outputs.
 Some cclib changes made for QuChemReport are not merged yet. Without them the reports are still

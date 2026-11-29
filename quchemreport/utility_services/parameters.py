@@ -2,7 +2,7 @@
 
 """Default parameters of the computations and pictures.
 
-obk_step is the step of the grids (bohr) and obk_extand their margin around the atoms; FWHM the
+GRID_STEP is the step of the grids (bohr) and GRID_MARGIN their margin around the atoms; FWHM the
 width of the Gaussian bands of the spectra (cm-1); img_width / img_height the default size of
 the 3D pictures (output.image_size overrides it); surface_colors the colours of the iso-surfaces
 (output.colors overrides them, set_surface_colors), colors those of the other surfaces and of the
@@ -13,13 +13,12 @@ geometry (visualization_engine/camera.py).
 
 ## Default parameters
 
-## Orbkit parameters
-# default grid step size
-# Spacing of cubic voxels in the grid 
-obk_step = 0.075 # Depending on the molecule size, it should be adapted. 
-# Oversizing the grid aroung the molecule in Bohr radii
-# ORBKIT uses 5 by default, tune this as required
-obk_extand = 5
+## Grids of the orbitals, densities and potentials (bohr). Named obk_step and obk_extand until
+## 29/11/2026 (orbkit, the former grid engine, whose defaults they were).
+# Step of the regular grid (spacing of the cubic voxels)
+GRID_STEP = 0.075
+# Margin of the grid around the atoms (the box of the atoms is enlarged by GRID_MARGIN on each side)
+GRID_MARGIN = 5
 
 ## Gaussian broadening default parameters
 FWHM = 3000 # 3000 cm-1 for full width at half maximum of gaussian band. 
