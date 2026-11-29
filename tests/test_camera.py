@@ -1,4 +1,4 @@
-"""Camera views of the 3D pictures (visualization_engine/camera.py), 24/11/2026.
+"""Camera views of the 3D pictures (utility_services/camera.py), 24/11/2026.
 
 Geometries: tests/data/geometries/mol01-10.xyz (real calculations, renamed by number: helicenes,
 spiro compounds, folded adducts, a cobalt complex, a 408-atom cage...) and the logs of tests/data.
@@ -12,7 +12,7 @@ import os
 import numpy as np
 import pytest
 
-from quchemreport.visualization_engine import camera
+from quchemreport.utility_services import camera
 from tests.datafiles import DATA
 from tests.helpers import read_steps
 

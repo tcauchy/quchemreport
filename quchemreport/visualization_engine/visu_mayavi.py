@@ -5,7 +5,7 @@
 
 Every picture starts from the same scene (_init_scene: atoms as spheres, bonds as tubes, in bohr),
 adds iso-surfaces or a coloured surface, and is saved from the camera views chosen from the
-geometry (visualization_engine.camera, _save_views): one picture, plus ``_cam2`` for the
+geometry (utility_services.camera, _save_views): one picture, plus ``_cam2`` for the
 molecules that need a second view. The iso-values are chosen so that the surfaces enclose a
 fixed share of the integrated values (CalcCutOff). Grids are drawn on every k-th point
 (output.image_grid_reduction, _reduced_grid); the numerical results keep the full grid.
@@ -29,7 +29,7 @@ from quchemreport.utility_services.naming import spin_letter
 ## Import mayavi defaults parameters
 from quchemreport.visualization_engine import povray
 from quchemreport.utility_services.parameters import IMAGE_SIZE, surf_opacity, colors, surface_colors
-from quchemreport.visualization_engine import camera
+from quchemreport.utility_services import camera
 width = IMAGE_SIZE
 height = IMAGE_SIZE
 
@@ -303,7 +303,7 @@ def _own_views(elements_3D_coords, atom_pairs, atoms_Z):
 
 
 def views_of(elements_3D_coords, atom_pairs, atoms_Z):
-    """Camera views of the molecule (visualization_engine.camera), computed once per geometry.
+    """Camera views of the molecule (utility_services.camera), computed once per geometry.
     For a geometry of the reference molecule (same atoms in the same order), the views of the
     reference geometry turned by the rotation that superimposes the reference on it (Kabsch):
     an excited-state or redox geometry is then seen from the same side as the reference."""

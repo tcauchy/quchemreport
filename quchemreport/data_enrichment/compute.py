@@ -433,7 +433,7 @@ def show_degenerate_pairs(voxels, indexes, energies, X, Y, Z, direction, centre,
 def _view_and_centre(ref_data):
     """First camera direction, centre (bohr) and vertical of the picture of the reference
     (camera.choose_views)."""
-    from quchemreport.visualization_engine import camera
+    from quchemreport.utility_services import camera
     coords = np.asarray(ref_data.results.geometry.elements_3D_coords, dtype=float).reshape(-1, 3)
     view = camera.choose_views(coords, ref_data.molecule.atoms_Z, ref_data.molecule.connectivity.atom_pairs)[0]
     return view.direction, coords.mean(axis=0) / ANGSTROM_PER_BOHR, view.up

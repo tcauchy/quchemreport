@@ -395,7 +395,7 @@ class Output(BaseModel):
         return sorted(v)
 
     # Views of the 3D pictures: auto (a second view only when one is not enough, see
-    # visualization_engine.camera), 1 (never a second view) or 2 (always, except for linear
+    # utility_services.camera), 1 (never a second view) or 2 (always, except for linear
     # molecules).
     camera_views: Union[int, str] = "auto"
     # Colours of the iso-surfaces (MO, EDD, Fukui, NTO), see Colors; omitted: the defaults

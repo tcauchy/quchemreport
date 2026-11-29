@@ -247,7 +247,7 @@ def test_h2co_full_report(solver):
     assert report.images("-TDEN-S") and report.images("emi-TDEN-S1")
     assert not report.images("-TDEN-T")
     assert "Transition density (charge)" in report.tex
-    # Planar molecule: a single view per picture (visualization_engine.camera), except the
+    # Planar molecule: a single view per picture (utility_services.camera), except the
     # transition densities and dipoles of the states whose dipole is perpendicular to the plane,
     # along the line of sight (visu_mayavi.dipole_views, 27/11/2026): then both pictures get the
     # second view

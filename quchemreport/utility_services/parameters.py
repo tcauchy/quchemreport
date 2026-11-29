@@ -9,7 +9,7 @@ SELECTION_BAND_SHARE, SELECTION_MAX_STATES, DEFAULT_NPROC, IMAGE_SIZE, ISC_WINDO
 CHIRAL_ROTATORY_STRENGTH, SAME_GEOMETRY_ATOL. surface_colors the colours of the iso-surfaces
 (output.colors overrides them, set_surface_colors), colors those of the other surfaces and of the
 dipole arrows, scale the scale factors of the arrows. The camera views are chosen from the
-geometry (visualization_engine/camera.py).
+geometry (utility_services/camera.py).
 """
 
 
@@ -70,7 +70,7 @@ SAME_GEOMETRY_ATOL = 1e-4
 
 
 ## Mayavi parameters
-# Camera views: chosen from the geometry, see visualization_engine/camera.py
+# Camera views: chosen from the geometry, see utility_services/camera.py
 
 # isosurface opacity
 surf_opacity = 1

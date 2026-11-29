@@ -1841,7 +1841,7 @@ def render_fukui_functions(section, output_dir, computed_data: ComputedData, rep
     # second figure; the three are read together. Three cells per row are 59 mm wide, cropped
     # to the molecule (trim_option), which stays readable for large molecules since these
     # pictures carry no labels. The second view (_cam2), when the molecule needs one
-    # (visualization_engine.camera), puts each function on its own row with its two views.
+    # (utility_services.camera), puts each function on its own row with its two views.
     has = lambda name: os.path.isfile(output_dir + name)
     cells = []
     for name, label in (("img-fukui-SP_plus.png", "F+ (electrophilic sites)"),

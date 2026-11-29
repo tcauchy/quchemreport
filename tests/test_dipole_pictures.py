@@ -67,7 +67,8 @@ def test_rotatory_strength_and_dissymmetry_factor_from_the_vectors():
 
 
 def test_line_of_sight_and_second_view():
-    from quchemreport.visualization_engine import visu_mayavi as vm, camera
+    from quchemreport.visualization_engine import visu_mayavi as vm
+    from quchemreport.utility_services import camera
     view = camera.View(np.array([0.0, 0.0, 1.0]), np.array([0.0, 1.0, 0.0]), "best")
     assert vm.along_line_of_sight([0.1, 0.0, 1.0], view) == 1
     assert vm.along_line_of_sight([0.0, 0.2, -1.0], view) == -1
@@ -91,7 +92,8 @@ def test_line_of_sight_and_second_view():
 
 
 def test_dipole_legend():
-    from quchemreport.visualization_engine import visu_mayavi as vm, camera
+    from quchemreport.visualization_engine import visu_mayavi as vm
+    from quchemreport.utility_services import camera
     view = camera.View(np.array([0.0, 0.0, 1.0]), np.array([0.0, 1.0, 0.0]), "best")
     lines = vm.dipole_legend([0.0, 0.239, 0.0], [0.0, 0.1, -1.0], view)
     assert lines[0][0] == "μ = 0.239 e·a₀" and lines[1][0].endswith(vm.AWAY_FROM_VIEWER)

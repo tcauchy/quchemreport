@@ -128,8 +128,10 @@ Gaussian's cubegen is below 0.002 a.u. (`tests/data/mep_reference`,
 
 - `visu_mayavi.py`: 3D pictures (topology, MO, MEP, EDD, Fukui, NTO), rendered off-screen with
   Mayavi/VTK;
-- `camera.py`: points of view chosen from the geometry, independent of the orientation of the
-  program; a second picture (`_cam2`) only for the molecules that need one;
+- `utility_services/camera.py` (moved there on 29/11/2026: pure geometry, also used by
+  `data_enrichment.compute` to orient degenerate orbitals): points of view chosen from the
+  geometry, independent of the orientation of the program; a second picture (`_cam2`) only for
+  the molecules that need one;
 - `visu_plots.py`: spectra (UV-visible, CD, emission, CPL, phosphorescence) and Jablonski diagram
   with matplotlib;
 - `visu_txt.py`: text files of the spectra.
