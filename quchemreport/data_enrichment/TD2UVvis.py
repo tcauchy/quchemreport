@@ -21,7 +21,8 @@ They were rewritten from the equations given here, so that the licence of QuChem
 depend on GaussSum's. The arithmetic is kept operation for operation (same constants, same order)
 so that the spectra stay bit-identical (checked on 29/11/2026 against the former code on 300
 random sets of bands and on the snapshot reports). The constants were
-checked against CODATA 2018 at the same time (utility_services/units.py).
+checked against CODATA 2018 at the same time (utility_services/units.py); the factor of the
+absorption heights, 0.05 % too low, was then corrected in a separate change (units.f_to_eps_peak).
 """
 
 import math

@@ -54,11 +54,15 @@ nm_to_wnb = 10000000.0
 
 ## Gaussian band of an electronic transition: molar absorption coefficient at the maximum
 ## (L mol-1 cm-1) = f * f_to_eps_peak / FWHM (cm-1), f being the oscillator strength. From
-## f = 4.319e-9 * integral of epsilon over the wavenumber (1000 ln10 me c^2 / (pi NA e^2), cgs)
-## and the area of a Gaussian band, epsilon_max * FWHM * sqrt(pi / (4 ln 2)). With CODATA 2018
-## this gives 2.1751e8 (computed on 29/11/2026); the value kept, used since 2025 (from GaussSum),
-## is 0.05 % lower. Changing it would scale every absorption spectrum: a [science] change.
-f_to_eps_peak = 2.174e8
+## f = 4.3190e-9 * integral of epsilon over the wavenumber (1000 ln10 me c^2 / (pi NA e^2), cgs)
+## and the area of a Gaussian band, epsilon_max * FWHM * sqrt(pi / (4 ln 2)): 2.1751272e8 with
+## CODATA 2018. Same value from eq. 5 of the Gaussian, Inc. technical note
+## (https://gaussian.com/uvvisplot/): 1.3062974e8 f / sigma, sigma = FWHM / (2 sqrt(ln 2)) being
+## the half-width at 1/e, gives 2.1751278e8.
+## Until 29/11/2026 the value was 2.174e8, taken from GaussSum: 0.05 % too low (probably the area
+## factor 1.0645 rounded to 1.065: 1 / (4.319e-9 * 1.065) = 2.1740e8), so every absorption,
+## emission and phosphorescence epsilon was 0.05 % too low (tests/test_spectrum_intensity.py).
+f_to_eps_peak = 2.175127e8
 
 ## Rotatory strength (cgs, esu^2 cm^2) = R_to_cd_area * integral of Delta-epsilon / wavenumber
 ## over the CD band: Stephens and Harada, Chirality 2010, 22, 229, eq. 1. Their eq. 1a gives the
