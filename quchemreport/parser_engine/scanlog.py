@@ -284,27 +284,6 @@ def nuclear_repulsion_energy(data, slice_id=-1):
     return float("%.5f" % (nre * CstBohr2Ang))
 
 
-def _try_key_insertion(res_json, key, obj, obj_path=[], nullable=True):
-    # case : dictionary
-    """Former helper to copy a value into a dict (unused)."""
-    if obj.__class__ == dict :
-        try:
-            if obj_path:
-                d = obj.copy()
-                for k in obj_path:
-                    d = d[k]
-                res_json[key] = d
-        except Exception:
-            if not nullable:
-                raise ScanlogException("Fatal : error occured for required key %s" % key)
-            # else error occured but key is not required
-    # case : simple object
-    elif obj != 'N/A':
-        res_json[key] = obj
-    elif not nullable:        
-        raise ScanlogException("Fatal : key %s is N/A but is required" % key)
-    # else obj is 'N/A' ans is ignored
-
 def try_update_value(
     data_model: LogData,
     attr_path: str,

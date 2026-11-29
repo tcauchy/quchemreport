@@ -25,7 +25,6 @@ import sys
 from typing import Any, Dict, List, Optional, Union
 
 import numpy as np
-import multiprocessing as mp
 
 from quchemreport.config.config import Config
 from quchemreport.data_enrichment import TD2UVvis, calc_orb, mep_surface
@@ -650,17 +649,6 @@ def compute_MEP_worker_direct(ref_data, nproc, step):
     except MemoryError:
         return None
 
-def compute_MEP_worker(ref_data, nproc, step, queue):
-    """Compute the MEP in a child process and put the result (or None) in the queue."""
-    try:
-        rho, MEP, grid_X, grid_Y, grid_Z, precomputed_rho_opt = calc_orb.Potential(ref_data, grid_step=step, nproc=nproc)
-        queue.put((rho, MEP, grid_X, grid_Y, grid_Z, precomputed_rho_opt))
-    except MemoryError:
-        queue.put(None)
-
-USE_MULTIPROCESSING = False  # switch global (YAML, CLI, debug)
-
-
 def compute_MEP_maps(computed_data, ref_data, nproc, step):
     
     """Molecular electrostatic potential of the reference and its extrema on the surface.
@@ -669,8 +657,7 @@ def compute_MEP_maps(computed_data, ref_data, nproc, step):
     maxima on the 0.001 e-/bohr3 density isosurface (mep_surface) and the half-width of
     the colour scale of the picture, which depends on the charge, are stored too. A MEP that
     cannot be computed (missing data, electron count inconsistent with an ECP, memory) is
-    skipped with a warning. With USE_MULTIPROCESSING, the computation runs in a child
-    process, so that a process killed for lack of memory does not stop the report.
+    skipped with a warning.
 
     Parameters
     ----------
@@ -699,60 +686,23 @@ def compute_MEP_maps(computed_data, ref_data, nproc, step):
         return None
     
     
-    # We need to calculate the MEP map inside a child process because it may 
-    # be killed by the operating system due to excessive memory consumption.
-    if USE_MULTIPROCESSING:
-        queue = mp.Queue()
-        p = mp.Process(target=compute_MEP_worker, args=(ref_data, nproc, step, queue))
-        p.start()
-        
-        try:
-            # ? on lit d'abord la queue AVANT le join
-            result = queue.get(timeout=600)
-        except Exception as e:
-            print(f"Failed to get result from child process: {e}")
-            p.terminate()
+    # The MEP runs in the current process. From 06/09/2025 to 29/11/2026 the code also had a
+    # second path, switched off (USE_MULTIPROCESSING = False) and never used: the MEP ran in a
+    # child process (multiprocessing), so that a computation killed by the operating system for
+    # lack of memory (signal 9, which no try/except can catch) would only skip the MEP instead
+    # of stopping the whole report. It was removed (review point 2.2) because it was never run
+    # or tested and it read the result queue twice, so it would have lost the result. If
+    # memory kills come back, rewrite that idea and test it on a case that really runs out.
+    try:
+        result = compute_MEP_worker_direct(ref_data, nproc, step)
+        if result is None:
+            print("MemoryError (direct mode)")
             return None
+        rho, MEP, grid_X, grid_Y, grid_Z, precomputed_rho_opt = result
+    except Exception as e:
+        print(f"Error during MEP computation: {e}")
+        return None
 
-        p.join()
-        print("p.join ok")
-
-        if p.exitcode == 0:
-            try:
-                result = queue.get_nowait()
-                if result is None:
-                    print("MemoryError caught inside child process when computing the MEP Map")
-                    # TODO : TO IMPLEMENT : implement the gestion of process and step via the YAML
-                    # print("Try changing the number of process or the step value")
-                    return None
-                rho, MEP, grid_X, grid_Y, grid_Z, precomputed_rho_opt = result
-            except Exception:
-                print("Failed to get result from child process")
-                return None
-        elif p.exitcode == -9:
-            print("\nWarning : Child process killed by the operating system (signal 9)")
-            print("Warning : This might be caused by the MEP Map computation exceeding available memory.")
-            # TODO : TO IMPLEMENT : implement the gestion of process and step via the YAML
-            # print("Try changing the number of process or the step value")
-            return None
-        else:
-            print(f"\nWarning : Child process exited with code {p.exitcode}")
-            print("Warning : This might be caused by the MEP Map computation exceeding available memory.")
-            # TODO : TO IMPLEMENT : implement the gestion of process and step via the YAML
-            # print("Try changing the number of process or the step value")
-            return None
-
-    else:
-        try:
-            result = compute_MEP_worker_direct(ref_data, nproc, step)
-            if result is None:
-                print("MemoryError (direct mode)")
-                return None
-            rho, MEP, grid_X, grid_Y, grid_Z, precomputed_rho_opt = result
-        except Exception as e:
-            print(f"Error during MEP computation: {e}")
-            return None
-    
     # Assign results
     computed_data.derived.wavefunction.MEP_maps.rho_voxels = rho
     computed_data.derived.wavefunction.MEP_maps.MEP_voxels = MEP

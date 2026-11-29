@@ -44,17 +44,6 @@ CENTERED = r">{\centering\arraybackslash}p"
 
 # TODO : NEED TO THINK ABOUT THE MAX VALUE
 
-def add_row_filter(tab, l, expr='N/A'):
-    """Add the row l to the table unless its value (l[1], or every value of a tuple) is expr ('N/A')."""
-    if (
-        ((l[1].__class__ != tuple) and (l[1] != expr)) # case 1
-        or ((l[1].__class__ == tuple) and np.all([elt != expr for elt in l[1]])) # case 2
-    ): 
-        ## case 1 : value is not a tuple AND is not expr (eg. N/A)
-        ## case 2 : value is a tuple AND ALL values are different from expr (eg. N/A)
-        tab.add_row(l)
-
-
 # Folder of the pictures of the report being written (generate_report), read by trim_option.
 IMAGE_DIR = None
 # Margin kept around the drawn part of a picture by trim_option, fraction of the picture side.
@@ -142,22 +131,6 @@ def figure_one_col(doc, nomPng, taillePng="7cm", caption="Figure", escapeCaption
     doc.append(NoEscape(r'\begin{figure}[H]'))
     doc.append(NoEscape(r'\begin{center}'))
     doc.append(NoEscape(r'\includegraphics[width='+taillePng+trim_option([nomPng])+']{'+nomPng+'}'))
-    doc.append(NoEscape(r'\end{center}'))
-    doc.append(NoEscape(r'\vspace{-5mm}'))
-    doc.append(NoEscape(r'\caption{' + caption + '}'))
-    doc.append(NoEscape(r'\end{figure}'))
-
-
-def figure_two_col(doc, nomPng, nomPng2, taillePng="7cm", caption="Figure", escapeCaption=True):
-    """Add a centred figure with two pictures side by side (parameters as figure_one_col)."""
-    if escapeCaption:
-        caption = escape_latex(caption)
-    
-    doc.append(NoEscape(r'\begin{figure}[H]'))
-    doc.append(NoEscape(r'\begin{center}'))
-    trim = trim_option([nomPng, nomPng2])
-    doc.append(NoEscape(r'\includegraphics[width='+taillePng+trim+']{'+nomPng+'}'))
-    doc.append(NoEscape(r'\includegraphics[width='+taillePng+trim+']{'+nomPng2+'}'))
     doc.append(NoEscape(r'\end{center}'))
     doc.append(NoEscape(r'\vspace{-5mm}'))
     doc.append(NoEscape(r'\caption{' + caption + '}'))

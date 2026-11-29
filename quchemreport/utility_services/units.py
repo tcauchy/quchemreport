@@ -12,11 +12,6 @@ picometres.
 import numpy as np
 
 
-def nm2wnb(x):
-    # x in nanometers, returns the equivalent in wavenumber (cm-1)
-    """Wavelength (nm) to wavenumber (cm-1)."""
-    return 10000000.0 / x
-
 def wnb2nm(x):
     # TODO : TO CHECK (CHECK IF CORRECT, RAISE AN ERROR IF 0 STOP THE EXEC)
     # Remplace zeros by NaN to avoid division by zero

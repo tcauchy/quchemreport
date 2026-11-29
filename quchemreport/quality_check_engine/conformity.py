@@ -424,14 +424,6 @@ def run_selected_tests(data: ExtractedData, config: Config, verbose=False):
                 print(f"Skipping test: {attr} (disabled)")
 
 
-def compare_refs(data: ExtractedData, ref_idx):
-    # TODO : TO COMPLETE
-    """Placeholder for a comparison of the reference with the other logs (not implemented,
-    always True).
-    """
-    return True
-
-
 def select_reference_log(data: ExtractedData, config: Config):
     """Index, in the YAML file, of the log file marked ``reference: true``.
 
