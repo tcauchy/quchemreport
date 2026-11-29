@@ -15,6 +15,7 @@ from pathlib import Path
 import os
 
 from quchemreport.utility_services import parameters
+from quchemreport.utility_services.spectrum_units import unit_name
 
 SUPPORTED_SOLVERS = {
     "adf", "dalton", "firefly", "gamess", "gamess-uk", "gaussian",
@@ -449,7 +450,6 @@ class Output(BaseModel):
     @field_validator("spectrum_axis")
     def validate_spectrum_axis(cls, v: str) -> str:
         """wavenumber (cm-1), energy (eV) or wavelength (nm), returned as the unit name."""
-        from quchemreport.visualization_engine.visu_plots import unit_name
         try:
             return unit_name(v)
         except ValueError:
@@ -460,7 +460,6 @@ class Output(BaseModel):
         """auto, none, or a unit as for spectrum_axis (YAML null is none)."""
         if v is None or str(v).strip().lower() in ("none", "auto"):
             return "none" if v is None else str(v).strip().lower()
-        from quchemreport.visualization_engine.visu_plots import unit_name
         try:
             return unit_name(v)
         except ValueError:

@@ -15,6 +15,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from quchemreport.utility_services.spectrum_units import unit_name
 from tests.helpers import read_steps
 
 
@@ -256,7 +257,7 @@ def test_spectrum_axis_combinations(tmp_path, axis, top):
     """Main axis in cm-1, eV or nm, top axis in another unit or none (Thomas Cauchy, 27/11/2026)."""
     from quchemreport.visualization_engine import visu_plots as vp
     lo, hi, ticks = _spectrum_axes([20000, 30000], [0.5, 0.3], axis, tmp_path, top=top)
-    band = sorted(vp.UNITS[vp.unit_name(axis)]["from_cm"](np.array([20000.0, 30000.0])))
+    band = sorted(vp.UNITS[unit_name(axis)]["from_cm"](np.array([20000.0, 30000.0])))
     assert lo < band[0] and hi > band[1]
     assert ticks is None if top == "none" else len(ticks) >= 3
 
@@ -272,9 +273,9 @@ def test_low_dark_state_is_shown_high_one_is_not(tmp_path):
 
 def test_spectrum_axis_names():
     from quchemreport.visualization_engine import visu_plots as vp
-    assert [vp.unit_name(n) for n in ("cm-1", "eV", "NM", "energy")] == ["wavenumber", "energy", "wavelength", "energy"]
+    assert [unit_name(n) for n in ("cm-1", "eV", "NM", "energy")] == ["wavenumber", "energy", "wavelength", "energy"]
     with pytest.raises(ValueError):
-        vp.unit_name("Hz")
+        unit_name("Hz")
     with pytest.raises(ValueError):
         vp.set_spectrum_axis("nm", "wavelength")
     try:

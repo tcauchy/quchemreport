@@ -11,6 +11,7 @@ from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 
 from quchemreport.data_enrichment import TD2UVvis
 from quchemreport.utility_services import parameters, units
+from quchemreport.utility_services.spectrum_units import unit_name
 
 
 def _reciprocal(x):
@@ -36,9 +37,6 @@ UNITS = {
                    "from_cm": _reciprocal, "to_cm": _reciprocal,
                    "reciprocal": True, "steps": [100, 50, 20, 10], "finer": [5, 2, 1]},
 }
-# Names accepted in the YAML file for each unit
-UNIT_ALIASES = {"wavenumber": "wavenumber", "cm-1": "wavenumber", "cm^-1": "wavenumber",
-                "energy": "energy", "ev": "energy", "wavelength": "wavelength", "nm": "wavelength"}
 
 # Main axis of the spectra and unit of the top axis (None: no top axis); set_spectrum_axis
 SPECTRUM_AXIS = "wavenumber"
@@ -66,15 +64,6 @@ MIN_TOP_TICKS = 3
 MAX_TICK_CANDIDATES = 10000
 # Dark states (stick below VISIBLE_SHARE of the largest one): open circles on the base line
 DARK_MARKER = dict(ls="none", marker="o", ms=4, mfc="white", mec="black", mew=0.8, zorder=3, clip_on=False)
-
-
-def unit_name(name):
-    """Unit of a spectrum axis from its name in the YAML file (wavenumber or cm-1, energy or
-    eV, wavelength or nm); ValueError otherwise."""
-    key = str(name).strip().lower()
-    if key not in UNIT_ALIASES:
-        raise ValueError(f"spectrum axis must be wavenumber (cm-1), energy (eV) or wavelength (nm), not {name!r}")
-    return UNIT_ALIASES[key]
 
 
 def set_spectrum_axis(axis, secondary="auto"):
