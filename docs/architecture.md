@@ -74,9 +74,11 @@ states of these calculations, on purpose (cclib issues #1172 and #1419); this re
 move to cclib once it has attributes for them. `data_enrichment/compute.py`
 (`compute_phosphorescence`) derives the phosphorescence of an optimized triplet from them.
 
-QuChemReport relies on cclib for the parsing. Two cclib changes made for QuChemReport are
-installed in `/applis/cclib` until they are released: core electrons with effective core
-potentials (cclib PR #1972) and the dispersion model (cclib PR #1973).
+QuChemReport relies on cclib for the parsing. The cclib changes made for QuChemReport (core
+electrons with effective core potentials, PR #1972; dispersion model, PR #1973; transition,
+velocity and magnetic dipoles and RPA weights of ORCA; de-excitation amplitudes of Gaussian)
+are installed in `/applis/cclib` until they are released; the README lists them with what is
+lost without each one.
 
 ### 3. Conformity tests (`quality_check_engine/conformity.py`)
 
@@ -128,7 +130,8 @@ Gaussian's cubegen is below 0.002 a.u. (`tests/data/mep_reference`,
   Mayavi/VTK;
 - `camera.py`: points of view chosen from the geometry, independent of the orientation of the
   program; a second picture (`_cam2`) only for the molecules that need one;
-- `visu_plots.py`: spectra (IR, UV-visible, CD, emission) with matplotlib;
+- `visu_plots.py`: spectra (UV-visible, CD, emission, CPL, phosphorescence) and Jablonski diagram
+  with matplotlib;
 - `visu_txt.py`: text files of the spectra.
 
 ### 6. Report (`report_generator/generate_report.py`)

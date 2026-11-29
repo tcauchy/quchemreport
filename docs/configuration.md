@@ -150,7 +150,7 @@ Every key below is required (write `false` to disable a part).
 |---|---|
 | `molecule_representation` | Picture of the molecule with the atom numbers (and of the other topologies, if any). |
 | `molecule_identification` | List of tags among `formula`, `charge`, `spin multiplicity`, `monoisotopic mass`, `inchi`, `directory name`. The list must not be empty; for now all the available values are shown. |
-| `atomic_coordinates` | Tables of the atomic coordinates (at the end of the report for large molecules). |
+| `atomic_coordinates` | Tables of the atomic coordinates, in the last section of the report (the reference first). |
 
 **`computational_details`**: table of the program, method, functional (with its dispersion
 correction), basis set, solvent and convergence criteria of each log file.

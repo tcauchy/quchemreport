@@ -27,7 +27,7 @@ logfiles:
     type: ['freq', 'opt']
   - path: "/applis/quchemreport/examples/H2O_OPT.log"
     type: opt
-    # Reference means that it include all the information for the generation of MO pictures (basis set, MO coeeficients, etc)
+    # Reference means that it include all the information for the generation of MO pictures (basis set, MO coefficients, etc)
     reference: true
   - path: "/applis/quchemreport/examples/H2O_TD.log"
     type: td
@@ -66,12 +66,12 @@ output:
   # The numerical results (MEP, Fukui, charge-transfer indices) always use the full grid.
   # Smooth surfaces: MO, MEP, NTO.
   image_grid_reduction: 2
-  # Sensitive surfaces (density differences): EDD, Oif, Fukui, Fdual.
+  # Sensitive surfaces (density differences): EDD, transition density, Fukui, Fdual.
   image_grid_reduction_sensitive: 1
-  # Main axis of the spectra: wavenumber (cm-1) or energy (eV), linear in energy, or wavelength (nm).
   # Folder <output_path>/<molecule_designated_name> already holding a report: ask (in a terminal;
   # without one, e.g. a Slurm job, stop), new (<name>_2...), overwrite or stop.
   if_exists: ask
+  # Main axis of the spectra: wavenumber (cm-1) or energy (eV), linear in energy, or wavelength (nm).
   spectrum_axis: wavenumber
   # Full width at half maximum of the bands of the spectra (cm-1), also used to find the bands
   # of the selection of the excited states (selection.mode relevant).
@@ -116,8 +116,7 @@ output:
       # However, the list must not be empty; if it is, no molecule information will be shown.
       molecule_identification: ["formula"]
 
-      # Atomic Coordinates of the reference at the end of the report if atoms numbers > 15 
-      # Atomic Coordinates of other logfiles are at the end of the report
+      # Tables of the atomic coordinates, in the last section of the report (the reference first)
       atomic_coordinates: true
 
     # Display all the computational details for each logfiles
@@ -165,8 +164,8 @@ output:
         elements: ["H"]
 
     # Computation of the Fukui functions requires comparing a reference state
-    # (neutral molecule) with either an anion state (one electron less)
-    # and/or a cation state (one electron more), using the same molecular geometry.
+    # (neutral molecule) with either an anion state (one electron more)
+    # and/or a cation state (one electron less), using the same molecular geometry.
     reactivity:
       CDFT_indices: false
       fukui_functions: false
