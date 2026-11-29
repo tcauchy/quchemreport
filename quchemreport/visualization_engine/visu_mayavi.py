@@ -30,6 +30,7 @@ from quchemreport.utility_services.naming import spin_letter
 from quchemreport.visualization_engine import povray
 from quchemreport.utility_services.parameters import IMAGE_SIZE, surf_opacity, colors, surface_colors
 from quchemreport.utility_services import camera
+from quchemreport.utility_services.geometry import kabsch_rotation
 width = IMAGE_SIZE
 height = IMAGE_SIZE
 
@@ -284,16 +285,6 @@ def set_reference_geometry(elements_3D_coords, atom_pairs, atoms_Z):
         return
     REFERENCE_GEOMETRY = (np.asarray(elements_3D_coords, dtype=float).reshape(-1, 3),
                           atom_pairs, [int(z) for z in atoms_Z])
-
-
-def kabsch_rotation(source, target):
-    """Rotation R (det +1) that best superimposes source on target, both (n, 3) and centred on
-    their means: target - mean ~ (source - mean) @ R.T."""
-    p = source - source.mean(axis=0)
-    q = target - target.mean(axis=0)
-    u, _, vt = np.linalg.svd(p.T @ q)
-    d = np.sign(np.linalg.det(vt.T @ u.T)) or 1.0
-    return vt.T @ np.diag([1.0, 1.0, d]) @ u.T
 
 
 def _own_views(elements_3D_coords, atom_pairs, atoms_Z):

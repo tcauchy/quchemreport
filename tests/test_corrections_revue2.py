@@ -20,6 +20,7 @@ from scipy.spatial.transform import Rotation
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 from quchemreport.config.config import Config
+from quchemreport.utility_services import geometry as geometry_tools
 from quchemreport.parser_engine.scanlog import (logfile_to_obj, split_logfile, nuclear_repulsion_energy,
                                                 _orca_functional)
 import quchemreport.quality_check_engine.conformity as conformity
@@ -118,8 +119,8 @@ class NuclearRepulsionTest(unittest.TestCase):
         a = read_steps(log("gaussian/h2co/OPT.log"))[0]
         b = read_steps(log("gaussian/h2co/TD.log"))[0]          # same geometry (geom=check)
         es = read_steps(log("gaussian/h2co/OPT_ES1.log"))[0]
-        self.assertTrue(conformity.same_geometry(a, b))
-        self.assertFalse(conformity.same_geometry(a, es))
+        self.assertTrue(geometry_tools.same_geometry(a, b))
+        self.assertFalse(geometry_tools.same_geometry(a, es))
 
 
 class OpenShellTest(unittest.TestCase):

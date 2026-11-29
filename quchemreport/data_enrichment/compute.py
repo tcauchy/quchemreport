@@ -38,6 +38,7 @@ from quchemreport.utility_services.parameters import (SPECTRUM_FWHM, GRID_STEP, 
                                                        SELECTION_MAX_STATES, CHIRAL_ROTATORY_STRENGTH,
                                                        SAME_GEOMETRY_ATOL)
 from quchemreport.data_enrichment import state_selection
+from quchemreport.utility_services.geometry import same_geometry
 from quchemreport.utility_services.units import (ANGSTROM_PER_BOHR, NM_PER_CM, hartree_from_cm1_cclib,
                                                   RADIATIVE_RATE_PER_F_CM1_SQUARED,
                                                   ROTATORY_STRENGTH_PER_EBOHR_BOHR_MAGNETON,
@@ -851,7 +852,6 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
     # electron, but its extrema are +-102 instead of +-0.3 e/bohr^3 (review finding 1.5,
     # 28/11/2026, tests/test_fukui_orientation.py). Energies and atomic charges do not depend
     # on the orientation: the CDFT indices and condensed Fukui functions are kept.
-    from quchemreport.quality_check_engine.conformity import same_geometry
     if log_SP_plus is not None and not same_geometry(ref_data, log_SP_plus):
         print(f"Warning: Fukui function f+ skipped: {log_SP_plus.metadata.log_file} is not at the geometry "
               "and orientation of the reference.")
@@ -944,7 +944,6 @@ def ion_single_point(list_data_models, charges, charge, reference):
     -------
     LogData or None
     """
-    from quchemreport.quality_check_engine.conformity import same_geometry
     candidates = [i for i, c in enumerate(charges) if c == charge and i < len(list_data_models)]
     if not candidates:
         return None
@@ -1477,7 +1476,6 @@ def _td_orbitals(log: LogData, ref_data: LogData):
     -------
     LogData or None
     """
-    from quchemreport.quality_check_engine.conformity import same_geometry
     if (ref_data is not None and log is not ref_data and _has_orbitals(log)
             and getattr(log.metadata, "discretizable", False) and same_geometry(ref_data, log)):
         print(f"EDD and NTO from the orbitals of {log.metadata.log_file}.")

@@ -19,12 +19,11 @@ geometry test; single points (type sp) are left out of the charge and multiplici
 
 from dataclasses import dataclass
 import sys
-import numpy as np
 from typing import List
 
 from quchemreport.config.config import Config
 from quchemreport.utility_services.log_data import LogData, functional_label
-from quchemreport.utility_services.parameters import SAME_GEOMETRY_ATOL
+from quchemreport.utility_services.geometry import same_geometry
 from quchemreport.utility_services.validated_data import ValidatedData
 
 @dataclass
@@ -477,30 +476,6 @@ def reference_model_index(data: ExtractedData, config_reference_idx):
         sys.exit(1)
     with_mo = [i for i in steps if len(data.MO_coeff[i]) in (1, 2)]
     return with_mo[0] if with_mo else steps[0]
-
-
-def same_geometry(model_a, model_b, atol=SAME_GEOMETRY_ATOL):
-    """Whether two models have the same atoms at the same Cartesian coordinates.
-
-    The orientation counts: the grids computed from one log are drawn with the atoms of the
-    other one, so a rotated copy of the geometry is not the same.
-
-    Parameters
-    ----------
-    model_a, model_b : LogData
-    atol : float, optional
-        Tolerance on each coordinate (Angstrom).
-
-    Returns
-    -------
-    bool
-    """
-    a = model_a.results.geometry.elements_3D_coords
-    b = model_b.results.geometry.elements_3D_coords
-    if a is None or b is None or model_a.molecule.atoms_Z != model_b.molecule.atoms_Z:
-        return False
-    a, b = np.array(a, dtype=float).reshape(-1, 3), np.array(b, dtype=float).reshape(-1, 3)
-    return a.shape == b.shape and np.allclose(a, b, rtol=0, atol=atol)
 
 
 def select_reference_data(data: ExtractedData, reference_id, verbose: bool = False):

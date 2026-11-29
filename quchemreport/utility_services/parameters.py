@@ -62,7 +62,7 @@ ISC_WINDOW_EV = 0.3
 CHIRAL_ROTATORY_STRENGTH = 1.0e-3
 # Two models have the same geometry for the grids (the grids of one are drawn with the atoms of
 # the other, and a TD log is used with the orbitals of the reference) when no coordinate differs
-# by more than this (Angstrom, same orientation): quality_check_engine.conformity.same_geometry
+# by more than this (Angstrom, same orientation): utility_services.geometry.same_geometry
 # and compute (TD logs read with the reference orbitals). The geometry tables of the report use
 # a looser tolerance, generate_report.SAME_GEOMETRY_TOL (5e-4 A: they print 4 decimals), for
 # another purpose: not repeating a table that would print the same numbers.

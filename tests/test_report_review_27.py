@@ -15,6 +15,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
+from quchemreport.utility_services import geometry as geometry_tools
 from quchemreport.utility_services.spectrum_units import unit_name
 from tests.helpers import read_steps
 
@@ -40,7 +41,7 @@ def reference_views():
 
 
 def test_kabsch_rotation_recovers_a_rotation():
-    from quchemreport.visualization_engine.visu_mayavi import kabsch_rotation
+    from quchemreport.utility_services.geometry import kabsch_rotation
     xyz, _, _ = geometry("gaussian/h2co/OPT.log")
     rot = rotation([1, 2, 3], 70)
     moved = (xyz - xyz.mean(axis=0)) @ rot.T + [3.0, -1.0, 2.0]
@@ -69,7 +70,7 @@ def test_excited_state_geometry_takes_the_reference_views(reference_views):
     reference_views.set_reference_geometry(xyz, pairs, Z)
     ref = reference_views.views_of(xyz, pairs, Z)[0]
     moved = reference_views.views_of(es, es_pairs, es_Z)[0]
-    rot = reference_views.kabsch_rotation(xyz, es)
+    rot = geometry_tools.kabsch_rotation(xyz, es)
     assert np.allclose(moved.direction, rot @ ref.direction)
     # the view of the S1 geometry in the reference frame is the reference view
     assert np.allclose(moved.up, rot @ ref.up)
