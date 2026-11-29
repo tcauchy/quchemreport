@@ -37,6 +37,7 @@ from quchemreport.utility_services.validated_data import ValidatedData
 from quchemreport.utility_services.parameters import FWHM, GRID_STEP
 from quchemreport.data_enrichment import state_selection
 from quchemreport.utility_services.units import (ANGSTROM_PER_BOHR, NM_PER_CM, hartree_from_cm1_cclib,
+                                                  RADIATIVE_RATE_PER_F_CM1_SQUARED,
                                                   ROTATORY_STRENGTH_PER_EBOHR_BOHR_MAGNETON,
                                                   DIPOLE_STRENGTH_PER_EBOHR2)
 from quchemreport.utility_services.naming import spin_letter, state_number
@@ -1553,11 +1554,6 @@ def compute_optimized_es_emi_and_CPL_spectrum(computed_data: ComputedData, log_i
         print("Computing CPL Spectrum done")
 
 
-# Radiative rate from the oscillator strength (Strickler-Berg, refractive index 1):
-# k_r [s-1] = f * nu^2 / STRICKLER_BERG with nu in cm-1.
-STRICKLER_BERG = 1.499
-
-
 def compute_phosphorescence(computed_data: ComputedData, log_idx, emi_state):
     """Phosphorescence of an optimized triplet state from its spin-orbit coupled sublevels.
 
@@ -1565,7 +1561,8 @@ def compute_phosphorescence(computed_data: ComputedData, log_idx, emi_state):
     at the optimized geometry, the three sublevels of the triplet (spin-orbit coupled states
     whose main component is that triplet) carry small oscillator strengths towards the ground
     state, which give the phosphorescence (vertical emission, one Gaussian band per sublevel).
-    The radiative rate of each sublevel follows Strickler-Berg (STRICKLER_BERG); the sublevels,
+    The radiative rate of each sublevel follows Strickler-Berg
+    (units.RADIATIVE_RATE_PER_F_CM1_SQUARED); the sublevels,
     a fraction of cm-1 apart, are assumed in thermal equilibrium (room temperature), so the
     mean rate gives the radiative lifetime. Nothing is done when the emitting state is not a
     triplet or the log has no SOC data.
@@ -1586,7 +1583,7 @@ def compute_phosphorescence(computed_data: ComputedData, log_idx, emi_state):
         return
     label = f"T{state_number(et_sym, emi_state - 1)}"
     sublevels = [{"energy": s["energy"], "fosc": s["fosc"],
-                  "k_r": s["fosc"] * s["energy"] ** 2 / STRICKLER_BERG}
+                  "k_r": RADIATIVE_RATE_PER_F_CM1_SQUARED * s["fosc"] * s["energy"] ** 2}
                  for s in soc["states"][1:] if s["components"] and s["components"][0][1] == label]
     if not sublevels:
         print(f"Warning: no spin-orbit coupled sublevel of {label} found: no phosphorescence.")

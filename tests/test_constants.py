@@ -21,7 +21,8 @@ from quchemreport.utility_services import units
 PACKAGE = Path(__file__).resolve().parent.parent / "quchemreport"
 
 # Constants that belong to units.py, by value (any rounding to 4 significant digits or more is
-# caught: relative tolerance 1e-3). 1e7 is exact, so it is matched exactly.
+# caught: relative tolerance 1e-3, or the one given with the value). 1e7 is exact, so it is
+# matched exactly.
 CONSTANTS = {
     "bohr in Angstrom": 0.529177,
     "Angstrom in bohr": 1.889726,
@@ -36,6 +37,9 @@ CONSTANTS = {
     "electron mass in u": 5.485799e-4,
     "epsilon * FWHM per f": 2.1751e8,
     "R per CD area": 2.296e-39,
+    "Strickler-Berg 8 pi^2 e^2 / (me c)": 0.667025,
+    # 3e-4: catches the former 1.499 (1.3e-4 away) but not the 1.5 of qmckl_backend (5.4e-4)
+    "Strickler-Berg, inverse": (1.49919, 3e-4),
 }
 
 
@@ -61,7 +65,8 @@ def test_constants_only_in_units():
                 found.append(f"{path.relative_to(PACKAGE)}:{line}: 1e7 (units.NM_PER_CM)")
                 continue
             for name, constant in CONSTANTS.items():
-                if value != 0 and math.isclose(value, constant, rel_tol=1e-3):
+                constant, rel_tol = constant if isinstance(constant, tuple) else (constant, 1e-3)
+                if value != 0 and math.isclose(value, constant, rel_tol=rel_tol):
                     found.append(f"{path.relative_to(PACKAGE)}:{line}: {value!r} ({name})")
     assert not found, "constants outside utility_services/units.py:\n" + "\n".join(found)
 
@@ -111,6 +116,9 @@ def test_codata_2022():
         "EBOHR_PER_DEBYE": debye_cm / p["atomic unit of electric dipole mom."][0],
         "ERG_PER_GAUSS_PER_BOHR_MAGNETON": p["Bohr magneton"][0] * 1e3,
         "ELECTRON_MASS_IN_U": p["electron mass in u"][0],
+        # 8 pi^2 e^2 / (me c) in cgs: 0.6670252 s-1 cm2 (until 29/11/2026: 1 / 1.499)
+        "RADIATIVE_RATE_PER_F_CM1_SQUARED": 8 * math.pi ** 2 * (scipy.constants.e * scipy.constants.c * 10) ** 2
+        / (p["electron mass"][0] * 1e3 * scipy.constants.c * 100),
     }
     for name, value in expected.items():
         assert getattr(units, name) == pytest.approx(value, rel=1e-12), name

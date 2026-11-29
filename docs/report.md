@@ -237,7 +237,7 @@ shows which channels are allowed by the couplings and the energies, not their ra
 **Phosphorescence.** For a triplet optimized with `dosoc true`, SOC splits T1 into three
 sublevels, which borrow intensity from the singlets. The table gives, for each sublevel, its
 energy, wavelength, oscillator strength f to S0 and radiative rate (Strickler-Berg,
-k_r = f nu^2 / 1.499 s-1 with nu in cm-1). The three sublevels being in thermal equilibrium at room
+k_r = 0.6670 f nu^2 s-1 with nu in cm-1, i.e. f nu^2 / 1.4992; 1.499 until 29/11/2026). The three sublevels being in thermal equilibrium at room
 temperature (their splitting, 0.3 cm-1 for acetone and rarely more than a few tens of cm-1, is
 much smaller than kT = 207 cm-1 at 298 K), the radiative rate of the triplet is their mean and
 the radiative lifetime its inverse. This is a radiative lifetime: the measured lifetime is

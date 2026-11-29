@@ -116,6 +116,21 @@ DIPOLE_STRENGTH_PER_EBOHR2 = ESU_CM_PER_EBOHR ** 2 * 1e40
 ## (formerly molecule_graph.ELECTRON_MASS; until step 3b 5.48579909065e-4, CODATA 2018)
 ELECTRON_MASS_IN_U = 5.485799090441e-4
 
+## Radiative rates
+
+## Radiative rate of a transition from its oscillator strength (s-1, per unit of f and per cm-2):
+## k_r = RADIATIVE_RATE_PER_F_CM1_SQUARED * f * nu^2, nu in cm-1, refractive index 1 (the
+## Strickler-Berg relation for a narrow band; Einstein A coefficient). The factor is
+## 8 pi^2 e^2 / (me c) in cgs, computed from CODATA 2022 (e and c exact, me = 9.1093837139e-28 g):
+## 0.6670252, i.e. 1 / 1.4991938. Until 29/11/2026 the code divided by 1.499 (compute.STRICKLER_BERG,
+## a rounding of 1.4992): the rates and lifetimes of the phosphorescence were 1.3e-4 too high and
+## too short.
+ELEMENTARY_CHARGE_IN_ESU = 1.602176634e-19 * 2.99792458e9   # exact: e (C) times 10 c (cm/s)
+ELECTRON_MASS_IN_G = 9.1093837139e-28
+SPEED_OF_LIGHT_IN_CM_PER_S = 2.99792458e10                  # exact
+RADIATIVE_RATE_PER_F_CM1_SQUARED = (8 * np.pi ** 2 * ELEMENTARY_CHARGE_IN_ESU ** 2
+                                    / (ELECTRON_MASS_IN_G * SPEED_OF_LIGHT_IN_CM_PER_S))
+
 ## Spectra
 
 ## Gaussian band of an electronic transition: molar absorption coefficient at the maximum

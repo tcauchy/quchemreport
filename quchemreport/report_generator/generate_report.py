@@ -31,7 +31,8 @@ from quchemreport.utility_services.log_data import functional_label
 from quchemreport.utility_services.parameters import THRESHOLD_IR_INTENSITIES, surface_color_names
 # km/mol: below this for every mode, the molecule has no IR-active vibration (O2, N2...)
 IR_INACTIVE = 0.1
-from quchemreport.utility_services.units import NM_PER_CM, KCAL_MOL_PER_HARTREE, PM_PER_BOHR, CM1_PER_EV
+from quchemreport.utility_services.units import (NM_PER_CM, KCAL_MOL_PER_HARTREE, PM_PER_BOHR, CM1_PER_EV,
+                                                  RADIATIVE_RATE_PER_F_CM1_SQUARED)
 from quchemreport.data_enrichment import mep_surface
 from quchemreport.utility_services.naming import spin_letter, state_label, state_number
 
@@ -2714,7 +2715,8 @@ def render_phosphorescence(section, output_dir, computed_data: ComputedData, rep
             table.add_row([MultiColumn(5, align=NoEscape('p{0.72\\textwidth}'), data=NoEscape(
                 f"Table. Phosphorescence from the sublevels of {phospho['state']} at its optimized "
                 "geometry (vertical emission, spin-orbit coupled states). Radiative rates "
-                r"$k_r = f\,\tilde\nu^2/1.499$ s$^{-1}$ (Strickler-Berg). "
+                f"$k_r = {RADIATIVE_RATE_PER_F_CM1_SQUARED:.4f}\\,f\\,\\tilde\\nu^2$ s$^{{-1}}$, "
+                r"$\tilde\nu$ in cm$^{-1}$ (Strickler-Berg). "
                 f"Source: {escape_latex(log_file)}"))])
             table.add_hline()
             table.add_row(["Sublevel", NoEscape(r"cm$^{-1}$"), "nm", "f", NoEscape(r"$k_r$ (s$^{-1}$)")])
