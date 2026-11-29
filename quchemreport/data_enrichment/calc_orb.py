@@ -18,7 +18,7 @@ inconsistent electron counts are detected before any grid is computed (electron_
 
 import re
 import numpy as np
-from quchemreport.utility_services.units import ea0_to_D, a0_to_pm, Eh_to_eV
+from quchemreport.utility_services.units import EBOHR_PER_DEBYE, PM_PER_BOHR, EV_PER_HARTREE
 from quchemreport.utility_services.parameters import GRID_STEP
 
 from quchemreport.utility_services.log_data import LogData
@@ -435,15 +435,15 @@ def TD(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4, verbose=F
         Pn = np.array([np.sum(DDn*G[N_i]) for G in (X, Y, Z)])*d3r/Qctn
         D = np.sqrt(np.sum(np.square(Pp - Pn)))       # bohr
         # Charge transfer dipole moment in Debye. D is in bohr (grid in bohr) and
-        # units.ea0_to_D = 0.3934 is in fact D -> e.bohr, hence the division
+        # D (bohr) * Qctp (e) is in e.bohr; EBOHR_PER_DEBYE (0.3934) e.bohr make one Debye
         # (1 e.bohr = 2.5417 D).
-        Mu = D*Qctp/ea0_to_D
+        Mu = D*Qctp/EBOHR_PER_DEBYE
 
         # Transition density: signed, linear sum over the orbital pairs of X + Y, all the
         # printed amplitudes
         rho_T = transition_density(data_model, all_transitions[i], deexcitations[i], X, grid_step, nproc)
         if rho_T is None:
-            out += [(vox_data, tozer, (D*a0_to_pm, Qctp, Mu, Pp, Pn), None, None)]
+            out += [(vox_data, tozer, (D*PM_PER_BOHR, Qctp, Mu, Pp, Pn), None, None)]
             continue
         # Transition dipole (e.bohr): first moment of -rho_T (electrons)
         mu = -np.array([np.sum(rho_T * X), np.sum(rho_T * Y), np.sum(rho_T * Z)]) * d3r
@@ -452,7 +452,7 @@ def TD(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4, verbose=F
         centre = (np.array([np.sum(weight * X), np.sum(weight * Y), np.sum(weight * Z)]) / total
                   if total > 0 else np.zeros(3))
 
-        out += [(vox_data, tozer, (D*a0_to_pm, Qctp, Mu, Pp, Pn), rho_T, (mu, centre))]
+        out += [(vox_data, tozer, (D*PM_PER_BOHR, Qctp, Mu, Pp, Pn), rho_T, (mu, centre))]
 
     return out, X, Y, Z
 
@@ -772,7 +772,7 @@ def CDFT_plus_Indices(data_model_opt: LogData, data_model_spplus: LogData):
       return None, None, None
 
     # total_molecular_energy is in hartree (scanlog converts the cclib eV values); A in eV
-    A = (Eref-Eplus) * Eh_to_eV
+    A = (Eref-Eplus) * EV_PER_HARTREE
 
     OPT_charges = np.array(Mulliken_partial_charges_opt)
     SPplus_charges = np.array(Mulliken_partial_charges_spplus)
@@ -826,7 +826,7 @@ def CDFT_minus_Indices(data_model_opt: LogData, data_model_spminus: LogData):
       return None, None, None
 
     # total_molecular_energy is in hartree (scanlog converts the cclib eV values); I in eV
-    I = (Eminus-Eref) * Eh_to_eV
+    I = (Eminus-Eref) * EV_PER_HARTREE
 
     OPT_charges = np.array(Mulliken_partial_charges_opt)
     SPminus_charges = np.array(Mulliken_partial_charges_spminus)

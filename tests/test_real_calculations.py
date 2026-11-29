@@ -456,11 +456,11 @@ SURFACE_GROUPS = {"gaussian/h2co/OPT.log": [1, 1, 2],
 def test_mep_surface_extrema(path):
     """MEP extrema on the 0.001 e-/bohr3 isosurface against Gaussian (cubegen at the same points)."""
     from quchemreport.data_enrichment import mep_surface
-    from quchemreport.utility_services.units import a0_to_A, Eh_to_Kcal_mol
+    from quchemreport.utility_services.units import ANGSTROM_PER_BOHR, KCAL_MOL_PER_HARTREE
     model = read_steps(path)[-1]
     with contextlib.redirect_stdout(io.StringIO()):
         rho, mep, X, Y, Z, _ = calc_orb.Potential(model, grid_step=0.1, nproc=4)
-    coords = np.asarray(model.results.geometry.elements_3D_coords).reshape(-1, 3) / a0_to_A
+    coords = np.asarray(model.results.geometry.elements_3D_coords).reshape(-1, 3) / ANGSTROM_PER_BOHR
     extrema = mep_surface.mep_surface_extrema(rho, mep, X, Y, Z, coords)
     expected = SURFACE_EXTREMA[path]
     assert len(extrema) == len(expected)
@@ -468,7 +468,7 @@ def test_mep_surface_extrema(path):
         assert ext["kind"] == kind
         if atom is not None:
             assert ext["atom"] == atom
-        assert abs(ext["value"] * Eh_to_Kcal_mol - value) < 0.5
+        assert abs(ext["value"] * KCAL_MOL_PER_HARTREE - value) < 0.5
     # with the atomic numbers, the symmetry equivalents share a group (the same extrema)
     grouped = mep_surface.mep_surface_extrema(rho, mep, X, Y, Z, coords, atoms_Z=list(model.molecule.atoms_Z))
     assert [e["value"] for e in grouped] == [e["value"] for e in extrema]

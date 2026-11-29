@@ -31,7 +31,7 @@ from quchemreport.utility_services.log_data import functional_label
 from quchemreport.utility_services.parameters import THRESHOLD_IR_INTENSITIES, surface_color_names
 # km/mol: below this for every mode, the molecule has no IR-active vibration (O2, N2...)
 IR_INACTIVE = 0.1
-from quchemreport.utility_services.units import nm_to_wnb, Eh_to_Kcal_mol, a0_to_pm
+from quchemreport.utility_services.units import NM_PER_CM, KCAL_MOL_PER_HARTREE, PM_PER_BOHR, CM1_PER_EV_8065_544
 from quchemreport.data_enrichment import mep_surface
 from quchemreport.utility_services.naming import spin_letter, state_label, state_number
 
@@ -1200,11 +1200,11 @@ def render_ref_MEP_maps(section, output_dir, computed_data: ComputedData, report
                f"({isovalue:g} e-/bohr3). Red: negative MEP (electron-rich regions), blue: positive MEP "
                "(electron-poor regions), green: close to zero")
     if color_range:
-        caption += (f"; fixed colour scale from {-color_range * Eh_to_Kcal_mol:.0f} to "
-                    f"+{color_range * Eh_to_Kcal_mol:.0f} kcal/mol ({-color_range:g} to +{color_range:g} a.u.), "
+        caption += (f"; fixed colour scale from {-color_range * KCAL_MOL_PER_HARTREE:.0f} to "
+                    f"+{color_range * KCAL_MOL_PER_HARTREE:.0f} kcal/mol ({-color_range:g} to +{color_range:g} a.u.), "
                     "the same for the compounds of the same charge")
     caption += ". "
-    weakest = f"{mep_surface.PROMINENCE_MIN * Eh_to_Kcal_mol:.1f} kcal/mol"
+    weakest = f"{mep_surface.PROMINENCE_MIN * KCAL_MOL_PER_HARTREE:.1f} kcal/mol"
     if extrema:
         caption += ("Numbered spheres: local minima (white) and maxima (black) of the MEP on this surface "
                     "(see the table below; equivalent extrema share a number; extrema separated from a "
@@ -1279,21 +1279,21 @@ def render_MEP_extrema_table(section, computed_data: ComputedData, isovalue, ext
             indices = sorted({m["atom"] for m in members})
             atom = (f"{PeriodicTable().element[atoms_Z[ext['atom']]]} "
                     f"(N°{', '.join(str(i + 1) for i in indices)})")
-            kcal = f"{ext['value'] * Eh_to_Kcal_mol:+.1f}"
+            kcal = f"{ext['value'] * KCAL_MOL_PER_HARTREE:+.1f}"
             au = f"{ext['value']:+.4f}"
             if ext is first[ext["kind"]]:
                 kcal, au = bold(kcal), bold(au)
             kind = ("minimum" if ext["kind"] == "min" else "maximum") + (" (ring)" if ext.get("ring") else "")
             if len(members) > 1:
                 kind = NoEscape(escape_latex(kind) + rf" $\times${len(members)}")
-            pm = sorted({round(m["distance"] * a0_to_pm) for m in members})
+            pm = sorted({round(m["distance"] * PM_PER_BOHR) for m in members})
             distance = f"{pm[0]}" if len(pm) == 1 else f"{pm[0]}-{pm[-1]}"
             table.add_row([str(number), kind, kcal, au, atom, distance])
         table.add_hline()
         if any(len(members) > 1 for members in groups.values()):
             table.add_row([MultiColumn(6, align=NoEscape('p{0.95\\textwidth}'), data=NoEscape(
                 r"\footnotesize $\times n$: n equivalent extrema (atoms equivalent in the molecular graph, values within "
-                f"{mep_surface.EQUIVALENT_TOL * Eh_to_Kcal_mol:.1f} kcal/mol), with the same number in the picture; "
+                f"{mep_surface.EQUIVALENT_TOL * KCAL_MOL_PER_HARTREE:.1f} kcal/mol), with the same number in the picture; "
                 r"the value is that of the most extreme one."))])
         if any(ext.get("ring") for ext in extrema):
             table.add_row([MultiColumn(6, align='l', data=NoEscape(
@@ -1538,7 +1538,7 @@ def render_thermo_data(section, computed_data: ComputedData):
                 if entropy != None :
                     # cclib entropy in hartree/K -> cal/(mol K)
                     thermo_data_table.add_row(["Entropy at %.2f K" % rtemper,
-                                        NoEscape(r"%.3f cal mol$^{-1}$ K$^{-1}$" % (entropy * Eh_to_Kcal_mol * 1000.0)), " "])
+                                        NoEscape(r"%.3f cal mol$^{-1}$ K$^{-1}$" % (entropy * KCAL_MOL_PER_HARTREE * 1000.0)), " "])
                 thermo_data_table.add_row([" ", " " , " "])
     
     return isContentAdded
@@ -2064,7 +2064,7 @@ def render_excited_state_transitions_table(doc, computed_data: ComputedData, log
     else:
         title = "Table. Vertical excitations from the ground state."
 
-    et_nm = [nm_to_wnb / e if e else 0 for e in et_energies]
+    et_nm = [NM_PER_CM / e if e else 0 for e in et_energies]
 
     if indices is None:
         indices = range(len(et_transitions))
@@ -2656,10 +2656,10 @@ def render_soc_couplings(section, output_dir, computed_data: ComputedData, log_i
             r"triplets (rows) and the singlets (columns), state energies (eV) in parentheses. "
             f"Source: {escape_latex(log_file)}"))])
         table.add_hline()
-        table.add_row([""] + [NoEscape(f"S$_{s['number']}$ ({s['energy'] / 8065.544:.2f})") for s in singlets])
+        table.add_row([""] + [NoEscape(f"S$_{s['number']}$ ({s['energy'] / CM1_PER_EV_8065_544:.2f})") for s in singlets])
         table.add_hline()
         for t in triplets:
-            row = [NoEscape(f"T$_{t['number']}$ ({t['energy'] / 8065.544:.2f})")]
+            row = [NoEscape(f"T$_{t['number']}$ ({t['energy'] / CM1_PER_EV_8065_544:.2f})")]
             for s_ in singlets:
                 value = soc["socme"].get((t["number"], s_["number"]))
                 row.append("" if value is None else f"{value:.1f}")
@@ -2720,7 +2720,7 @@ def render_phosphorescence(section, output_dir, computed_data: ComputedData, rep
             table.add_row(["Sublevel", NoEscape(r"cm$^{-1}$"), "nm", "f", NoEscape(r"$k_r$ (s$^{-1}$)")])
             table.add_hline()
             for k, sub in enumerate(phospho["sublevels"], 1):
-                table.add_row([f"{phospho['state']} ({k})", f"{sub['energy']:.0f}", f"{1e7 / sub['energy']:.0f}",
+                table.add_row([f"{phospho['state']} ({k})", f"{sub['energy']:.0f}", f"{NM_PER_CM / sub['energy']:.0f}",
                                f"{sub['fosc']:.2e}", f"{sub['k_r']:.3g}"])
             table.add_hline()
             lifetime = phospho["lifetime"]

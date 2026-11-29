@@ -1,5 +1,6 @@
 """Intensity of the absorption spectra ([science] change of 29/11/2026: units.f_to_eps_peak,
-2.174e8 inherited from GaussSum, is 0.05 % too low; the exact value is 2.17513e8).
+named EPS_FWHM_PER_OSCILLATOR_STRENGTH since step 3a, 2.174e8 inherited from GaussSum, is
+0.05 % too low; the exact value is 2.17513e8).
 
 The expected values do not come from QuChemReport:
 
@@ -37,7 +38,7 @@ def test_band_areas_give_back_the_oscillator_strengths(relpath, solver):
     nu, spectrum = TD2UVvis.GaussianSpectrum(start, end, n, es.et_energies,
                                              [TD2UVvis.absorption_heights(es.et_oscs, fwhm)], fwhm)
     # Tolerance 1e-6 (since 4 ln2 is exact, 29/11/2026; 1e-5 before, the rounded 2.7726 narrowing
-    # the bands by 2e-6): f_to_eps_peak has 7 digits, and the trapezoidal rule on a 20 cm-1 grid
+    # the bands by 2e-6): EPS_FWHM_PER_OSCILLATOR_STRENGTH has 7 digits, and the trapezoidal rule on a 20 cm-1 grid
     # is exact far below that for bands 3000 cm-1 wide.
     assert K_F * np.trapezoid(spectrum[0], nu) == pytest.approx(sum(es.et_oscs), rel=1e-6)
 

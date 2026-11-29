@@ -36,7 +36,9 @@ from quchemreport.utility_services import molecule_graph
 from quchemreport.utility_services.validated_data import ValidatedData
 from quchemreport.utility_services.parameters import FWHM, GRID_STEP
 from quchemreport.data_enrichment import state_selection
-from quchemreport.utility_services.units import a0_to_A
+from quchemreport.utility_services.units import (ANGSTROM_PER_BOHR, NM_PER_CM, HARTREE_PER_CM1,
+                                                  ROTATORY_STRENGTH_PER_EBOHR_BOHR_MAGNETON,
+                                                  DIPOLE_STRENGTH_PER_EBOHR2)
 from quchemreport.utility_services.naming import spin_letter, state_number
 
 # Number of processes/threads for the grid computations; replaced by
@@ -431,7 +433,7 @@ def _view_and_centre(ref_data):
     from quchemreport.visualization_engine import camera
     coords = np.asarray(ref_data.results.geometry.elements_3D_coords, dtype=float).reshape(-1, 3)
     view = camera.choose_views(coords, ref_data.molecule.atoms_Z, ref_data.molecule.connectivity.atom_pairs)[0]
-    return view.direction, coords.mean(axis=0) / a0_to_A, view.up
+    return view.direction, coords.mean(axis=0) / ANGSTROM_PER_BOHR, view.up
 
 
 
@@ -456,19 +458,11 @@ def is_chiral(rotatory_strengths):
     return bool(values) and max(values) > CHIRAL_ROTATORY_STRENGTH
 
 
-# Units of the rotatory strengths (cgs, as printed by Gaussian and ORCA: 10^-40 erg.esu.cm/G):
-# e.bohr = 2.541746e-18 esu.cm and Bohr magneton = 9.2740101e-21 erg/G, so that a transition
-# dipole of 1 e.bohr parallel to a magnetic one of 1 Bohr magneton gives R = 235.72 (the factor of
-# Gaussian's "R(length) = -235.7 mu.m"), and D = |mu|^2 = 1 (e.bohr)^2 gives 64604.7.
-EBOHR_CGS = 2.541746e-18
-BOHR_MAGNETON_CGS = 9.2740101e-21
-ROTATORY_UNIT = EBOHR_CGS * BOHR_MAGNETON_CGS * 1e40
-DIPOLE_STRENGTH_UNIT = EBOHR_CGS ** 2 * 1e40
-CM_TO_HARTREE = 1.0 / 219474.6313705
 
 
 def rotatory_strengths_velocity(energies_cm, veldips, magdips):
-    """Rotatory strengths in the velocity gauge (10^-40 cgs), R = ROTATORY_UNIT p.m / E, from the
+    """Rotatory strengths in the velocity gauge (10^-40 cgs), R = ROTATORY_STRENGTH_PER_EBOHR_BOHR_MAGNETON p.m / E
+    (units.py), from the
     velocity transition dipoles p = <0|del|n> and the magnetic ones m (a.u., as cclib reads them,
     etveldips and etmagdips), and the energies E (cm-1, converted to hartree); None without them
     (from ORCA, cclib reads them only with our change not merged yet: README, cclib changes).
@@ -494,7 +488,7 @@ def rotatory_strengths_velocity(energies_cm, veldips, magdips):
         if e is None or e <= 0 or not (np.all(np.isfinite(p)) and np.all(np.isfinite(m))):
             values.append(None)
             continue
-        values.append(float(ROTATORY_UNIT * (p @ m) / (e * CM_TO_HARTREE)))
+        values.append(float(ROTATORY_STRENGTH_PER_EBOHR_BOHR_MAGNETON * (p @ m) / (e * HARTREE_PER_CM1)))
     return values
 
 
@@ -504,7 +498,7 @@ def dissymmetry_factor(rotatory_strength, dipole):
     missing or the transition is forbidden."""
     if rotatory_strength is None or dipole is None:
         return None
-    d = float(np.dot(dipole, dipole)) * DIPOLE_STRENGTH_UNIT
+    d = float(np.dot(dipole, dipole)) * DIPOLE_STRENGTH_PER_EBOHR2
     if d <= 0 or not np.isfinite(rotatory_strength):
         return None
     return 4.0 * rotatory_strength / d
@@ -715,7 +709,7 @@ def compute_MEP_maps(computed_data, ref_data, nproc, step):
     computed_data.derived.wavefunction.MEP_maps.surface_isovalue = mep_surface.MEP_SURFACE_ISOVALUE
     # Minima and maxima of the MEP on the molecular surface (pictures and table of the report)
     try:
-        coords = np.asarray(ref_data.results.geometry.elements_3D_coords, dtype=float).reshape(-1, 3) / a0_to_A
+        coords = np.asarray(ref_data.results.geometry.elements_3D_coords, dtype=float).reshape(-1, 3) / ANGSTROM_PER_BOHR
         computed_data.derived.wavefunction.MEP_maps.color_range = mep_surface.color_range(ref_data.molecule.charge or 0)
         extrema = mep_surface.mep_surface_extrema(rho, MEP, grid_X, grid_Y, grid_Z, coords,
                                                   atoms_Z=list(ref_data.molecule.atoms_Z or []) or None)
@@ -1606,7 +1600,7 @@ def compute_phosphorescence(computed_data: ComputedData, log_idx, emi_state):
         "state": label, "sublevels": sublevels, "k_r": k_mean,
         "lifetime": 1.0 / k_mean if k_mean > 0 else None,
         "xvalues": xvalues, "spectrum": spectrum}
-    print(f"Phosphorescence of {label}: {1e7 / min(energies):.0f} nm, mean k_r = {k_mean:.3g} s-1")
+    print(f"Phosphorescence of {label}: {NM_PER_CM / min(energies):.0f} nm, mean k_r = {k_mean:.3g} s-1")
 
 
 def _emitting_state_label(computed_data, log_idx, emi_index):

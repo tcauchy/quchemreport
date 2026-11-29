@@ -19,9 +19,8 @@ from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
 
-BOHR_TO_ANGSTROM = 0.52917721092
-# Electron mass in unified atomic mass units (CODATA 2018), for the mass of an ion.
-ELECTRON_MASS = 5.48579909065e-4
+from quchemreport.utility_services import units
+
 # Limit of the search for bond orders (RDKit DetermineBondOrders). Without it the search can
 # run for minutes: more than 60 s for a neutral molecule of 85 atoms (DAdd_111). Measured on the
 # 146 molecules of the MEP studies (28/11/2026): the 85 molecules that get bond orders without
@@ -121,7 +120,7 @@ def symmetry_classes(atoms_Z: Optional[Sequence[int]], coords: np.ndarray) -> Li
         return list(range(len(coords)))
     try:
         from rdkit import Chem
-        mol = connectivity_molecule(atoms_Z, coords * BOHR_TO_ANGSTROM)
+        mol = connectivity_molecule(atoms_Z, coords * units.ANGSTROM_PER_BOHR)
         return [int(c) for c in Chem.CanonicalRankAtoms(mol, breakTies=False, includeChirality=False)]
     except Exception:
         return list(range(len(coords)))
@@ -178,7 +177,7 @@ def monoisotopic_mass(atoms_Z: Sequence[int], charge: int = 0) -> float:
     from rdkit import Chem
 
     table = Chem.GetPeriodicTable()
-    return sum(table.GetMostCommonIsotopeMass(int(z)) for z in atoms_Z) - int(charge or 0) * ELECTRON_MASS
+    return sum(table.GetMostCommonIsotopeMass(int(z)) for z in atoms_Z) - int(charge or 0) * units.ELECTRON_MASS_IN_U
 
 
 @dataclass

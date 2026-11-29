@@ -23,7 +23,7 @@ so that the spectra stay bit-identical (checked on 29/11/2026 against the former
 random sets of bands and on the snapshot reports). The constants were
 checked against CODATA 2018 at the same time (utility_services/units.py); the factor of the
 absorption heights, 0.05 % too low, and the rounded 4 ln 2 were then corrected in separate changes
-(units.f_to_eps_peak, FOUR_LN2).
+(units.EPS_FWHM_PER_OSCILLATOR_STRENGTH, FOUR_LN2).
 """
 
 import math
@@ -72,8 +72,8 @@ FOUR_LN2 = 4 * math.log(2)
 def absorption_heights(oscs, FWHM):
     """Heights (molar absorption coefficient at the band maximum, L mol-1 cm-1) of the Gaussian
     bands of transitions of oscillator strengths oscs, for a full width at half maximum FWHM
-    (cm-1): f * units.f_to_eps_peak / FWHM (derivation in units.py)."""
-    return [f * units.f_to_eps_peak / FWHM for f in oscs]
+    (cm-1): f * units.EPS_FWHM_PER_OSCILLATOR_STRENGTH / FWHM (derivation in units.py)."""
+    return [f * units.EPS_FWHM_PER_OSCILLATOR_STRENGTH / FWHM for f in oscs]
 
 
 def GaussianSpectrum(start, end, numpts, et_energies, heights, FWHM):
@@ -126,11 +126,11 @@ def CDheights(et_energies, et_rotats, FWHM):
     D being half the band width at 1/e of the peak height, has the rotatory strength (their
     eq. 2, which takes 1/nu at the band centre, and eq. 5)
 
-        R_i = units.R_to_cd_area sqrt(pi) Delta-eps_ext D / nu_i,
+        R_i = units.R_PER_CD_AREA sqrt(pi) Delta-eps_ext D / nu_i,
 
     hence their eq. 6, used here:
 
-        Delta-eps_ext = nu_i R_i / (units.R_to_cd_area sqrt(pi) D).
+        Delta-eps_ext = nu_i R_i / (units.R_PER_CD_AREA sqrt(pi) D).
 
     D = W / (2 sqrt(ln 2)) for a full width at half maximum W: the CD bands have the same shape
     as the absorption bands. D is not the standard deviation of the Gaussian but sqrt(2) times it
@@ -151,5 +151,5 @@ def CDheights(et_energies, et_rotats, FWHM):
     list of float
     """
     half_width_1e = FWHM / (2 * math.sqrt(math.log(2)))
-    scale = 1.0 / (units.R_to_cd_area * math.sqrt(math.pi) * half_width_1e)
+    scale = 1.0 / (units.R_PER_CD_AREA * math.sqrt(math.pi) * half_width_1e)
     return [scale * r * nu * 1e-40 for r, nu in zip(et_rotats, et_energies)]

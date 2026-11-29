@@ -10,17 +10,15 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 
 from quchemreport.data_enrichment import TD2UVvis
-
-# eV per cm-1 (CODATA 2018: 1 eV = 8065.543937 cm-1)
-EV_PER_CM = 1.0 / 8065.543937
+from quchemreport.utility_services import units
 
 
 def _reciprocal(x):
-    """nm <-> cm-1 (1e7 / x, the same in both directions); NaN for 0, which matplotlib may
+    """nm <-> cm-1 (units.NM_PER_CM / x, the same in both directions); NaN for 0, which matplotlib may
     evaluate for the secondary axis."""
     x = np.asarray(x, dtype=float)
     with np.errstate(divide="ignore", invalid="ignore"):
-        return np.where(x != 0, 1.0e7 / np.where(x != 0, x, 1.0), np.nan)
+        return np.where(x != 0, units.NM_PER_CM / np.where(x != 0, x, 1.0), np.nan)
 
 
 # Units of the spectrum axes: axis label, label on the top axis, conversion from and to cm-1,
@@ -31,8 +29,8 @@ UNITS = {
                    "from_cm": lambda x: np.asarray(x, dtype=float), "to_cm": lambda x: np.asarray(x, dtype=float),
                    "reciprocal": False, "steps": [10000, 5000, 2000, 1000], "finer": [500, 200, 100]},
     "energy": {"label": r"Energy / eV", "top": r"$E$ / eV",
-               "from_cm": lambda x: np.asarray(x, dtype=float) * EV_PER_CM,
-               "to_cm": lambda x: np.asarray(x, dtype=float) / EV_PER_CM,
+               "from_cm": lambda x: np.asarray(x, dtype=float) * units.EV_PER_CM1,
+               "to_cm": lambda x: np.asarray(x, dtype=float) / units.EV_PER_CM1,
                "reciprocal": False, "steps": [1.0, 0.5, 0.2, 0.1], "finer": [0.05, 0.02, 0.01]},
     "wavelength": {"label": r"Wavelength / nm", "top": r"$\lambda$ / nm",
                    "from_cm": _reciprocal, "to_cm": _reciprocal,
@@ -311,8 +309,6 @@ def emiCD(et_energies, et_rotats, xvalues, CDspectrum, file_name=None):
                     None if file_name is None else "{}-UV-CD-Emi-Spectrum.png".format(file_name), signed=True)
 
 
-# Conversion cm-1 -> eV for the energy levels of the Jablonski-Perrin diagram
-CM_TO_EV = 1.0 / 8065.544
 # Triplets within this energy (eV) above S1 are shown as reachable by intersystem crossing
 ISC_WINDOW = 0.3
 
@@ -364,9 +360,9 @@ def jablonski(soc, file_name=None, max_singlets=3, max_triplets=6):
     max_singlets, max_triplets : int, optional
         Number of excited singlets and triplets drawn (at most).
     """
-    singlets = [("S0", 0.0)] + [(f"S{s['number']}", s["energy"] * CM_TO_EV) for s in soc["singlets"][:max_singlets]]
+    singlets = [("S0", 0.0)] + [(f"S{s['number']}", s["energy"] * units.EV_PER_CM1_8065_544) for s in soc["singlets"][:max_singlets]]
     top = max(e for _, e in singlets) + 0.2
-    triplets = [(f"T{t['number']}", t["energy"] * CM_TO_EV) for t in soc["triplets"] if t["energy"] * CM_TO_EV <= top]
+    triplets = [(f"T{t['number']}", t["energy"] * units.EV_PER_CM1_8065_544) for t in soc["triplets"] if t["energy"] * units.EV_PER_CM1_8065_544 <= top]
     triplets = triplets[:max_triplets]
     socme = soc["socme"]
     plt.close("all")

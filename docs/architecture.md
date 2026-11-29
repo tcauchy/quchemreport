@@ -158,9 +158,11 @@ only (MEP, Fukui functions...) are single values.
 ## Conventions
 
 - **Units.** Geometries of `LogData` are in Angstrom (as given by cclib). Grids, MEP and
-  densities are in bohr and atomic units. `utility_services/units.a0_to_A` is the Bohr radius in
-  Angstrom: coordinates in Angstrom are divided by it to get bohr (it was named `A_to_a0`
-  until November 2026).
+  densities are in bohr and atomic units. `utility_services/units.ANGSTROM_PER_BOHR` is the Bohr radius in
+  Angstrom: coordinates in Angstrom are divided by it to get bohr (named `a0_to_A`, and `A_to_a0`
+  before, until November 2026). Every physical constant and conversion factor is in `units.py`,
+  named `X_PER_Y` (the number of X in one Y); see its docstring for the sources and the rule
+  for the factors of cclib.
 - **Log indexes.** The models are numbered in the order of the YAML file, a multi-step log file
   giving several models. `metadata.config_idx` is the index of the YAML entry of a model;
   `ComputedData.metadata.ref_log_file_idx` the index of the reference model.

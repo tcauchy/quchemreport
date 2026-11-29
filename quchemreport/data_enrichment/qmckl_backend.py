@@ -18,13 +18,9 @@ import scipy.sparse
 import qmckl
 from threadpoolctl import threadpool_limits
 
+from quchemreport.utility_services import units
 from quchemreport.utility_services.parameters import GRID_MARGIN
 
-# Angstrom to bohr: the factor of orbkit (a0 derived from the CODATA 2014 e, me, hbar and eps0:
-# 0.5291772105 A), kept when QMCkl replaced orbkit so that the grids stay identical. It differs
-# from the 0.52917721092 A of units.a0_to_A (CODATA 2010) by 7e-10: one value for the whole
-# code is planned with the update of the constants (review of 28/11/2026, step 3).
-ANGSTROM_TO_BOHR = 1.8897261259693365
 L_OF = {"s": 0, "p": 1, "d": 2, "f": 3, "g": 4, "h": 5, "i": 6}
 POINT_CHUNK = 20000
 
@@ -179,7 +175,7 @@ class Wavefunction:
         general = data_model.comp_details.general
         self.data_model = data_model
         self.geometry = (np.array(data_model.results.geometry.elements_3D_coords, dtype=float)
-                         .reshape((-1, 3)) * ANGSTROM_TO_BOHR)
+                         .reshape((-1, 3)) * units.BOHR_PER_ANGSTROM_ORBKIT)
         charges = np.array(data_model.molecule.atoms_Z, dtype=float)
         gbasis = loads(bytes(general.basis_set, "utf-8"))
         labels = list(general.ao_names) if general.ao_names is not None else None

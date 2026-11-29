@@ -35,6 +35,7 @@ import re
 
 import numpy as np
 
+from quchemreport.utility_services import units
 from quchemreport.utility_services.naming import spin_letter, state_label
 
 LOWEST_PER_MULTIPLICITY = 3
@@ -45,7 +46,6 @@ BAND_PART = 0.5
 # molecules are 1 to 60 cm-1, and 0.3 eV is about the usual energy window of El-Sayed's rules.
 SOC_WINDOW_EV = 0.3
 SOC_MIN_CM = 1.0
-EV_TO_CM = 8065.54
 # Grid of the curves used to find the bands (cm-1)
 GRID_STEP = 10.0
 # Rotatory strengths below this (10^-40 cgs) are numerical noise (achiral molecule)
@@ -149,7 +149,7 @@ def relevant_states(energies, symmetries, oscs=None, rots=None, soc=None, fwhm=3
                 k = _index_of(f"T{t}", symmetries)
                 if s != 1 or k is None or value < SOC_MIN_CM:
                     continue
-                if abs(energies[k] - energies[s1]) <= SOC_WINDOW_EV * EV_TO_CM:
+                if abs(energies[k] - energies[s1]) <= SOC_WINDOW_EV * units.CM1_PER_EV_8065_54:
                     candidates.append((2, -value, k, f"couples to S1 ({value:.0f} cm-1)"))
 
     # Bands, up to the last state of the multiplicities that give them
@@ -164,7 +164,7 @@ def relevant_states(energies, symmetries, oscs=None, rots=None, soc=None, fwhm=3
         for sign, x, height, states in _bands(energies, values, fwhm, band_share, last):
             name = what if what == "absorption" else f"CD {'+' if sign > 0 else '-'}"
             for k, _ in states:
-                candidates.append((3, -height, k, f"{name} band {1e7 / x:.0f} nm"))
+                candidates.append((3, -height, k, f"{name} band {units.NM_PER_CM / x:.0f} nm"))
 
     spectrum(oscs, "absorption")
     spectrum(rots, "CD")

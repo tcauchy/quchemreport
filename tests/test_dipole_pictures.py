@@ -18,6 +18,7 @@ Run (see tests/README.md): tests/run_tests.sh -k dipole_pictures
 import numpy as np
 import pytest
 
+from quchemreport.utility_services import units
 from tests.datafiles import log
 
 
@@ -58,7 +59,7 @@ def test_rotatory_strength_and_dissymmetry_factor_from_the_vectors():
     d = hcfclbr()
     for k in range(10):
         mu, m = d.etdips[k], -d.etmagdips[k]
-        assert abs(compute.ROTATORY_UNIT * mu @ m - d.etrotats[k]) < 0.05
+        assert abs(units.ROTATORY_STRENGTH_PER_EBOHR_BOHR_MAGNETON * mu @ m - d.etrotats[k]) < 0.05
         assert (compute.dipole_angle(mu, m) < 90) == (d.etrotats[k] > 0)
     g = compute.dissymmetry_factor(d.etrotats[9], d.etdips[9])
     assert g == pytest.approx(2.10e-3, rel=0.01)
@@ -188,5 +189,5 @@ def test_orca_velocity_rotatory_strengths():
     printed = [float(line.split()[6]) for line in text]
     assert np.max(np.abs(np.array(computed) - printed)) < 0.01
     # R(length) of ORCA = -235.7 mu.m with m in Bohr magnetons, as for Gaussian
-    lengths = -compute.ROTATORY_UNIT * np.einsum("ij,ij->i", d.etdips, d.etmagdips)
+    lengths = -units.ROTATORY_STRENGTH_PER_EBOHR_BOHR_MAGNETON * np.einsum("ij,ij->i", d.etdips, d.etmagdips)
     assert np.max(np.abs(lengths - d.etrotats)) < 0.01

@@ -17,7 +17,7 @@ from quchemreport.utility_services.computed_data import init_computed_data
 from quchemreport.utility_services.log_data import LogData
 from tests.datafiles import log
 
-EV_PER_HARTREE = 27.21138505        # scanlog.CstHartree2eV (CODATA 2010)
+EV_PER_HARTREE = 27.21138505        # cclib's factor (cclib.parser.utils.convertor), used by scanlog._hartree
 
 
 def test_mep_caption_gives_the_isovalue_of_the_picture(tmp_path, monkeypatch):

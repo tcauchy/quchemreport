@@ -22,7 +22,6 @@ import inspect
 import os
 
 
-#from utils import a0_to_A
 from quchemreport.utility_services import units
 from quchemreport.data_enrichment import mep_surface
 from quchemreport.utility_services.naming import spin_letter
@@ -217,7 +216,7 @@ def _init_scene(elements_3D_coords, atom_pairs, atoms_Z, thin=False):
     
     figure = mlab.figure(bgcolor=(1,1,1), fgcolor=(0,0,0))
     figure.scene.disable_render= True
-    geom = np.array(elements_3D_coords).reshape((-1,3))/units.a0_to_A
+    geom = np.array(elements_3D_coords).reshape((-1,3))/units.ANGSTROM_PER_BOHR
     atom_nums = np.asarray(atoms_Z)
     color_of = lambda z: tuple(float(x)/255.0 for x in tab[z][3:6])
     ## Draw atoms and bonds. Each mlab call builds its own VTK pipeline (~50 ms), so the
@@ -640,7 +639,7 @@ def viz_topology(elements_3D_coords, atom_pairs, atoms_Z, file_name=None, size=N
         Path prefix of the picture.
     size : tuple of int, optional
     """
-    geom = np.array(elements_3D_coords).reshape((-1,3))/units.a0_to_A
+    geom = np.array(elements_3D_coords).reshape((-1,3))/units.ANGSTROM_PER_BOHR
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z)
     texts = [tab[z][1] + str(i + 1) for i, z in enumerate(atoms_Z)]
     # Second picture when the other pictures have one (camera.choose_views, output.camera_views),
@@ -743,7 +742,6 @@ def viz_EDD(data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, et_sym, file
 # and the transition dipoles (ELDIP, given in e.bohr: 1 e.bohr = 2.54 D = 2.54 bohr), so that
 # their lengths can be compared on the same picture.
 BOHR_PER_DEBYE = 1.0
-EBOHR_TO_DEBYE = 1.0 / units.ea0_to_D
 # Transition dipole pictures (viz_TDIP): 1 e.bohr (2.54 D) = 4 bohr. With the scale of the
 # dipole pictures (2.54 bohr per e.bohr), the arrows of HCFClBr (0.06 to 1 e.bohr) were a
 # few pixels long (27/11/2026).
@@ -1008,7 +1006,7 @@ def viz_dip(data, elements_3D_coords, atom_pairs, atoms_Z, et_sym, file_name=Non
     dipole started at the origin of the program and was scaled differently from the ground state
     dipole, and the labels were written at end x scale instead of at the tip of the arrows.
     """
-    lengths = {"GSDIP": BOHR_PER_DEBYE, "ELDIP": EBOHR_TO_DEBYE * BOHR_PER_DEBYE, "CTDIP": 1.0}
+    lengths = {"GSDIP": BOHR_PER_DEBYE, "ELDIP": units.DEBYE_PER_EBOHR * BOHR_PER_DEBYE, "CTDIP": 1.0}
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, thin=True)
     for dip_type, (end, start) in data.items():
         if dip_type not in lengths:
@@ -1047,7 +1045,7 @@ def mep_colorbar(file_name, color_range, width=6.0):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.colors import ListedColormap
-    kcal = color_range * units.Eh_to_Kcal_mol
+    kcal = color_range * units.KCAL_MOL_PER_HARTREE
     fig, ax = plt.subplots(figsize=(width, 0.85))
     ax.imshow(np.linspace(-kcal, kcal, 512)[None, :], aspect="auto", cmap=ListedColormap(TURBO[::-1]),
               extent=(-kcal, kcal, 0, 1), vmin=-kcal, vmax=kcal)

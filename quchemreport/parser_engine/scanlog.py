@@ -22,13 +22,9 @@ import numpy as np
 
 from quchemreport.config.config import Config
 from quchemreport.utility_services.log_data import LogData
-from quchemreport.utility_services import molecule_graph
+from quchemreport.utility_services import molecule_graph, units
 from quchemreport.parser_engine.orca_soc import read_orca_soc
 
-# constants
-CstBohr2Ang = 0.52917721092
-CstHartree2eV = 27.21138505
-CstHartree2cm1 = 219474.6313708
 scanlog_version = "1.0.2"
 
 class ScanlogException(Exception):
@@ -281,7 +277,7 @@ def nuclear_repulsion_energy(data, slice_id=-1):
             zj = data.atomnos[j]
             d = np.linalg.norm(ri - rj)
             nre += zi * zj / d
-    return float("%.5f" % (nre * CstBohr2Ang))
+    return float("%.5f" % (nre * units.ANGSTROM_PER_BOHR))
 
 
 def try_update_value(
@@ -745,7 +741,9 @@ def _hartree(data_json, keys):
     try:
         for key in keys:
             value = value[key]
-        return float(value) / CstHartree2eV
+        # cclib wrote these energies in eV with its own factor (27.21138505): its convertor
+        # undoes the conversion exactly, which a CODATA value would not (units.py, step 3b).
+        return cclib.parser.utils.convertor(float(value), "eV", "hartree")
     except (KeyError, IndexError, TypeError, ValueError):
         return None
 
