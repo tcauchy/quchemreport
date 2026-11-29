@@ -86,6 +86,15 @@ CASES = {
     # transition state: one imaginary frequency
     "hcn_ts": ("gaussian", [("gaussian/hcn_ts/OPT_FREQ.log", ["opt", "freq"])],
                {"output.include.wavefunction.MEP_maps": True}),
+    # emission and phosphorescence spectra (added 29/11/2026): acetone S1 has f = 8.6e-4 at its
+    # optimized geometry, whereas every other optimized S1 of tests/data has f = 0 (H2CO and O2:
+    # symmetry-forbidden, the emission is then skipped); T1 optimized with ORCA spin-orbit
+    # coupling gives the phosphorescence. Achiral: the CPL is requested and not drawn.
+    "acetone_orca": ("orca", [("orca6/acetone_soc/OPT_FREQ.out", ["opt", "freq"]),
+                              ("orca6/acetone_soc/OPT_ES1.out", "opt_es"),
+                              ("orca6/acetone_soc/OPT_ET1_SOC.out", "opt_es")],
+                     {**ALL_SECTIONS, "output.include.optimized_excited_states.emission_spectrum": True,
+                      "output.include.optimized_excited_states.CPL_spectrum": True}),
     # POV-Ray renderer: the scenes are compared, not the (random) pictures
     "h2co_pov": ("gaussian", [e for e in H2CO_G09 if e[1] != "opt_es"],
                  {**ALL_SECTIONS, "output.renderer": "povray"}),

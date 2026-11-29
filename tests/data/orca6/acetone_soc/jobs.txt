@@ -1,0 +1,4 @@
+# job [geometry to start from]; PBE0/def2-SVP, ORCA 6.1 (validation/calculs_20261123/acetone_orca, 23/11/2026)
+OPT_FREQ
+OPT_ES1 OPT_FREQ
+OPT_ET1_SOC OPT_ET1 (optimized T1 of a run without dosoc, not stored here)
