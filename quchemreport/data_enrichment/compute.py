@@ -37,7 +37,8 @@ from quchemreport.utility_services.validated_data import ValidatedData
 from quchemreport.utility_services.parameters import (SPECTRUM_FWHM, GRID_STEP, DEFAULT_NPROC, SELECTION_BAND_SHARE,
                                                        SELECTION_MAX_STATES, SAME_GEOMETRY_ATOL)
 from quchemreport.data_enrichment import state_selection
-from quchemreport.data_enrichment.chiroptics import is_chiral, transition_dipole
+from quchemreport.data_enrichment.chiroptics import (is_chiral, transition_dipole, rotatory_strengths_velocity,
+                                                     dissymmetry_factor)
 from quchemreport.utility_services.geometry import same_geometry
 from quchemreport.utility_services.units import ANGSTROM_PER_BOHR, NM_PER_CM, RADIATIVE_RATE_PER_F_CM1_SQUARED
 from quchemreport.utility_services.naming import spin_letter, state_number
@@ -436,6 +437,27 @@ def _view_and_centre(ref_data):
     view = camera.choose_views(coords, ref_data.molecule.atoms_Z, ref_data.molecule.connectivity.atom_pairs)[0]
     return view.direction, coords.mean(axis=0) / ANGSTROM_PER_BOHR, view.up
 
+
+
+def add_dissymmetry(tdm, et_rot, k):
+    """Dissymmetry factor g = 4 R(length) / D of state k (chiroptics.dissymmetry_factor), stored
+    in its transition dipole dict as "dissymmetry" when the molecule is chiral (magnetic dipole
+    drawn); None without a rotatory strength. Computed by the report until 30/11/2026 (review
+    step 4d: every number is computed in data_enrichment)."""
+    if tdm is None or tdm.get("magnetic") is None:
+        return
+    r_length = et_rot[k] if et_rot is not None and k < len(et_rot) else None
+    tdm["dissymmetry"] = dissymmetry_factor(r_length, tdm["dipole"])
+
+
+def compute_velocity_rotatory_strengths(computed_data: ComputedData):
+    """Rotatory strengths in the velocity gauge of every log (chiroptics.rotatory_strengths_velocity),
+    shown next to R(length) in the transitions tables and used for the sign warning of g.
+    Computed by the report until 30/11/2026 (review step 4d)."""
+    es = computed_data.results.excited_states
+    for log_idx in range(len(es.et_energies)):
+        computed_data.derived.excited_states.rotatory_strengths_velocity[log_idx] = rotatory_strengths_velocity(
+            es.et_energies[log_idx], es.et_veldips[log_idx], es.et_magdips[log_idx])
 
 
 def compute_MO_diagrams(computed_data: ComputedData, ref_data: LogData, nproc, step):
@@ -1167,6 +1189,7 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
             magdip = (et_magdips_raw[k] if et_magdips_raw is not None and k < len(et_magdips_raw)
                       and is_chiral(et_rotats) else None)
             tdm = transition_dipole(TD_output[k], eldip, et_sym[k], et_transitions[k], magdip)
+            add_dissymmetry(tdm, computed_data.results.excited_states.et_rot[log_idx], k)
             computed_data.derived.excited_states.transition_dipoles[log_idx][k] = tdm
 
             print("Generating transition dipole for selected transition:", k+1)
@@ -1578,6 +1601,7 @@ def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_da
                   and is_chiral(computed_data.results.excited_states.et_rot[log_idx]) else None)
         tdm = transition_dipole(TD_output[0], eldips[emi_index] if eldips is not None and emi_index < len(eldips) else None,
                                 et_sym[emi_index] if et_sym else None, emi_transition, magdip)
+        add_dissymmetry(tdm, computed_data.results.excited_states.et_rot[log_idx], emi_index)
         computed_data.derived.optimized_excited_states.transition_dipoles[log_idx] = [None] * len(et_transitions)
         computed_data.derived.optimized_excited_states.transition_dipoles[log_idx][emi_index] = tdm
 
@@ -1749,6 +1773,9 @@ def compute_data(list_data_models: List[LogData], validated_data: ValidatedData,
     # Compute Reactivity Section
     compute_reactivity(computed_data, validated_data, ref_data, list_data_models, compute_flags, step, precomputed_rho_opt=precomputed_rho_opt)
     
+    # Rotatory strengths in the velocity gauge (every log with velocity and magnetic dipoles)
+    compute_velocity_rotatory_strengths(computed_data)
+
     # Compute Excited States
     compute_excited_states(computed_data, list_data_models, ref_data, config, compute_flags, step)
 

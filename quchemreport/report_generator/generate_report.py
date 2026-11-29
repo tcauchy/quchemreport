@@ -1946,11 +1946,10 @@ def fmt_spatial_symmetry(sym):
 
 
 def velocity_rotatory_strengths(computed_data: ComputedData, log_idx):
-    """Rotatory strengths in the velocity gauge of a log (chiroptics.rotatory_strengths_velocity), or
-    None (no velocity or magnetic transition dipoles, e.g. ORCA)."""
-    from quchemreport.data_enrichment.chiroptics import rotatory_strengths_velocity
-    es = computed_data.results.excited_states
-    return rotatory_strengths_velocity(es.et_energies[log_idx], es.et_veldips[log_idx], es.et_magdips[log_idx])
+    """Rotatory strengths in the velocity gauge of a log, computed by
+    compute.compute_velocity_rotatory_strengths, or None (no velocity or magnetic transition
+    dipoles, e.g. ORCA without our cclib change)."""
+    return computed_data.derived.excited_states.rotatory_strengths_velocity[log_idx]
 
 
 def achiral_note(rotatory_strengths, spectrum, source):
@@ -2466,7 +2465,7 @@ def render_transition_densities(section, output_dir, computed_data: ComputedData
     Why (27/11/2026, Thomas Cauchy): the transition density shows where the transition dipole,
     hence the intensity, comes from; it replaces the overlap pictures (Oif), which were not
     in the report and lost the signs of the amplitudes (calc_orb.TD)."""
-    from quchemreport.data_enrichment.chiroptics import TRANSITION_DIPOLE_TOLERANCE, dissymmetry_factor
+    from quchemreport.data_enrichment.chiroptics import TRANSITION_DIPOLE_TOLERANCE
     et_sym = computed_data.results.excited_states.et_sym[log_idx]
     et_oscs = computed_data.results.excited_states.et_oscs[log_idx]
     et_rot = computed_data.results.excited_states.et_rot[log_idx]
@@ -2491,7 +2490,7 @@ def render_transition_densities(section, output_dir, computed_data: ComputedData
         if tdm.get("magnetic") is not None:
             r_length = et_rot[k] if et_rot is not None and k < len(et_rot) else None
             r_velocity = r_vel[k] if r_vel is not None and k < len(r_vel) else None
-            g = dissymmetry_label(r_length, r_velocity, dissymmetry_factor(r_length, tdm["dipole"]))
+            g = dissymmetry_label(r_length, r_velocity, tdm.get("dissymmetry"))
             if g:
                 label += ", " + g
         cells.append((pngs, label))
