@@ -7,6 +7,7 @@ conformity tests, computations, pictures and report.
 import tempfile
 
 from quchemreport.config.config import Config
+from quchemreport.utility_services import parameters
 from quchemreport.data_enrichment.compute_flags import resolve_compute_flags
 from quchemreport.parser_engine.scanlog import process_logfile_list
 import quchemreport.quality_check_engine.conformity as conformity
@@ -45,9 +46,8 @@ def run(config: Config):
     visu_mayavi.set_camera_views(config.output.camera_views)
     visu_mayavi.set_specular(config.output.specular)
     visu_mayavi.set_renderer(config.output.renderer, config.output.povray_executable,
-                             config.resources.nproc or 20)
+                             config.resources.nproc or parameters.DEFAULT_NPROC)
     # colours of the iso-surfaces, read by visu_mayavi and by the captions of generate_report
-    from quchemreport.utility_services import parameters
     parameters.set_surface_colors(config.output.colors.as_dict())
     from quchemreport.visualization_engine import visu_plots
     visu_plots.set_spectrum_axis(config.output.spectrum_axis, config.output.spectrum_secondary_axis)

@@ -700,8 +700,9 @@ def coordinates_title(computed_data, log_idx):
     return "Table. Converged cartesian atomic coordinates in pm"
 
 
-# Two geometries are the same when no coordinate differs by more than this (Angstrom); the
-# tables print 4 decimals.
+# Two geometries share one table when no coordinate differs by more than this (Angstrom): the
+# tables print 4 decimals. Looser than parameters.SAME_GEOMETRY_ATOL (1e-4, the same geometry
+# for the grids), on purpose: here only the printed numbers matter.
 SAME_GEOMETRY_TOL = 5e-4
 
 
@@ -1955,7 +1956,8 @@ def velocity_rotatory_strengths(computed_data: ComputedData, log_idx):
 def achiral_note(rotatory_strengths, spectrum, source):
     """Sentence replacing a CD or CPL spectrum asked for an achiral molecule (compute.is_chiral),
     or "" when the molecule is chiral or has no rotatory strengths."""
-    from quchemreport.data_enrichment.compute import is_chiral, CHIRAL_ROTATORY_STRENGTH
+    from quchemreport.data_enrichment.compute import is_chiral
+    from quchemreport.utility_services.parameters import CHIRAL_ROTATORY_STRENGTH
     values = [abs(r) for r in (rotatory_strengths or []) if r is not None]
     if not values or is_chiral(values):
         return ""
@@ -1977,8 +1979,8 @@ def dark_states_note(heights):
 
 def fwhm_text(computed_data: ComputedData):
     """FWHM of the spectra for the captions, e.g. '3000 cm-1' (output.spectrum_fwhm)."""
-    from quchemreport.utility_services.parameters import FWHM
-    return f"{(computed_data.metadata.spectrum_fwhm or FWHM):g} cm-1"
+    from quchemreport.utility_services.parameters import SPECTRUM_FWHM
+    return f"{(computed_data.metadata.spectrum_fwhm or SPECTRUM_FWHM):g} cm-1"
 
 
 def selection_note(computed_data: ComputedData, log_idx):

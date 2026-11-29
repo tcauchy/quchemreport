@@ -34,7 +34,9 @@ from quchemreport.utility_services.computed_data import ComputedData, FukuiData,
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services import molecule_graph
 from quchemreport.utility_services.validated_data import ValidatedData
-from quchemreport.utility_services.parameters import FWHM, GRID_STEP
+from quchemreport.utility_services.parameters import (SPECTRUM_FWHM, GRID_STEP, DEFAULT_NPROC, SELECTION_BAND_SHARE,
+                                                       SELECTION_MAX_STATES, CHIRAL_ROTATORY_STRENGTH,
+                                                       SAME_GEOMETRY_ATOL)
 from quchemreport.data_enrichment import state_selection
 from quchemreport.utility_services.units import (ANGSTROM_PER_BOHR, NM_PER_CM, hartree_from_cm1_cclib,
                                                   RADIATIVE_RATE_PER_F_CM1_SQUARED,
@@ -44,7 +46,7 @@ from quchemreport.utility_services.naming import spin_letter, state_number
 
 # Number of processes/threads for the grid computations; replaced by
 # config.resources.nproc (when given) at the start of compute_data.
-nproc = 20
+nproc = DEFAULT_NPROC
 
 
 
@@ -448,13 +450,9 @@ TRANSITION_DIPOLE_TOLERANCE = 0.35
 FORBIDDEN_DIPOLE = 1.0e-3
 
 
-# A molecule is taken as chiral (magnetic transition dipoles drawn) when one of its states has
-# a rotatory strength above this (10^-40 cgs; Gaussian prints 0.0000 for achiral molecules)
-CHIRAL_ROTATORY_STRENGTH = 1.0e-3
-
-
 def is_chiral(rotatory_strengths):
-    """Whether the rotatory strengths of a log show a chiral molecule."""
+    """Whether the rotatory strengths of a log show a chiral molecule
+    (parameters.CHIRAL_ROTATORY_STRENGTH, known error 1.14)."""
     values = [abs(r) for r in (rotatory_strengths or []) if r is not None and np.isfinite(r)]
     return bool(values) and max(values) > CHIRAL_ROTATORY_STRENGTH
 
@@ -1002,8 +1000,8 @@ def compute_reactivity(computed_data: ComputedData, validated_data: ValidatedDat
 
 def spectrum_fwhm(computed_data):
     """FWHM of the Gaussian bands of the spectra (cm-1): output.spectrum_fwhm, or the default
-    of parameters.FWHM."""
-    return computed_data.metadata.spectrum_fwhm or FWHM
+    of parameters.SPECTRUM_FWHM."""
+    return computed_data.metadata.spectrum_fwhm or SPECTRUM_FWHM
 
 
 def select_excited_states_indices(computed_data: ComputedData, log_idx, selection_mode="dominant_only", n=5, osc_threshold=0.1, rot_threshold=10, selection=None):
@@ -1057,9 +1055,9 @@ def select_excited_states_indices(computed_data: ComputedData, log_idx, selectio
                        rots=rots if len(rots) == n_states else None,
                        soc=computed_data.results.excited_states.soc[log_idx],
                        fwhm=spectrum_fwhm(computed_data),
-                       band_share=selection.band_share if selection else 0.20,
+                       band_share=selection.band_share if selection else SELECTION_BAND_SHARE,
                        forced=selection.states if selection else ())
-        cap = selection.max_selected_states if selection else 15
+        cap = selection.max_selected_states if selection else SELECTION_MAX_STATES
         symmetries = computed_data.results.excited_states.et_sym[log_idx] or [""] * n_states
         reasons = state_selection.relevant_states(et_energies, symmetries, max_selected=cap, **options)
         dropped = state_selection.dropped_by_cap(et_energies, symmetries, reasons, **options)
@@ -1357,7 +1355,7 @@ def compute_nto_states(computed_data, log, ref_data, log_idx, config):
                       and ref_data.molecule.charge == log.molecule.charge
                       and ref_data.molecule.multiplicity == log.molecule.multiplicity
                       and ref_xyz.shape == td_xyz.shape and ref_xyz.size > 0
-                      and np.allclose(ref_xyz, td_xyz, atol=1e-4, rtol=0))
+                      and np.allclose(ref_xyz, td_xyz, atol=SAME_GEOMETRY_ATOL, rtol=0))
         for attr in ("functional", "dispersion", "basis_set_md5"):
             a, b = getattr(ref_data.comp_details.general, attr), getattr(log.comp_details.general, attr)
             if a and b and a != b:

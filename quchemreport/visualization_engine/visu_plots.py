@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 
 from quchemreport.data_enrichment import TD2UVvis
-from quchemreport.utility_services import units
+from quchemreport.utility_services import parameters, units
 
 
 def _reciprocal(x):
@@ -309,8 +309,6 @@ def emiCD(et_energies, et_rotats, xvalues, CDspectrum, file_name=None):
                     None if file_name is None else "{}-UV-CD-Emi-Spectrum.png".format(file_name), signed=True)
 
 
-# Triplets within this energy (eV) above S1 are shown as reachable by intersystem crossing
-ISC_WINDOW = 0.3
 
 
 # Smallest vertical distance between two labels of the Jablonski diagram, as a fraction of the
@@ -348,7 +346,7 @@ def jablonski(soc, file_name=None, max_singlets=3, max_triplets=6):
     """Jablonski-Perrin diagram of the vertical states with their spin-orbit couplings.
 
     Singlets (left) and triplets (right) at the geometry of the calculation, in eV; dashed
-    arrows give the intersystem crossings S1 -> Tn (triplets below S1 + ISC_WINDOW) and
+    arrows give the intersystem crossings S1 -> Tn (triplets below S1 + parameters.ISC_WINDOW_EV) and
     T1 -> S0, labelled with |<T|H_SO|S>| (cm-1). Saved as ``<file_name>-Jablonski.png``.
 
     Parameters
@@ -392,7 +390,7 @@ def jablonski(soc, file_name=None, max_singlets=3, max_triplets=6):
     if len(singlets) > 1:
         e_s1 = singlets[1][1]
         for name, e in triplets:
-            if e <= e_s1 + ISC_WINDOW:
+            if e <= e_s1 + parameters.ISC_WINDOW_EV:
                 coupling(name, "S1", (xs[1], e_s1), (xt[0], e))
     if triplets:
         coupling(triplets[0][0], "S0", (xt[0], triplets[0][1]), (xs[1], 0.0))

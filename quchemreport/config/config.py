@@ -14,6 +14,8 @@ from typing import List, Optional, Tuple, Union
 from pathlib import Path
 import os
 
+from quchemreport.utility_services import parameters
+
 SUPPORTED_SOLVERS = {
     "adf", "dalton", "firefly", "gamess", "gamess-uk", "gaussian",
     "jaguar", "molcas", "molpro", "mopac", "nbo", "nwchem",
@@ -167,12 +169,9 @@ class ExcitedStatesSelection(BaseModel):
     mode: str = "relevant"
     first_n: Optional[int] = None
     # mode relevant: smallest maximum of a band, as a share of the largest maximum of the same
-    # spectrum (20 %: decision of Thomas Cauchy, 27/11/2026; 5 to 20 % change the selection by
-    # one state at most on the calibration molecules)
-    band_share: float = Field(default=0.20, gt=0, lt=1)
-    # mode relevant: largest number of states kept (not the number of computed states); 15
-    # (Thomas Cauchy, 27/11/2026): 10 was too small with absorption, CD, singlets and triplets
-    max_selected_states: int = Field(default=15, ge=1)
+    # spectrum, and largest number of states kept (values and reasons: parameters.py)
+    band_share: float = Field(default=parameters.SELECTION_BAND_SHARE, gt=0, lt=1)
+    max_selected_states: int = Field(default=parameters.SELECTION_MAX_STATES, ge=1)
     # mode relevant: states always kept, by name (S4, T2) or number in the log (4)
     states: List[str] = Field(default_factory=list)
 
@@ -363,7 +362,7 @@ class Output(BaseModel):
     include: OutputInclude
     # Side of the (square) 3D images in pixels: 1200 px = 360 dpi in an 8.5 cm column,
     # 2000 px = 600 dpi. Larger images cost more rendering time.
-    image_size: int = Field(default=1200, ge=200, le=8000)
+    image_size: int = Field(default=parameters.IMAGE_SIZE, ge=200, le=8000)
     # The 3D images are drawn on every k-th point of the computation grid (k = 2:
     # 0.075 -> 0.15 bohr). Numerical results (MEP, Fukui, CT indices) keep the full grid.
     # Smooth surfaces: MO, MEP, NTO.
@@ -377,7 +376,7 @@ class Output(BaseModel):
     # Full width at half maximum of the Gaussian bands of the spectra (cm-1): absorption, CD,
     # emission, CPL, phosphorescence, and the bands of the selection of the excited states
     # (selection.mode relevant), so that the bands selected are those seen.
-    spectrum_fwhm: float = Field(default=3000.0, gt=0, le=20000)
+    spectrum_fwhm: float = Field(default=parameters.SPECTRUM_FWHM, gt=0, le=20000)
     # Unit of the top axis of the spectra: auto (nm, or cm-1 when the main axis is in nm), a
     # unit as for spectrum_axis (different from it), or none.
     spectrum_secondary_axis: Optional[str] = "auto"

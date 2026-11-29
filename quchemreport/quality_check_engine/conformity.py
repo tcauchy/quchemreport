@@ -24,6 +24,7 @@ from typing import List
 
 from quchemreport.config.config import Config
 from quchemreport.utility_services.log_data import LogData, functional_label
+from quchemreport.utility_services.parameters import SAME_GEOMETRY_ATOL
 from quchemreport.utility_services.validated_data import ValidatedData
 
 @dataclass
@@ -478,7 +479,7 @@ def reference_model_index(data: ExtractedData, config_reference_idx):
     return with_mo[0] if with_mo else steps[0]
 
 
-def same_geometry(model_a, model_b, atol=1e-4):
+def same_geometry(model_a, model_b, atol=SAME_GEOMETRY_ATOL):
     """Whether two models have the same atoms at the same Cartesian coordinates.
 
     The orientation counts: the grids computed from one log are drawn with the atoms of the

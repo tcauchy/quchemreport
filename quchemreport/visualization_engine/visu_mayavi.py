@@ -28,10 +28,10 @@ from quchemreport.utility_services.naming import spin_letter
 
 ## Import mayavi defaults parameters
 from quchemreport.visualization_engine import povray
-from quchemreport.utility_services.parameters import img_width, img_height, surf_opacity, colors, surface_colors
+from quchemreport.utility_services.parameters import IMAGE_SIZE, surf_opacity, colors, surface_colors
 from quchemreport.visualization_engine import camera
-width = img_width
-height = img_height
+width = IMAGE_SIZE
+height = IMAGE_SIZE
 
 
 def set_image_size(pixels):

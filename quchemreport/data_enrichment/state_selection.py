@@ -14,7 +14,7 @@ The selection is the union of:
   maximum, largest contribution first; maxima closer than one FWHM to the last computed state
   are left out, since the spectrum is cut there;
 - with spin-orbit couplings (ORCA, parser_engine.orca_soc), T1 and the triplets within
-  SOC_WINDOW_EV of S1 that couple to it by at least SOC_MIN_CM (intersystem crossing);
+  parameters.ISC_WINDOW_EV of S1 that couple to it by at least SOC_MIN_CM (intersystem crossing);
 - the states asked for by the user (``selection.states``).
 
 At most ``max_selected_states`` states are kept: user states first, then the lowest ones, the
@@ -35,21 +35,19 @@ import re
 
 import numpy as np
 
-from quchemreport.utility_services import units
+from quchemreport.utility_services import parameters, units
 from quchemreport.utility_services.naming import spin_letter, state_label
 
 LOWEST_PER_MULTIPLICITY = 3
 # Share of the curve at a maximum given by the states kept for that band
 BAND_PART = 0.5
-# Intersystem crossing: triplets within this energy of S1 (eV) coupled to it by at least this
-# spin-orbit matrix element (cm-1). Not calibrated: typical n-pi* / pi-pi* couplings of organic
-# molecules are 1 to 60 cm-1, and 0.3 eV is about the usual energy window of El-Sayed's rules.
-SOC_WINDOW_EV = 0.3
+# Intersystem crossing: triplets within parameters.ISC_WINDOW_EV of S1 coupled to it by at least
+# this spin-orbit matrix element (cm-1). Not calibrated: typical n-pi* / pi-pi* couplings of
+# organic molecules are 1 to 60 cm-1.
 SOC_MIN_CM = 1.0
-# Grid of the curves used to find the bands (cm-1)
-GRID_STEP = 10.0
-# Rotatory strengths below this (10^-40 cgs) are numerical noise (achiral molecule)
-ROT_NOISE = 1.0e-3
+# Grid of the curves used to find the bands (cm-1; named GRID_STEP until 29/11/2026, like the
+# grid step in bohr of parameters.py)
+BAND_GRID_STEP = 10.0
 
 
 def _bands(energies, heights, fwhm, share, last):
@@ -57,7 +55,7 @@ def _bands(energies, heights, fwhm, share, last):
     separately: list of (sign, position cm-1, relative height, [(state index, contribution)])."""
     energies = np.asarray(energies, dtype=float)
     heights = np.asarray(heights, dtype=float)
-    x = np.arange(energies.min() - 3 * fwhm, energies.max() + 3 * fwhm, GRID_STEP)
+    x = np.arange(energies.min() - 3 * fwhm, energies.max() + 3 * fwhm, BAND_GRID_STEP)
     a = 4 * np.log(2) / fwhm ** 2
     contrib = heights[:, None] * np.exp(-a * (x[None] - energies[:, None]) ** 2)
     curve = contrib.sum(axis=0)
@@ -94,8 +92,9 @@ def _index_of(label, symmetries):
     return None
 
 
-def relevant_states(energies, symmetries, oscs=None, rots=None, soc=None, fwhm=3000.0,
-                    band_share=0.20, max_selected=15, forced=()):
+def relevant_states(energies, symmetries, oscs=None, rots=None, soc=None, fwhm=parameters.SPECTRUM_FWHM,
+                    band_share=parameters.SELECTION_BAND_SHARE,
+                    max_selected=parameters.SELECTION_MAX_STATES, forced=()):
     """Relevant excited states of a TD calculation and the reasons of their selection.
 
     Parameters
@@ -149,7 +148,7 @@ def relevant_states(energies, symmetries, oscs=None, rots=None, soc=None, fwhm=3
                 k = _index_of(f"T{t}", symmetries)
                 if s != 1 or k is None or value < SOC_MIN_CM:
                     continue
-                if abs(energies[k] - energies[s1]) <= units.cm1_from_ev_cclib(SOC_WINDOW_EV):
+                if abs(energies[k] - energies[s1]) <= units.cm1_from_ev_cclib(parameters.ISC_WINDOW_EV):
                     candidates.append((2, -value, k, f"couples to S1 ({value:.0f} cm-1)"))
 
     # Bands, up to the last state of the multiplicities that give them
@@ -157,7 +156,7 @@ def relevant_states(energies, symmetries, oscs=None, rots=None, soc=None, fwhm=3
         if values is None or len(values) != n:
             return
         values = [float(v) if isinstance(v, (int, float)) else 0.0 for v in values]
-        bright = [k for k in range(n) if abs(values[k]) > (ROT_NOISE if what == "CD" else 0.0)]
+        bright = [k for k in range(n) if abs(values[k]) > (parameters.CHIRAL_ROTATORY_STRENGTH if what == "CD" else 0.0)]
         if not bright:
             return
         last = max(energies[k] for k in range(n) if letters[k] in {letters[b] for b in bright})
