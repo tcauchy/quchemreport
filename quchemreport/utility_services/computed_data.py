@@ -285,7 +285,7 @@ class ExcitedStatesDerivedData:
     grid_Y: List[Optional[Any]]
     grid_Z: List[Optional[Any]]
     all_data_dip: List[Optional[List[Any]]]
-    # transition density and dipole of each selected state (compute.transition_dipole)
+    # transition density and dipole of each selected state (chiroptics.transition_dipole)
     transition_dipoles: List[Optional[List[Any]]]
     abso_spectrum: List[Optional[Any]]
     CD_spectrum: List[Optional[Any]]
@@ -306,7 +306,7 @@ class OptimizedExcitedStatesDerivedData:
     grid_Y: List[Optional[Any]]
     grid_Z: List[Optional[Any]]
     all_data_dip: List[Optional[List[Any]]]
-    # transition density and dipole of the emitting state (compute.transition_dipole)
+    # transition density and dipole of the emitting state (chiroptics.transition_dipole)
     transition_dipoles: List[Optional[List[Any]]]
     emi_spectrum: List[Optional[Any]]
     CPL_spectrum: List[Optional[Any]]

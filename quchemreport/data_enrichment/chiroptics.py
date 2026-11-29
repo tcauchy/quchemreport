@@ -1,0 +1,134 @@
+"""Transition dipoles and chiroptical quantities of the excited states.
+
+Moved from data_enrichment.compute on 29/11/2026 (review step 4d), unchanged: is_chiral,
+rotatory_strengths_velocity, dissymmetry_factor, dipole_angle, transition_dipole and their
+thresholds. They were used by compute, by visualization_engine.generate_visualization and by
+report_generator.generate_report, which imported them from compute (the biggest module of the
+computation layer) for a few functions.
+"""
+
+import numpy as np
+
+from quchemreport.data_enrichment import calc_orb
+from quchemreport.utility_services.naming import spin_letter
+from quchemreport.utility_services.parameters import CHIRAL_ROTATORY_STRENGTH
+from quchemreport.utility_services.units import (hartree_from_cm1_cclib, ROTATORY_STRENGTH_PER_EBOHR_BOHR_MAGNETON,
+                                                  DIPOLE_STRENGTH_PER_EBOHR2)
+
+
+# Relative deviation |mu(grid) - mu(log)| / max(|mu(log)|, 0.1 au) beyond which the transition
+# density drawn from the printed amplitudes is said to be approximate (20 degrees give 0.35).
+# Measured 27/11/2026 (validation/calculs_20261127/tdip): all the amplitudes X and Y
+# (Gaussian IOp(9/40=4)) give 0.01-0.03; the default printing (X above 0.1) gives 1 to 7 on
+# the bright states of acetone and HCFClBr, mostly by the missing Y amplitudes (TD-DFT).
+TRANSITION_DIPOLE_TOLERANCE = 0.35
+# Below this norm (e.bohr) the transition is taken as forbidden: no arrow
+FORBIDDEN_DIPOLE = 1.0e-3
+
+
+def is_chiral(rotatory_strengths):
+    """Whether the rotatory strengths of a log show a chiral molecule
+    (parameters.CHIRAL_ROTATORY_STRENGTH, known error 1.14)."""
+    values = [abs(r) for r in (rotatory_strengths or []) if r is not None and np.isfinite(r)]
+    return bool(values) and max(values) > CHIRAL_ROTATORY_STRENGTH
+
+
+
+
+def rotatory_strengths_velocity(energies_cm, veldips, magdips):
+    """Rotatory strengths in the velocity gauge (10^-40 cgs), R = ROTATORY_STRENGTH_PER_EBOHR_BOHR_MAGNETON p.m / E
+    (units.py), from the
+    velocity transition dipoles p = <0|del|n> and the magnetic ones m (a.u., as cclib reads them,
+    etveldips and etmagdips), and the energies E (cm-1, converted to hartree); None without them
+    (from ORCA, cclib reads them only with our change not merged yet: README, cclib changes).
+
+    Why (27/11/2026, Thomas Cauchy): reviewers ask for both gauges. R(length) depends on the
+    origin of the program, R(velocity) does not; their agreement tells whether the sign of R is
+    reliable. cclib reads R(length) only (etrotats), but the velocity and magnetic dipoles it
+    reads give R(velocity): on HCFClBr (10 states, TD-PBE0/6-31G(d)) the values printed by Gaussian
+    are found to 0.034 at most, the rounding of the printed vectors (4 decimals; S3 21.607 for
+    21.641 printed, S10 34.983 for 34.982, S1 -0.548 for -0.565), with the same sign for every
+    state. A new cclib attribute was not needed. ORCA prints the same vectors (magnetic ones in
+    atomic units, e hbar / m_e = 2 Bohr magnetons): with the cclib branch orca-magnetic-dipoles,
+    which stores them in Bohr magnetons, the R(velocity) printed by ORCA is found to 0.002 (HCFClBr,
+    TDA, 10 states)."""
+    if energies_cm is None or veldips is None or magdips is None:
+        return None
+    n = min(len(energies_cm), len(veldips), len(magdips))
+    if n == 0 or n != len(energies_cm):
+        return None
+    values = []
+    for e, p, m in zip(energies_cm[:n], veldips[:n], magdips[:n]):
+        p, m = np.asarray(p, dtype=float), np.asarray(m, dtype=float)
+        if e is None or e <= 0 or not (np.all(np.isfinite(p)) and np.all(np.isfinite(m))):
+            values.append(None)
+            continue
+        values.append(float(ROTATORY_STRENGTH_PER_EBOHR_BOHR_MAGNETON * (p @ m) / hartree_from_cm1_cclib(e)))
+    return values
+
+
+def dissymmetry_factor(rotatory_strength, dipole):
+    """Dissymmetry (Kuhn) factor g = 4 R / D of a transition, from its rotatory strength
+    (10^-40 cgs) and its electric transition dipole (e.bohr, D = |mu|^2); None when either is
+    missing or the transition is forbidden."""
+    if rotatory_strength is None or dipole is None:
+        return None
+    d = float(np.dot(dipole, dipole)) * DIPOLE_STRENGTH_PER_EBOHR2
+    if d <= 0 or not np.isfinite(rotatory_strength):
+        return None
+    return 4.0 * rotatory_strength / d
+
+
+def dipole_angle(dipole, magnetic):
+    """Angle (degrees) between the electric transition dipole and the magnetic one as drawn
+    (chiroptics.transition_dipole: acute for R > 0); None when either is missing or zero."""
+    if dipole is None or magnetic is None:
+        return None
+    a, b = np.asarray(dipole, dtype=float), np.asarray(magnetic, dtype=float)
+    na, nb = np.linalg.norm(a), np.linalg.norm(b)
+    if na < 1e-12 or nb < 1e-12:
+        return None
+    return float(np.degrees(np.arccos(np.clip(a @ b / (na * nb), -1.0, 1.0))))
+
+
+def transition_dipole(td_entry, log_dipole, symmetry, transitions, magnetic=None):
+    """Transition density and dipole of one state, from an entry of calc_orb.TD.
+
+    Turns the transition density of the entry, in place, into the charge transition density
+    -rho_T (electrons of charge -1), with the phase that makes its dipole parallel to the
+    dipole printed in the log: the arrow then goes from the negative to the positive regions
+    of the picture. The sign of a transition density is arbitrary (phase of the state).
+
+    Returns None for a spin-forbidden state of a restricted calculation (triplet: no charge
+    transition density) or without signed amplitudes (ORCA without TDA prints only the
+    weights), otherwise a dict: dipole (e.bohr, of the log when it prints one,
+    else from the grid; None when forbidden), grid (dipole from the amplitudes), source
+    ("log" or "grid"), deviation (see TRANSITION_DIPOLE_TOLERANCE, None without a log dipole),
+    centre (bohr, mean position weighted by |rho_T|), magnetic (the magnetic transition dipole
+    of the log, a.u., for a chiral molecule; else None).
+
+    The magnetic dipole is given with the opposite sign of the one printed by Gaussian: the
+    rotatory strength R(length) of Gaussian is -235.7 mu.m with the printed vectors (HCFClBr,
+    10 states), so with -m an acute angle between the arrows means R > 0, as the "E-M Angle" of
+    Gaussian. It is drawn when the phase of the state is that of the log (dipole of the log)."""
+    rho_T = td_entry[3]
+    if rho_T is None:       # no signed amplitudes (ORCA without TDA)
+        return None
+    mu_grid, centre = (np.asarray(v, dtype=float) for v in td_entry[4])
+    if calc_orb.transition_density_factor(transitions) > 1.0 and spin_letter(symmetry) == "T":
+        return None
+    rho_T *= -1.0                       # charge density: its dipole is mu_grid
+    exact = None if log_dipole is None else np.asarray(log_dipole, dtype=float)
+    if exact is not None and np.linalg.norm(exact) > FORBIDDEN_DIPOLE and mu_grid @ exact < 0:
+        rho_T *= -1.0
+        mu_grid = -mu_grid
+    deviation = None
+    if exact is not None:
+        deviation = float(np.linalg.norm(mu_grid - exact) / max(np.linalg.norm(exact), 0.1))
+    dipole = exact if exact is not None else mu_grid
+    m = None
+    if magnetic is not None and exact is not None and np.all(np.isfinite(magnetic)):
+        m = (-np.asarray(magnetic, dtype=float)).tolist()
+    return {"dipole": None if np.linalg.norm(dipole) <= FORBIDDEN_DIPOLE else dipole.tolist(),
+            "grid": mu_grid.tolist(), "source": "log" if exact is not None else "grid",
+            "deviation": deviation, "centre": np.asarray(centre), "magnetic": m}

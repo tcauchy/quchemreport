@@ -1946,17 +1946,17 @@ def fmt_spatial_symmetry(sym):
 
 
 def velocity_rotatory_strengths(computed_data: ComputedData, log_idx):
-    """Rotatory strengths in the velocity gauge of a log (compute.rotatory_strengths_velocity), or
+    """Rotatory strengths in the velocity gauge of a log (chiroptics.rotatory_strengths_velocity), or
     None (no velocity or magnetic transition dipoles, e.g. ORCA)."""
-    from quchemreport.data_enrichment.compute import rotatory_strengths_velocity
+    from quchemreport.data_enrichment.chiroptics import rotatory_strengths_velocity
     es = computed_data.results.excited_states
     return rotatory_strengths_velocity(es.et_energies[log_idx], es.et_veldips[log_idx], es.et_magdips[log_idx])
 
 
 def achiral_note(rotatory_strengths, spectrum, source):
-    """Sentence replacing a CD or CPL spectrum asked for an achiral molecule (compute.is_chiral),
+    """Sentence replacing a CD or CPL spectrum asked for an achiral molecule (chiroptics.is_chiral),
     or "" when the molecule is chiral or has no rotatory strengths."""
-    from quchemreport.data_enrichment.compute import is_chiral
+    from quchemreport.data_enrichment.chiroptics import is_chiral
     from quchemreport.utility_services.parameters import CHIRAL_ROTATORY_STRENGTH
     values = [abs(r) for r in (rotatory_strengths or []) if r is not None]
     if not values or is_chiral(values):
@@ -2446,7 +2446,7 @@ def dissymmetry_label(r_length, r_velocity, g):
 
 def transition_density_warning(deviating):
     """Paragraph listing the states whose density, built from the printed amplitudes, does not
-    give the transition dipole of the log (compute.TRANSITION_DIPOLE_TOLERANCE)."""
+    give the transition dipole of the log (chiroptics.TRANSITION_DIPOLE_TOLERANCE)."""
     if not deviating:
         return None
     return ("Transition densities built from the excitation amplitudes printed in the log: their dipoles depart "
@@ -2466,7 +2466,7 @@ def render_transition_densities(section, output_dir, computed_data: ComputedData
     Why (27/11/2026, Thomas Cauchy): the transition density shows where the transition dipole,
     hence the intensity, comes from; it replaces the overlap pictures (Oif), which were not
     in the report and lost the signs of the amplitudes (calc_orb.TD)."""
-    from quchemreport.data_enrichment.compute import TRANSITION_DIPOLE_TOLERANCE, dissymmetry_factor
+    from quchemreport.data_enrichment.chiroptics import TRANSITION_DIPOLE_TOLERANCE, dissymmetry_factor
     et_sym = computed_data.results.excited_states.et_sym[log_idx]
     et_oscs = computed_data.results.excited_states.et_oscs[log_idx]
     et_rot = computed_data.results.excited_states.et_rot[log_idx]

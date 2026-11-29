@@ -111,7 +111,7 @@ DEFAULT_SURFACE_COLORS = {
     "EDD":   {"positive": ("#008080", "blue"),   "negative": ("#FFEBDC", "cream")},
     "fukui": {"positive": ("#008080", "blue"),   "negative": ("#FFEBDC", "cream")},
     "NTO":   {"positive": ("#5B6A8F", "blue-grey"), "negative": ("#FFEBDC", "cream")},
-    # charge transition density (compute.transition_dipole): the orange of the former overlap
+    # charge transition density (chiroptics.transition_dipole): the orange of the former overlap
     # pictures (Oif), with the cream of the other negative surfaces
     "transition_density": {"positive": ("#F28000", "orange"), "negative": ("#FFEBDC", "cream")},
 }

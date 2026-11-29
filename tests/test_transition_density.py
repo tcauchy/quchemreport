@@ -2,7 +2,7 @@
 
 calc_orb.TD computes the transition density rho_T = f sum_ia (X_ia + Y_ia) phi_i phi_a through
 the natural transition orbitals of X + Y (calc_orb.transition_orbital_pairs), and its dipole;
-compute.transition_dipole turns it into the charge density with the phase of the dipole of the
+chiroptics.transition_dipole turns it into the charge density with the phase of the dipole of the
 log and measures how far the printed amplitudes are from that dipole. The overlap density
 sum C^2 phi_i phi_a used before lost the signs of the amplitudes (3 to 53 degrees away from
 the dipole of Gaussian on HCFClBr, validation/calculs_20261127/tdip).
@@ -68,13 +68,13 @@ def test_transition_pairs_give_the_sum_over_orbitals():
 def test_default_printing_gives_the_direction_but_not_the_norm():
     """X above 0.1 only: the dipole of the density is not the dipole of the log (Y missing),
     the deviation says so; the arrow is the dipole of the log, with the phase of the density."""
-    from quchemreport.data_enrichment import compute
+    from quchemreport.data_enrichment import chiroptics
     m = model("gaussian/h2co/TD.log")
     es = m.results.excited_states
     states = [k for k, f in enumerate(es.et_oscs) if f > 0.01]
     out, transitions, _ = td_output(m, states)
     for j, k in enumerate(states):
-        tdm = compute.transition_dipole(out[j], es.et_eldips[k], es.et_sym[k], transitions[j])
+        tdm = chiroptics.transition_dipole(out[j], es.et_eldips[k], es.et_sym[k], transitions[j])
         assert tdm["source"] == "log"
         assert np.allclose(tdm["dipole"], es.et_eldips[k])
         grid, log = np.array(tdm["grid"]), np.array(es.et_eldips[k])
@@ -83,7 +83,7 @@ def test_default_printing_gives_the_direction_but_not_the_norm():
 
 
 def test_all_amplitudes_give_the_dipole_of_the_log():
-    from quchemreport.data_enrichment import compute
+    from quchemreport.data_enrichment import chiroptics
     m = model("gaussian/h2co/TD_full.log")
     es = m.results.excited_states
     if not any(es.et_deexcitations):
@@ -91,7 +91,7 @@ def test_all_amplitudes_give_the_dipole_of_the_log():
     states = list(range(len(es.et_oscs)))
     out, transitions, _ = td_output(m, states)
     for j, k in enumerate(states):
-        tdm = compute.transition_dipole(out[j], es.et_eldips[k], es.et_sym[k], transitions[j])
+        tdm = chiroptics.transition_dipole(out[j], es.et_eldips[k], es.et_sym[k], transitions[j])
         if np.linalg.norm(es.et_eldips[k]) > 0.05:
             assert tdm["deviation"] < 0.05, (k, tdm["deviation"])
         else:
@@ -100,18 +100,18 @@ def test_all_amplitudes_give_the_dipole_of_the_log():
 
 
 def test_restricted_triplets_have_no_charge_transition_density():
-    from quchemreport.data_enrichment import compute
+    from quchemreport.data_enrichment import chiroptics
     m = model("gaussian/h2co/TD_T.log")
     es = m.results.excited_states
     out, transitions, _ = td_output(m, [0])
-    assert compute.transition_dipole(out[0], es.et_eldips[0], es.et_sym[0], transitions[0]) is None
+    assert chiroptics.transition_dipole(out[0], es.et_eldips[0], es.et_sym[0], transitions[0]) is None
 
 
 def test_orca_transition_dipoles():
     """ORCA (TDA by default, amplitudes with weights above 0.01): dipoles read by cclib; the
     bright single-configuration states are reproduced by the amplitudes (a weak one, S3 with
     |mu| = 0.085 e.bohr, depends on the amplitudes below the printing threshold: 0.49)."""
-    from quchemreport.data_enrichment import compute
+    from quchemreport.data_enrichment import chiroptics
     m = model("orca6/h2co/TD.out", "orca")
     es = m.results.excited_states
     if es.et_eldips is None:
@@ -123,7 +123,7 @@ def test_orca_transition_dipoles():
     assert single
     out, transitions, _ = td_output(m, single)
     for j, k in enumerate(single):
-        tdm = compute.transition_dipole(out[j], es.et_eldips[k], es.et_sym[k], transitions[j])
+        tdm = chiroptics.transition_dipole(out[j], es.et_eldips[k], es.et_sym[k], transitions[j])
         assert tdm["deviation"] < 0.1, (k, tdm["deviation"])
 
 
@@ -158,14 +158,14 @@ def test_exact_difference_density():
 
 def test_magnetic_dipole_for_chiral_molecules_only():
     """-m (Gaussian sign) is returned with the dipole of the log; is_chiral on the rotatory strengths."""
-    from quchemreport.data_enrichment import compute
-    assert not compute.is_chiral([0.0, 0.0]) and not compute.is_chiral(None)
-    assert compute.is_chiral([0.0, -13.56])
+    from quchemreport.data_enrichment import chiroptics
+    assert not chiroptics.is_chiral([0.0, 0.0]) and not chiroptics.is_chiral(None)
+    assert chiroptics.is_chiral([0.0, -13.56])
     m = model("gaussian/h2co/TD.log")
     es = m.results.excited_states
     k = int(np.argmax(es.et_oscs))
     out, transitions, _ = td_output(m, [k])
-    tdm = compute.transition_dipole(out[0], es.et_eldips[k], es.et_sym[k], transitions[0], [0.1, -0.2, 0.3])
+    tdm = chiroptics.transition_dipole(out[0], es.et_eldips[k], es.et_sym[k], transitions[0], [0.1, -0.2, 0.3])
     assert tdm["magnetic"] == [-0.1, 0.2, -0.3]
     out, transitions, _ = td_output(m, [k])
-    assert compute.transition_dipole(out[0], es.et_eldips[k], es.et_sym[k], transitions[0])["magnetic"] is None
+    assert chiroptics.transition_dipole(out[0], es.et_eldips[k], es.et_sym[k], transitions[0])["magnetic"] is None

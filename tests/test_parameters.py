@@ -30,11 +30,11 @@ def test_selection_defaults_come_from_parameters():
 
 def test_former_duplicates_removed():
     """The former copies do not come back under their old names."""
-    from quchemreport.data_enrichment import compute
+    from quchemreport.data_enrichment import chiroptics
     from quchemreport.visualization_engine import visu_plots
     for module, name in ((state_selection, "SOC_WINDOW_EV"), (state_selection, "ROT_NOISE"),
                          (state_selection, "GRID_STEP"), (visu_plots, "ISC_WINDOW"),
                          (parameters, "FWHM"), (parameters, "img_width"), (parameters, "img_height")):
         assert not hasattr(module, name), f"{module.__name__}.{name}"
-    # compute imports the threshold from parameters (one object, not a second value)
-    assert compute.CHIRAL_ROTATORY_STRENGTH is parameters.CHIRAL_ROTATORY_STRENGTH
+    # chiroptics imports the threshold from parameters (one object, not a second value)
+    assert chiroptics.CHIRAL_ROTATORY_STRENGTH is parameters.CHIRAL_ROTATORY_STRENGTH

@@ -783,7 +783,7 @@ def viz_TDEN(data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, et_sym, fil
     Parameters
     ----------
     data : list of numpy.ndarray
-        Charge transition densities (compute.transition_dipole).
+        Charge transition densities (chiroptics.transition_dipole).
     X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, et_sym, file_name, labels, size :
         As viz_EDD.
     vectors : list, optional
@@ -928,7 +928,7 @@ def viz_TDIP(elements_3D_coords, atom_pairs, atoms_Z, et_sym, dipole, centre, ma
     (1 e.bohr = TRANSITION_DIPOLE_BOHR_PER_EBOHR bohr), or a blue sphere for a forbidden
     transition; for a chiral molecule, the magnetic transition dipole as a magenta arrow, with
     the sign that makes the rotatory strength positive for an acute angle between the two
-    arrows (compute.transition_dipole). The values are written in the upper left corner
+    arrows (chiroptics.transition_dipole). The values are written in the upper left corner
     (dipole_legend), with the arrows along the line of sight marked.
 
     The magnetic dipole (Bohr magnetons) is drawn with the same number of bohr per unit as the

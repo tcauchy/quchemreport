@@ -6,7 +6,7 @@
   added, turned by the smallest angle that shows every arrow (visu_mayavi.dipole_views).
 - The values of the dipoles are written on the picture (write_legend), no minimum length.
 - R(velocity) from the velocity and magnetic transition dipoles read by cclib
-  (compute.rotatory_strengths_velocity), the dissymmetry factor g = 4R/D, both in the report.
+  (chiroptics.rotatory_strengths_velocity), the dissymmetry factor g = 4R/D, both in the report.
 
 Data: gaussian/hcfclbr/TD_full (chiral HCFClBr, PBE0/6-31G(d), 10 singlets, IOp(9/40=4));
 orca6/hcfclbr/TD_tda (the same molecule, PBE0/def2-SVP, TDA, tprint 1e-6). cclib reads the
@@ -42,28 +42,28 @@ def printed_velocity_rotatory_strengths(path):
 def test_velocity_rotatory_strengths_match_gaussian():
     """R = 235.72 p.m / E from cclib's etveldips, etmagdips and etenergies gives the R(velocity)
     printed by Gaussian to the rounding of the vectors, with the same sign for every state."""
-    from quchemreport.data_enrichment import compute
+    from quchemreport.data_enrichment import chiroptics
     d = hcfclbr()
-    computed = compute.rotatory_strengths_velocity(list(d.etenergies), d.etveldips.tolist(), d.etmagdips.tolist())
+    computed = chiroptics.rotatory_strengths_velocity(list(d.etenergies), d.etveldips.tolist(), d.etmagdips.tolist())
     printed = printed_velocity_rotatory_strengths(log("gaussian/hcfclbr/TD_full.log"))
     assert len(computed) == len(printed) == 10
     assert np.max(np.abs(np.array(computed) - printed)) < 0.04
     assert all(np.sign(c) == np.sign(p) for c, p in zip(computed, printed))
-    assert compute.rotatory_strengths_velocity([30000.0], None, [[0, 0, 1]]) is None
+    assert chiroptics.rotatory_strengths_velocity([30000.0], None, [[0, 0, 1]]) is None
 
 
 def test_rotatory_strength_and_dissymmetry_factor_from_the_vectors():
-    """R(length) = 235.72 mu.(-m) with the sign of compute.transition_dipole; g = 4R/D; the
+    """R(length) = 235.72 mu.(-m) with the sign of chiroptics.transition_dipole; g = 4R/D; the
     angle between mu and -m is acute when R > 0."""
-    from quchemreport.data_enrichment import compute
+    from quchemreport.data_enrichment import chiroptics
     d = hcfclbr()
     for k in range(10):
         mu, m = d.etdips[k], -d.etmagdips[k]
         assert abs(units.ROTATORY_STRENGTH_PER_EBOHR_BOHR_MAGNETON * mu @ m - d.etrotats[k]) < 0.05
-        assert (compute.dipole_angle(mu, m) < 90) == (d.etrotats[k] > 0)
-    g = compute.dissymmetry_factor(d.etrotats[9], d.etdips[9])
+        assert (chiroptics.dipole_angle(mu, m) < 90) == (d.etrotats[k] > 0)
+    g = chiroptics.dissymmetry_factor(d.etrotats[9], d.etdips[9])
     assert g == pytest.approx(2.10e-3, rel=0.01)
-    assert compute.dissymmetry_factor(1.0, None) is None and compute.dissymmetry_factor(1.0, [0, 0, 0]) is None
+    assert chiroptics.dissymmetry_factor(1.0, None) is None and chiroptics.dissymmetry_factor(1.0, [0, 0, 0]) is None
 
 
 def test_line_of_sight_and_second_view():
@@ -181,12 +181,12 @@ def test_orca_velocity_rotatory_strengths():
     the same formula gives the R(velocity) printed by ORCA. With TDA the two gauges disagree
     strongly (S1: 0.05 in the length gauge, 9.32 in the velocity gauge)."""
     import cclib
-    from quchemreport.data_enrichment import compute
+    from quchemreport.data_enrichment import chiroptics
     path = log("orca6/hcfclbr/TD_tda.out")
     d = cclib.io.ccread(path)
     if getattr(d, "etmagdips", None) is None or getattr(d, "etveldips", None) is None:
         pytest.skip("cclib without the ORCA velocity and magnetic dipoles (branch orca-magnetic-dipoles)")
-    computed = compute.rotatory_strengths_velocity(list(d.etenergies), d.etveldips.tolist(), d.etmagdips.tolist())
+    computed = chiroptics.rotatory_strengths_velocity(list(d.etenergies), d.etveldips.tolist(), d.etmagdips.tolist())
     text = open(path).read().split("CD SPECTRUM VIA TRANSITION VELOCITY DIPOLE MOMENTS")[1].splitlines()[5:15]
     printed = [float(line.split()[6]) for line in text]
     assert np.max(np.abs(np.array(computed) - printed)) < 0.01

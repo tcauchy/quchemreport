@@ -9,7 +9,7 @@ number. The report reads the same names (report_generator.generate_report).
 
 from quchemreport.config.config import Config
 from quchemreport.data_enrichment.compute_flags import ComputeFlags
-from quchemreport.data_enrichment.compute import is_chiral
+from quchemreport.data_enrichment.chiroptics import is_chiral
 from quchemreport.utility_services.computed_data import ComputedData, config_logfile
 from quchemreport.visualization_engine import visu_mayavi, visu_plots, visu_txt
 from quchemreport.data_enrichment import calc_orb
