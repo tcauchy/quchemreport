@@ -36,7 +36,7 @@ from quchemreport.utility_services import molecule_graph
 from quchemreport.utility_services.validated_data import ValidatedData
 from quchemreport.utility_services.parameters import FWHM, GRID_STEP
 from quchemreport.data_enrichment import state_selection
-from quchemreport.utility_services.units import (ANGSTROM_PER_BOHR, NM_PER_CM, HARTREE_PER_CM1,
+from quchemreport.utility_services.units import (ANGSTROM_PER_BOHR, NM_PER_CM, hartree_from_cm1_cclib,
                                                   ROTATORY_STRENGTH_PER_EBOHR_BOHR_MAGNETON,
                                                   DIPOLE_STRENGTH_PER_EBOHR2)
 from quchemreport.utility_services.naming import spin_letter, state_number
@@ -488,7 +488,7 @@ def rotatory_strengths_velocity(energies_cm, veldips, magdips):
         if e is None or e <= 0 or not (np.all(np.isfinite(p)) and np.all(np.isfinite(m))):
             values.append(None)
             continue
-        values.append(float(ROTATORY_STRENGTH_PER_EBOHR_BOHR_MAGNETON * (p @ m) / (e * HARTREE_PER_CM1)))
+        values.append(float(ROTATORY_STRENGTH_PER_EBOHR_BOHR_MAGNETON * (p @ m) / hartree_from_cm1_cclib(e)))
     return values
 
 

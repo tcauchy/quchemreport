@@ -31,7 +31,7 @@ from quchemreport.utility_services.log_data import functional_label
 from quchemreport.utility_services.parameters import THRESHOLD_IR_INTENSITIES, surface_color_names
 # km/mol: below this for every mode, the molecule has no IR-active vibration (O2, N2...)
 IR_INACTIVE = 0.1
-from quchemreport.utility_services.units import NM_PER_CM, KCAL_MOL_PER_HARTREE, PM_PER_BOHR, CM1_PER_EV_8065_544
+from quchemreport.utility_services.units import NM_PER_CM, KCAL_MOL_PER_HARTREE, PM_PER_BOHR, CM1_PER_EV
 from quchemreport.data_enrichment import mep_surface
 from quchemreport.utility_services.naming import spin_letter, state_label, state_number
 
@@ -2656,10 +2656,10 @@ def render_soc_couplings(section, output_dir, computed_data: ComputedData, log_i
             r"triplets (rows) and the singlets (columns), state energies (eV) in parentheses. "
             f"Source: {escape_latex(log_file)}"))])
         table.add_hline()
-        table.add_row([""] + [NoEscape(f"S$_{s['number']}$ ({s['energy'] / CM1_PER_EV_8065_544:.2f})") for s in singlets])
+        table.add_row([""] + [NoEscape(f"S$_{s['number']}$ ({s['energy'] / CM1_PER_EV:.2f})") for s in singlets])
         table.add_hline()
         for t in triplets:
-            row = [NoEscape(f"T$_{t['number']}$ ({t['energy'] / CM1_PER_EV_8065_544:.2f})")]
+            row = [NoEscape(f"T$_{t['number']}$ ({t['energy'] / CM1_PER_EV:.2f})")]
             for s_ in singlets:
                 value = soc["socme"].get((t["number"], s_["number"]))
                 row.append("" if value is None else f"{value:.1f}")

@@ -175,7 +175,7 @@ class Wavefunction:
         general = data_model.comp_details.general
         self.data_model = data_model
         self.geometry = (np.array(data_model.results.geometry.elements_3D_coords, dtype=float)
-                         .reshape((-1, 3)) * units.BOHR_PER_ANGSTROM_ORBKIT)
+                         .reshape((-1, 3)) / units.ANGSTROM_PER_BOHR)
         charges = np.array(data_model.molecule.atoms_Z, dtype=float)
         gbasis = loads(bytes(general.basis_set, "utf-8"))
         labels = list(general.ao_names) if general.ao_names is not None else None

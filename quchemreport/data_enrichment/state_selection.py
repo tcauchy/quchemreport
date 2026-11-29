@@ -149,7 +149,7 @@ def relevant_states(energies, symmetries, oscs=None, rots=None, soc=None, fwhm=3
                 k = _index_of(f"T{t}", symmetries)
                 if s != 1 or k is None or value < SOC_MIN_CM:
                     continue
-                if abs(energies[k] - energies[s1]) <= SOC_WINDOW_EV * units.CM1_PER_EV_8065_54:
+                if abs(energies[k] - energies[s1]) <= units.cm1_from_ev_cclib(SOC_WINDOW_EV):
                     candidates.append((2, -value, k, f"couples to S1 ({value:.0f} cm-1)"))
 
     # Bands, up to the last state of the multiplicities that give them

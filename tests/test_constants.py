@@ -12,6 +12,9 @@ import tokenize
 from pathlib import Path
 
 import cclib
+import numpy as np
+import pytest
+import scipy.constants
 
 from quchemreport.utility_services import units
 
@@ -74,7 +77,40 @@ def test_derived_factors():
     """The inverse and derived factors are computed from the base ones, not written twice."""
     assert units.PM_PER_BOHR == units.ANGSTROM_PER_BOHR * 100
     assert units.EV_PER_CM1 == 1.0 / units.CM1_PER_EV
-    assert units.HARTREE_PER_CM1 == 1.0 / units.CM1_PER_HARTREE
     assert units.DEBYE_PER_EBOHR == 1.0 / units.EBOHR_PER_DEBYE
+    assert units.ESU_CM_PER_EBOHR == 1e-18 * units.DEBYE_PER_EBOHR
     assert abs(units.ROTATORY_STRENGTH_PER_EBOHR_BOHR_MAGNETON - 235.72) < 0.01
     assert abs(units.DIPOLE_STRENGTH_PER_EBOHR2 - 64604.7) < 0.1
+
+
+def test_cclib_round_trips():
+    """Excitation energies: the eV printed in the log -> cclib's cm-1 -> eV again (step 3b rule:
+    a value converted by cclib is converted back with cclib's factors)."""
+    printed_ev = np.array([3.2209, 4.1043, 9.5117])          # as printed by Gaussian / ORCA
+    cm1 = cclib.parser.utils.convertor(cclib.parser.utils.convertor(printed_ev, "eV", "hartree"),
+                                       "hartree", "wavenumber")   # what cclib stores
+    np.testing.assert_allclose(units.ev_from_cm1_cclib(cm1), printed_ev, rtol=1e-15)
+    np.testing.assert_allclose(units.cm1_from_ev_cclib(printed_ev), cm1, rtol=1e-15)
+    np.testing.assert_allclose(units.hartree_from_cm1_cclib(cm1), printed_ev / 27.21138505, rtol=1e-15)
+
+
+def test_codata_2022():
+    """The constants written in units.py are CODATA 2022 (step 3b, 29/11/2026), compared with
+    scipy.constants when scipy carries that set; a newer scipy (CODATA 2026) skips the test
+    instead of failing: changing the set is a [science] decision, not an update of scipy."""
+    p = scipy.constants.physical_constants
+    if p["Bohr radius"][0] != 5.29177210544e-11:
+        pytest.skip("scipy.constants is not CODATA 2022")
+    hartree_j, avogadro = p["Hartree energy"][0], scipy.constants.N_A
+    debye_cm = 1e-21 / scipy.constants.c
+    expected = {
+        "ANGSTROM_PER_BOHR": p["Bohr radius"][0] * 1e10,
+        "EV_PER_HARTREE": p["Hartree energy in eV"][0],
+        "KCAL_MOL_PER_HARTREE": hartree_j * avogadro / 4184.0,
+        "CM1_PER_EV": p["electron volt-inverse meter relationship"][0] / 100,
+        "EBOHR_PER_DEBYE": debye_cm / p["atomic unit of electric dipole mom."][0],
+        "ERG_PER_GAUSS_PER_BOHR_MAGNETON": p["Bohr magneton"][0] * 1e3,
+        "ELECTRON_MASS_IN_U": p["electron mass in u"][0],
+    }
+    for name, value in expected.items():
+        assert getattr(units, name) == pytest.approx(value, rel=1e-12), name

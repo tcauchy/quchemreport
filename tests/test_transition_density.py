@@ -17,6 +17,7 @@ Run (see tests/README.md): tests/run_tests.sh -k transition_density
 import numpy as np
 import pytest
 
+from quchemreport.utility_services import units
 from tests.helpers import read_steps
 
 
@@ -115,7 +116,7 @@ def test_orca_transition_dipoles():
     es = m.results.excited_states
     if es.et_eldips is None:
         pytest.skip("cclib without the ORCA transition dipoles (branch transition-dipoles)")
-    hartree = np.asarray(es.et_energies) / 219474.6313705
+    hartree = units.hartree_from_cm1_cclib(np.asarray(es.et_energies))
     assert np.allclose(2 / 3 * hartree * np.sum(np.asarray(es.et_eldips) ** 2, axis=1), es.et_oscs, atol=1e-4)
     single = [k for k, t in enumerate(es.et_transitions)
               if len(t) == 1 and np.linalg.norm(es.et_eldips[k]) > 0.3]

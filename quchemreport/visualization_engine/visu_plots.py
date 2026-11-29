@@ -29,8 +29,8 @@ UNITS = {
                    "from_cm": lambda x: np.asarray(x, dtype=float), "to_cm": lambda x: np.asarray(x, dtype=float),
                    "reciprocal": False, "steps": [10000, 5000, 2000, 1000], "finer": [500, 200, 100]},
     "energy": {"label": r"Energy / eV", "top": r"$E$ / eV",
-               "from_cm": lambda x: np.asarray(x, dtype=float) * units.EV_PER_CM1,
-               "to_cm": lambda x: np.asarray(x, dtype=float) / units.EV_PER_CM1,
+               "from_cm": lambda x: units.ev_from_cm1_cclib(np.asarray(x, dtype=float)),
+               "to_cm": lambda x: units.cm1_from_ev_cclib(np.asarray(x, dtype=float)),
                "reciprocal": False, "steps": [1.0, 0.5, 0.2, 0.1], "finer": [0.05, 0.02, 0.01]},
     "wavelength": {"label": r"Wavelength / nm", "top": r"$\lambda$ / nm",
                    "from_cm": _reciprocal, "to_cm": _reciprocal,
@@ -360,9 +360,9 @@ def jablonski(soc, file_name=None, max_singlets=3, max_triplets=6):
     max_singlets, max_triplets : int, optional
         Number of excited singlets and triplets drawn (at most).
     """
-    singlets = [("S0", 0.0)] + [(f"S{s['number']}", s["energy"] * units.EV_PER_CM1_8065_544) for s in soc["singlets"][:max_singlets]]
+    singlets = [("S0", 0.0)] + [(f"S{s['number']}", s["energy"] * units.EV_PER_CM1) for s in soc["singlets"][:max_singlets]]
     top = max(e for _, e in singlets) + 0.2
-    triplets = [(f"T{t['number']}", t["energy"] * units.EV_PER_CM1_8065_544) for t in soc["triplets"] if t["energy"] * units.EV_PER_CM1_8065_544 <= top]
+    triplets = [(f"T{t['number']}", t["energy"] * units.EV_PER_CM1) for t in soc["triplets"] if t["energy"] * units.EV_PER_CM1 <= top]
     triplets = triplets[:max_triplets]
     socme = soc["socme"]
     plt.close("all")

@@ -18,6 +18,7 @@ from quchemreport.config.config import Config
 from quchemreport.parser_engine.scanlog import process_logfile_list
 import quchemreport.quality_check_engine.conformity as conformity
 from quchemreport.data_enrichment import calc_orb, compute, qmckl_backend
+from quchemreport.utility_services import units
 from quchemreport.utility_services.computed_data import init_computed_data
 from tests.datafiles import log
 
@@ -50,8 +51,8 @@ class CorrectionsTest(unittest.TestCase):
     def test_cdft_in_eV_and_mulliken_fplus(self):
         E = lambda m: m.results.wavefunction.total_molecular_energy
         r = calc_orb.CDFT_Indices(self.opt, self.ani, self.cat)
-        self.assertAlmostEqual(r[0], (E(self.opt) - E(self.ani)) * 27.21138505, places=8)
-        self.assertAlmostEqual(r[1], (E(self.cat) - E(self.opt)) * 27.21138505, places=8)
+        self.assertAlmostEqual(r[0], (E(self.opt) - E(self.ani)) * units.EV_PER_HARTREE, places=8)
+        self.assertAlmostEqual(r[1], (E(self.cat) - E(self.opt)) * units.EV_PER_HARTREE, places=8)
         q = lambda m: np.array(m.results.wavefunction.Mulliken_partial_charges)
         np.testing.assert_allclose(r[6], q(self.opt) - q(self.ani))
 

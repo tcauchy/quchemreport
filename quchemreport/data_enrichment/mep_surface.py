@@ -56,7 +56,7 @@ EXTREMA_RADIUS = 1.0
 #   one;
 # - cost: about 1 s for a surface of 180 000 vertices, 2 s for 410 000 (Python lists: 4 to 5
 #   times faster than the same loop reading numpy arrays element by element).
-PROMINENCE_MIN = 0.5 / units.KCAL_MOL_PER_HARTREE_627_509
+PROMINENCE_MIN = 0.5 / units.KCAL_MOL_PER_HARTREE
 # Equivalent extrema: same kind, nearest atoms in the same symmetry class of the molecular graph
 # (molecule_graph.symmetry_classes; Open Babel OBGraphSym until 28/11/2026) and values within
 # EQUIVALENT_TOL (hartree/e; 0.3 kcal/mol), chained.
@@ -66,7 +66,7 @@ PROMINENCE_MIN = 0.5 / units.KCAL_MOL_PER_HARTREE_627_509
 # the same class within 0.05 kcal/mol, 25 % within 0.1, then a slow rise without valley). 0.1 was
 # too strict (two equivalent oxygens of DAdd_133 differ by 0.10 and 0.13 kcal/mol); 1.0 also
 # groups sites that are only similar.
-EQUIVALENT_TOL = 0.3 / units.KCAL_MOL_PER_HARTREE_627_509
+EQUIVALENT_TOL = 0.3 / units.KCAL_MOL_PER_HARTREE
 # Half-width (hartree/e) of the fixed, symmetric colour scale of the MEP pictures, by charge of
 # the molecule (decision of Thomas Cauchy, 24/11/2026). No standard range exists: the usual
 # practice is a symmetric scale around zero, the same for a series of compounds, given with a
