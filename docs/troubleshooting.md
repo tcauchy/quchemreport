@@ -43,6 +43,12 @@ frequency calculation.
 **`No reference log file found`** / **`Multiple reference log files found`** Mark exactly one
 entry with `reference: true`.
 
+**`Fatal Python error: Illegal instruction`** (or the job ends at once with `Illegal instruction
+(core dumped)`, return code 132 or -4) when the first picture is drawn: the job ran on a node
+without AVX2 (cn05 to cn08). The OpenGL library of these nodes (Mesa 20.3, llvmpipe renderer)
+generates instructions their processors do not have (measured on cn08, 29/11/2026). Add
+`#SBATCH --constraint=avx2` to the job script ([Running QuChemReport](running.md)).
+
 **`Probably a LateX error.`** The PDF was not produced. Run again with `logging.level: debug`
 to see the output of pdflatex.
 

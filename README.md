@@ -23,6 +23,8 @@ xvfb-run -a python /applis/quchemreport/cli.py -c report.yaml
 ```
 
 The report is written in `<output_path>/<molecule_designated_name>/`.
+In a Slurm job, add `#SBATCH --constraint=avx2`: on cn05 to cn08 the pictures cannot be drawn
+([Running QuChemReport](docs/running.md)).
 
 ## Documentation
 

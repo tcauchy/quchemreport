@@ -29,9 +29,13 @@ batch job and set `resources.nproc` to the number of cores you reserve:
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=32G
+#SBATCH --constraint=avx2
 source /etc/profile.d/chemistry.sh
 xvfb-run -a /applis/conda_envs/quchemreport/bin/python /applis/quchemreport/cli.py -c report.yaml
 ```
+
+Keep `--constraint=avx2`: on the nodes without AVX2 (cn05 to cn08, Xeon E5-2630 v2) the program
+dies at the first picture with `Illegal instruction` (see [Troubleshooting](troubleshooting.md)).
 
 ## Output
 
