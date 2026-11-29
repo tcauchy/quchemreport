@@ -1162,7 +1162,7 @@ def compute_es_Abso_and_CD_spectrum(computed_data: ComputedData, log_idx, do_abs
     td_start, td_end, numpts = TD2UVvis.spectrum_grid(et_energies, spectrum_fwhm(computed_data))
 
     # Calculating the Gaussian broadening based on wavenumbers
-    heights = [[x*2.174e8/spectrum_fwhm(computed_data) for x in et_oscs]]
+    heights = [TD2UVvis.absorption_heights(et_oscs, spectrum_fwhm(computed_data))]
     xvalues, abso_spectrum = TD2UVvis.GaussianSpectrum(td_start,td_end,numpts,et_energies,heights,spectrum_fwhm(computed_data))
     computed_data.derived.excited_states.xvalues[log_idx] = xvalues
     computed_data.derived.excited_states.abso_spectrum[log_idx] = abso_spectrum
@@ -1541,7 +1541,7 @@ def compute_optimized_es_emi_and_CPL_spectrum(computed_data: ComputedData, log_i
         print("The oscillator strength is 0.0. The emission spectra won't be computed.")
     else:
         # Calculating the Gaussian broadening based on wavenumbers
-        heights = [[emi_osc*2.174e8/spectrum_fwhm(computed_data)]]
+        heights = [TD2UVvis.absorption_heights([emi_osc], spectrum_fwhm(computed_data))]
         xvalues, emi_spectrum = TD2UVvis.GaussianSpectrum(td_start,td_end,numpts,[emi_energy],heights,spectrum_fwhm(computed_data))
         computed_data.derived.optimized_excited_states.xvalues[log_idx] = xvalues
         computed_data.derived.optimized_excited_states.emi_spectrum[log_idx] = emi_spectrum
@@ -1601,7 +1601,7 @@ def compute_phosphorescence(computed_data: ComputedData, log_idx, emi_state):
     k_mean = sum(s["k_r"] for s in sublevels) / len(sublevels)
     energies = [s["energy"] for s in sublevels]
     td_start, td_end, numpts = TD2UVvis.spectrum_grid(energies, spectrum_fwhm(computed_data))
-    heights = [[s["fosc"] * 2.174e8 / spectrum_fwhm(computed_data) for s in sublevels]]
+    heights = [TD2UVvis.absorption_heights([s["fosc"] for s in sublevels], spectrum_fwhm(computed_data))]
     xvalues, spectrum = TD2UVvis.GaussianSpectrum(td_start, td_end, numpts, energies, heights, spectrum_fwhm(computed_data))
     computed_data.derived.optimized_excited_states.phosphorescence[log_idx] = {
         "state": label, "sublevels": sublevels, "k_r": k_mean,

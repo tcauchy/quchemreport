@@ -51,3 +51,16 @@ a0_to_pm = a0_to_A*100
 nm_to_wnb = 10000000.0
 
 
+
+## Gaussian band of an electronic transition: molar absorption coefficient at the maximum
+## (L mol-1 cm-1) = f * f_to_eps_peak / FWHM (cm-1), f being the oscillator strength. From
+## f = 4.319e-9 * integral of epsilon over the wavenumber (1000 ln10 me c^2 / (pi NA e^2), cgs)
+## and the area of a Gaussian band, epsilon_max * FWHM * sqrt(pi / (4 ln 2)). With CODATA 2018
+## this gives 2.1751e8 (computed on 29/11/2026); the value kept, used since 2025 (from GaussSum),
+## is 0.05 % lower. Changing it would scale every absorption spectrum: a [science] change.
+f_to_eps_peak = 2.174e8
+
+## Rotatory strength (esu^2 cm^2) = R_to_cd_area * integral of Delta-epsilon / wavenumber over
+## the CD band (Stephens and Harada, Chirality 2010, 22, 229). 3000 h c ln10 / (32 pi^3 NA)
+## gives 2.2965e-39 with CODATA 2018 (computed on 29/11/2026): the value kept agrees.
+R_to_cd_area = 2.296e-39

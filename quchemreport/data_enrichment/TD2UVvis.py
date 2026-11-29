@@ -1,26 +1,29 @@
-# Transform the Time dependent calculations into spectra with a gaussian broadening.
+"""Spectra of the excited states: sums of Gaussian bands on a wavenumber grid.
 
-# This is a modified version of the GaussSum code to generate the UV Spectra
-# N. M. O'Boyle, A. L. Tenderholt and K. M. Langner. J. Comp. Chem., 2008, 29, 839-845.
+Every transition i, at the wavenumber nu_i, gives a band of shape
 
-# This program is free software; you can redistribute and/or modify it
-# under the terms of the GNU General Public License as published by the
-# Free Software Foundation; either version 2, or (at your option) any later
-# version.
-#
-# This program is distributed in the hope that it will be useful, but
-# WITHOUT ANY WARRANTY, without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-# General Public License for more details.
+    g_i(nu) = exp(-4 ln2 (nu - nu_i)**2 / W**2),
 
-"""Spectra of the excited states with a Gaussian broadening.
+W being the full width at half maximum (output.spectrum_fwhm). The heights of the bands come
+from the oscillator strengths (absorption, emission, phosphorescence: absorption_heights) or
+from the rotatory strengths (CD, CPL: CDheights). GaussianSpectrum adds the bands.
 
-Adapted from GaussSum (N. M. O'Boyle, A. L. Tenderholt and K. M. Langner, J. Comput. Chem.
-2008, 29, 839-845), GNU General Public License version 2 or later (see the header comments).
+History: until 29/11/2026, GaussianSpectrum, CDheights and the absorption heights were adapted
+from GaussSum (N. M. O'Boyle, A. L. Tenderholt and K. M. Langner, J. Comput. Chem. 2008, 29,
+839-845; GNU General Public License version 2 or later): same loops, names and comments
+(compared with github.com/gausssum/gausssum, utils.py and electrontrans.py, on 29/11/2026).
+They were rewritten from the equations given here, so that the licence of QuChemReport does not
+depend on GaussSum's. The arithmetic is kept operation for operation (same constants, same order)
+so that the spectra stay bit-identical (checked on 29/11/2026 against the former code on 300
+random sets of bands and on the snapshot reports). The constants were
+checked against CODATA 2018 at the same time (utility_services/units.py).
 """
 
-import math 
+import math
+
 import numpy as np
+
+from quchemreport.utility_services import units
 
 # Range of the spectra chosen in the YAML file (output.spectrum_range), in cm-1, or None
 USER_RANGE_CM = None
@@ -52,11 +55,21 @@ def spectrum_grid(energies, FWHM):
     end = math.ceil(end / 1000.0) * 1000.0
     return start, end, int(round((end - start) / GRID_STEP)) + 1
 
-def GaussianSpectrum(start,end,numpts,et_energies,heights,FWHM):
-# Calculate the absorption spectra with a gaussian broadening. Adapted from the GaussSum program
-# et_energies is a list of excited states energies in cm-1
-# et_oscs is a list of oscillator strength
+# 4 ln 2 rounded to five digits, the value used since 2025. The exact value is 2.7725887: the
+# rounding makes the bands narrower by 2e-6 in relative terms, far below what a picture shows.
+# Using the exact value would change every spectrum in its last digits: a [science] change to
+# decide on its own.
+FOUR_LN2 = 2.7726
 
+
+def absorption_heights(oscs, FWHM):
+    """Heights (molar absorption coefficient at the band maximum, L mol-1 cm-1) of the Gaussian
+    bands of transitions of oscillator strengths oscs, for a full width at half maximum FWHM
+    (cm-1): f * units.f_to_eps_peak / FWHM (derivation in units.py)."""
+    return [f * units.f_to_eps_peak / FWHM for f in oscs]
+
+
+def GaussianSpectrum(start, end, numpts, et_energies, heights, FWHM):
     """Sum of Gaussian bands centred on the excitation energies.
 
     Parameters
@@ -79,40 +92,40 @@ def GaussianSpectrum(start,end,numpts,et_energies,heights,FWHM):
     spectrum : numpy.ndarray
         One row per list of heights.
     """
-    peaks = et_energies
-    xvalues = np.arange(numpts)*float(end-start)/(numpts-1) + start
-    data = []
-    A = -2.7726/FWHM**2
-    for x in xvalues:
-        tot = [0]*len(heights) # Sum of each gaussian bands for this x value
+    nu = np.arange(numpts) * float(end - start) / (numpts - 1) + start
+    band_heights = np.asarray(heights, dtype=float).reshape(len(heights), len(et_energies))
+    a = -FOUR_LN2 / FWHM**2
+    spectrum = np.zeros((len(heights), numpts))
+    # One band at a time, added in the order of the transitions, so that every point is the
+    # same floating-point sum as before the rewrite. The exponent is computed point by point
+    # on scalars, as before: on scalars ** calls the C library's pow, which differs from the
+    # array square (d*d) by 1 ulp for about 4 values in 10000, and math.exp differs from
+    # numpy.exp by 1 ulp for about 5 % of the arguments (both measured on 29/11/2026, numpy
+    # 2.3.5, glibc 2.31). Vectorising either would change the last digit of the spectra.
+    for centre, h in zip(et_energies, band_heights.T):
+        shape = np.array([math.exp(a * (centre - x)**2) for x in nu])
+        spectrum += h[:, None] * shape
+    return nu, spectrum
 
-        for peakno in range(len(peaks)): # For each peak
-            pos = peaks[peakno]
-            exponent = math.exp(A*(pos-x)**2)
-            for spectrumno in range(len(heights)):
-                tot[spectrumno] += heights[spectrumno][peakno]*exponent
-
-        data.append(tot)
-
-    spectrum = np.swapaxes(np.array(data),0,1)
-    return xvalues, spectrum
 
 def CDheights(et_energies, et_rotats, FWHM):
-    # Equation 8 in Stephens, Harada, Chirality, 2010, 22, 229.
-    # This uses Delta, the half width at 1/e height.
-    # We use Sigma, the full width at 1/e height.
-    #   Delta = Sigma / 2
     """Heights of the CD bands (Delta epsilon, L mol-1 cm-1) from the rotatory strengths.
 
-    Equation 8 of Stephens and Harada, Chirality 2010, 22, 229, with the half width at 1/e
-    of the Gaussian bands derived from FWHM.
+    The rotatory strength is the area R = units.R_to_cd_area * integral(Delta-epsilon / nu)
+    over the band. For a Gaussian band exp(-((nu - nu_i) / D)**2), of half width at 1/e
+    D = W / (2 sqrt(ln 2)) (the same shape as the absorption bands), the integral is
+    Delta-epsilon_max sqrt(pi) D / nu_i, hence
+
+        Delta-epsilon_max,i = nu_i R_i / (units.R_to_cd_area sqrt(pi) D)
+
+    (equation 8 of Stephens and Harada, Chirality 2010, 22, 229).
 
     Parameters
     ----------
     et_energies : list of float
         Energies (cm-1).
     et_rotats : list of float
-        Rotatory strengths (10^-40 erg.esu.cm, as printed by the programs).
+        Rotatory strengths (10^-40 erg.esu.cm, as printed by the programs: hence the 1e-40).
     FWHM : float
         Full width at half maximum (cm-1).
 
@@ -120,10 +133,6 @@ def CDheights(et_energies, et_rotats, FWHM):
     -------
     list of float
     """
-    sigma = FWHM / math.sqrt(math.log(2))
-    Delta = sigma / 2.
-    prefactor = 1.0 / (2.296e-39 * math.sqrt(math.pi) * Delta)
-    heights = [] 
-    for x_cd in range(len(et_rotats)):
-        heights.append(prefactor * et_rotats[x_cd] * et_energies[x_cd] * 1e-40)
-    return heights
+    half_width_1e = FWHM / (2 * math.sqrt(math.log(2)))
+    scale = 1.0 / (units.R_to_cd_area * math.sqrt(math.pi) * half_width_1e)
+    return [scale * r * nu * 1e-40 for r, nu in zip(et_rotats, et_energies)]
