@@ -46,7 +46,6 @@ nproc = 20
 
 
 def normalize_et_energies_format(et_energies: Optional[Union[List[float], Dict[str, Any]]]) -> Optional[List[float]]:
-    # Cases where no et_energies are available
     """Excited state energies as a list (cm-1), whatever the format given by cclib.
 
     cclib gives a list for Gaussian and, for some ORCA versions, a dict of spectra; the
@@ -56,6 +55,7 @@ def normalize_et_energies_format(et_energies: Optional[Union[List[float], Dict[s
     -------
     list of float or None
     """
+    # Cases where no et_energies are available
     if et_energies is None:
         return None
 
@@ -471,7 +471,7 @@ def rotatory_strengths_velocity(energies_cm, veldips, magdips):
     """Rotatory strengths in the velocity gauge (10^-40 cgs), R = ROTATORY_UNIT p.m / E, from the
     velocity transition dipoles p = <0|del|n> and the magnetic ones m (a.u., as cclib reads them,
     etveldips and etmagdips), and the energies E (cm-1, converted to hartree); None without them
-    (cclib reads neither from ORCA).
+    (from ORCA, cclib reads them only with our change not merged yet: README, cclib changes).
 
     Why (27/11/2026, Thomas Cauchy): reviewers ask for both gauges. R(length) depends on the
     origin of the program, R(velocity) does not; their agreement tells whether the sign of R is
@@ -965,8 +965,6 @@ def ion_single_point(list_data_models, charges, charge, reference):
 
 
 def compute_reactivity(computed_data: ComputedData, validated_data: ValidatedData, ref_data: LogData, list_data_models: List[LogData], compute_flags: ComputeFlags, step, precomputed_rho_opt=None):
-    
-    # Skip if doing neither CDFT Indices or Fukui Funcions
     """Conceptual DFT indices and Fukui functions, when requested.
 
     The single points are found by their charge: SP plus has the charge of the reference
@@ -983,6 +981,7 @@ def compute_reactivity(computed_data: ComputedData, validated_data: ValidatedDat
     step : float
     precomputed_rho_opt : numpy.ndarray, optional
     """
+    # Skip if doing neither CDFT Indices or Fukui Funcions
     if (
         compute_flags.compute_CDFT_global_indices == False
         and compute_flags.compute_fukui_functions == False
@@ -1223,7 +1222,7 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
         return
 
     # The dipoles only give arrows of the (optional) dipole pictures: their absence
-    # (e.g. cclib reads no transition dipoles from ORCA) must not stop the EDD.
+    # (e.g. ORCA read by a cclib without our transition dipole change, README) must not stop the EDD.
     if et_eldips_raw is None:
         print("Note: no electric transition dipoles in the log (e.g. ORCA): no ELDIP arrow.")
     if moments is None:
@@ -1298,7 +1297,7 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
             tdm = transition_dipole(TD_output[k], eldip, et_sym[k], et_transitions[k], magdip)
             computed_data.derived.excited_states.transition_dipoles[log_idx][k] = tdm
 
-            print("Generating transition dipole for selected transition:", k+1),
+            print("Generating transition dipole for selected transition:", k+1)
             ct_dip = TD_output[k][2][3:]
             data_dip = {"GSDIP" : gs_eldip, "CTDIP" : ct_dip}
             if gs_eldip is None:
@@ -1457,7 +1456,7 @@ def compute_excited_states(computed_data: ComputedData, list_data_models: List[L
         
         if (do_abso or do_CD):
             print("\n-----------------------------------------------------------------")
-            print(f" Compute : Computing Excited States : Absorption and CD Spectrum")
+            print(" Compute : Computing Excited States : Absorption and CD Spectrum")
             print(f" (Source : {log_file})")
             print("-----------------------------------------------------------------")
             
@@ -1465,7 +1464,7 @@ def compute_excited_states(computed_data: ComputedData, list_data_models: List[L
         
         if (do_transitions_and_EDD):
             print("\n-----------------------------------------------------------------")
-            print(f" Compute : Computing Excited States : Transition and EDD")
+            print(" Compute : Computing Excited States : Transition and EDD")
             print(f" (Source : {log_file})")
             print("-----------------------------------------------------------------")
             
@@ -1775,7 +1774,7 @@ def compute_optimized_excited_states(computed_data: ComputedData, list_data_mode
         
         if (do_emi or do_CPL):
             print("\n-----------------------------------------------------------------")
-            print(f" Compute : Computing Optimized Excited States : Absorption and CPL Spectrum")
+            print(" Compute : Computing Optimized Excited States : Absorption and CPL Spectrum")
             print(f" (Source : {log_file})")
             print("-----------------------------------------------------------------")
             
@@ -1786,7 +1785,7 @@ def compute_optimized_excited_states(computed_data: ComputedData, list_data_mode
         
         if do_transitions_and_EDD:
             print("\n-----------------------------------------------------------------")
-            print(f" Compute : Computing Optimized Excited States : Transition and EDD")
+            print(" Compute : Computing Optimized Excited States : Transition and EDD")
             print(f" (Source : {log_file})")
             print("-----------------------------------------------------------------")
 

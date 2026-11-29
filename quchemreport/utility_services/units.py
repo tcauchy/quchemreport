@@ -13,8 +13,6 @@ import numpy as np
 
 
 def wnb2nm(x):
-    # TODO : TO CHECK (CHECK IF CORRECT, RAISE AN ERROR IF 0 STOP THE EXEC)
-    # Remplace zeros by NaN to avoid division by zero
     """Wavenumber (cm-1) to wavelength (nm); zeros give NaN instead of a division by zero
     (the secondary wavelength axis of the spectra may evaluate 0).
     """

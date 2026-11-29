@@ -217,13 +217,13 @@ def test_package(data: ExtractedData, config: Config):
         
 
 def test_formula(data: ExtractedData):
-    # Checking if data_models has more than 1 file in order to process parenting and uniformity test
     """Stop the program if the log files are not of the same molecule (formula without charge).
 
     Parameters
     ----------
     data : ExtractedData
     """
+    # Checking if data_models has more than 1 file in order to process parenting and uniformity test
     if (data.nb_files) < 1 :
         return
     
@@ -242,10 +242,6 @@ def test_formula(data: ExtractedData):
 
 
 def test_theory(data: ExtractedData):
-    # Tests on theory (same functional and same basis set)
-    # print("Detected number of basis sets : ", len(set(data.basis_sets)))
-    # print("Detected number of functionals : ", len(set(data.functionals)))
-
     """Stop the program if the log files mix functionals or basis sets.
 
     The functional includes its dispersion correction (``B3LYP + D3(BJ)``), so that
@@ -295,7 +291,6 @@ def same_nre(a, b, rtol=NRE_RTOL):
 
 
 def test_nuclear_repulsion(data: ExtractedData):
-    # Test on NRE to ensure that there is only one conformer
     """Stop the program if the ground state calculations are not at the same geometry.
 
     The geometry is compared through the nuclear repulsion energy, which does not depend on
@@ -349,7 +344,6 @@ def test_charge(data: ExtractedData):
 
 
 def test_multiplicity(data: ExtractedData):
-    # Test on multiplicity to ensure that there is only one oxydation state whitout counting the single points
     """Stop the program if the calculations other than single points have different
     multiplicities (several electronic states).
 
@@ -373,7 +367,6 @@ def test_multiplicity(data: ExtractedData):
 
 
 def test_ground_state_presence(data: ExtractedData):
-    # Test on Ground State information in case of multiples log files
     """Stop the program if no log file is an optimization or a frequency calculation.
 
     Parameters
@@ -393,7 +386,6 @@ def test_ground_state_presence(data: ExtractedData):
 
 
 def run_selected_tests(data: ExtractedData, config: Config, verbose=False):
-    # Checking logfiles packages
     """Run the program test, then the tests enabled in ``quality_control.checks``.
 
     Parameters

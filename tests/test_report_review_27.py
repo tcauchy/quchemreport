@@ -10,7 +10,6 @@
 
 Run (see tests/README.md): tests/run_tests.sh -k review_27
 """
-import os
 from types import SimpleNamespace
 
 import numpy as np

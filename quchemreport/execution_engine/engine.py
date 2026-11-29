@@ -17,7 +17,6 @@ from quchemreport.report_generator.generate_report import generate_report
 
 
 def run(config: Config):
-    # Config implicitly validated when the object is created
     """Build the report described by a configuration.
 
     The log files are split into steps in a temporary folder; a stage that finds an

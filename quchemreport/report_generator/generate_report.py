@@ -250,14 +250,6 @@ def sanitize_filename(name: str) -> str:
 
 
 def generate_empty_document(report_type):
-    #####################################################################
-    #                                                                   #
-    ## production du rapport en .tex                                 #
-    #                                                                   #
-    #####################################################################
-    
-    ### create document and import needed packages
-    
     """Empty LaTeX document with the packages, page style and title of the report.
 
     Parameters
@@ -354,7 +346,6 @@ def topology_figure(doc, output_dir, nomPng, source):
 
 
 def render_grouped_values_with_logs(table, label, values, log_files, ref_id, table_col):
-    # Regrouper les logs par valeurs équivalentes
     """Table row of a computational detail, grouping the log files by value.
 
     A single value is written alone; several values are written in bold with their log
@@ -1064,8 +1055,6 @@ def render_energies(section, computed_data: ComputedData):
 
 
 def render_ref_MO_diagram(section, output_dir, computed_data: ComputedData, report_type):
-    
-    # figure with MO not available in text report type
     """Pictures of the requested orbitals of the reference (two views when the molecule needs them).
 
     Parameters
@@ -1175,7 +1164,6 @@ def _orbital_name(index, homo):
 
 
 def render_ref_MEP_maps(section, output_dir, computed_data: ComputedData, report_type):
-    # MEP map figures is only printed in full type report 
     """MEP figure of the reference (picture, colour bar, caption giving the surface and the
     colour scale) followed by the table of its extrema (full reports only).
 
@@ -1314,7 +1302,6 @@ def render_MEP_extrema_table(section, computed_data: ComputedData, isovalue, ext
 
 
 def render_ref_population_analysis(section, computed_data: ComputedData, report_type):
-    # Only display when report type is full
     """Statistics of the atomic charges of the reference and table of the atoms whose charge
     deviates by more than one standard deviation (full reports only).
 
@@ -1667,7 +1654,6 @@ def fill_frequencies_section(doc, computed_data: ComputedData, config_output: Ou
         doc.append(section)
 
 def render_CDFT_global_indices(section, computed_data: ComputedData, report_type):
-    # CDFT Indices table only in full report
     """Table of the conceptual DFT global indices (A, I, electronegativity, hardness, electrophilicity, DeltaN).
 
     Returns
@@ -1824,7 +1810,6 @@ def render_condensed_fukui_functions(section, computed_data: ComputedData):
 
 
 def render_fukui_functions(section, output_dir, computed_data: ComputedData, report_type):
-    # Figures of that are only printed in full type report 
     """Pictures of the Fukui functions and of the dual descriptor in one grid: F+, F- and
     the dual descriptor side by side when the molecule needs only one view, otherwise one row
     each with its two views.
@@ -2011,7 +1996,7 @@ def selection_note(computed_data: ComputedData, log_idx):
             + "; ".join(f"{', '.join(labels)}: {why}" for why, labels in groups.items()) + ".")
     dropped = computed_data.derived.excited_states.selection_dropped[log_idx]
     if dropped:
-        text += (f" Also relevant but left out by the cap (selection.max_selected_states): "
+        text += (" Also relevant but left out by the cap (selection.max_selected_states): "
                  + ", ".join(state_label(et_sym, k) for k in sorted(dropped, key=lambda k: energies[k])) + ".")
     return " " + escape_latex(text.strip())
 
@@ -2301,7 +2286,6 @@ def render_es_absorption_and_CD_spectrum(section, output_dir, computed_data: Com
 
 
 def render_es_EDD(section, output_dir, computed_data: ComputedData, report_type):
-    # figures not available in text report type
     """Density difference pictures of the selected states of every TD model.
 
     Parameters
@@ -2355,7 +2339,8 @@ def render_es_EDD(section, output_dir, computed_data: ComputedData, report_type)
         if not cells:
             continue
         two_views = any(len(pngs) == 2 for pngs, _ in cells)
-        # EDD = sum of c^2 (rho_end - rho_start) (calc_orb.TD): positive part (output.colors.EDD,
+        # EDD = attachment - detachment density (calc_orb.difference_density, since 27/11/2026;
+        # sum of c^2 (rho_end - rho_start) before): positive part (output.colors.EDD,
         # blue by default) = electron, negative part (cream) = hole. Identical pictures for
         # two states (acetone S1 and T1) are expected when both are the same single excitation
         # (16->17): the surfaces enclose a share of the density, independent of c^2.
@@ -3063,20 +3048,6 @@ def fill_atomic_coordinates_section(doc, computed_data: ComputedData):
 
 
 def render_report_document(reportFile, output_dir, doc, mode):
-    #####################################################################
-    #                                                                   #
-    ## 3. compilation LaTeX                                             #
-    #                                                                   #
-    #####################################################################
-    
-    # on compile
-    # on previent si le fichier PDF est present ou pas
-    # par defaut dans pylatex tout ce qui concerne latex est efface
-    
-    # doc.generate_pdf(rapFile, clean_tex=True) # comportement en routine, avec False en mode dev/debug
-    # OK sans SVG doc.generate_pdf(rapFile, clean_tex=False)
-    # pas de chance !! doc.generate_pdf(rapFile, clean_tex=False,compiler="pdflatex  --shell-escape")
-    
     """Write the .tex file and compile it with pdflatex in the output folder.
 
     Parameters
@@ -3088,6 +3059,9 @@ def render_report_document(reportFile, output_dir, doc, mode):
     mode : str
         ``"clean"``: hide the pdflatex output and remove the auxiliary files.
     """
+    # pylatex removes the LaTeX auxiliary files by default (clean_tex=True); clean_tex=False keeps
+    # them (debug). Compiling with "pdflatex --shell-escape", tried to include SVG pictures, did
+    # not work.
     if not os.path.isdir(output_dir):
         os.makedirs(output_dir)
     

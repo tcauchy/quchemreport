@@ -162,8 +162,6 @@ class Wavefunction:
     """QMCkl context for one LogData model."""
 
     def __init__(self, data_model, orca_signs=True, nproc=None):
-        # nproc limits the OpenMP (qmckl) and BLAS threads during the evaluations;
-        # None keeps the library defaults (OMP_NUM_THREADS, or all the cores).
         """Prepare the QMCkl evaluation of the orbitals of a model.
 
         Parameters

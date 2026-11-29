@@ -1,4 +1,3 @@
-import os
 import unittest
 from pickle import dumps
 from types import SimpleNamespace as NS

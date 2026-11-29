@@ -106,7 +106,8 @@ def _savefig(figure, name, size=None, alpha=False, shadows=True):
 ## output.image_grid_reduction). The values are those already computed: no
 ## interpolation, the numerical results keep the full grid.
 ## "smooth": MO, MEP (and NTO, reduced when computed, see
-## generate_visualization.output_nto_images); "sensitive": EDD, Oif, Fukui, Fdual.
+## generate_visualization.output_nto_images); "sensitive": EDD, transition density (TDEN), Fukui,
+## Fdual.
 image_grid_reduction = {"smooth": 1, "sensitive": 1}
 
 

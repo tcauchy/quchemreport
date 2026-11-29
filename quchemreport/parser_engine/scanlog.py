@@ -781,8 +781,8 @@ def molecule_section(data_model: LogData, data_json, data, verbose=False):
 
 
 def parameters_section(data_model: LogData, data_json, data):
-    # subsection : General parameters
     """Fill the ``comp_details`` section (computational details)."""
+    # subsection : General parameters
     general_param_subsection(data_model, data_json, data)
     # subsection : Geometry 
     geometry_param_subsection(data_model, data_json, data)
@@ -793,8 +793,8 @@ def parameters_section(data_model: LogData, data_json, data):
 
 
 def results_section(data_model: LogData, data_json, data):
-    # subsection : Wavefunction
     """Fill the ``results`` section."""
+    # subsection : Wavefunction
     wavefunction_results_subsection(data_model, data_json, data)
     # subsection : Geometry
     geom_results_subsection(data_model, data_json, data)
@@ -846,7 +846,6 @@ def full_report(logfile, data_json, data, verbose=False):
 
 
 def logfile_to_obj(logfile, verbose=False):
-    # reading with cclib
     """Read one step file into a LogData model.
 
     cclib reads the log; RDKit perceives the bonds of the last geometry. The sum of

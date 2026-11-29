@@ -311,27 +311,6 @@ def emiCD(et_energies, et_rotats, xvalues, CDspectrum, file_name=None):
                     None if file_name is None else "{}-UV-CD-Emi-Spectrum.png".format(file_name), signed=True)
 
 
-
-
-
-            # Calculating of IR spectrum
-            #GaussSum_IRspectrum.Vibfreq(jf[i],os.path.basename(lf[i]),600,4000,1700,6.0,"Gen",1,0,jf[i]["comp_details"]["freq"]["temperature"])
-        # Plotting IR spectrum 
-        #extracts the datas from the resulting txt file to generate a png file of the spectrum
-#            x,y = np.loadtxt("IRSpectrum.txt",skiprows=2,usecols=(0,1), unpack=True)
-#            plt.xlabel('Wavenumber (cm-1)')
-#            plt.ylabel('IR activity')
-#            plt.title("Calculated Infrared Spectrum")
-#            plt.gca().invert_yaxis()
-#            plt.gca().invert_xaxis()
-#            #plt.plot(x,y, 'o', color='black',linestyle="-",markersize= 2 )
-#            plt.plot(x,y, color='blue',linestyle="-" )
-#            fig = plt.gcf()
-#            fig.set_size_inches(11.5, 6.5)
-#            plt.savefig("img-IR_Spectrum.png", dpi=300)
-            # plt.show()
-
-
 # Conversion cm-1 -> eV for the energy levels of the Jablonski-Perrin diagram
 CM_TO_EV = 1.0 / 8065.544
 # Triplets within this energy (eV) above S1 are shown as reachable by intersystem crossing

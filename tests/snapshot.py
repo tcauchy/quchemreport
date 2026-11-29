@@ -37,7 +37,6 @@ import tempfile
 import yaml
 
 from tests.helpers import ROOT, report_config
-import tests.datafiles as datafiles
 
 SNAPSHOTS = os.path.join(ROOT, "tests", "snapshots")
 THREADS = 4          # OMP / OpenBLAS / MKL threads and resources.nproc of every snapshot run

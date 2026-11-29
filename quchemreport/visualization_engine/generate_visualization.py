@@ -462,7 +462,7 @@ def output_es_EDD_OIF_DIP(computed_data: ComputedData):
                                      label=state_number(et_sym, k))
             data_dip = all_data_dip[k]
             if data_dip is not None:
-                print("Generating transition dipole images for selected transition:", k+1),
+                print("Generating transition dipole images for selected transition:", k+1)
                 visu_mayavi.viz_dip(
                     data_dip,
                     elements_3D_coords,
