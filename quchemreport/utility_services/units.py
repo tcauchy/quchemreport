@@ -60,7 +60,9 @@ nm_to_wnb = 10000000.0
 ## is 0.05 % lower. Changing it would scale every absorption spectrum: a [science] change.
 f_to_eps_peak = 2.174e8
 
-## Rotatory strength (esu^2 cm^2) = R_to_cd_area * integral of Delta-epsilon / wavenumber over
-## the CD band (Stephens and Harada, Chirality 2010, 22, 229). 3000 h c ln10 / (32 pi^3 NA)
-## gives 2.2965e-39 with CODATA 2018 (computed on 29/11/2026): the value kept agrees.
+## Rotatory strength (cgs, esu^2 cm^2) = R_to_cd_area * integral of Delta-epsilon / wavenumber
+## over the CD band: Stephens and Harada, Chirality 2010, 22, 229, eq. 1. Their eq. 1a gives the
+## constant, 3 h c 10^3 ln10 / (32 pi^3 NA) = 2.29648e-39 (CODATA after 2003), and keeps
+## 2.296e-39, the 2.297e-39 of some articles being outdated. CODATA 2018 also gives 2.29648e-39
+## (computed on 29/11/2026).
 R_to_cd_area = 2.296e-39

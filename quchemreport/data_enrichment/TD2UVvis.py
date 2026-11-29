@@ -8,6 +8,11 @@ W being the full width at half maximum (output.spectrum_fwhm). The heights of th
 from the oscillator strengths (absorption, emission, phosphorescence: absorption_heights) or
 from the rotatory strengths (CD, CPL: CDheights). GaussianSpectrum adds the bands.
 
+Sources of the equations: for the CD bands, Stephens and Harada, Chirality 2010, 22, 229-233
+(doi:10.1002/chir.20733), eqs. 1, 2 and 4-6; for the absorption bands, the Gaussian, Inc.
+technical note "Creating UV/Visible Plots from the Results of Excited States Calculations"
+(https://gaussian.com/uvvisplot/, updated 21/06/2017), eqs. 1-5.
+
 History: until 29/11/2026, GaussianSpectrum, CDheights and the absorption heights were adapted
 from GaussSum (N. M. O'Boyle, A. L. Tenderholt and K. M. Langner, J. Comput. Chem. 2008, 29,
 839-845; GNU General Public License version 2 or later): same loops, names and comments
@@ -109,16 +114,26 @@ def GaussianSpectrum(start, end, numpts, et_energies, heights, FWHM):
 
 
 def CDheights(et_energies, et_rotats, FWHM):
-    """Heights of the CD bands (Delta epsilon, L mol-1 cm-1) from the rotatory strengths.
+    """Heights of the CD bands (Delta epsilon at the maximum, L mol-1 cm-1) from the rotatory
+    strengths.
 
-    The rotatory strength is the area R = units.R_to_cd_area * integral(Delta-epsilon / nu)
-    over the band. For a Gaussian band exp(-((nu - nu_i) / D)**2), of half width at 1/e
-    D = W / (2 sqrt(ln 2)) (the same shape as the absorption bands), the integral is
-    Delta-epsilon_max sqrt(pi) D / nu_i, hence
+    Stephens and Harada, Chirality 2010, 22, 229-233. A CD band of Gaussian shape (their eq. 4)
 
-        Delta-epsilon_max,i = nu_i R_i / (units.R_to_cd_area sqrt(pi) D)
+        Delta-eps(nu) = Delta-eps_ext exp(-((nu - nu_i) / D)**2),
 
-    (equation 8 of Stephens and Harada, Chirality 2010, 22, 229).
+    D being half the band width at 1/e of the peak height, has the rotatory strength (their
+    eq. 2, which takes 1/nu at the band centre, and eq. 5)
+
+        R_i = units.R_to_cd_area sqrt(pi) Delta-eps_ext D / nu_i,
+
+    hence their eq. 6, used here:
+
+        Delta-eps_ext = nu_i R_i / (units.R_to_cd_area sqrt(pi) D).
+
+    D = W / (2 sqrt(ln 2)) for a full width at half maximum W: the CD bands have the same shape
+    as the absorption bands. D is not the standard deviation of the Gaussian but sqrt(2) times it
+    (their footnote to eq. 4). GaussSum, from which this code came, cited their eq. 8: the same
+    equation with energies instead of wavenumbers.
 
     Parameters
     ----------
