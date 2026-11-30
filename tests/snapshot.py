@@ -67,12 +67,17 @@ CASES = {
                          ("orca6/o2/OPT_ES1.out", "opt_es")],
                 ALL_SECTIONS),
     # chiral molecule (CD spectrum, magnetic transition dipoles), with output options at
-    # values other than the defaults: two views, spectra in nm on a given range
+    # values other than the defaults: two views, spectra in nm on a given range. Pictures of
+    # 600 pixels with the grid reductions of a user's report (2 and 1, config.py), where the
+    # other cases have the small and fast ones of tests.helpers (300 pixels, 3 and 2). Why
+    # (30/11/2026, before step 5 of the review): no other case drew a picture on the full grid
+    # (reduction 1, the default of the sensitive pictures), nor at another size.
     "hcfclbr_g09": ("gaussian", [("gaussian/hcfclbr/OPT.log", "opt"), ("gaussian/hcfclbr/FREQ.log", "freq"),
                                  ("gaussian/hcfclbr/TD.log", "td"), ("gaussian/hcfclbr/TD_T.log", "td"),
                                  ("gaussian/hcfclbr/SPplus.log", "sp"), ("gaussian/hcfclbr/SPminus.log", "sp")],
                     {**ALL_SECTIONS, "output.camera_views": 2, "output.spectrum_axis": "wavelength",
-                     "output.spectrum_range": [120, 300]}),
+                     "output.spectrum_range": [120, 300], "output.image_size": 600,
+                     "output.image_grid_reduction": 2, "output.image_grid_reduction_sensitive": 1}),
     # chiral molecule with ORCA spin-orbit coupling; spectra in eV, other colours, less gloss
     "hcfclbr_orca": ("orca", [("orca6/hcfclbr/OPT_FREQ.out", ["opt", "freq"]),
                               ("orca6/hcfclbr/TD_SOC.out", "td"), ("orca6/hcfclbr/SPplus.out", "sp"),
