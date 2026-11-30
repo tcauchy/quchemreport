@@ -72,7 +72,7 @@ the program with the values that differ.
 
 | Key | Values | Meaning |
 |---|---|---|
-| `method_consistency` | `strict`, `lax` | Consistency level (required). |
+| `method_consistency` | `strict`, `lax` | Required, but not used yet: the `checks` below decide which tests are run. |
 | `checks.formula` | `true`/`false` | Same molecule (formula without charge). |
 | `checks.theory` | `true`/`false` | Same functional, with its dispersion correction, and same basis set. |
 | `checks.nuclear_repulsion` | `true`/`false` | Same geometry for the ground state calculations (optimized excited states are left out). |

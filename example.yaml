@@ -36,7 +36,7 @@ logfiles:
       #excited_state_number: 1
 
 quality_control:
-  # method_consistency : strict | lax
+  # method_consistency: strict | lax (required, but not used yet: the checks below decide)
   method_consistency: strict 
   checks:
     formula: true
@@ -50,7 +50,7 @@ output:
   output_path: "./output"
   molecule_designated_name: "water"
 
-  # format : html | markdown | pdf
+  # format: pdf (html and markdown are accepted but give a PDF for now)
   format: pdf
 
   # verbosity : full | si | text
@@ -127,7 +127,7 @@ output:
         # List of molecular orbitals to be analyzed
         # Using the keywords "homo" or "lumo", optionally followed by a signed integer offset.
         # Used by both energies (text) and MO_diagrams. If omitted, neither output will be generated.
-        # This liste is required if the Energies output or the MO Diagrams output is enabled
+        # This list is required if the Energies output or the MO Diagrams output is enabled
         MO_list: ["homo-1", "homo", "lumo", "lumo+1" ]
 
         # Display the energies of the selected orbitals from the MO_list if they are available in the data
@@ -205,16 +205,19 @@ output:
 
 logging:
   #⚠️ Warning : Logs in the console is mandatory for now.
-  # Disabling the loggin in the console won't work.
+  # Disabling the logging in the console won't work.
   console: true
+  # debug also prints the details of the tests, the tracebacks and the pdflatex output, and keeps
+  # the LaTeX auxiliary files (.aux, .log);
+  # warning and error are accepted but act as info for now
   level: info # debug | info | warning | error
 
 # The points of view of the 3D pictures are chosen automatically from the geometry
-# (quchemreport/visualization_engine/camera.py); a former camera_view section is ignored.
+# (quchemreport/utility_services/camera.py); a former camera_view section is ignored.
 # Only their number can be set, with output.camera_views.
 
 resources:
   nproc: 4 # threads for the grid computations (orbitals, MEP, densities); omitted = 20
   memory: 8 # Not enforced yet
-  # Use offscreen mode for 3D renderings every times
+  # Not used: the 3D pictures are always rendered off screen
   mayavi_headless: true
