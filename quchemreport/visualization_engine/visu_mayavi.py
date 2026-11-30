@@ -15,11 +15,29 @@ scale, turbo colour table) and of the camera are explained where they are made
 (viz_Potential, _save_views_through, fit_camera).
 """
 
+import locale
 from mayavi import mlab
 import numpy as np
 import functools
 import inspect
 import os
+
+# Importing mlab starts Qt, which sets the numeric locale of the whole process to the user's one
+# (LANG). From then on, the C and C++ libraries that read or write numbers as text use it: in
+# a French session (the lab machines) they write "0,757200" and read "0.7572" as 0. Measured
+# on 30/11/2026 with the conda environment of /applis under xvfb-run, LANG=fr_FR.UTF-8:
+# LC_NUMERIC goes from C to fr_FR.UTF-8 at "from mayavi import mlab" (not at the first figure),
+# C strtod("0.7572") = 0.0 and RDKit's XYZ reader puts the second atom of H2 at z = 0. Python
+# itself (float, f-strings), numpy and cclib do not depend on it. Loading Tcl also sets it to
+# C (cclib imports openbabel.pybel, which imports tkinter), but in a run cclib is loaded first
+# (parser_engine), then generate_visualization imports this module: from there on, the run was
+# in the French locale (measured on the import of execution_engine.engine, as cli.py does).
+# The numeric locale is put back to C here, once, for the whole process; it was then
+# still C after a figure and a savefig (same measurement). Qt needs nothing from it (off-screen,
+# no widget). The two places that had been protected one by one stay so: molecules are built
+# atom by atom for RDKit (molecule_graph.py) and the POV-Ray export switches to C around the
+# export (povray.export), in case a library sets the locale again later in the process.
+locale.setlocale(locale.LC_NUMERIC, "C")
 
 
 from quchemreport.utility_services import units
@@ -1203,13 +1221,15 @@ def viz_Fukui(data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, file_name=
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z) 
     Cutoffp, Cutoffn = CalcCutOff(data,IsoContourPercent=30) 
     F_data = mlab.pipeline.scalar_field(X, Y, Z, data, figure=figure)
-    surfaces = _iso_surfaces(F_data, figure, [(Cutoffp, surface_colors["fukui"]["positive"]),
-                                              (Cutoffn, surface_colors["fukui"]["negative"])])
+    _iso_surfaces(F_data, figure, [(Cutoffp, surface_colors["fukui"]["positive"]),
+                                    (Cutoffn, surface_colors["fukui"]["negative"])])
     
     if file_name is not None:
         _save_views(figure, "{}-fukui-{}.png".format(file_name, labels), elements_3D_coords, atom_pairs, atoms_Z, size)
-    for module in surfaces:
-        module.remove()
+    # Closed as in the other viz_* functions. Until 30/11/2026 only the surfaces were removed:
+    # the figure, with its skeleton, stayed open in the Mayavi engine until the end of the
+    # process (3 figures per report with Fukui functions; review journal, section 6).
+    mlab.close(figure)
 
 
 @_reduced_grid("sensitive")
@@ -1222,12 +1242,11 @@ def viz_Fdual(data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, file_name=
 
     F_data = mlab.pipeline.scalar_field(X, Y, Z, data, figure=figure)
     #print("positive Cutoff :", Cutoffp)
-    surfaces = _iso_surfaces(F_data, figure, [(Cutoffp, surface_colors["fukui"]["positive"]),
-                                              (Cutoffn, surface_colors["fukui"]["negative"])])
+    _iso_surfaces(F_data, figure, [(Cutoffp, surface_colors["fukui"]["positive"]),
+                                    (Cutoffn, surface_colors["fukui"]["negative"])])
 
     if file_name is not None:
         _save_views(figure, "{}-Fdual.png".format(file_name), elements_3D_coords, atom_pairs, atoms_Z, size)
         # np.save("{}-Fdual.npy".format(file_name), data)
-    for module in surfaces:
-        module.remove()
+    mlab.close(figure)   # as viz_Fukui
 
