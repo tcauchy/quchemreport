@@ -43,14 +43,11 @@ def test_fukui_table_lists_every_atom_of_small_or_symmetric_molecules():
 
 def test_spectrum_grid_covers_every_band():
     """O2: the absorption curve stopped at 100000 cm-1, its bands at 125000 cm-1 were left out."""
-    TD2UVvis.set_user_range(None)
     start, end, n = TD2UVvis.spectrum_grid([49534, 124733], 3000)
     assert start <= 49534 - 9000 and end >= 124733 + 9000
     assert np.isclose((end - start) / (n - 1), TD2UVvis.SPECTRUM_STEP)
-    TD2UVvis.set_user_range((10000, 30000))
-    start, end, _ = TD2UVvis.spectrum_grid([49534], 3000)
+    start, end, _ = TD2UVvis.spectrum_grid([49534], 3000, (10000, 30000))
     assert start <= 10000 and end >= 49534 + 9000
-    TD2UVvis.set_user_range(None)
 
 
 def test_spread_labels():

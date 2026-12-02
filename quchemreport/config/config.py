@@ -339,7 +339,7 @@ class Colors(BaseModel):
     transition_density: SurfaceColors = Field(default_factory=SurfaceColors)
 
     def as_dict(self):
-        """kind -> sign -> ((r, g, b) or None, name or None), for parameters.set_surface_colors."""
+        """kind -> sign -> ((r, g, b) or None, name or None), for settings.surface_colors."""
         return {kind: {sign: (getattr(c, sign), getattr(c, sign + "_name"))
                        for sign in ("positive", "negative")}
                 for kind, c in ((k, getattr(self, k)) for k in ("MO", "EDD", "fukui", "NTO", "transition_density"))}

@@ -167,9 +167,9 @@ _compute, _report, _render = engine.compute_data, engine.generate_report, povray
 _values = {}
 
 
-def compute_data(list_data_models, validated_data, config, compute_flags):
+def compute_data(list_data_models, validated_data, config, compute_flags, settings):
     _values["logdata"] = plain(list_data_models)
-    return _compute(list_data_models, validated_data, config, compute_flags)
+    return _compute(list_data_models, validated_data, config, compute_flags, settings)
 
 
 def generate_report(computed_data, config, *args, **kwargs):

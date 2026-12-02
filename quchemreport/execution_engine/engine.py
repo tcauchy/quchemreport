@@ -7,17 +7,56 @@ conformity tests, computations, pictures and report.
 import tempfile
 
 from quchemreport.config.config import Config
-from quchemreport.utility_services import parameters
+from quchemreport.utility_services.parameters import DEFAULT_NPROC
+from quchemreport.utility_services.settings import ImageSettings, Settings, SpectrumSettings, surface_colors
+from quchemreport.utility_services.spectrum_units import spectrum_axes
 from quchemreport.data_enrichment.compute_flags import resolve_compute_flags
 from quchemreport.parser_engine.scanlog import process_logfile_list
 import quchemreport.quality_check_engine.conformity as conformity
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.data_enrichment.compute import compute_data
+from quchemreport.visualization_engine import visu_mayavi, visu_plots
 from quchemreport.visualization_engine.generate_visualization import generate_visualization
 from quchemreport.report_generator.generate_report import generate_report
+from quchemreport.execution_engine.output_folder import resolve_output_folder
 
 
-def run(config: Config):
+def build_settings(config: Config) -> Settings:
+    """Resolve the settings that belong to one run of the report.
+
+    Parameters
+    ----------
+    config : Config
+        Validated YAML, with the spectrum range in the unit of its main axis.
+
+    Returns
+    -------
+    Settings
+        Grid and renderer thread counts, picture settings and axes, with the spectrum range
+        in increasing wavenumbers (cm-1) for both the computations and the plots.
+    """
+    output = config.output
+    nproc = config.resources.nproc or DEFAULT_NPROC
+    axis, secondary = spectrum_axes(output.spectrum_axis, output.spectrum_secondary_axis)
+    range_cm = None
+    if output.spectrum_range is not None:
+        ends = visu_plots.to_cm(axis, output.spectrum_range)
+        range_cm = float(min(ends)), float(max(ends))
+    images = ImageSettings(
+        size=output.image_size,
+        reduction_smooth=output.image_grid_reduction,
+        reduction_sensitive=output.image_grid_reduction_sensitive,
+        camera_views=output.camera_views,
+        specular=output.specular,
+        povray=visu_mayavi.renderer_executable(output.renderer, output.povray_executable),
+        povray_threads=nproc,
+        colors=surface_colors(output.colors.as_dict()),
+    )
+    return Settings(nproc=nproc, images=images,
+                    spectra=SpectrumSettings(axis=axis, secondary=secondary, range_cm=range_cm))
+
+
+def run(config: Config) -> None:
     """Build the report described by a configuration.
 
     The log files are split into steps in a temporary folder; a stage that finds an
@@ -33,29 +72,12 @@ def run(config: Config):
     ValueError
         No log file could be read.
     """
-    from quchemreport.visualization_engine import visu_mayavi
     # Folder of the report, checked before any computation (output.if_exists): a previous report
     # is not overwritten unless asked
-    from quchemreport.execution_engine.output_folder import resolve_output_folder
     config.output.set_report_folder(resolve_output_folder(config.output.output_path,
                                                           config.output.molecule_designated_name,
                                                           config.output.if_exists))
-    visu_mayavi.set_image_size(config.output.image_size)
-    visu_mayavi.set_image_grid_reduction(config.output.image_grid_reduction,
-                                         config.output.image_grid_reduction_sensitive)
-    visu_mayavi.set_camera_views(config.output.camera_views)
-    visu_mayavi.set_specular(config.output.specular)
-    visu_mayavi.set_renderer(config.output.renderer, config.output.povray_executable,
-                             config.resources.nproc or parameters.DEFAULT_NPROC)
-    # colours of the iso-surfaces, read by visu_mayavi and by the captions of generate_report
-    parameters.set_surface_colors(config.output.colors.as_dict())
-    from quchemreport.visualization_engine import visu_plots
-    visu_plots.set_spectrum_axis(config.output.spectrum_axis, config.output.spectrum_secondary_axis)
-    from quchemreport.data_enrichment import TD2UVvis
-    rng = config.output.spectrum_range
-    if rng is not None:
-        rng = [float(x) for x in visu_plots.to_cm(config.output.spectrum_axis, rng)]   # main unit -> cm-1
-    TD2UVvis.set_user_range(rng)
+    settings = build_settings(config)
     nto = config.output.include.excited_states.natural_transition_orbitals
     if nto.grid_step is not None or nto.nproc is not None:
         print("Note: natural_transition_orbitals.grid_step / nproc are ignored; the NTO images use "
@@ -84,15 +106,15 @@ def run(config: Config):
         compute_flags = resolve_compute_flags(config)
 
         # Compute all data needed for the visualization and the generation of the report 
-        computed_data: ComputedData = compute_data(list_data_models, validated_data, config, compute_flags)
+        computed_data: ComputedData = compute_data(list_data_models, validated_data, config, compute_flags, settings)
 
         # Generate the visualizations based on the computed data
-        generate_visualization(computed_data, config, compute_flags)
+        generate_visualization(computed_data, config, compute_flags, settings)
 
         # Generate the final report based on the computed data. The compilation mode is left
         # to generate_report: "clean" (pdflatex output hidden, .aux and .log removed) unless
         # logging.level is debug. "clean" was passed here until 28/11/2026, so that debug never
         # showed why a compilation failed (review finding 1.11).
-        generate_report(computed_data, config)
+        generate_report(computed_data, config, colors=settings.images.colors)
     
     return

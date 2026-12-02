@@ -32,8 +32,6 @@ import numpy as np
 
 from quchemreport.utility_services import units
 
-# Range of the spectra chosen in the YAML file (output.spectrum_range), in cm-1, or None
-USER_RANGE_CM = None
 # Grid of the broadened spectra (cm-1)
 SPECTRUM_STEP = 20.0
 # The spectrum extends this many FWHM beyond the first and last band (3 FWHM: the Gaussian
@@ -44,20 +42,18 @@ MARGIN_FWHM = 3.0
 LOWEST = 1000.0   # cm-1 (10 micrometres): no spectrum below
 
 
-def set_user_range(lo_hi_cm):
-    """Range of the spectra in cm-1 (output.spectrum_range converted), or None (automatic)."""
-    global USER_RANGE_CM
-    USER_RANGE_CM = None if lo_hi_cm is None else (min(lo_hi_cm), max(lo_hi_cm))
-
-
-def spectrum_grid(energies, FWHM):
+def spectrum_grid(energies, FWHM, range_cm=None):
     """Start, end (cm-1) and number of points of a spectrum of the given band energies: every
-    band with MARGIN_FWHM widths on both sides, and the user range when it is wider."""
+    band with MARGIN_FWHM widths on both sides, and the user range when it is wider.
+
+    range_cm : (low, high) in cm-1, or None: output.spectrum_range converted
+    (settings.SpectrumSettings.range_cm; the global USER_RANGE_CM, set by set_user_range,
+    until 30/11/2026)."""
     energies = [e for e in energies if e is not None]
     start = min(energies) - MARGIN_FWHM * FWHM
     end = max(energies) + MARGIN_FWHM * FWHM
-    if USER_RANGE_CM is not None:
-        start, end = min(start, USER_RANGE_CM[0]), max(end, USER_RANGE_CM[1])
+    if range_cm is not None:
+        start, end = min(start, min(range_cm)), max(end, max(range_cm))
     start = max(LOWEST, math.floor(start / 1000.0) * 1000.0)
     end = math.ceil(end / 1000.0) * 1000.0
     return start, end, int(round((end - start) / SPECTRUM_STEP)) + 1

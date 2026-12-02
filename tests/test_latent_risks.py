@@ -24,7 +24,6 @@ def test_mep_caption_gives_the_isovalue_of_the_picture(tmp_path, monkeypatch):
     """The picture is drawn on MEP_SURFACE_ISOVALUE (0.001); without a stored isovalue the
     caption said 0.002, the isovalue used before November 2026."""
     Image.new("RGB", (40, 40), "white").save(tmp_path / "img-log1-MEP.png")
-    monkeypatch.setattr(gr, "IMAGE_DIR", str(tmp_path) + "/")
     cd = init_computed_data(1)
     cd.metadata.ref_log_file_idx = 0
     cd.molecule.atoms_Z = [[1]]

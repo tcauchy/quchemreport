@@ -49,8 +49,10 @@ AREA_LIGHT_SIZE = 40.0       # side (bohr, at 1000 bohr) of the key light: soft 
 AREA_LIGHT_SAMPLES = 6
 ANTIALIAS = ["+A0.1", "+AM2", "+R3"]
 
-_executable = None
-_threads = 4
+# The executable and the number of threads are given to save and render
+# (settings.ImageSettings.povray and povray_threads); they were the global variables _executable
+# and _threads, set by configure, until 30/11/2026 (review step 5). A warning is still printed
+# once per process (_warned): the same failure would otherwise be printed for every picture.
 _warned = set()
 
 
@@ -63,17 +65,6 @@ def find_executable(path=None):
         if c and os.path.isfile(c) and os.access(c, os.X_OK):
             return c
     return None
-
-
-def configure(executable, threads=4):
-    """Executable used by render (None: POV-Ray disabled) and number of threads."""
-    global _executable, _threads
-    _executable = executable
-    _threads = max(1, int(threads or 1))
-
-
-def enabled():
-    return _executable is not None
 
 
 def _warn_once(message):
@@ -177,25 +168,27 @@ def export(figure, pov_path, background=(1.0, 1.0, 1.0), alpha=False, shadows=Tr
         f.write("\n".join(head) + "\n\n" + body)
 
 
-def render(pov_path, png_path, size, alpha=False):
-    """Renders a POV-Ray file to png_path (width, height); alpha: transparent background."""
-    cmd = [_executable, "+I" + pov_path, "+O" + png_path, "+W%d" % size[0], "+H%d" % size[1],
-           *ANTIALIAS, "-D", "+FN", "-GA", "+WT%d" % _threads] + (["+UA"] if alpha else [])
+def render(pov_path, png_path, size, executable, threads=4, alpha=False):
+    """Renders a POV-Ray file to png_path (width, height) with the POV-Ray executable and the
+    number of threads; alpha: transparent background."""
+    cmd = [executable, "+I" + pov_path, "+O" + png_path, "+W%d" % size[0], "+H%d" % size[1],
+           *ANTIALIAS, "-D", "+FN", "-GA", "+WT%d" % max(1, int(threads or 1))] + (["+UA"] if alpha else [])
     result = subprocess.run(cmd, capture_output=True, text=True)
     if result.returncode != 0 or not os.path.isfile(png_path):
         raise RuntimeError(result.stderr.strip().splitlines()[-1] if result.stderr.strip() else "no picture")
 
 
-def save(figure, png_path, size, alpha=False, background=(1.0, 1.0, 1.0), shadows=True):
-    """Replaces png_path (the VTK picture) by the POV-Ray rendering of the figure. False, with
-    one warning, when POV-Ray fails (the VTK picture is then kept)."""
-    if not enabled():
+def save(figure, png_path, size, executable, threads=4, alpha=False, background=(1.0, 1.0, 1.0), shadows=True):
+    """Replaces png_path (the VTK picture) by the POV-Ray rendering of the figure with the POV-Ray
+    executable (None: VTK pictures, nothing done). False, with one warning, when POV-Ray fails
+    (the VTK picture is then kept)."""
+    if executable is None:
         return False
     root = os.path.splitext(png_path)[0]
     pov, out = root + ".pov", root + "-povray.png"
     try:
         export(figure, pov, background, alpha, shadows)
-        render(pov, out, size, alpha)
+        render(pov, out, size, executable, threads, alpha)
         os.replace(out, png_path)
         return True
     except Exception as error:  # the VTK picture is a valid fallback

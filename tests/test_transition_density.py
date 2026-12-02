@@ -14,6 +14,7 @@ transition-dipoles; without them the corresponding tests are skipped.
 
 Run (see tests/README.md): tests/run_tests.sh -k transition_density
 """
+from quchemreport.utility_services.settings import surface_colors
 import numpy as np
 import pytest
 
@@ -132,9 +133,9 @@ def test_report_warning_and_caption():
     assert gr.transition_density_warning([]) is None
     text = gr.transition_density_warning(["S1 (1.4)", "S3 (0.9)"])
     assert "S1 (1.4), S3 (0.9)" in text and "IOp(9/40=4)" in text
-    caption = gr.transition_density_caption(False, [], "TD.log")
+    caption = gr.transition_density_caption(False, [], "TD.log", colors=surface_colors())
     assert r"\frac{2}{3}" in caption and "TD.log" in caption
-    assert "emitting states" in gr.transition_density_caption(False, [], "OPT_ES1.log", emission=True)
+    assert "emitting states" in gr.transition_density_caption(False, [], "OPT_ES1.log", emission=True, colors=surface_colors())
 
 
 def test_exact_difference_density():

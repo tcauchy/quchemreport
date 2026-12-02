@@ -7,13 +7,16 @@ with k the model index plus one; pictures of the reference only (Fukui functions
 number. The report reads the same names (report_generator.generate_report).
 """
 
+import dataclasses
+
 from quchemreport.config.config import Config
 from quchemreport.data_enrichment.compute_flags import ComputeFlags
 from quchemreport.data_enrichment.chiroptics import is_chiral
 from quchemreport.utility_services.computed_data import ComputedData, config_logfile
 from quchemreport.visualization_engine import visu_mayavi, visu_plots, visu_txt
 from quchemreport.data_enrichment import calc_orb
-from quchemreport.utility_services.parameters import GRID_STEP, DEFAULT_NPROC
+from quchemreport.utility_services.parameters import GRID_STEP
+from quchemreport.utility_services.settings import ImageSettings, Settings, SpectrumSettings
 from quchemreport.utility_services.naming import state_label, state_number
 from quchemreport.data_enrichment.mep_surface import MEP_SURFACE_ISOVALUE
 
@@ -21,7 +24,7 @@ from quchemreport.data_enrichment.mep_surface import MEP_SURFACE_ISOVALUE
 def generate_molecule_representation(
     computed_data: ComputedData, 
     nuclear_repulsion_energy_from_xyz, elements_3D_coords, atom_pairs, atoms_Z,
-    log_idx, sources="N/A"
+    log_idx, sources="N/A", images=ImageSettings()
 ):
     
     """Topology picture of one model (``img-log<k>-TOPOLOGY.png``).
@@ -37,6 +40,8 @@ def generate_molecule_representation(
         Model index.
     sources : str, optional
         Log files of the group, for the message.
+    images : ImageSettings, optional
+        Settings of the pictures.
     """
     output_dir = computed_data.metadata.output_dir
     
@@ -50,11 +55,11 @@ def generate_molecule_representation(
             elements_3D_coords,
             atom_pairs,
             atoms_Z,
-            file_name=output_dir+f"img-log{log_idx+1}"
+            file_name=output_dir+f"img-log{log_idx+1}", images=images
         )
         print(f"Picture generated for one topology (Source: {sources})")
 
-def output_molecule_representations(computed_data: ComputedData):
+def output_molecule_representations(computed_data: ComputedData, images=ImageSettings()):
     """One topology picture per group of models with the same topology."""
     log_files = computed_data.metadata.log_files
 
@@ -87,11 +92,12 @@ def output_molecule_representations(computed_data: ComputedData):
             atom_pairs,
             atoms_Z,
             base_log_idx,
-            sources=sources
+            sources=sources,
+            images=images
         )
 
 
-def output_MO_diagrams_clean(computed_data: ComputedData):
+def output_MO_diagrams_clean(computed_data: ComputedData, images=ImageSettings()):
     
     """Pictures of the requested orbitals of the reference (one set per spin if unrestricted)."""
     ref_id = computed_data.metadata.ref_log_file_idx
@@ -120,7 +126,7 @@ def output_MO_diagrams_clean(computed_data: ComputedData):
                 atom_pairs,
                 atoms_Z,
                 file_name=output_dir+f"img-log{ref_id + 1}", 
-                labels=MO_data.alpha.labels
+                labels=MO_data.alpha.labels, images=images
             )
             print("Generation of the image for Alpha MO Diagram done")
             
@@ -134,7 +140,7 @@ def output_MO_diagrams_clean(computed_data: ComputedData):
             atom_pairs,
             atoms_Z,
             file_name=output_dir+f"img-log{ref_id + 1}", 
-            labels=MO_data.beta.labels
+            labels=MO_data.beta.labels, images=images
         )
         print("Generation of the image for Beta MO Diagram done")
     
@@ -149,12 +155,12 @@ def output_MO_diagrams_clean(computed_data: ComputedData):
             atom_pairs,
             atoms_Z,
             file_name=output_dir+f"img-log{ref_id + 1}", 
-            labels=MO_data.restricted.labels
+            labels=MO_data.restricted.labels, images=images
         )
         print("Generation of the image for restricted MO Diagram done")
 
 
-def output_MEP_maps(computed_data: ComputedData):
+def output_MEP_maps(computed_data: ComputedData, images=ImageSettings()):
     
     """MEP picture and colour bar of the reference, with the extrema markers and the colour range."""
     ref_id = computed_data.metadata.ref_log_file_idx
@@ -198,12 +204,12 @@ def output_MEP_maps(computed_data: ComputedData):
             file_name=output_dir+f"img-log{ref_id + 1}",
             isovalue=computed_data.derived.wavefunction.MEP_maps.surface_isovalue or MEP_SURFACE_ISOVALUE,
             extrema=computed_data.derived.wavefunction.MEP_maps.surface_extrema,
-            color_range=computed_data.derived.wavefunction.MEP_maps.color_range,
+            color_range=computed_data.derived.wavefunction.MEP_maps.color_range, images=images
         )
         print("Generation of the MEP Map image done")
 
 
-def output_fukui_functions(computed_data: ComputedData):
+def output_fukui_functions(computed_data: ComputedData, images=ImageSettings()):
     
     """Pictures of f+ (SP plus), f- (SP minus) and of the dual descriptor, when computed."""
     ref_id = computed_data.metadata.ref_log_file_idx
@@ -248,7 +254,7 @@ def output_fukui_functions(computed_data: ComputedData):
                 atom_pairs,
                 atoms_Z,
                 file_name=output_dir+"img",
-                labels="SP_plus"
+                labels="SP_plus", images=images
             )
             print("Generation of the image for Fukui SP Plus done")
     
@@ -277,7 +283,7 @@ def output_fukui_functions(computed_data: ComputedData):
                 atom_pairs,
                 atoms_Z,
                 file_name=output_dir+"img",
-                labels="SP_minus"
+                labels="SP_minus", images=images
             )
             print("Generation of the image for Fukui SP Minus done")
     
@@ -305,12 +311,12 @@ def output_fukui_functions(computed_data: ComputedData):
                 elements_3D_coords,
                 atom_pairs,
                 atoms_Z,
-                file_name=output_dir+"img"
+                file_name=output_dir+"img", images=images
             )
             print("Generation of the image for Fukui Dual done")
 
 
-def output_es_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd, do_abso):
+def output_es_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd, do_abso, spectra=SpectrumSettings()):
     
     """Absorption and CD spectra (pictures and text files) of every TD model.
 
@@ -354,7 +360,7 @@ def output_es_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd, do_
             # Write both Absorption and Circular dichroism spectra in text file to compare with experimental data
             visu_txt.textfile_CD(xvalues, abso_spectrum, CD_spectrum, file_name=output_dir+f"log{log_idx + 1}-",)                        
             # IF CD plot CD spectrum 
-            visu_plots.absoCD(et_energies, et_rotats, xvalues, CD_spectrum, file_name=output_dir+"img"+f"-log{log_idx + 1}",)
+            visu_plots.absoCD(et_energies, et_rotats, xvalues, CD_spectrum, file_name=output_dir+"img"+f"-log{log_idx + 1}", spectra=spectra)
             print(f"Circular dichroism spectrum done for {log_file}.")
         
         # Output calculated Absorption spectra in text files and figures
@@ -369,11 +375,11 @@ def output_es_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd, do_
                 visu_txt.textfile_UV(xvalues, abso_spectrum, file_name=output_dir+f"log{log_idx + 1}-")       
 
             # Plotting UV spectrum 
-            visu_plots.absoUV(et_energies, et_oscs, xvalues, abso_spectrum, file_name=output_dir+"img"+f"-log{log_idx + 1}",)
+            visu_plots.absoUV(et_energies, et_oscs, xvalues, abso_spectrum, file_name=output_dir+"img"+f"-log{log_idx + 1}", spectra=spectra)
             print(f"Absorption spectrum done for {log_file}.")
 
 
-def output_es_EDD_OIF_DIP(computed_data: ComputedData):
+def output_es_EDD_OIF_DIP(computed_data: ComputedData, images=ImageSettings()):
     
     """Density difference, overlap and dipole pictures of the selected states of every TD model."""
     ref_id = computed_data.metadata.ref_log_file_idx
@@ -442,7 +448,7 @@ def output_es_EDD_OIF_DIP(computed_data: ComputedData):
                 atom_pairs,
                 atoms_Z,
                 et_sym[k],
-                file_name=output_dir+"img"+f"-log{log_idx + 1}", labels=[state_number(et_sym, k)]
+                file_name=output_dir+"img"+f"-log{log_idx + 1}", labels=[state_number(et_sym, k)], images=images
             ) 
             
             # Transition density with its transition dipole (every allowed state; the overlap
@@ -455,11 +461,11 @@ def output_es_EDD_OIF_DIP(computed_data: ComputedData):
                                      elements_3D_coords, atom_pairs, atoms_Z, et_sym[k],
                                      file_name=output_dir + "img" + f"-log{log_idx + 1}",
                                      labels=[state_number(et_sym, k)],
-                                     vectors=[tdm["dipole"], tdm.get("magnetic")])
+                                     vectors=[tdm["dipole"], tdm.get("magnetic")], images=images)
                 visu_mayavi.viz_TDIP(elements_3D_coords, atom_pairs, atoms_Z, et_sym[k], tdm["dipole"],
                                      tdm["centre"], magnetic=tdm.get("magnetic"),
                                      file_name=output_dir + "img" + f"-log{log_idx + 1}",
-                                     label=state_number(et_sym, k))
+                                     label=state_number(et_sym, k), images=images)
             data_dip = all_data_dip[k]
             if data_dip is not None:
                 print("Generating transition dipole images for selected transition:", k+1)
@@ -470,11 +476,12 @@ def output_es_EDD_OIF_DIP(computed_data: ComputedData):
                     atoms_Z,
                     et_sym[k],
                     file_name=output_dir+"img"+f"-log{log_idx + 1}",
-                    labels=[state_number(et_sym, k)]
+                    labels=[state_number(et_sym, k)], images=images
                 )
 
 
-def output_optimized_es_absorption_and_CD_spectrum(computed_data: ComputedData, config: Config, do_emi, do_CPL):
+def output_optimized_es_absorption_and_CD_spectrum(computed_data: ComputedData, config: Config, do_emi, do_CPL,
+                                                   spectra=SpectrumSettings()):
     
     """Emission and CPL spectra (pictures and text files) of every optimized excited state.
 
@@ -551,16 +558,16 @@ def output_optimized_es_absorption_and_CD_spectrum(computed_data: ComputedData, 
                 visu_txt.textfile_emiUV(xvalues, emi_spectrum, file_name=output_dir+f"log{log_idx + 1}-")   
             
             # Plotting emiUV spectrum 
-            visu_plots.emiUV([emi_energy], [emi_osc], xvalues, emi_spectrum, file_name=output_dir+f"img-log{log_idx + 1}")
+            visu_plots.emiUV([emi_energy], [emi_osc], xvalues, emi_spectrum, file_name=output_dir+f"img-log{log_idx + 1}", spectra=spectra)
             print(f"Generating Emission spectrum done for {log_file}.")            
         
         if draw_cpl:
             # plot CPL spectrum 
-            visu_plots.emiCD([emi_energy], [emi_rotat], xvalues, CPL_spectrum, file_name=output_dir+f"img-log{log_idx + 1}")
+            visu_plots.emiCD([emi_energy], [emi_rotat], xvalues, CPL_spectrum, file_name=output_dir+f"img-log{log_idx + 1}", spectra=spectra)
             print(f"CPL spectrum done for {log_file}.") 
 
 
-def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config):
+def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config, images=ImageSettings()):
     
     """Density difference and dipole pictures of the emitting state of every optimized excited state."""
     ref_id = computed_data.metadata.ref_log_file_idx
@@ -652,7 +659,7 @@ def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config):
             atom_pairs,
             atoms_Z,
             et_sym[emi_index], 
-            file_name=output_dir+f"img-log{log_idx + 1}-emi", labels=[state_number(et_sym, emi_index)]
+            file_name=output_dir+f"img-log{log_idx + 1}-emi", labels=[state_number(et_sym, emi_index)], images=images
         ) 
         
         tdms = computed_data.derived.optimized_excited_states.transition_dipoles[log_idx]
@@ -664,11 +671,11 @@ def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config):
                                  elements_3D_coords, atom_pairs, atoms_Z, et_sym[emi_index],
                                  file_name=output_dir + f"img-log{log_idx + 1}-emi",
                                  labels=[state_number(et_sym, emi_index)],
-                                 vectors=[tdm["dipole"], tdm.get("magnetic")])
+                                 vectors=[tdm["dipole"], tdm.get("magnetic")], images=images)
             visu_mayavi.viz_TDIP(elements_3D_coords, atom_pairs, atoms_Z, et_sym[emi_index], tdm["dipole"],
                                  tdm["centre"], magnetic=tdm.get("magnetic"),
                                  file_name=output_dir + f"img-log{log_idx + 1}-emi",
-                                 label=state_number(et_sym, emi_index))
+                                 label=state_number(et_sym, emi_index), images=images)
 
         if (emi_rotat != 0.0):
             data_dip = all_data_dip[emi_index]
@@ -682,18 +689,19 @@ def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config):
                     atoms_Z,
                     et_sym[emi_index],
                     file_name=output_dir+f"img-log{log_idx + 1}-emi",
-                    labels=[state_number(et_sym, emi_index)]
+                    labels=[state_number(et_sym, emi_index)], images=images
                 )
                 print(f"Generating transition dipole images for selected transition: {emi_state}")
 
 
-def output_nto_images(computed_data: ComputedData, config: Config):
+def output_nto_images(computed_data: ComputedData, config: Config, settings=Settings()):
     """Pictures of the NTO pairs (hole and electron, colours output.colors.NTO) of the selected states,
     computed one pair at a time on the common grid (calc_orb.nto_pair).
     """
     ref = computed_data.derived.excited_states.nto_reference
     if ref is None or config.output.verbosity == "text":
         return
+    images = settings.images
     for log_idx, states in enumerate(computed_data.derived.excited_states.nto_pairs):
         et_sym = computed_data.results.excited_states.et_sym[log_idx]
         for state in states or []:
@@ -706,15 +714,15 @@ def output_nto_images(computed_data: ComputedData, config: Config):
                 # Common grid, every k-th point (smooth images, like the MOs), evaluated directly
                 data, x, y, z = calc_orb.nto_pair(ref, pair["hole"], pair["electron"],
                                                   grid_step=GRID_STEP,
-                                                  nproc=config.resources.nproc or DEFAULT_NPROC,
-                                                  reduction=config.output.image_grid_reduction)
+                                                  nproc=settings.nproc,
+                                                  reduction=images.reduction_smooth)
                 visu_mayavi.viz_MO(data, x, y, z, ref.results.geometry.elements_3D_coords,
                                    ref.molecule.connectivity.atom_pairs, ref.molecule.atoms_Z,
                                    file_name=prefix, labels=["hole", "electron"], kind="NTO",
-                                   reduction=1)  # already reduced by nto_pair
+                                   reduction=1, images=images)  # already reduced by nto_pair
 
 
-def output_soc_pictures(computed_data: ComputedData):
+def output_soc_pictures(computed_data: ComputedData, spectra=SpectrumSettings()):
     """Jablonski-Perrin diagram of every model with spin-orbit couplings (ORCA dosoc), and the
     phosphorescence spectrum of the optimized triplets."""
     output_dir = computed_data.metadata.output_dir
@@ -726,10 +734,11 @@ def output_soc_pictures(computed_data: ComputedData):
             visu_plots.phospho([s["energy"] for s in phospho["sublevels"]],
                                [s["fosc"] for s in phospho["sublevels"]],
                                phospho["xvalues"], phospho["spectrum"],
-                               file_name=output_dir + f"img-log{log_idx + 1}")
+                               file_name=output_dir + f"img-log{log_idx + 1}", spectra=spectra)
 
 
-def generate_visualization(computed_data: ComputedData, config: Config, compute_flags: ComputeFlags):
+def generate_visualization(computed_data: ComputedData, config: Config, compute_flags: ComputeFlags,
+                           settings: Settings):
     
     """Draw all the pictures of the report.
 
@@ -739,6 +748,8 @@ def generate_visualization(computed_data: ComputedData, config: Config, compute_
     config : Config
     compute_flags : ComputeFlags
         Pictures to draw.
+    settings : Settings
+        Settings of the report (execution_engine.engine.build_settings): pictures and spectra.
     """
     print("\n=================================================================")
     print(" Visualization")
@@ -746,51 +757,55 @@ def generate_visualization(computed_data: ComputedData, config: Config, compute_
 
     # Every geometry of the molecule is seen from the side chosen for the reference
     ref_id = computed_data.metadata.ref_log_file_idx
+    reference = None
     if ref_id is not None:
-        visu_mayavi.set_reference_geometry(computed_data.results.geometry.elements_3D_coords[ref_id],
-                                           computed_data.molecule.connectivity.atom_pairs[ref_id],
-                                           computed_data.molecule.atoms_Z[ref_id])
+        reference = visu_mayavi.reference_geometry(computed_data.results.geometry.elements_3D_coords[ref_id],
+                                                   computed_data.molecule.connectivity.atom_pairs[ref_id],
+                                                   computed_data.molecule.atoms_Z[ref_id])
+    images = dataclasses.replace(settings.images, reference=reference)
+    settings = dataclasses.replace(settings, images=images)
+    spectra = settings.spectra
 
     # Generate molecule representation
     if compute_flags.compute_molecule_representations:
-        output_molecule_representations(computed_data)
+        output_molecule_representations(computed_data, images)
     
     # Generate the outputs for the MO Diagrams
     if compute_flags.compute_MO_diagrams:
-        output_MO_diagrams_clean(computed_data)
+        output_MO_diagrams_clean(computed_data, images)
     
     # Generate the outputs for the MEP maps
     if compute_flags.compute_MEP_maps :
-        output_MEP_maps(computed_data)
+        output_MEP_maps(computed_data, images)
     
     # Generate the outputs for the fukui functions
     if compute_flags.compute_fukui_functions :
-        output_fukui_functions(computed_data)
+        output_fukui_functions(computed_data, images)
     
     # Generate the output for the Absorption and CD spectrum of the excited states
     do_abso = compute_flags.compute_es_Abso_spectrum
     do_cd = compute_flags.compute_es_CD_spectrum
     if (do_abso or do_cd):
-        output_es_absorption_and_CD_spectrum(computed_data, do_cd, do_abso)
+        output_es_absorption_and_CD_spectrum(computed_data, do_cd, do_abso, spectra)
     
     # Generate the outputs for the EDD, OIF and DIP of the excited states
     if compute_flags.compute_es_transitions_and_EDD :
-        output_es_EDD_OIF_DIP(computed_data)
+        output_es_EDD_OIF_DIP(computed_data, images)
 
     if compute_flags.compute_es_nto:
-        output_nto_images(computed_data, config)
+        output_nto_images(computed_data, config, settings)
     
     # Generate the output for the Absorption and CD spectrum of the optimized excited states
     do_emi = compute_flags.compute_optimized_es_emi_spectrum
     do_CPL = compute_flags.compute_optimized_es_CPL_spectrum
     if (do_emi or do_CPL):
-        output_optimized_es_absorption_and_CD_spectrum(computed_data, config, do_emi, do_CPL)
+        output_optimized_es_absorption_and_CD_spectrum(computed_data, config, do_emi, do_CPL, spectra)
     
     # Generate the outputs for the transitions of the optimized excited states
     if compute_flags.compute_optimized_es_transitions_and_EDD :
-        output_optimized_es_EDD_DIP(computed_data, config)
+        output_optimized_es_EDD_DIP(computed_data, config, images)
 
     # Spin-orbit couplings and phosphorescence (ORCA dosoc)
     if compute_flags.compute_es_transitions_and_EDD or compute_flags.compute_optimized_es_emi_spectrum:
-        output_soc_pictures(computed_data)
+        output_soc_pictures(computed_data, spectra)
     

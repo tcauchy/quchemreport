@@ -17,9 +17,13 @@ a missing picture is simply not shown.
 import json
 import os
 import re
+import subprocess
+import sys
 from collections import defaultdict
+from collections.abc import Sequence
 import numpy as np
 from pylatex import Document, Section, MultiColumn,LargeText, Tabular, LongTable
+from pylatex.base_classes import Container
 from pylatex.utils import italic, bold, NoEscape, escape_latex
 from pylatex.package import Package
 from pylatex.table import Tabularx
@@ -28,7 +32,8 @@ from cclib.parser.utils import PeriodicTable
 from quchemreport.config.config import Config, OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData, config_logfile
 from quchemreport.utility_services.log_data import functional_label
-from quchemreport.utility_services.parameters import THRESHOLD_IR_INTENSITIES, surface_color_names
+from quchemreport.utility_services.parameters import THRESHOLD_IR_INTENSITIES
+from quchemreport.utility_services.settings import SurfaceColors
 # km/mol: below this for every mode, the molecule has no IR-active vibration (O2, N2...)
 IR_INACTIVE = 0.1
 from quchemreport.utility_services.units import (NM_PER_CM, KCAL_MOL_PER_HARTREE, PM_PER_BOHR, CM1_PER_EV,
@@ -45,19 +50,17 @@ CENTERED = r">{\centering\arraybackslash}p"
 
 # TODO : NEED TO THINK ABOUT THE MAX VALUE
 
-# Folder of the pictures of the report being written (generate_report), read by trim_option.
-IMAGE_DIR = None
 # Margin kept around the drawn part of a picture by trim_option, fraction of the picture side.
 TRIM_MARGIN = 0.03
 
 
-def content_box(names):
+def content_box(names: Sequence[str], output_dir: str) -> tuple[int, int, int, int, int, int, float] | None:
     """Union (left, top, right, bottom, width, height, dpi) of the non-white parts of the
     pictures (same size), or None (missing picture, different sizes, nothing drawn)."""
     from PIL import Image
     box, size, dpi = None, None, 72.0
     for name in names:
-        path = os.path.join(IMAGE_DIR or "", name)
+        path = os.path.join(output_dir, name)
         if not os.path.isfile(path):
             return None
         with Image.open(path) as im:
@@ -75,7 +78,7 @@ def content_box(names):
     return (*box, *size, dpi)
 
 
-def trim_option(names):
+def trim_option(names: Sequence[str], output_dir: str) -> str:
     """Options ``,trim=...,clip`` of \\includegraphics that cut the same white border off
     all the pictures given (the cells of one grid keep the same proportions), with a margin of
     TRIM_MARGIN; "" when the pictures cannot be read.
@@ -83,8 +86,21 @@ def trim_option(names):
     Why (27/11/2026, Thomas Cauchy): the 3D pictures are square and framed on the largest
     dimension of the molecule, so an elongated molecule leaves a white band above and below
     (acetone topology: 57 % of the height drawn). The picture files are kept whole (used for
-    talks and papers); only their place in the report is cropped."""
-    box = content_box(names)
+    talks and papers); only their place in the report is cropped.
+
+    Parameters
+    ----------
+    names : sequence of str
+        Names of the pictures in the report folder.
+    output_dir : str
+        Folder containing the pictures.
+
+    Returns
+    -------
+    str
+        LaTeX trim options in big points, or an empty string.
+    """
+    box = content_box(names, output_dir)
     if box is None:
         return ""
     left, top, right, bottom, width, height, dpi = box
@@ -94,9 +110,9 @@ def trim_option(names):
     return ",trim=" + " ".join(f"{c * bp:.1f}bp" for c in cut) + ",clip"
 
 
-def trimmed_ratio(names):
+def trimmed_ratio(names: Sequence[str], output_dir: str) -> float:
     """Height / width of the pictures once cropped by trim_option (1 if not cropped)."""
-    box = content_box(names)
+    box = content_box(names, output_dir)
     if box is None:
         return 1.0
     left, top, right, bottom, width, height, _ = box
@@ -112,7 +128,8 @@ class Xltabular(Tabularx):
     packages = [Package("xltabular")]
 
 
-def figure_one_col(doc, nomPng, taillePng="7cm", caption="Figure", escapeCaption=True):
+def figure_one_col(doc: Container, nomPng: str, taillePng: str = "7cm",
+                   caption: str = "Figure", escapeCaption: bool = True, *, output_dir: str) -> None:
     """Add a centred figure with one picture.
 
     Parameters
@@ -125,13 +142,15 @@ def figure_one_col(doc, nomPng, taillePng="7cm", caption="Figure", escapeCaption
     caption : str, optional
     escapeCaption : bool, optional
         Escape the LaTeX special characters of the caption.
+    output_dir : str
+        Folder containing the picture to crop.
     """
     if escapeCaption:
         caption = escape_latex(caption)
     
     doc.append(NoEscape(r'\begin{figure}[H]'))
     doc.append(NoEscape(r'\begin{center}'))
-    doc.append(NoEscape(r'\includegraphics[width='+taillePng+trim_option([nomPng])+']{'+nomPng+'}'))
+    doc.append(NoEscape(r'\includegraphics[width='+taillePng+trim_option([nomPng], output_dir)+']{'+nomPng+'}'))
     doc.append(NoEscape(r'\end{center}'))
     doc.append(NoEscape(r'\vspace{-5mm}'))
     doc.append(NoEscape(r'\caption{' + caption + '}'))
@@ -144,15 +163,16 @@ GRID_MAX_HEIGHT_MM = 190
 TEXT_WIDTH_MM = 180
 
 
-def color_of(kind, sign, capital=False):
+def color_of(kind: str, sign: str, capital: bool = False, *, colors: SurfaceColors) -> str:
     """Name of the positive or negative surface colour of kind (MO, EDD, fukui, NTO) for the
-    captions: output.colors of the YAML or the default (parameters.set_surface_colors), so
-    that the captions follow the colours chosen by the user. Not escaped: the captions are."""
-    name = surface_color_names[kind][sign]
+    captions. Using the same SurfaceColors as the renderer keeps captions in sync with the
+    pictures. Not escaped: the captions are."""
+    name = colors.names[kind][sign]
     return name[:1].upper() + name[1:] if capital else name
 
 
-def figure_grid(doc, cells, ncol, caption, escapeCaption=True, max_width=None):
+def figure_grid(doc: Container, cells: Sequence[tuple[list[str], str]], ncol: int, caption: str,
+                escapeCaption: bool = True, max_width: float | None = None, *, output_dir: str) -> None:
     """Add the pictures of several states or orbitals as a grid, with one label under each cell.
 
     Replaces one figure per picture (a third of a page each): the 10 density differences and
@@ -182,6 +202,8 @@ def figure_grid(doc, cells, ncol, caption, escapeCaption=True, max_width=None):
     max_width : float, optional
         Largest width of a cell, as a fraction of the text width (the orbitals are kept at
         about the 7 cm of the former single figures instead of half the page).
+    output_dir : str
+        Folder containing the pictures to crop.
     """
     if not cells:
         return
@@ -195,8 +217,8 @@ def figure_grid(doc, cells, ncol, caption, escapeCaption=True, max_width=None):
     n_pictures = max(len(pngs) for pngs, _ in cells)
     # the same crop for all the pictures of the grid (trim_option): aligned rows
     all_pngs = [p for pngs, _ in cells for p in pngs]
-    trim = trim_option(all_pngs)
-    ratio = trimmed_ratio(all_pngs) if trim else 1.0
+    trim = trim_option(all_pngs, output_dir)
+    ratio = trimmed_ratio(all_pngs, output_dir) if trim else 1.0
     # height of a row = height of a picture + label (3.5 mm per extra line of label: \newline)
     extra_lines = max(str(label).count(r"\newline") for _, label in cells)
     row_mm = TEXT_WIDTH_MM * width / n_pictures * ratio + 6 + 3.5 * extra_lines
@@ -341,9 +363,9 @@ def topology_figure(doc, output_dir, nomPng, source):
     caption = "Chemical structure diagram with atomic numbering"
     if os.path.isfile(output_dir + nomPng2):
         figure_grid(doc, [([nomPng, nomPng2], "")], 1, max_width=0.8,
-                    caption=f"{caption} (two points of view). {source}")
+                    caption=f"{caption} (two points of view). {source}", output_dir=output_dir)
     else:
-        figure_one_col(doc, nomPng, caption=f"{caption}. {source}")
+        figure_one_col(doc, nomPng, caption=f"{caption}. {source}", output_dir=output_dir)
 
 
 def render_grouped_values_with_logs(table, label, values, log_files, ref_id, table_col):
@@ -1056,7 +1078,7 @@ def render_energies(section, computed_data: ComputedData):
     return True
 
 
-def render_ref_MO_diagram(section, output_dir, computed_data: ComputedData, report_type):
+def render_ref_MO_diagram(section, output_dir, computed_data: ComputedData, report_type, *, colors):
     """Pictures of the requested orbitals of the reference (two views when the molecule needs them).
 
     Parameters
@@ -1125,9 +1147,9 @@ def render_ref_MO_diagram(section, output_dir, computed_data: ComputedData, repo
     # orbital per row put 4 orbitals on 2-3 pages (O2, HCFClBr with camera_views: 2, 26/11/2026)
     figure_grid(section, cells, 2, max_width=None if two else 0.4, escapeCaption=False, caption=
                 f"Molecular orbitals of the reference{views}. "
-                f"{escape_latex(color_of('MO', 'positive', True))} and {escape_latex(color_of('MO', 'negative'))} "
+                f"{escape_latex(color_of('MO', 'positive', True, colors=colors))} and {escape_latex(color_of('MO', 'negative', colors=colors))} "
                 f"show opposite orbital phases.{degenerate_note(computed_data, ref_id)} "
-                f"(Source: {escape_latex(computed_data.metadata.log_files[ref_id])})")
+                f"(Source: {escape_latex(computed_data.metadata.log_files[ref_id])})", output_dir=output_dir)
     return True
 
 
@@ -1222,11 +1244,11 @@ def render_ref_MEP_maps(section, output_dir, computed_data: ComputedData, report
         section.append(NoEscape(r'\begin{figure}[H]'))
         section.append(NoEscape(r'\begin{center}'))
         if two:
-            trim = trim_option([nomPng, nomPng2])
+            trim = trim_option([nomPng, nomPng2], output_dir)
             section.append(NoEscape(r'\includegraphics[width=8.5cm' + trim + ']{' + nomPng + r'}\hspace{2mm}'
                                     r'\includegraphics[width=8.5cm' + trim + ']{' + nomPng2 + '}'))
         else:
-            section.append(NoEscape(r'\includegraphics[width=10cm' + trim_option([nomPng]) + ']{' + nomPng + '}'))
+            section.append(NoEscape(r'\includegraphics[width=10cm' + trim_option([nomPng], output_dir) + ']{' + nomPng + '}'))
         if os.path.isfile(output_dir + nomBar):
             section.append(NoEscape(r'\\'))
             section.append(NoEscape(r'\includegraphics[width=9cm]{' + nomBar + '}'))
@@ -1408,7 +1430,7 @@ def render_ref_population_analysis(section, computed_data: ComputedData, report_
     return True
 
 
-def fill_wavefunction_section(doc, output_dir, computed_data: ComputedData, report_type, config_output: OutputInclude):
+def fill_wavefunction_section(doc, output_dir, computed_data: ComputedData, report_type, config_output: OutputInclude, *, colors):
     
     """Wavefunction section: energies, orbitals, MEP map, population analysis."""
     section = Section('WAVEFUNCTION')
@@ -1424,7 +1446,7 @@ def fill_wavefunction_section(doc, output_dir, computed_data: ComputedData, repo
     
     # Render the MO_diagram of the reference data
     if config_output.wavefunction.MO_analysis.MO_diagrams:
-        added_ref_MO_diagram = render_ref_MO_diagram(section, output_dir, computed_data, report_type)
+        added_ref_MO_diagram = render_ref_MO_diagram(section, output_dir, computed_data, report_type, colors=colors)
 
     # Render the MEP_maps of the reference data
     if config_output.wavefunction.MEP_maps :
@@ -1811,7 +1833,7 @@ def render_condensed_fukui_functions(section, computed_data: ComputedData):
     return True
 
 
-def render_fukui_functions(section, output_dir, computed_data: ComputedData, report_type):
+def render_fukui_functions(section, output_dir, computed_data: ComputedData, report_type, *, colors):
     """Pictures of the Fukui functions and of the dual descriptor in one grid: F+, F- and
     the dual descriptor side by side when the molecule needs only one view, otherwise one row
     each with its two views.
@@ -1852,19 +1874,19 @@ def render_fukui_functions(section, output_dir, computed_data: ComputedData, rep
             cells.append(([name] + ([name2] if has(name2) else []), escape_latex(label)))
     if cells:
         two_views = any(len(pngs) == 2 for pngs, _ in cells)
-        positive, negative = color_of('fukui', 'positive'), color_of('fukui', 'negative')
+        positive, negative = color_of('fukui', 'positive', colors=colors), color_of('fukui', 'negative', colors=colors)
         figure_grid(section, cells, 1 if two_views else 3, max_width=0.7 if two_views else None,
                     caption=("Fukui functions and dual descriptor"
                              + (", from two points of view" if two_views else "") + ". "
                              f"F+ and F-: the {positive} regions are the most electrophilic (F+) and the "
                              f"most nucleophilic (F-) sites. Dual descriptor: electrophilic and nucleophilic "
-                             f"regions correspond to {positive} and {negative} surfaces."))
+                             f"regions correspond to {positive} and {negative} surfaces."), output_dir=output_dir)
         isContentAdded = True
     
     return isContentAdded
 
 
-def fill_reactivity_section(doc, output_dir, computed_data: ComputedData, report_type, config_output: OutputInclude):
+def fill_reactivity_section(doc, output_dir, computed_data: ComputedData, report_type, config_output: OutputInclude, *, colors):
     
     """Reactivity section: conceptual DFT indices, condensed and 3D Fukui functions."""
     section = Section('REACTIVITY')
@@ -1882,7 +1904,7 @@ def fill_reactivity_section(doc, output_dir, computed_data: ComputedData, report
         added_condensed_fukui_functions = render_condensed_fukui_functions(section, computed_data)
     
         # Render fukui functions
-        added_fukui_functions = render_fukui_functions(section, output_dir, computed_data, report_type)
+        added_fukui_functions = render_fukui_functions(section, output_dir, computed_data, report_type, colors=colors)
     
     if (
         added_CDFT_global_indices
@@ -2259,7 +2281,7 @@ def render_es_absorption_and_CD_spectrum(section, output_dir, computed_data: Com
                 caption=(f"Calculated UV-visible absorption spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)})."
                          + dark_states_note(computed_data.results.excited_states.et_oscs[log_idx])
                          + f" (Source: {log_file})")
-            )
+            , output_dir=output_dir)
             content_added = True
             
         
@@ -2270,7 +2292,7 @@ def render_es_absorption_and_CD_spectrum(section, output_dir, computed_data: Com
                 caption=(f"Calculated circular dichroism spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)})."
                          + dark_states_note(computed_data.results.excited_states.et_rot[log_idx])
                          + f" (Source: {log_file})")
-            )
+            , output_dir=output_dir)
             content_added = True
         elif computed_data.derived.excited_states.CD_spectrum[log_idx] is not None:
             note = achiral_note(computed_data.results.excited_states.et_rot[log_idx], "circular dichroism", log_file)
@@ -2287,7 +2309,7 @@ def render_es_absorption_and_CD_spectrum(section, output_dir, computed_data: Com
     return isContentAdded
 
 
-def render_es_EDD(section, output_dir, computed_data: ComputedData, report_type):
+def render_es_EDD(section, output_dir, computed_data: ComputedData, report_type, *, colors):
     """Density difference pictures of the selected states of every TD model.
 
     Parameters
@@ -2348,16 +2370,16 @@ def render_es_EDD(section, output_dir, computed_data: ComputedData, report_type)
         # (16->17): the surfaces enclose a share of the density, independent of c^2.
         caption = ("Electron density difference (excited state minus ground state) of the excited states"
                    + (", from two points of view" if two_views else "")
-                   + f". {color_of('EDD', 'positive', True)}: excited electron; "
-                   f"{color_of('EDD', 'negative')}: hole; each surface encloses 30% of the "
+                   + f". {color_of('EDD', 'positive', True, colors=colors)}: excited electron; "
+                   f"{color_of('EDD', 'negative', colors=colors)}: hole; each surface encloses 30% of the "
                    f"density gained or lost. (Source: {log_file})")
-        figure_grid(section, cells, 2 if two_views else 3, caption)
+        figure_grid(section, cells, 2 if two_views else 3, caption, output_dir=output_dir)
         incomplete_amplitudes_warning(section, computed_data, log_idx, range(len(et_transitions)),
                                       "their density differences, and their d_CT and q_CT in the table, are approximate")
         isContentAdded = True
         # transition densities of the same log, after its density differences
         render_transition_densities(section, output_dir, computed_data, log_idx,
-                                    computed_data.derived.excited_states.transition_dipoles[log_idx], "", log_file)
+                                    computed_data.derived.excited_states.transition_dipoles[log_idx], "", log_file, colors=colors)
 
     return isContentAdded
 
@@ -2395,9 +2417,9 @@ def incomplete_amplitudes_warning(section, computed_data: ComputedData, log_idx,
     return True
 
 
-def transition_density_caption(two_views, without_log, source, emission=False, chiral=False):
+def transition_density_caption(two_views, without_log, source, emission=False, chiral=False, *, colors):
     """Caption (LaTeX) of the transition density pictures (render_transition_densities)."""
-    positive, negative = color_of('transition_density', 'positive'), color_of('transition_density', 'negative')
+    positive, negative = color_of('transition_density', 'positive', colors=colors), color_of('transition_density', 'negative', colors=colors)
     states = "of the emitting states, at their optimized geometry" if emission else "of the excited states"
     text = escape_latex(
         f"Transition density (charge) {states}" + (", from two points of view" if two_views else "")
@@ -2457,7 +2479,7 @@ def transition_density_warning(deviating):
 
 
 def render_transition_densities(section, output_dir, computed_data: ComputedData, log_idx, tdms, prefix, source,
-                                emission=False):
+                                emission=False, *, colors):
     """Grid of the transition density (visu_mayavi.viz_TDEN) and transition dipole
     (visu_mayavi.viz_TDIP) pictures of one log, side by side for each state, with its
     oscillator strength, and the warning for the approximate densities.
@@ -2502,16 +2524,16 @@ def render_transition_densities(section, output_dir, computed_data: ComputedData
     if not cells:
         return False
     two_views = any(len(pngs) == 4 for pngs, _ in cells)
-    caption = transition_density_caption(two_views, without_log, source, emission, chiral)
+    caption = transition_density_caption(two_views, without_log, source, emission, chiral, colors=colors)
     # one state per row with two views, else two states (density | dipole) per row, as the NTO pairs
-    figure_grid(section, cells, 1 if two_views else 2, caption, escapeCaption=False)
+    figure_grid(section, cells, 1 if two_views else 2, caption, escapeCaption=False, output_dir=output_dir)
     warning = transition_density_warning(deviating)
     if warning:
         section.append(NoEscape(r'\par\noindent{\small ' + escape_latex(warning) + r'}\par\medskip'))
     return True
 
 
-def render_es_nto(section, output_dir, computed_data, report_type):
+def render_es_nto(section, output_dir, computed_data, report_type, *, colors):
     """NTO pair pictures of the selected states, with their weights and the completeness of the amplitudes.
 
     Parameters
@@ -2578,13 +2600,13 @@ def render_es_nto(section, output_dir, computed_data, report_type):
             section.append(line)
         figure_grid(section, cells, 2,
                     "Natural transition orbitals of the excited states: hole (left) and electron "
-                    f"(right) of each pair, with its weight. {color_of('NTO', 'positive', True)} and "
-                    f"{color_of('NTO', 'negative')} show opposite orbital "
-                    f"phases; their absolute signs are arbitrary. (Source: {log_file})")
+                    f"(right) of each pair, with its weight. {color_of('NTO', 'positive', True, colors=colors)} and "
+                    f"{color_of('NTO', 'negative', colors=colors)} show opposite orbital "
+                    f"phases; their absolute signs are arbitrary. (Source: {log_file})", output_dir=output_dir)
     return added
 
 
-def fill_excited_states_section(doc, output_dir, computed_data: ComputedData, report_type, config_output: OutputInclude):
+def fill_excited_states_section(doc, output_dir, computed_data: ComputedData, report_type, config_output: OutputInclude, *, colors):
     """Excited states section: transitions, spectra, density differences and NTO."""
     section = Section('EXCITED STATES')
 
@@ -2606,10 +2628,10 @@ def fill_excited_states_section(doc, output_dir, computed_data: ComputedData, re
     
     # Render excited states EDD for each available TD logfile
     if config_output.excited_states.electron_density_difference:
-        added_es_EDD = render_es_EDD(section, output_dir, computed_data, report_type)
+        added_es_EDD = render_es_EDD(section, output_dir, computed_data, report_type, colors=colors)
 
     if config_output.excited_states.natural_transition_orbitals.enabled:
-        added_es_nto = render_es_nto(section, output_dir, computed_data, report_type)
+        added_es_nto = render_es_nto(section, output_dir, computed_data, report_type, colors=colors)
     # Spin-orbit couplings (ORCA dosoc), with the transitions
     added_es_soc = False
     if config_output.excited_states.transitions:
@@ -2676,7 +2698,7 @@ def render_soc_couplings(section, output_dir, computed_data: ComputedData, log_i
             "Jablonski-Perrin diagram of the vertical singlet and triplet states at the geometry of "
             f"{escape_latex(log_file)}, with the spin-orbit couplings "
             r"$|\langle T|H_{SO}|S\rangle|$ (cm$^{-1}$) of the intersystem "
-            "crossings from S$_1$ (triplets below S$_1$ + 0.3 eV) and from T$_1$ to S$_0$."))
+            "crossings from S$_1$ (triplets below S$_1$ + 0.3 eV) and from T$_1$ to S$_0$."), output_dir=output_dir)
     return True
 
 
@@ -2734,7 +2756,7 @@ def render_phosphorescence(section, output_dir, computed_data: ComputedData, rep
         if os.path.isfile(output_dir + picture):
             figure_one_col(section, picture, taillePng="10cm", caption=(
                 f"Calculated phosphorescence spectrum: one Gaussian band (FWHM = {fwhm_text(computed_data)}) per sublevel "
-                "of the triplet, weighted by its oscillator strength."))
+                "of the triplet, weighted by its oscillator strength."), output_dir=output_dir)
         render_soc_couplings(section, output_dir, computed_data, log_idx, report_type)
         added = True
     return added
@@ -2821,8 +2843,7 @@ def render_optimized_es_emission_spectrum(section, output_dir, computed_data: Co
         
         figure_one_col(section, imgNamePng, taillePng="10cm", 
             caption=(f"Calculated UV-visible emission spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)}). "
-                     f"(Source: {log_files[log_idx]})")
-        )
+                     f"(Source: {log_files[log_idx]})"), output_dir=output_dir)
         
         if (isContentAdded == False):
             isContentAdded = True
@@ -2873,7 +2894,7 @@ def render_optimized_es_CPL_spectrum(section, output_dir, computed_data: Compute
         
         figure_one_col(section, imgNamePng, taillePng="10cm", 
             caption=f"Calculated circularly polarized luminescence spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)})."
-        )
+        , output_dir=output_dir)
         
         if (isContentAdded == False):
             isContentAdded = True
@@ -2881,7 +2902,7 @@ def render_optimized_es_CPL_spectrum(section, output_dir, computed_data: Compute
     return isContentAdded
 
 
-def render_optimized_es_EDD(section, output_dir, computed_data: ComputedData, config: Config, report_type):
+def render_optimized_es_EDD(section, output_dir, computed_data: ComputedData, config: Config, report_type, *, colors):
     """Density difference pictures of the emitting states.
 
     Returns
@@ -2931,9 +2952,9 @@ def render_optimized_es_EDD(section, output_dir, computed_data: ComputedData, co
                     # state density, 27/11/2026): the positive surface is where the electron goes
                     # back to, the reverse of the absorption EDD at the same geometry.
                     + f", drawn for the emission (excited state to ground state). "
-                    f"{color_of('EDD', 'positive', capital=True)}: region the electron returns to in the emission; "
-                    f"{color_of('EDD', 'negative')}: region it leaves (the reverse of the absorption pictures); "
-                    "each surface encloses 30% of the density gained or lost.")
+                    f"{color_of('EDD', 'positive', capital=True, colors=colors)}: region the electron returns to in the emission; "
+                    f"{color_of('EDD', 'negative', colors=colors)}: region it leaves (the reverse of the absorption pictures); "
+                    "each surface encloses 30% of the density gained or lost.", output_dir=output_dir)
         isContentAdded = True
 
     # States whose printed amplitudes are incomplete, then the transition density of each
@@ -2952,13 +2973,13 @@ def render_optimized_es_EDD(section, output_dir, computed_data: ComputedData, co
             continue
         tdms = computed_data.derived.optimized_excited_states.transition_dipoles[log_idx]
         if render_transition_densities(section, output_dir, computed_data, log_idx, tdms, "emi-", log_file,
-                                       emission=True):
+                                       emission=True, colors=colors):
             isContentAdded = True
 
     return isContentAdded    
 
 
-def fill_optimized_excited_states_section(doc, output_dir, computed_data: ComputedData, report_type, config: Config, config_output: OutputInclude):
+def fill_optimized_excited_states_section(doc, output_dir, computed_data: ComputedData, report_type, config: Config, config_output: OutputInclude, *, colors):
     
     """Optimized excited states section: emitting state, emission and CPL spectra, density differences."""
     section = Section('OPTIMIZED EXCITED STATES')
@@ -2985,7 +3006,7 @@ def fill_optimized_excited_states_section(doc, output_dir, computed_data: Comput
         
     # Render optimized excited states EDD for each available TD logfile
     if config_output.optimized_excited_states.electron_density_difference:
-        added_optimized_es_EDD = render_optimized_es_EDD(section, output_dir, computed_data, config, report_type)
+        added_optimized_es_EDD = render_optimized_es_EDD(section, output_dir, computed_data, config, report_type, colors=colors)
     
     if (
         added_optimized_es_transitions
@@ -3050,7 +3071,7 @@ def fill_atomic_coordinates_section(doc, computed_data: ComputedData):
         render_atomic_coordinates(doc, computed_data)
 
 
-def render_report_document(reportFile, output_dir, doc, mode):
+def render_report_document(reportFile: str, output_dir: str, doc: Document, mode: str) -> None:
     """Write the .tex file and compile it with pdflatex in the output folder.
 
     Parameters
@@ -3076,21 +3097,16 @@ def render_report_document(reportFile, output_dir, doc, mode):
     if (os.path.isfile(pdfFile)) :
         os.remove(pdfFile)
     
-    current_dir = os.getcwd()
+    # LaTeX needs the report folder for the relative picture paths. Set it for the child
+    # process so that generating a report cannot move other work in the parent process.
+    doc.generate_tex(reportFile)
+    cmd = ["pdflatex", "--shell-escape", "-interaction=nonstopmode", os.path.basename(reportFile)]
     try:
-        os.chdir(output_dir)
-        tex_filename = os.path.basename(reportFile)
-
-        # Generating latex file
-        doc.generate_tex(tex_filename)
-
-        # LaTeX compilation
-        cmd = f"pdflatex --shell-escape -interaction=nonstopmode {tex_filename}"
-        if mode == "clean":
-            cmd += " > /dev/null"
-        os.system(cmd)
-    finally:
-        os.chdir(current_dir)
+        subprocess.run(cmd, cwd=output_dir, stdout=subprocess.DEVNULL if mode == "clean" else None,
+                       check=False)
+    except OSError as error:
+        # Keep the existing missing-PDF diagnostic when the compiler could not be started.
+        print(f"pdflatex: {error.strerror}", file=sys.stderr)
     
     # Cleaning auxilares files
     if mode=="clean" :
@@ -3108,7 +3124,8 @@ def render_report_document(reportFile, output_dir, doc, mode):
         print('Probably a LateX error.')
 
 
-def generate_report(computed_data: ComputedData, config:Config, mode="unset"):
+def generate_report(computed_data: ComputedData, config: Config, *,
+                    colors: SurfaceColors, mode: str = "unset") -> None:
     
     """Build and compile the report.
 
@@ -3118,6 +3135,8 @@ def generate_report(computed_data: ComputedData, config:Config, mode="unset"):
     ----------
     computed_data : ComputedData
     config : Config
+    colors : SurfaceColors
+        Iso-surface colours, shared with the renderer so that captions match the pictures.
     mode : str, optional
         Compilation mode; forced to ``"clean"`` unless ``logging.level`` is debug.
     """
@@ -3140,8 +3159,6 @@ def generate_report(computed_data: ComputedData, config:Config, mode="unset"):
     # Get output_dir
     designated_name = config.output.molecule_designated_name
     output_dir = config.output.report_folder()
-    global IMAGE_DIR
-    IMAGE_DIR = output_dir
 
     # Report file
     reportName = f"{sanitize_filename(designated_name)}_{sanitize_filename(report_type)}_report.txt"
@@ -3162,7 +3179,7 @@ def generate_report(computed_data: ComputedData, config:Config, mode="unset"):
         fill_computational_details_section(doc, computed_data)
     
     # Fill Wavefunction Section
-    fill_wavefunction_section(doc, output_dir, computed_data, report_type, config_output)
+    fill_wavefunction_section(doc, output_dir, computed_data, report_type, config_output, colors=colors)
     
     # Fill Frequencies Section
     fill_frequencies_section(doc, computed_data, config_output)
@@ -3171,13 +3188,13 @@ def generate_report(computed_data: ComputedData, config:Config, mode="unset"):
     # TODO : fill_NMR_section(doc, computed_data, report_type)
 
     # Fill Reactivity Section
-    fill_reactivity_section(doc, output_dir, computed_data, report_type, config_output)
+    fill_reactivity_section(doc, output_dir, computed_data, report_type, config_output, colors=colors)
     
     # Fill Excited States Section
-    fill_excited_states_section(doc, output_dir, computed_data, report_type, config_output)
+    fill_excited_states_section(doc, output_dir, computed_data, report_type, config_output, colors=colors)
     
     # Fill Optimized Excited States Section
-    fill_optimized_excited_states_section(doc, output_dir, computed_data, report_type, config, config_output)
+    fill_optimized_excited_states_section(doc, output_dir, computed_data, report_type, config, config_output, colors=colors)
     
     # Optionally fill with a new section for the additional molecule representations
     if config_output.molecule.molecule_representation:

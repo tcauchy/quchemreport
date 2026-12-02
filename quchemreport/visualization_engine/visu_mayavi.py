@@ -46,20 +46,21 @@ from quchemreport.utility_services.naming import spin_letter
 
 ## Import mayavi defaults parameters
 from quchemreport.visualization_engine import povray
-from quchemreport.utility_services.parameters import IMAGE_SIZE, surf_opacity, colors, surface_colors
+from quchemreport.utility_services.parameters import surf_opacity, colors
+from quchemreport.utility_services.settings import ImageSettings
 from quchemreport.utility_services import camera
 from quchemreport.utility_services.geometry import kabsch_rotation
-width = IMAGE_SIZE
-height = IMAGE_SIZE
+# The settings of the pictures (size, grid reductions, camera views, specular intensity,
+# renderer, colours, reference geometry) are given to each viz_* function as
+# images=settings.ImageSettings (built by execution_engine.engine.build_settings; the reference
+# geometry is added by generate_visualization). Until 30/11/2026 (review step 5) they were global
+# variables of this module (width, height, SPECULAR, image_grid_reduction, CAMERA_VIEWS,
+# REFERENCE_GEOMETRY), of povray (_executable, _threads) and of parameters (surface_colors), set
+# by set_image_size, set_specular, set_image_grid_reduction, set_camera_views,
+# set_reference_geometry, set_renderer and parameters.set_surface_colors.
+DEFAULT_IMAGES = ImageSettings()
 
-
-def set_image_size(pixels):
-    """Side in pixels of the square images saved by the viz_* functions (config output.image_size)."""
-    global width, height
-    width = height = int(pixels)
-
-
-# Specular reflections of the atoms, bonds and iso-surfaces (output.specular, set_specular):
+# Specular reflections of the atoms, bonds and iso-surfaces (output.specular, ImageSettings.specular):
 # intensity 0-1 of white highlights, Phong interpolation, exponent SPECULAR_POWER. Why (Thomas,
 # 26/11/2026): a POV-Ray-like glossy look; with diffuse light only, the dark surfaces (Tyrian
 # purple) looked flat and nearly black. Tested on the acetone HOMO under Xvfb/llvmpipe: about
@@ -67,74 +68,57 @@ def set_image_size(pixels):
 # stray lines, the shadow maps (vtkShadowMapPass) gave striped and black faces: not used.
 # 0 keeps the former pictures pixel for pixel (the properties are then left untouched).
 # The MEP surface is not made glossy: a highlight would hide its colour scale.
-SPECULAR = 0.0
 SPECULAR_POWER = 40
 
 
-def set_specular(intensity):
-    """Intensity 0-1 of the specular reflections (config output.specular)."""
-    global SPECULAR
-    SPECULAR = min(1.0, max(0.0, float(intensity)))
-
-
-def _shine(module):
-    """Specular reflections (SPECULAR) on the actor of a Mayavi module or glyph."""
-    if SPECULAR > 0:
+def _shine(module, specular):
+    """Specular reflections of intensity specular (ImageSettings.specular) on the actor of a
+    Mayavi module or glyph."""
+    if specular > 0:
         prop = module.actor.property
         prop.interpolation = "phong"
-        prop.specular = SPECULAR
+        prop.specular = specular
         prop.specular_power = SPECULAR_POWER
         prop.specular_color = (1.0, 1.0, 1.0)
     return module
 
 
-def _size(size):
-    """Size (width, height) in pixels of a saved picture: the given one, or the default."""
-    return size if size is not None else (width, height)
+def _size(size, images=DEFAULT_IMAGES):
+    """Size (width, height) in pixels of a saved picture: the given one, or that of the settings."""
+    return size if size is not None else (images.size, images.size)
 
 
-def set_renderer(renderer="vtk", executable=None, threads=4):
-    """Renderer of the 3D pictures (config output.renderer): "vtk", or "povray" (the VTK
-    picture is then replaced by its POV-Ray rendering, see povray.py). Returns the renderer
-    used: "vtk" with a warning when POV-Ray is asked for but not found."""
+def renderer_executable(renderer="vtk", executable=None):
+    """POV-Ray executable for the renderer of the 3D pictures (config output.renderer), or None
+    for the VTK pictures: "vtk", or "povray" (the VTK picture is then replaced by its POV-Ray
+    rendering, see povray.py). None with a warning when POV-Ray is asked for but not found.
+    Formerly set_renderer, which configured the povray module."""
     if renderer != "povray":
-        povray.configure(None)
-        return "vtk"
+        return None
     found = povray.find_executable(executable)
     if found is None:
         print("Warning: output.renderer is povray but no POV-Ray executable was found "
               f"({executable or 'povray in the PATH or the conda environment'}); the pictures are rendered by VTK.")
-        povray.configure(None)
-        return "vtk"
-    povray.configure(found, threads)
-    return "povray"
+    return found
 
 
-def _savefig(figure, name, size=None, alpha=False, shadows=True):
-    """Saves the figure as name with VTK, then, when output.renderer is povray, replaces it by
-    the POV-Ray rendering of the same scene and camera (same framing to the pixel, so that the
-    labels projected with the VTK camera stay in place). The VTK picture is always made first:
-    the render sets the lights exported to POV-Ray, and it stays if POV-Ray fails.
+def _savefig(figure, name, size=None, alpha=False, shadows=True, images=DEFAULT_IMAGES):
+    """Saves the figure as name with VTK, then, when output.renderer is povray (images.povray),
+    replaces it by the POV-Ray rendering of the same scene and camera (same framing to the pixel,
+    so that the labels projected with the VTK camera stay in place). The VTK picture is always
+    made first: the render sets the lights exported to POV-Ray, and it stays if POV-Ray fails.
     Returns True when the picture is the POV-Ray one (alpha: transparent background)."""
-    mlab.savefig(name, figure=figure, size=_size(size))
-    return povray.save(figure, name, _size(size), alpha=alpha, shadows=shadows)
+    mlab.savefig(name, figure=figure, size=_size(size, images))
+    return povray.save(figure, name, _size(size, images), images.povray, images.povray_threads,
+                       alpha=alpha, shadows=shadows)
 
 
 ## Images are drawn on every k-th point of the computation grid (config
-## output.image_grid_reduction). The values are those already computed: no
-## interpolation, the numerical results keep the full grid.
+## output.image_grid_reduction, ImageSettings.reduction_smooth and reduction_sensitive). The
+## values are those already computed: no interpolation, the numerical results keep the full grid.
 ## "smooth": MO, MEP (and NTO, reduced when computed, see
 ## generate_visualization.output_nto_images); "sensitive": EDD, transition density (TDEN), Fukui,
 ## Fdual.
-image_grid_reduction = {"smooth": 1, "sensitive": 1}
-
-
-def set_image_grid_reduction(smooth, sensitive):
-    """Set the grid reductions of the pictures (config output.image_grid_reduction and
-    image_grid_reduction_sensitive): 1 keeps every point, k every k-th point.
-    """
-    image_grid_reduction["smooth"] = max(1, int(smooth))
-    image_grid_reduction["sensitive"] = max(1, int(sensitive))
 
 
 def _reduce_values(values, s):
@@ -150,7 +134,8 @@ def _reduce_values(values, s):
 def _reduced_grid(category):
     """Decorator: take every k-th grid point of X, Y, Z and of the voxel data
     (arguments data, r_data, V_data) before drawing, k being the factor of the
-    image category. Keyword reduction=k overrides it (1 keeps the full grid)."""
+    image category in the settings (keyword images: reduction_smooth or reduction_sensitive).
+    Keyword reduction=k overrides it (1 keeps the full grid)."""
     return functools.partial(_reduced_grid_wrap, category)
 
 
@@ -161,9 +146,10 @@ def _reduced_grid_wrap(category, func):
     @functools.wraps(func)
     def wrapper(*args, reduction=None, **kwargs):
         """Call func on the reduced grid (keyword reduction=k overrides the category factor)."""
-        k = image_grid_reduction[category] if reduction is None else max(1, int(reduction))
         bound = signature.bind(*args, **kwargs)
         a = bound.arguments
+        images = a.get("images", DEFAULT_IMAGES)
+        k = getattr(images, "reduction_" + category) if reduction is None else max(1, int(reduction))
         if k > 1 and all(a.get(n) is not None for n in ("X", "Y", "Z")):
             s = (slice(None, None, k),) * 3
             for n in ("X", "Y", "Z"):
@@ -198,7 +184,7 @@ THIN_BOND_RADIUS = 0.06
 THIN_ATOM_DIAMETER = 0.30
 
 
-def _init_scene(elements_3D_coords, atom_pairs, atoms_Z, thin=False):
+def _init_scene(elements_3D_coords, atom_pairs, atoms_Z, thin=False, images=DEFAULT_IMAGES):
     """New off-screen scene with the molecule: atoms as spheres coloured by element, bonds as
     half tubes coloured like their atom (BOND_RADIUS). Coordinates are converted to bohr,
     the unit of the grids. thin: thinner skeleton (THIN_BOND_RADIUS, THIN_ATOM_DIAMETER), for
@@ -211,6 +197,8 @@ def _init_scene(elements_3D_coords, atom_pairs, atoms_Z, thin=False):
     atom_pairs : list of (int, int)
         Bonds, both directions (LogData connectivity).
     atoms_Z : list of int
+    images : ImageSettings, optional
+        Specular intensity of the atoms and bonds.
 
     Returns
     -------
@@ -246,7 +234,7 @@ def _init_scene(elements_3D_coords, atom_pairs, atoms_Z, thin=False):
         p = geom[atom_nums == z]
         _shine(mlab.points3d(p[:, 0], p[:, 1], p[:, 2],
                              figure=figure, mode='sphere', color=color_of(z), resolution=15,
-                             scale_factor=THIN_ATOM_DIAMETER if thin else ATOM_DIAMETER))
+                             scale_factor=THIN_ATOM_DIAMETER if thin else ATOM_DIAMETER), images.specular)
     ## Each bond (i, j) and (j, i) is a half tube from atom i to the middle of the bond, coloured
     ## like atom i. Tubes have the same radius for all bonds (cylinder glyphs scaled with the bond
     ## length made the long bonds, e.g. C-I, thicker than the atoms).
@@ -262,22 +250,9 @@ def _init_scene(elements_3D_coords, atom_pairs, atoms_Z, thin=False):
         src.mlab_source.dataset.lines = np.column_stack([np.arange(n), np.arange(n) + n])
         src.update()
         tube = mlab.pipeline.tube(src, tube_radius=THIN_BOND_RADIUS if thin else BOND_RADIUS, tube_sides=15)
-        _shine(mlab.pipeline.surface(tube, color=color, figure=figure))
+        _shine(mlab.pipeline.surface(tube, color=color, figure=figure), images.specular)
 
     return figure
-
-# Number of views of the 3D pictures: "auto" (camera.choose_views decides), 1 or 2
-# (output.camera_views, set_camera_views)
-CAMERA_VIEWS = "auto"
-
-
-def set_camera_views(n_views):
-    """Number of views of the 3D pictures: "auto", 1 or 2 (camera.choose_views)."""
-    global CAMERA_VIEWS
-    if n_views not in ("auto", 1, 2):
-        raise ValueError(f"camera views must be 'auto', 1 or 2, not {n_views!r}")
-    CAMERA_VIEWS = n_views
-
 
 @functools.lru_cache(maxsize=16)
 def _cached_views(coords, atoms_Z, atom_pairs, n_views):
@@ -285,45 +260,45 @@ def _cached_views(coords, atoms_Z, atom_pairs, n_views):
     return camera.choose_views(np.array(coords), atoms_Z, atom_pairs, n_views)
 
 
-# Geometry of the reference log (set_reference_geometry): the views of every other geometry of
-# the same molecule are those of the reference, turned into the frame of that geometry.
+# Geometry of the reference log (ImageSettings.reference, made by reference_geometry): the views
+# of every other geometry of the same molecule are those of the reference, turned into the frame
+# of that geometry.
 # Why (27/11/2026, Thomas Cauchy): the views were chosen on each geometry. The S1 and T1
 # geometries of acetone are pyramidal at the carbonyl carbon and in another Gaussian standard
 # orientation, so their EDD pictures were seen from another side than the topology, the
 # orbitals and the vertical EDD of the same report.
-REFERENCE_GEOMETRY = None
 
 
-def set_reference_geometry(elements_3D_coords, atom_pairs, atoms_Z):
-    """Geometry whose views are used for all the pictures of the same molecule (None: each
-    geometry gets its own views)."""
-    global REFERENCE_GEOMETRY
+def reference_geometry(elements_3D_coords, atom_pairs, atoms_Z):
+    """(coordinates (n, 3), atom pairs, atomic numbers) of the geometry whose views are used for
+    all the pictures of the same molecule (ImageSettings.reference), or None: each geometry then
+    gets its own views. Formerly set_reference_geometry, which set a global variable."""
     if elements_3D_coords is None or atoms_Z is None:
-        REFERENCE_GEOMETRY = None
-        return
-    REFERENCE_GEOMETRY = (np.asarray(elements_3D_coords, dtype=float).reshape(-1, 3),
-                          atom_pairs, [int(z) for z in atoms_Z])
+        return None
+    return (np.asarray(elements_3D_coords, dtype=float).reshape(-1, 3), atom_pairs, [int(z) for z in atoms_Z])
 
 
-def _own_views(elements_3D_coords, atom_pairs, atoms_Z):
+def _own_views(elements_3D_coords, atom_pairs, atoms_Z, camera_views):
     coords = tuple(np.round(np.asarray(elements_3D_coords, dtype=float).ravel(), 6))
     pairs = tuple(tuple(int(k) for k in p) for p in atom_pairs) if atom_pairs is not None else None
-    return _cached_views(coords, tuple(int(z) for z in atoms_Z), pairs, CAMERA_VIEWS)
+    return _cached_views(coords, tuple(int(z) for z in atoms_Z), pairs, camera_views)
 
 
-def views_of(elements_3D_coords, atom_pairs, atoms_Z):
-    """Camera views of the molecule (utility_services.camera), computed once per geometry.
-    For a geometry of the reference molecule (same atoms in the same order), the views of the
-    reference geometry turned by the rotation that superimposes the reference on it (Kabsch):
-    an excited-state or redox geometry is then seen from the same side as the reference."""
+def views_of(elements_3D_coords, atom_pairs, atoms_Z, images=DEFAULT_IMAGES):
+    """Camera views of the molecule (utility_services.camera), computed once per geometry, as
+    many as images.camera_views allows ("auto", 1 or 2).
+    For a geometry of the reference molecule (images.reference: same atoms in the same order),
+    the views of the reference geometry turned by the rotation that superimposes the reference
+    on it (Kabsch): an excited-state or redox geometry is then seen from the same side as the
+    reference."""
     xyz = np.asarray(elements_3D_coords, dtype=float).reshape(-1, 3)
-    if REFERENCE_GEOMETRY is not None:
-        ref_xyz, ref_pairs, ref_Z = REFERENCE_GEOMETRY
+    if images.reference is not None:
+        ref_xyz, ref_pairs, ref_Z = images.reference
         if ref_xyz.shape == xyz.shape and ref_Z == [int(z) for z in atoms_Z]:
             rot = kabsch_rotation(ref_xyz, xyz)
             return [camera.View(rot @ v.direction, rot @ v.up, v.reason)
-                    for v in _own_views(ref_xyz, ref_pairs, ref_Z)]
-    return _own_views(xyz, atom_pairs, atoms_Z)
+                    for v in _own_views(ref_xyz, ref_pairs, ref_Z, images.camera_views)]
+    return _own_views(xyz, atom_pairs, atoms_Z, images.camera_views)
 
 
 # Margin around the drawn objects in the pictures (1 = touching the border). 1.08 left the
@@ -508,7 +483,7 @@ SKELETON_THROUGH = 0.6
 
 
 def _save_views_through(figure, file_name, elements_3D_coords, atom_pairs, atoms_Z, size=None,
-                        alpha=SKELETON_THROUGH, extrema=None):
+                        alpha=SKELETON_THROUGH, extrema=None, images=DEFAULT_IMAGES):
     """As _save_views, for an opaque surface hiding the molecule: the skeleton (atoms and bonds),
     rendered alone with the same camera, is drawn over the picture with the opacity alpha, so
     that the positions of the atoms stay visible through the surface ("X-ray" view).
@@ -527,24 +502,25 @@ def _save_views_through(figure, file_name, elements_3D_coords, atom_pairs, atoms
     The skeleton is rendered on a magenta background: on a white one, the white hydrogens were
     taken for the background and drawn as crescents. Its atoms are all drawn over the surface,
     including those behind it (the price of the X-ray view)."""
-    views = views_of(elements_3D_coords, atom_pairs, atoms_Z)
+    size = _size(size, images)
+    views = views_of(elements_3D_coords, atom_pairs, atoms_Z, images)
     root, ext = os.path.splitext(file_name)
-    skeleton = _init_scene(elements_3D_coords, atom_pairs, atoms_Z)
+    skeleton = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     # Magenta background: the white hydrogens must not be taken for the background
     skeleton.scene.background = (1.0, 0.0, 1.0)
     for k, view in enumerate(views[:2]):
         name = file_name if k == 0 else f"{root}_cam2{ext}"
         fit_camera(figure, view)
         # no cast shadow: those of the extrema markers looked like dark MEP values
-        _savefig(figure, name, size, shadows=False)
-        _composite_overlay(figure, skeleton, name, size, alpha)
+        _savefig(figure, name, size, shadows=False, images=images)
+        _composite_overlay(figure, skeleton, name, size, alpha, images)
         labels, avoid = _extrema_labels(figure, size, extrema, name)
         write_labels(name, labels, avoid)
     mlab.close(skeleton)
     return figure
 
 
-def _composite_overlay(figure, overlay, name, size, alpha):
+def _composite_overlay(figure, overlay, name, size, alpha, images=DEFAULT_IMAGES):
     """Draws the scene overlay over the saved picture name of figure, with the camera of figure
     and opacity alpha: what overlay holds stays visible through the surfaces of figure.
 
@@ -558,7 +534,7 @@ def _composite_overlay(figure, overlay, name, size, alpha):
     cam2.view_up, cam2.view_angle = cam.view_up, cam.view_angle
     overlay.scene.renderer.reset_camera_clipping_range()
     overlay_file = f"{root}_overlay{ext}"
-    through_povray = _savefig(overlay, overlay_file, size, alpha=True, shadows=False)
+    through_povray = _savefig(overlay, overlay_file, size, alpha=True, shadows=False, images=images)
     picture = mpimg.imread(name)[..., :3]
     overlay_rgba = mpimg.imread(overlay_file)
     drawn_rgb = overlay_rgba[..., :3]
@@ -572,16 +548,17 @@ def _composite_overlay(figure, overlay, name, size, alpha):
         mpimg.imsave(name, np.clip(np.where(drawn, alpha * drawn_rgb + (1 - alpha) * picture, picture), 0, 1))
 
 
-def _save_views(figure, file_name, elements_3D_coords, atom_pairs, atoms_Z, size=None, views=None):
+def _save_views(figure, file_name, elements_3D_coords, atom_pairs, atoms_Z, size=None, views=None,
+                images=DEFAULT_IMAGES):
     """Saves the first view as file_name and, when the molecule needs one (camera.choose_views),
     the second view as file_name with "_cam2" before the extension. views: the views to use
-    instead of those of the molecule (views_of)."""
+    instead of those of the molecule (views_of). images: settings of the pictures."""
     if views is None:
-        views = views_of(elements_3D_coords, atom_pairs, atoms_Z)
+        views = views_of(elements_3D_coords, atom_pairs, atoms_Z, images)
     root, ext = os.path.splitext(file_name)
     for k, view in enumerate(views[:2]):
         fit_camera(figure, view)
-        _savefig(figure, file_name if k == 0 else f"{root}_cam2{ext}", size)
+        _savefig(figure, file_name if k == 0 else f"{root}_cam2{ext}", size, images=images)
     return figure
 
 ## Set the Iso contour value for mayavi from a percent
@@ -623,9 +600,11 @@ def CalcCutOff(data,IsoContourPercent=30):
     return cut_p, (-cut_n if cut_n is not None else None)
 
 
-def _iso_surfaces(source, figure, cutoffs_and_colors):
-    """Iso-surfaces of source at each (cutoff, color), skipping the None cutoffs (see CalcCutOff)."""
-    return [_shine(mlab.pipeline.iso_surface(source, figure=figure, contours=[cut], color=color, opacity=surf_opacity))
+def _iso_surfaces(source, figure, cutoffs_and_colors, specular=0.0):
+    """Iso-surfaces of source at each (cutoff, color), skipping the None cutoffs (see CalcCutOff),
+    with the specular intensity of the settings (ImageSettings.specular)."""
+    return [_shine(mlab.pipeline.iso_surface(source, figure=figure, contours=[cut], color=color, opacity=surf_opacity),
+                   specular)
             for cut, color in cutoffs_and_colors if cut is not None]
 
 ## Visualize
@@ -636,7 +615,7 @@ TOPOLOGY_MARGIN = 1.3
 ATOM_RADIUS = 0.25
 
 
-def viz_topology(elements_3D_coords, atom_pairs, atoms_Z, file_name=None, size=None):
+def viz_topology(elements_3D_coords, atom_pairs, atoms_Z, file_name=None, size=None, images=DEFAULT_IMAGES):
     """Picture of the molecule with the symbol and number of each atom (``-TOPOLOGY.png``),
     from the first view of the other pictures, so that the numbers can be followed.
 
@@ -647,26 +626,30 @@ def viz_topology(elements_3D_coords, atom_pairs, atoms_Z, file_name=None, size=N
     file_name : str, optional
         Path prefix of the picture.
     size : tuple of int, optional
+    images : ImageSettings, optional
+        Settings of the pictures (size when size is not given, views, renderer...).
     """
+    size = _size(size, images)
     geom = np.array(elements_3D_coords).reshape((-1,3))/units.ANGSTROM_PER_BOHR
-    figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z)
+    figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     texts = [tab[z][1] + str(i + 1) for i, z in enumerate(atoms_Z)]
     # Second picture when the other pictures have one (camera.choose_views, output.camera_views),
     # so that the atom numbers can be followed on both
-    for k, view in enumerate(views_of(elements_3D_coords, atom_pairs, atoms_Z)[:2]):
+    for k, view in enumerate(views_of(elements_3D_coords, atom_pairs, atoms_Z, images)[:2]):
         # wider margin: the labels are written outside the atoms
         fit_camera(figure, view, margin=TOPOLOGY_MARGIN)
         if file_name is None:
             continue
         name = "{}-TOPOLOGY{}.png".format(file_name, "" if k == 0 else "_cam2")
-        _savefig(figure, name, size)
+        _savefig(figure, name, size, images=images)
         labels, avoid = _point_labels(figure, size, geom, texts, ATOM_RADIUS,
                                       bonds=atom_pairs, bond_radius=BOND_RADIUS)
         write_labels(name, labels, avoid)
     mlab.close()
 
 @_reduced_grid("smooth")
-def viz_MO(data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, file_name=None, labels=None, size=None, kind="MO"):
+def viz_MO(data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, file_name=None, labels=None, size=None, kind="MO",
+           images=DEFAULT_IMAGES):
     """Pictures of molecular orbitals (``-MO-<label>.png``), positive and negative lobes at
     the iso-values enclosing 20 % of each sign (CalcCutOff).
 
@@ -684,7 +667,9 @@ def viz_MO(data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, file_name=Non
         Labels of the orbitals in the file names (index when omitted).
     size : tuple of int, optional
     kind : str, optional
-        Colours of the lobes: surface_colors["MO"] (default) or ["NTO"] (output.colors).
+        Colours of the lobes: those of "MO" (default) or "NTO" in images.colors (output.colors).
+    images : ImageSettings, optional
+        Settings of the pictures (size, grid reduction, views, specular, renderer, colours).
     """
     
     # Skip if missing data
@@ -699,21 +684,24 @@ def viz_MO(data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, file_name=Non
     ):
       return
 
-    figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z)
+    lobes = images.colors.rgb[kind]
+    figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     for i, series in enumerate(data):
         Cutoffp, Cutoffn = CalcCutOff(series,IsoContourPercent=20) 
         #print(Cutoffp, Cutoffn)
         MO_data = mlab.pipeline.scalar_field(X, Y, Z, series, figure=figure)
-        surfaces = _iso_surfaces(MO_data, figure, [(Cutoffp, surface_colors[kind]["positive"]),
-                                                   (Cutoffn, surface_colors[kind]["negative"])])
+        surfaces = _iso_surfaces(MO_data, figure, [(Cutoffp, lobes["positive"]), (Cutoffn, lobes["negative"])],
+                                 images.specular)
         if file_name is not None:
-            _save_views(figure, "{}-MO-{}.png".format(file_name, labels[i] if labels is not None else i), elements_3D_coords, atom_pairs, atoms_Z, size)
+            _save_views(figure, "{}-MO-{}.png".format(file_name, labels[i] if labels is not None else i), elements_3D_coords, atom_pairs, atoms_Z, size,
+                        images=images)
         for module in [MO_data] + surfaces:
             module.remove()
     mlab.close()
 
 @_reduced_grid("sensitive")
-def viz_EDD(data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, et_sym, file_name=None, labels=None, size=None):
+def viz_EDD(data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, et_sym, file_name=None, labels=None, size=None,
+            images=DEFAULT_IMAGES):
     """Pictures of electron density differences of excited states
     (``-EDD-<S|T><n>.png``): electron gain and loss at 30 % (CalcCutOff).
 
@@ -730,18 +718,20 @@ def viz_EDD(data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, et_sym, file
     labels : list, optional
         State numbers in the file names.
     size : tuple of int, optional
+    images : ImageSettings, optional
+        Settings of the pictures (as viz_MO).
     """
 
-    figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z)
+    figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     for i, series in enumerate(data):
         Cutoffp, Cutoffn = CalcCutOff(series,IsoContourPercent=30) 
         D_data = mlab.pipeline.scalar_field(X, Y, Z, series, figure=figure)
-        surfaces = _iso_surfaces(D_data, figure, [(Cutoffp, surface_colors["EDD"]["positive"]),
-                                                  (Cutoffn, surface_colors["EDD"]["negative"])])
+        surfaces = _iso_surfaces(D_data, figure, [(Cutoffp, images.colors.rgb["EDD"]["positive"]),
+                                                  (Cutoffn, images.colors.rgb["EDD"]["negative"])], images.specular)
         if file_name is not None:
             # EDD-S<n> (singlet), EDD-T<n> (triplet), EDD-<n> (other, e.g. unrestricted)
             name = "{}-EDD-{}{}".format(file_name, spin_letter(et_sym), labels[i] if labels is not None else i)
-            _save_views(figure, name + ".png", elements_3D_coords, atom_pairs, atoms_Z, size)
+            _save_views(figure, name + ".png", elements_3D_coords, atom_pairs, atoms_Z, size, images=images)
         for module in [D_data] + surfaces:
             module.remove()
 
@@ -793,7 +783,7 @@ def _arrow(figure, start, vector, color, label=None):
 
 @_reduced_grid("sensitive")
 def viz_TDEN(data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, et_sym, file_name=None, labels=None,
-             size=None, vectors=None):
+             size=None, vectors=None, images=DEFAULT_IMAGES):
     """Pictures of the charge transition density of excited states (``-TDEN-<S|T><n>.png``):
     its positive and negative regions at 30 % (CalcCutOff). The transition dipole is drawn
     beside it (viz_TDIP).
@@ -802,7 +792,7 @@ def viz_TDEN(data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, et_sym, fil
     ----------
     data : list of numpy.ndarray
         Charge transition densities (chiroptics.transition_dipole).
-    X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, et_sym, file_name, labels, size :
+    X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, et_sym, file_name, labels, size, images :
         As viz_EDD.
     vectors : list, optional
         Arrows of the dipole picture drawn beside it (viz_TDIP): the density is seen from the
@@ -814,16 +804,18 @@ def viz_TDEN(data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, et_sym, fil
     positive and negative regions whose dipoles cancel. The arrow was first drawn on the same
     picture, over the lobes: unreadable, hence the separate picture of viz_TDIP.
     """
-    figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z)
+    figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     for i, series in enumerate(data):
         Cutoffp, Cutoffn = CalcCutOff(series, IsoContourPercent=30)
         T_data = mlab.pipeline.scalar_field(X, Y, Z, series, figure=figure)
-        surfaces = _iso_surfaces(T_data, figure, [(Cutoffp, surface_colors["transition_density"]["positive"]),
-                                                  (Cutoffn, surface_colors["transition_density"]["negative"])])
+        surfaces = _iso_surfaces(T_data, figure, [(Cutoffp, images.colors.rgb["transition_density"]["positive"]),
+                                                  (Cutoffn, images.colors.rgb["transition_density"]["negative"])],
+                                 images.specular)
         if file_name is not None:
             name = "{}-TDEN-{}{}".format(file_name, spin_letter(et_sym), labels[i] if labels is not None else i)
             _save_views(figure, name + ".png", elements_3D_coords, atom_pairs, atoms_Z, size,
-                        views=dipole_views(views_of(elements_3D_coords, atom_pairs, atoms_Z), vectors))
+                        views=dipole_views(views_of(elements_3D_coords, atom_pairs, atoms_Z, images), vectors),
+                        images=images)
         for module in [T_data] + surfaces:
             module.remove()
     mlab.close()
@@ -939,7 +931,7 @@ def dipole_legend(dipole, magnetic, view):
 
 
 def viz_TDIP(elements_3D_coords, atom_pairs, atoms_Z, et_sym, dipole, centre, magnetic=None, file_name=None,
-             label=None, size=None):
+             label=None, size=None, images=DEFAULT_IMAGES):
     """Picture of the transition dipoles of one excited state (``-TDIP-<S|T><n>.png``), drawn
     beside its transition density (viz_TDEN, same views: dipole_views), on a thin skeleton:
     the electric transition dipole as a blue arrow centred on the density
@@ -957,7 +949,7 @@ def viz_TDIP(elements_3D_coords, atom_pairs, atoms_Z, et_sym, dipole, centre, ma
 
     Parameters
     ----------
-    elements_3D_coords, atom_pairs, atoms_Z, et_sym, file_name, size :
+    elements_3D_coords, atom_pairs, atoms_Z, et_sym, file_name, size, images :
         As viz_EDD.
     dipole : list or None
         Electric transition dipole (e.bohr), None for a forbidden transition.
@@ -969,7 +961,7 @@ def viz_TDIP(elements_3D_coords, atom_pairs, atoms_Z, et_sym, dipole, centre, ma
     label : int, optional
         State number in the file name.
     """
-    figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, thin=True)
+    figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, thin=True, images=images)
     centre = np.asarray(centre, dtype=float)
     if dipole is None:
         mlab.points3d(*centre, scale_factor=2 * FORBIDDEN_SPHERE_RADIUS, resolution=24,
@@ -982,17 +974,18 @@ def viz_TDIP(elements_3D_coords, atom_pairs, atoms_Z, et_sym, dipole, centre, ma
         _arrow(figure, centre - vector / 2, vector, colors["MAGDIP"])
     if file_name is not None:
         name = "{}-TDIP-{}{}.png".format(file_name, spin_letter(et_sym), label)
-        views = dipole_views(views_of(elements_3D_coords, atom_pairs, atoms_Z), [dipole, magnetic])
+        views = dipole_views(views_of(elements_3D_coords, atom_pairs, atoms_Z, images), [dipole, magnetic])
         root, ext = os.path.splitext(name)
         for k, view in enumerate(views[:2]):
             view_name = name if k == 0 else f"{root}_cam2{ext}"
             fit_camera(figure, view)
-            _savefig(figure, view_name, size)
+            _savefig(figure, view_name, size, images=images)
             write_legend(view_name, dipole_legend(dipole, magnetic, view))
     mlab.close(figure)
 
 
-def viz_dip(data, elements_3D_coords, atom_pairs, atoms_Z, et_sym, file_name=None, labels=None, size=None):
+def viz_dip(data, elements_3D_coords, atom_pairs, atoms_Z, et_sym, file_name=None, labels=None, size=None,
+            images=DEFAULT_IMAGES):
     """Picture of dipole arrows (``-DIP-<S|T><n>.png``): ground state dipole (GSDIP, from the
     origin of the program), transition dipole (ELDIP, from the centre of the transition
     density) with the same scale (BOHR_PER_DEBYE), and the charge-transfer arrow (CTDIP, from
@@ -1016,17 +1009,19 @@ def viz_dip(data, elements_3D_coords, atom_pairs, atoms_Z, et_sym, file_name=Non
     dipole, and the labels were written at end x scale instead of at the tip of the arrows.
     """
     lengths = {"GSDIP": BOHR_PER_DEBYE, "ELDIP": units.DEBYE_PER_EBOHR * BOHR_PER_DEBYE, "CTDIP": 1.0}
-    figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, thin=True)
+    # the charge-transfer arrow takes the EDD gain colour (output.colors)
+    arrow_colors = {**colors, "CTDIP": images.colors.rgb["EDD"]["positive"]}
+    figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, thin=True, images=images)
     for dip_type, (end, start) in data.items():
         if dip_type not in lengths:
             continue
         start = np.asarray(start, dtype=float)
         vector = (np.asarray(end, dtype=float) - start) * lengths[dip_type]
-        _arrow(figure, start, vector, colors[dip_type], dip_type)
+        _arrow(figure, start, vector, arrow_colors[dip_type], dip_type)
 
     if file_name is not None:
         name = "{}-DIP-{}{}".format(file_name, spin_letter(et_sym), labels[0])
-        _save_views(figure, name + ".png", elements_3D_coords, atom_pairs, atoms_Z, size)
+        _save_views(figure, name + ".png", elements_3D_coords, atom_pairs, atoms_Z, size, images=images)
 
     mlab.clf(figure=figure)
     mlab.close()
@@ -1128,7 +1123,7 @@ def _draw_extrema(figure, extrema):
 
 @_reduced_grid("smooth")
 def viz_Potential(r_data, V_data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, file_name=None, size=None,
-                  isovalue=mep_surface.MEP_SURFACE_ISOVALUE, extrema=None, color_range=None):
+                  isovalue=mep_surface.MEP_SURFACE_ISOVALUE, extrema=None, color_range=None, images=DEFAULT_IMAGES):
     """Picture of the molecular electrostatic potential mapped on a density isosurface
     (``-MEP.png``) and its colour bar (``-MEP_colorbar.png``).
 
@@ -1152,6 +1147,8 @@ def viz_Potential(r_data, V_data, X, Y, Z, elements_3D_coords, atom_pairs, atoms
         white spheres for the minima, black ones for the maxima.
     color_range : float, optional
         Half-width of the symmetric colour scale (hartree/e); MEP_COLOR_RANGE by default.
+    images : ImageSettings, optional
+        Settings of the pictures (as viz_MO; the MEP surface itself is not made glossy).
     """
     
     # Skip if missing data
@@ -1180,7 +1177,7 @@ def viz_Potential(r_data, V_data, X, Y, Z, elements_3D_coords, atom_pairs, atoms
     #  - smooth normals: without them the triangles of the opaque surface show.
     if color_range is None:
         color_range = MEP_COLOR_RANGE
-    figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z)
+    figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     src = mlab.pipeline.scalar_field(X, Y, Z, r_data, figure=figure)
     src.image_data.point_data.add_array((-V_data).T.ravel())
     src.image_data.point_data.get_array(1).name = "potential"
@@ -1197,12 +1194,13 @@ def viz_Potential(r_data, V_data, X, Y, Z, elements_3D_coords, atom_pairs, atoms
     _draw_extrema(figure, extrema)
     if file_name is not None:
         _save_views_through(figure, "{}-MEP.png".format(file_name), elements_3D_coords, atom_pairs, atoms_Z, size,
-                            extrema=extrema)
+                            extrema=extrema, images=images)
         mep_colorbar("{}-MEP_colorbar.png".format(file_name), color_range)
     mlab.close(figure)
 
 @_reduced_grid("sensitive")
-def viz_Fukui(data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, file_name=None, labels=None, size=None):
+def viz_Fukui(data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, file_name=None, labels=None, size=None,
+              images=DEFAULT_IMAGES):
     """Picture of a Fukui function (``-fukui-<label>.png``) at 30 % (CalcCutOff).
 
     Parameters
@@ -1216,16 +1214,19 @@ def viz_Fukui(data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, file_name=
     labels : str, optional
         ``SP_plus`` or ``SP_minus`` in the file name.
     size : tuple of int, optional
+    images : ImageSettings, optional
+        Settings of the pictures (as viz_MO).
     """
 
-    figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z) 
+    figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     Cutoffp, Cutoffn = CalcCutOff(data,IsoContourPercent=30) 
     F_data = mlab.pipeline.scalar_field(X, Y, Z, data, figure=figure)
-    _iso_surfaces(F_data, figure, [(Cutoffp, surface_colors["fukui"]["positive"]),
-                                    (Cutoffn, surface_colors["fukui"]["negative"])])
+    _iso_surfaces(F_data, figure, [(Cutoffp, images.colors.rgb["fukui"]["positive"]),
+                                    (Cutoffn, images.colors.rgb["fukui"]["negative"])], images.specular)
     
     if file_name is not None:
-        _save_views(figure, "{}-fukui-{}.png".format(file_name, labels), elements_3D_coords, atom_pairs, atoms_Z, size)
+        _save_views(figure, "{}-fukui-{}.png".format(file_name, labels), elements_3D_coords, atom_pairs, atoms_Z, size,
+                    images=images)
     # Closed as in the other viz_* functions. Until 30/11/2026 only the surfaces were removed:
     # the figure, with its skeleton, stayed open in the Mayavi engine until the end of the
     # process (3 figures per report with Fukui functions; review journal, section 6).
@@ -1233,20 +1234,22 @@ def viz_Fukui(data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, file_name=
 
 
 @_reduced_grid("sensitive")
-def viz_Fdual(data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, file_name=None, size=None):
+def viz_Fdual(data, X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, file_name=None, size=None,
+              images=DEFAULT_IMAGES):
     """Picture of the dual descriptor (``-Fdual.png``) at 30 % (CalcCutOff); parameters as
     viz_Fukui, without labels.
     """
-    figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z) 
+    figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     Cutoffp, Cutoffn = CalcCutOff(data,IsoContourPercent=30) 
 
     F_data = mlab.pipeline.scalar_field(X, Y, Z, data, figure=figure)
     #print("positive Cutoff :", Cutoffp)
-    _iso_surfaces(F_data, figure, [(Cutoffp, surface_colors["fukui"]["positive"]),
-                                    (Cutoffn, surface_colors["fukui"]["negative"])])
+    _iso_surfaces(F_data, figure, [(Cutoffp, images.colors.rgb["fukui"]["positive"]),
+                                    (Cutoffn, images.colors.rgb["fukui"]["negative"])], images.specular)
 
     if file_name is not None:
-        _save_views(figure, "{}-Fdual.png".format(file_name), elements_3D_coords, atom_pairs, atoms_Z, size)
+        _save_views(figure, "{}-Fdual.png".format(file_name), elements_3D_coords, atom_pairs, atoms_Z, size,
+                    images=images)
         # np.save("{}-Fdual.npy".format(file_name), data)
     mlab.close(figure)   # as viz_Fukui
 

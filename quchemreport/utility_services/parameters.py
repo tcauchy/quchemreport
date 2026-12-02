@@ -6,9 +6,9 @@ GRID_STEP is the step of the grids (bohr) and GRID_MARGIN their margin around th
 defaults of YAML options and the thresholds used by several modules are written here once
 (review step 3c, 29/11/2026; before, each was repeated in two to four modules): SPECTRUM_FWHM,
 SELECTION_BAND_SHARE, SELECTION_MAX_STATES, DEFAULT_NPROC, IMAGE_SIZE, ISC_WINDOW_EV,
-CHIRAL_ROTATORY_STRENGTH, SAME_GEOMETRY_ATOL. surface_colors the colours of the iso-surfaces
-(output.colors overrides them, set_surface_colors), colors those of the other surfaces and of the
-dipole arrows, scale the scale factors of the arrows. The camera views are chosen from the
+CHIRAL_ROTATORY_STRENGTH, SAME_GEOMETRY_ATOL. DEFAULT_SURFACE_COLORS the default colours of the
+iso-surfaces (output.colors overrides them: settings.surface_colors), colors those of the dipole
+arrows, scale the scale factors of the arrows. The camera views are chosen from the
 geometry (utility_services/camera.py).
 """
 
@@ -76,21 +76,22 @@ SAME_GEOMETRY_ATOL = 1e-4
 surf_opacity = 1
 
 # Colours of the dipole arrows (visu_mayavi.viz_dip, viz_TDEN); the iso-surfaces use
-# surface_colors below. Their lengths: visu_mayavi.BOHR_PER_DEBYE. The overlap surface and
+# DEFAULT_SURFACE_COLORS below. Their lengths: visu_mayavi.BOHR_PER_DEBYE. The overlap surface and
 # arrow (Oif, OVDIP) were removed on 27/11/2026 (replaced by the transition density).
-colors = {"CTDIP" : (0.0, 0.5, 0.5), #Charge transfer dipole: the EDD gain colour (set_surface_colors)
-          "GSDIP" : (0.1, 0.1, 0.1),
+# The charge-transfer arrow (CTDIP) takes the EDD gain colour of the report (settings.ImageSettings
+# colors, visu_mayavi.viz_dip); until 30/11/2026 set_surface_colors wrote it here.
+colors = {"GSDIP" : (0.1, 0.1, 0.1),
           "ELDIP" : (0, 0.6, 1),
           "VELDIP" : (0.6, 1, 0.2),
           "MAGDIP" : (1, 0.2, 0.6),
           }
 
 # Colours of the iso-surfaces of the 3D pictures, positive and negative parts, as "#RRGGBB";
-# output.colors in the YAML overrides them (set_surface_colors). The names are those of the
+# output.colors in the YAML overrides them (settings.surface_colors). The names are those of the
 # captions of the report and of docs/report.md.
 #  - MO: positive and negative lobes (the former colors["OM"] and colors["NEG"]).
 #  - EDD: electron gain (excited electron) and loss (hole); the charge-transfer dipole arrow
-#    (colors["CTDIP"]) takes the gain colour.
+#    (CTDIP) takes the gain colour.
 #  - fukui: F+, F- and the dual descriptor (positive: electrophilic for F+ and the dual,
 #    nucleophilic for F-; negative: nucleophilic for the dual).
 #  - NTO: the two phases of the hole and electron orbitals. Green #0D872E and gold #F2A60D until
@@ -148,34 +149,6 @@ _HUES = ((15, "red"), (40, "orange"), (65, "yellow"), (160, "green"), (200, "tea
          (250, "blue"), (290, "purple"), (345, "pink"), (361, "red"))
 
 
-# Current colours (r, g, b in 0-1) and caption names: kind -> sign -> value
-surface_colors = {}
-surface_color_names = {}
-
-
-def set_surface_colors(user=None):
-    """Colours of the iso-surfaces: the defaults, replaced by the ones of the YAML.
-
-    user : dict, optional
-        kind -> sign -> ((r, g, b), name or None), as given by config Output.colors (None for
-        a colour left to its default). Without a name, a colour given by a word ("teal") is
-        named by it and a value by color_name.
-    """
-    user = user or {}
-    for kind, signs in DEFAULT_SURFACE_COLORS.items():
-        surface_colors[kind], surface_color_names[kind] = {}, {}
-        for sign, (hexa, name) in signs.items():
-            rgb, user_name = (user.get(kind) or {}).get(sign) or (None, None)
-            if rgb is None:
-                rgb = hex_to_rgb(hexa)
-            elif user_name is None:
-                name = name if tuple(rgb) == hex_to_rgb(hexa) else color_name(rgb)
-            surface_colors[kind][sign] = tuple(rgb)
-            surface_color_names[kind][sign] = user_name or name
-    colors["CTDIP"] = surface_colors["EDD"]["positive"]
-
-
-set_surface_colors()
 
 # TODO : 
 THRESHOLD_IR_INTENSITIES = 50.0

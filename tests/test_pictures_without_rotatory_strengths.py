@@ -27,7 +27,7 @@ def computed(tmp_path_factory):
     cfg["output"]["output_path"] = str(out)
     captured = {}
     original = (engine.generate_visualization, engine.generate_report)
-    engine.generate_visualization = lambda cd, config, flags: captured.update(cd=cd)
+    engine.generate_visualization = lambda cd, config, flags, settings: captured.update(cd=cd)
     engine.generate_report = lambda *a, **k: None
     try:
         engine.run(Config(**cfg))

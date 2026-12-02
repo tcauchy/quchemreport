@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 
 from quchemreport.visualization_engine import povray, visu_mayavi
+from quchemreport.utility_services.settings import ImageSettings
 
 # POV-Ray of the test environment (conda-forge povray 3.7.0.10), or one in the PATH
 POVRAY = povray.find_executable(os.environ.get("QUCHEMREPORT_POVRAY")) or \
@@ -17,13 +18,6 @@ needs_povray = pytest.mark.skipif(POVRAY is None, reason="POV-Ray not installed"
 # H2O, Angstrom
 GEOM = [0.0, 0.0, 0.117, 0.0, 0.757, -0.467, 0.0, -0.757, -0.467]
 PAIRS, Z = [(0, 1), (0, 2), (1, 0), (2, 0)], [8, 1, 1]
-
-
-@pytest.fixture(autouse=True)
-def reset():
-    yield
-    povray.configure(None)
-    visu_mayavi.set_specular(0.0)
 
 
 def test_unmix_recovers_the_diffuse_colour():
@@ -45,24 +39,21 @@ def test_renderer_option():
     assert Output.validate_renderer("POVRAY") == "povray"
     with pytest.raises(ValueError):
         Output.validate_renderer("blender")
-    assert visu_mayavi.set_renderer("vtk") == "vtk" and not povray.enabled()
+    assert visu_mayavi.renderer_executable("vtk") is None
     # asked for but missing: VTK pictures, no error
-    assert visu_mayavi.set_renderer("povray", "/nonexistent/povray") == "vtk"
-    assert not povray.enabled()
+    assert visu_mayavi.renderer_executable("povray", "/nonexistent/povray") is None
 
 
 def test_specular_zero_leaves_the_properties():
     """output.specular 0: the actors keep VTK's defaults (former pictures pixel for pixel)."""
     from mayavi import mlab
-    visu_mayavi.set_specular(0.0)
     fig = visu_mayavi._init_scene(GEOM, PAIRS, Z)
     from tvtk.api import tvtk
     ren = tvtk.to_vtk(fig.scene.renderer)
     acts = ren.GetActors(); acts.InitTraversal()
     specs = [acts.GetNextActor().GetProperty().GetSpecular() for _ in range(acts.GetNumberOfItems())]
     mlab.close(fig)
-    visu_mayavi.set_specular(0.5)
-    fig = visu_mayavi._init_scene(GEOM, PAIRS, Z)
+    fig = visu_mayavi._init_scene(GEOM, PAIRS, Z, images=ImageSettings(specular=0.5))
     ren = tvtk.to_vtk(fig.scene.renderer)
     acts = ren.GetActors(); acts.InitTraversal()
     shiny = [acts.GetNextActor().GetProperty().GetSpecular() for _ in range(acts.GetNumberOfItems())]
@@ -101,12 +92,12 @@ def test_povray_picture_same_framing(tmp_path):
     of the drawn pixels within 2 % of the side)."""
     from PIL import Image
     from mayavi import mlab
-    povray.configure(POVRAY, threads=2)
+    images = ImageSettings(povray=POVRAY, povray_threads=2)
     fig = visu_mayavi._init_scene(GEOM, PAIRS, Z)
     visu_mayavi.fit_camera(fig, visu_mayavi.views_of(GEOM, PAIRS, Z)[0])
     vtk_png, pov_png = str(tmp_path / "vtk.png"), str(tmp_path / "pov.png")
     mlab.savefig(vtk_png, figure=fig, size=(300, 300))
-    assert visu_mayavi._savefig(fig, pov_png, (300, 300)) is True
+    assert visu_mayavi._savefig(fig, pov_png, (300, 300), images=images) is True
     mlab.close(fig)
     boxes = []
     for f in (vtk_png, pov_png):
@@ -124,11 +115,11 @@ def test_transparent_background(tmp_path):
     whole MEP picture."""
     from PIL import Image
     from mayavi import mlab
-    povray.configure(POVRAY, threads=2)
+    images = ImageSettings(povray=POVRAY, povray_threads=2)
     fig = visu_mayavi._init_scene(GEOM, PAIRS, Z)
     visu_mayavi.fit_camera(fig, visu_mayavi.views_of(GEOM, PAIRS, Z)[0])
     png = str(tmp_path / "skeleton.png")
-    assert visu_mayavi._savefig(fig, png, (200, 200), alpha=True)
+    assert visu_mayavi._savefig(fig, png, (200, 200), alpha=True, images=images)
     mlab.close(fig)
     a = np.asarray(Image.open(png))
     assert a.shape[-1] == 4 and a[0, 0, 3] == 0 and a[..., 3].max() == 255

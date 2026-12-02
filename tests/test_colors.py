@@ -5,32 +5,22 @@ import yaml
 from pydantic import ValidationError
 
 from quchemreport.config.config import Colors, Config
-from quchemreport.utility_services import parameters
 from quchemreport.utility_services.parameters import (DEFAULT_SURFACE_COLORS, color_name,
-                                                      hex_to_rgb, set_surface_colors,
-                                                      surface_color_names, surface_colors)
-
-
-@pytest.fixture(autouse=True)
-def default_colors():
-    """Every test starts and ends with the default colours (module state)."""
-    set_surface_colors()
-    yield
-    set_surface_colors()
+                                                      hex_to_rgb)
+from quchemreport.utility_services.settings import surface_colors
 
 
 def test_defaults():
     """Without output.colors: the documented defaults, with the names of the captions; the
     charge-transfer dipole arrow takes the EDD gain colour."""
-    set_surface_colors(Colors().as_dict())
+    colors = surface_colors(Colors().as_dict())
     for kind, signs in DEFAULT_SURFACE_COLORS.items():
         for sign, (hexa, name) in signs.items():
-            assert surface_colors[kind][sign] == hex_to_rgb(hexa)
-            assert surface_color_names[kind][sign] == name
-    assert surface_color_names["NTO"] == {"positive": "blue-grey", "negative": "cream"}
+            assert colors.rgb[kind][sign] == hex_to_rgb(hexa)
+            assert colors.names[kind][sign] == name
+    assert colors.names["NTO"] == {"positive": "blue-grey", "negative": "cream"}
     # cream, not white: the hydrogens are white spheres
-    assert all(surface_color_names[k]["negative"] == "cream" for k in ("MO", "EDD", "fukui", "NTO"))
-    assert parameters.colors["CTDIP"] == surface_colors["EDD"]["positive"]
+    assert all(colors.names[k]["negative"] == "cream" for k in ("MO", "EDD", "fukui", "NTO"))
 
 
 def test_example_yaml_gives_the_defaults():
@@ -48,22 +38,21 @@ def test_user_colors_and_names():
     colors = Colors(**{"NTO": {"positive": "#2F4B7C", "negative": "lightpink"},
                        "EDD": {"positive": [0.0, 0.4, 0.7], "positive_name": "dark blue"},
                        "fukui": {"negative": "tab:orange"}})
-    set_surface_colors(colors.as_dict())
-    assert surface_colors["NTO"]["positive"] == hex_to_rgb("#2F4B7C")
-    assert surface_color_names["NTO"]["positive"] == color_name(hex_to_rgb("#2F4B7C"))
-    assert surface_color_names["NTO"]["negative"] == "lightpink"
-    assert surface_colors["EDD"]["positive"] == (0.0, 0.4, 0.7)
-    assert surface_color_names["EDD"]["positive"] == "dark blue"
-    assert surface_colors["EDD"]["negative"] == hex_to_rgb("#FFEBDC")
-    assert surface_color_names["fukui"] == {"positive": "blue", "negative": "orange"}
-    assert surface_colors["MO"]["positive"] == hex_to_rgb("#66003C")
-    assert parameters.colors["CTDIP"] == (0.0, 0.4, 0.7)
+    resolved = surface_colors(colors.as_dict())
+    assert resolved.rgb["NTO"]["positive"] == hex_to_rgb("#2F4B7C")
+    assert resolved.names["NTO"]["positive"] == color_name(hex_to_rgb("#2F4B7C"))
+    assert resolved.names["NTO"]["negative"] == "lightpink"
+    assert resolved.rgb["EDD"]["positive"] == (0.0, 0.4, 0.7)
+    assert resolved.names["EDD"]["positive"] == "dark blue"
+    assert resolved.rgb["EDD"]["negative"] == hex_to_rgb("#FFEBDC")
+    assert resolved.names["fukui"] == {"positive": "blue", "negative": "orange"}
+    assert resolved.rgb["MO"]["positive"] == hex_to_rgb("#66003C")
 
 
 def test_default_value_keeps_its_name():
     """A default colour written in the YAML (as example.yaml does) keeps the caption name."""
-    set_surface_colors(Colors(EDD={"positive": "#008080"}).as_dict())
-    assert surface_color_names["EDD"]["positive"] == "blue"
+    colors = surface_colors(Colors(EDD={"positive": "#008080"}).as_dict())
+    assert colors.names["EDD"]["positive"] == "blue"
 
 
 @pytest.mark.parametrize("wrong", [
@@ -103,9 +92,11 @@ def test_config_reads_output_colors(tmp_path):
 
 
 def test_captions_follow_the_colors():
-    """The caption names come from output.colors (generate_report.color_of)."""
+    """Caption names follow each report's colours independently."""
     from quchemreport.report_generator.generate_report import color_of
-    assert color_of("NTO", "positive", True) == "Blue-grey"
-    set_surface_colors(Colors(NTO={"positive": "teal"}).as_dict())
-    assert color_of("NTO", "positive", True) == "Teal"
-    assert color_of("MO", "negative") == "cream"
+    defaults = surface_colors()
+    custom = surface_colors(Colors(NTO={"positive": "teal"}).as_dict())
+    assert color_of("NTO", "positive", True, colors=defaults) == "Blue-grey"
+    assert color_of("NTO", "positive", True, colors=custom) == "Teal"
+    assert color_of("MO", "negative", colors=custom) == "cream"
+    assert color_of("NTO", "positive", True, colors=defaults) == "Blue-grey"

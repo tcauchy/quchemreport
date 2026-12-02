@@ -83,19 +83,18 @@ class ReducedGridTests(unittest.TestCase):
 
     def test_viz_decorator_reduces_grid_and_data(self):
         from quchemreport.visualization_engine import visu_mayavi as vm
+        from quchemreport.utility_services.settings import ImageSettings
         seen = {}
 
         @vm._reduced_grid("sensitive")
-        def fake(data, X, Y, Z, file_name=None):
+        def fake(data, X, Y, Z, file_name=None, images=ImageSettings()):
             seen.update(shape=np.shape(data), grid=X.shape)
 
         X, Y, Z = np.mgrid[0:1:11j, 0:1:7j, 0:1:5j]
-        vm.set_image_grid_reduction(1, 3)
-        fake(np.zeros((2,) + X.shape), X, Y, Z)
+        fake(np.zeros((2,) + X.shape), X, Y, Z, images=ImageSettings(reduction_sensitive=3))
         self.assertEqual(seen, {"shape": (2, 4, 3, 2), "grid": (4, 3, 2)})
         fake(np.zeros((2,) + X.shape), X, Y, Z, reduction=1)
         self.assertEqual(seen["grid"], X.shape)
-        vm.set_image_grid_reduction(1, 1)
 
 
 if __name__ == "__main__":

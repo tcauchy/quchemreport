@@ -15,6 +15,7 @@ ones in Bohr magnetons, as for Gaussian); without it the ORCA test is skipped.
 
 Run (see tests/README.md): tests/run_tests.sh -k dipole_pictures
 """
+from quchemreport.utility_services.settings import surface_colors
 import numpy as np
 import pytest
 
@@ -138,9 +139,9 @@ def test_report_labels_and_caption():
     assert label == r"$g = 2.1\times10^{-3}$"
     assert "(sign uncertain)" in gr.dissymmetry_label(0.64, -0.55, 6.9e-4)
     assert gr.dissymmetry_label(-5.3, None, None) == ""
-    caption = gr.transition_density_caption(False, [], "TD.log", chiral=True)
+    caption = gr.transition_density_caption(False, [], "TD.log", chiral=True, colors=surface_colors())
     assert "274" in caption and r"$\odot$" in caption and "velocity" in caption
-    assert "274" not in gr.transition_density_caption(False, [], "TD.log")
+    assert "274" not in gr.transition_density_caption(False, [], "TD.log", colors=surface_colors())
 
 
 def test_grid_cells_as_wide_as_their_pictures():
@@ -154,7 +155,7 @@ def test_grid_cells_as_wide_as_their_pictures():
     doc = Doc()
     cells = [(["a1.png", "a2.png", "a3.png", "a4.png"], "S1"), (["b1.png", "b2.png"], "S2"),
              (["c1.png", "c2.png"], "S3"), (["d1.png", "d2.png"], "S4")]
-    gr.figure_grid(doc, cells, 1, "caption")
+    gr.figure_grid(doc, cells, 1, "caption", output_dir="")
     text = "".join(str(x) for x in doc)
     rows = text.split(r"\\[2mm]")
     assert [row.count("minipage}[t]") for row in rows] == [1, 2, 1]
@@ -162,14 +163,14 @@ def test_grid_cells_as_wide_as_their_pictures():
     assert text.count(r"\begin{minipage}[t]{0.495\textwidth}") == 3
     # uniform cells: unchanged, ncol per row
     doc = Doc()
-    gr.figure_grid(doc, [([f"{k}.png"], str(k)) for k in range(5)], 3, "caption")
+    gr.figure_grid(doc, [([f"{k}.png"], str(k)) for k in range(5)], 3, "caption", output_dir="")
     rows = "".join(str(x) for x in doc).split(r"\\[2mm]")
     assert [row.count("minipage}[t]") for row in rows] == [3, 2]
 
 
 def test_continued_caption_is_short():
     from quchemreport.report_generator import generate_report as gr
-    caption = gr.transition_density_caption(True, [], "TD.log", chiral=True)
+    caption = gr.transition_density_caption(True, [], "TD.log", chiral=True, colors=surface_colors())
     short = gr.continued_caption(caption)
     assert short.startswith("Transition density (charge) of the excited states")
     assert short.endswith("(Source: TD.log) (continued)") and len(short) < 200
