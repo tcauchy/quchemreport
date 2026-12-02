@@ -27,6 +27,7 @@ absorption heights, 0.05 % too low, and the rounded 4 ln 2 were then corrected i
 """
 
 import math
+from collections.abc import Sequence
 
 import numpy as np
 
@@ -42,13 +43,14 @@ MARGIN_FWHM = 3.0
 LOWEST = 1000.0   # cm-1 (10 micrometres): no spectrum below
 
 
-def spectrum_grid(energies, FWHM, range_cm=None):
+def spectrum_grid(energies: Sequence[float | None], FWHM: float, range_cm: tuple[float, float] | None
+                  ) -> tuple[float, float, int]:
     """Start, end (cm-1) and number of points of a spectrum of the given band energies: every
     band with MARGIN_FWHM widths on both sides, and the user range when it is wider.
 
     range_cm : (low, high) in cm-1, or None: output.spectrum_range converted
     (settings.SpectrumSettings.range_cm; the global USER_RANGE_CM, set by set_user_range,
-    until 30/11/2026)."""
+    until 02/12/2026)."""
     energies = [e for e in energies if e is not None]
     start = min(energies) - MARGIN_FWHM * FWHM
     end = max(energies) + MARGIN_FWHM * FWHM

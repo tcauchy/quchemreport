@@ -515,7 +515,7 @@ def test_phosphorescence_from_optimized_triplet(tmp_path):
     computed = init_computed_data(1)
     with contextlib.redirect_stdout(io.StringIO()):
         compute.extract_simple_data([model], model, computed)
-        compute.compute_phosphorescence(computed, 0, 1)
+        compute.compute_phosphorescence(computed, 0, 1, None)
     phospho = computed.derived.optimized_excited_states.phosphorescence[0]
     assert phospho["state"] == "T1" and len(phospho["sublevels"]) == 3
     assert abs(1e7 / phospho["sublevels"][0]["energy"] - 531) < 2

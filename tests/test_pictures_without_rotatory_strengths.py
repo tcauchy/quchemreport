@@ -14,6 +14,7 @@ import pytest
 import quchemreport.execution_engine.engine as engine
 from quchemreport.config.config import Config
 from quchemreport.visualization_engine import generate_visualization
+from quchemreport.utility_services.settings import ImageSettings
 from tests.helpers import report_config
 
 
@@ -46,7 +47,7 @@ def test_pictures_drawn_without_rotatory_strengths(computed):
     td = next(i for i, r in enumerate(computed.results.excited_states.et_rot) if r)
     assert pictures(computed) == []                         # the pictures are drawn here only
     computed.results.excited_states.et_rot[td] = None       # as for a log cclib reads no R from
-    generate_visualization.output_es_EDD_OIF_DIP(computed)
+    generate_visualization.output_es_EDD_OIF_DIP(computed, ImageSettings())
     names = pictures(computed)
     assert any("-EDD-S" in n for n in names), names
     assert any("-TDEN-S" in n for n in names), names

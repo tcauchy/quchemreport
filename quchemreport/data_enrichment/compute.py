@@ -35,7 +35,7 @@ from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services import molecule_graph
 from quchemreport.utility_services.validated_data import ValidatedData
 from quchemreport.utility_services.settings import Settings
-from quchemreport.utility_services.parameters import (SPECTRUM_FWHM, GRID_STEP, DEFAULT_NPROC, SELECTION_BAND_SHARE,
+from quchemreport.utility_services.parameters import (SPECTRUM_FWHM, GRID_STEP, SELECTION_BAND_SHARE,
                                                        SELECTION_MAX_STATES, SAME_GEOMETRY_ATOL)
 from quchemreport.data_enrichment import state_selection
 from quchemreport.data_enrichment.chiroptics import (is_chiral, transition_dipole, rotatory_strengths_velocity,
@@ -45,7 +45,7 @@ from quchemreport.utility_services.units import ANGSTROM_PER_BOHR, NM_PER_CM, RA
 from quchemreport.utility_services.naming import spin_letter, state_number
 
 # The number of threads of the grid computations is given to the functions (nproc, from
-# settings.Settings.nproc). It was the global variable compute.nproc until 30/11/2026 (review
+# settings.Settings.nproc). It was the global variable compute.nproc until 02/12/2026 (review
 # step 5), changed by compute_data only when resources.nproc was given: a second report in the
 # same process without it kept the value of the first one, and the console said "(default)".
 
@@ -717,8 +717,9 @@ def compute_CDFT_global_indices(computed_data: ComputedData, ref_data: LogData, 
     computed_data.results.wavefunction.fdual_lambda_hirshfeld = fdual_lambda_hirshfeld.tolist() if fdual_lambda_hirshfeld is not None else None
 
 
-def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_SP_plus: LogData, log_SP_minus: LogData, step, precomputed_rho_opt=None,
-                            nproc=DEFAULT_NPROC):
+def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_SP_plus: LogData,
+                            log_SP_minus: LogData, step: float, precomputed_rho_opt: np.ndarray | None = None,
+                            *, nproc: int) -> None:
     
     """Grids of the Fukui functions f+ (from SP plus), f- (from SP minus) and of the dual
     descriptor (when both exist).
@@ -736,6 +737,8 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
     step : float
     precomputed_rho_opt : numpy.ndarray, optional
         Density of the reference on the same grid.
+    nproc : int
+        Threads of the grid computations (settings.Settings.nproc).
     """
     print("\n=================================================================")
     print(" Compute : Computing Fukui Functions")
@@ -861,8 +864,9 @@ def ion_single_point(list_data_models, charges, charge, reference):
     return chosen
 
 
-def compute_reactivity(computed_data: ComputedData, validated_data: ValidatedData, ref_data: LogData, list_data_models: List[LogData], compute_flags: ComputeFlags, step, precomputed_rho_opt=None,
-                       nproc=DEFAULT_NPROC):
+def compute_reactivity(computed_data: ComputedData, validated_data: ValidatedData, ref_data: LogData,
+                       list_data_models: List[LogData], compute_flags: ComputeFlags, step: float,
+                       precomputed_rho_opt: np.ndarray | None = None, *, nproc: int) -> None:
     """Conceptual DFT indices and Fukui functions, when requested.
 
     The single points are found by their charge: SP plus has the charge of the reference
@@ -878,6 +882,8 @@ def compute_reactivity(computed_data: ComputedData, validated_data: ValidatedDat
     compute_flags : ComputeFlags
     step : float
     precomputed_rho_opt : numpy.ndarray, optional
+    nproc : int
+        Threads of the grid computations (settings.Settings.nproc).
     """
     # Skip if doing neither CDFT Indices or Fukui Funcions
     if (
@@ -1014,7 +1020,8 @@ def select_excited_states_indices(computed_data: ComputedData, log_idx, selectio
         raise ValueError(f"Unknown selection_mode: {selection_mode}")
 
 
-def compute_es_Abso_and_CD_spectrum(computed_data: ComputedData, log_idx, do_abso, do_cd, range_cm=None):
+def compute_es_Abso_and_CD_spectrum(computed_data: ComputedData, log_idx: int, do_abso: bool, do_cd: bool,
+                                    range_cm: tuple[float, float] | None) -> None:
     """Absorption and CD spectra of one TD model (Gaussian broadening, output.spectrum_fwhm in cm-1).
 
     The range covers the transitions with 9000 cm-1 margins (5000 to 100000 cm-1). No
@@ -1025,6 +1032,8 @@ def compute_es_Abso_and_CD_spectrum(computed_data: ComputedData, log_idx, do_abs
     computed_data : ComputedData
     log_idx : int
     do_abso, do_cd : bool
+    range_cm : (float, float) or None
+        output.spectrum_range in cm-1 (settings.SpectrumSettings.range_cm), None: automatic.
     """
     if do_abso and do_cd:
         print("Calculating the UV absorption and CD spectrum.")
@@ -1311,8 +1320,8 @@ def compute_nto_states(computed_data, log, ref_data, log_idx, config):
     computed_data.derived.excited_states.nto_reference = ref_data
 
 
-def compute_excited_states(computed_data: ComputedData, list_data_models: List[LogData], ref_data: LogData, config: Config, compute_flags: ComputeFlags, step,
-                           settings=Settings()):
+def compute_excited_states(computed_data: ComputedData, list_data_models: List[LogData], ref_data: LogData,
+                           config: Config, compute_flags: ComputeFlags, step: float, settings: Settings) -> None:
     
     """Spectra, transitions, density differences and NTO of every TD model (type td).
 
@@ -1324,6 +1333,8 @@ def compute_excited_states(computed_data: ComputedData, list_data_models: List[L
     config : Config
     compute_flags : ComputeFlags
     step : float
+    settings : Settings
+        Settings of the report: nproc, spectrum range.
     """
     do_abso = compute_flags.compute_es_Abso_spectrum
     do_CD = compute_flags.compute_es_CD_spectrum
@@ -1392,7 +1403,8 @@ def _td_orbitals(log: LogData, ref_data: LogData):
     return ref_data
 
 
-def compute_optimized_es_emi_and_CPL_spectrum(computed_data: ComputedData, log_idx, emi_state, do_emi, do_CPL, range_cm=None):
+def compute_optimized_es_emi_and_CPL_spectrum(computed_data: ComputedData, log_idx: int, emi_state: int, do_emi: bool,
+                                              do_CPL: bool, range_cm: tuple[float, float] | None) -> None:
     
     """Emission and CPL spectra of one optimized excited state model.
 
@@ -1406,6 +1418,8 @@ def compute_optimized_es_emi_and_CPL_spectrum(computed_data: ComputedData, log_i
     emi_state : int
         Emitting state (1-based).
     do_emi, do_CPL : bool
+    range_cm : (float, float) or None
+        output.spectrum_range in cm-1 (settings.SpectrumSettings.range_cm), None: automatic.
     """
     et_transitions = computed_data.results.excited_states.et_transitions[log_idx]
     
@@ -1459,7 +1473,8 @@ def compute_optimized_es_emi_and_CPL_spectrum(computed_data: ComputedData, log_i
         print("Computing CPL Spectrum done")
 
 
-def compute_phosphorescence(computed_data: ComputedData, log_idx, emi_state, range_cm=None):
+def compute_phosphorescence(computed_data: ComputedData, log_idx: int, emi_state: int,
+                            range_cm: tuple[float, float] | None) -> None:
     """Phosphorescence of an optimized triplet state from its spin-orbit coupled sublevels.
 
     Needs an ORCA excited state optimization of a triplet with ``dosoc true`` (type opt_es):
@@ -1479,6 +1494,8 @@ def compute_phosphorescence(computed_data: ComputedData, log_idx, emi_state, ran
         Model index (type opt_es).
     emi_state : int
         ``excited_state_number`` of the YAML file (1-based, among all the states of the log).
+    range_cm : (float, float) or None
+        output.spectrum_range in cm-1 (settings.SpectrumSettings.range_cm), None: automatic.
     """
     soc = computed_data.results.excited_states.soc[log_idx]
     et_sym = computed_data.results.excited_states.et_sym[log_idx]
@@ -1629,8 +1646,9 @@ def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_da
     print(f"Computing Optimized Excited State EDD for {_emitting_state_label(computed_data, log_idx, emi_index)} done")
 
 
-def compute_optimized_excited_states(computed_data: ComputedData, list_data_models: List[LogData], ref_data: LogData, config: Config, report_type, compute_flags: ComputeFlags, step,
-                                     settings=Settings()):
+def compute_optimized_excited_states(computed_data: ComputedData, list_data_models: List[LogData],
+                                     ref_data: LogData, config: Config, report_type: str,
+                                     compute_flags: ComputeFlags, step: float, settings: Settings) -> None:
     
     """Spectra, transitions and density differences of every optimized excited state model
     (types opt_es, freq_es).
@@ -1644,6 +1662,8 @@ def compute_optimized_excited_states(computed_data: ComputedData, list_data_mode
     report_type : str
     compute_flags : ComputeFlags
     step : float
+    settings : Settings
+        Settings of the report: nproc, spectrum range.
     """
     do_emi = compute_flags.compute_optimized_es_emi_spectrum
     do_CPL = compute_flags.compute_optimized_es_CPL_spectrum
@@ -1712,8 +1732,8 @@ def _has_orbitals(model: LogData):
             and general.basis_set is not None and general.ao_names is not None)
 
 
-def compute_data(list_data_models: List[LogData], validated_data: ValidatedData, config: Config, compute_flags: ComputeFlags,
-                 settings: Settings, step = GRID_STEP):
+def compute_data(list_data_models: List[LogData], validated_data: ValidatedData, config: Config,
+                 compute_flags: ComputeFlags, settings: Settings, step: float = GRID_STEP) -> ComputedData:
     """Run all the computations of the report.
 
     Parameters

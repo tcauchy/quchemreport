@@ -80,8 +80,8 @@ def test_excited_state_geometry_takes_the_reference_views(reference_views):
 def test_other_molecule_keeps_its_own_views(reference_views):
     xyz, pairs, Z = geometry("gaussian/h2co/OPT.log")
     other, o_pairs, o_Z = geometry("gaussian/ch3x_mep/SP_CH3Cl.log")
-    own = reference_views.views_of(other, o_pairs, o_Z)
     from quchemreport.utility_services.settings import ImageSettings
+    own = reference_views.views_of(other, o_pairs, o_Z, ImageSettings())
     images = ImageSettings(reference=reference_views.reference_geometry(xyz, pairs, Z))
     again = reference_views.views_of(other, o_pairs, o_Z, images=images)
     assert all(np.allclose(a.direction, b.direction) for a, b in zip(own, again))

@@ -87,13 +87,13 @@ class ReducedGridTests(unittest.TestCase):
         seen = {}
 
         @vm._reduced_grid("sensitive")
-        def fake(data, X, Y, Z, file_name=None, images=ImageSettings()):
+        def fake(data, X, Y, Z, file_name=None, *, images):
             seen.update(shape=np.shape(data), grid=X.shape)
 
         X, Y, Z = np.mgrid[0:1:11j, 0:1:7j, 0:1:5j]
         fake(np.zeros((2,) + X.shape), X, Y, Z, images=ImageSettings(reduction_sensitive=3))
         self.assertEqual(seen, {"shape": (2, 4, 3, 2), "grid": (4, 3, 2)})
-        fake(np.zeros((2,) + X.shape), X, Y, Z, reduction=1)
+        fake(np.zeros((2,) + X.shape), X, Y, Z, images=ImageSettings(reduction_sensitive=3), reduction=1)
         self.assertEqual(seen["grid"], X.shape)
 
 

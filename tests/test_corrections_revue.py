@@ -18,6 +18,7 @@ from quchemreport.config.config import Config
 from quchemreport.parser_engine.scanlog import process_logfile_list
 import quchemreport.quality_check_engine.conformity as conformity
 from quchemreport.data_enrichment import calc_orb, compute, qmckl_backend
+from quchemreport.utility_services.parameters import DEFAULT_NPROC
 from quchemreport.utility_services import units
 from quchemreport.utility_services.computed_data import init_computed_data
 from tests.datafiles import log
@@ -62,14 +63,14 @@ class CorrectionsTest(unittest.TestCase):
         flags = compute.ComputeFlags(**{k: False for k in compute.ComputeFlags.__dataclass_fields__})
         flags.compute_CDFT_global_indices = True
         with contextlib.redirect_stdout(io.StringIO()):
-            compute.compute_reactivity(cd, self.validated, self.opt, self.models, flags, 0.3)
+            compute.compute_reactivity(cd, self.validated, self.opt, self.models, flags, 0.3, nproc=DEFAULT_NPROC)
         self.assertIsNotNone(cd.results.wavefunction.A)
         self.assertIsNotNone(cd.results.wavefunction.I)
 
     def test_fukui_cation_only_and_invalid_precomputed_density(self):
         cd = init_computed_data(3)
         with contextlib.redirect_stdout(io.StringIO()):
-            compute.compute_fukui_functions(cd, self.opt, None, self.cat, 0.3)
+            compute.compute_fukui_functions(cd, self.opt, None, self.cat, 0.3, nproc=DEFAULT_NPROC)
             f_plus, *_ = calc_orb.Fukui(self.opt, self.ani, precomputed_rho_opt=False, grid_step=0.3, nproc=2)
         f_minus = cd.derived.reactivity.fukui_functions.SP_minus.rho_voxels
         self.assertAlmostEqual(f_minus.sum() * 0.3**3, 1.0, delta=0.02)

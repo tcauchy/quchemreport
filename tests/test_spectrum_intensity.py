@@ -33,7 +33,7 @@ def test_band_areas_give_back_the_oscillator_strengths(relpath, solver):
     es = next(step.results.excited_states for step in read_steps(relpath, solver)
               if step.results.excited_states.et_energies)
     fwhm = 3000.0
-    start, end, n = TD2UVvis.spectrum_grid(es.et_energies, fwhm)
+    start, end, n = TD2UVvis.spectrum_grid(es.et_energies, fwhm, None)
     nu, spectrum = TD2UVvis.GaussianSpectrum(start, end, n, es.et_energies,
                                              [TD2UVvis.absorption_heights(es.et_oscs, fwhm)], fwhm)
     # Tolerance 1e-6 (since 4 ln2 is exact, 29/11/2026; 1e-5 before, the rounded 2.7726 narrowing

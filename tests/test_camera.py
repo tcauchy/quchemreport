@@ -13,6 +13,7 @@ import numpy as np
 import pytest
 
 from quchemreport.utility_services import camera
+from quchemreport.utility_services.settings import ImageSettings
 from tests.datafiles import DATA
 from tests.helpers import read_steps
 
@@ -165,8 +166,8 @@ def _drawn_box(path):
 @pytest.mark.parametrize("name, second", [("mol07", False), ("mol06", True)])
 def test_second_picture_only_when_needed(name, second, tmp_path):
     visu, coords, pairs, Z = _scene(name)
-    figure = visu._init_scene(coords, pairs, Z)
-    visu._save_views(figure, str(tmp_path / "img.png"), coords, pairs, Z, size=(200, 200))
+    figure = visu._init_scene(coords, pairs, Z, images=ImageSettings())
+    visu._save_views(figure, str(tmp_path / "img.png"), coords, pairs, Z, size=(200, 200), images=ImageSettings())
     visu.mlab.close(all=True)
     assert (tmp_path / "img.png").is_file()
     assert (tmp_path / "img_cam2.png").is_file() == second
@@ -176,7 +177,7 @@ def test_second_picture_only_when_needed(name, second, tmp_path):
 def test_picture_framing(name, tmp_path):
     """The molecule fills the picture without touching its border."""
     visu, coords, pairs, Z = _scene(name)
-    visu.viz_topology(coords, pairs, Z, file_name=str(tmp_path / "t"), size=(200, 200))
+    visu.viz_topology(coords, pairs, Z, file_name=str(tmp_path / "t"), size=(200, 200), images=ImageSettings())
     x0, y0, x1, y1 = _drawn_box(tmp_path / "t-TOPOLOGY.png")
     assert min(x0, y0, 1 - x1, 1 - y1) > 0.005
     assert max(x1 - x0, y1 - y0) > 0.75

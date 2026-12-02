@@ -79,7 +79,7 @@ surf_opacity = 1
 # DEFAULT_SURFACE_COLORS below. Their lengths: visu_mayavi.BOHR_PER_DEBYE. The overlap surface and
 # arrow (Oif, OVDIP) were removed on 27/11/2026 (replaced by the transition density).
 # The charge-transfer arrow (CTDIP) takes the EDD gain colour of the report (settings.ImageSettings
-# colors, visu_mayavi.viz_dip); until 30/11/2026 set_surface_colors wrote it here.
+# colors, visu_mayavi.viz_dip); until 02/12/2026 set_surface_colors wrote it here.
 colors = {"GSDIP" : (0.1, 0.1, 0.1),
           "ELDIP" : (0, 0.6, 1),
           "VELDIP" : (0.6, 1, 0.2),
@@ -147,8 +147,6 @@ def color_name(rgb):
 # Upper limits of the hues (degrees) of color_name
 _HUES = ((15, "red"), (40, "orange"), (65, "yellow"), (160, "green"), (200, "teal"),
          (250, "blue"), (290, "purple"), (345, "pink"), (361, "red"))
-
-
 
 # TODO : 
 THRESHOLD_IR_INTENSITIES = 50.0

@@ -18,6 +18,7 @@ import pytest
 
 from quchemreport.data_enrichment import compute
 from quchemreport.utility_services.computed_data import init_computed_data
+from quchemreport.utility_services.parameters import DEFAULT_NPROC
 from tests.helpers import read_steps
 
 
@@ -33,7 +34,7 @@ def fukui(ref, sp_minus):
     cd = init_computed_data(2)
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
-        compute.compute_fukui_functions(cd, ref, None, sp_minus, 0.3)
+        compute.compute_fukui_functions(cd, ref, None, sp_minus, 0.3, nproc=DEFAULT_NPROC)
     return cd.derived.reactivity.fukui_functions, out.getvalue()
 
 

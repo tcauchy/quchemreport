@@ -12,8 +12,10 @@ objects, built by execution_engine.engine.build_settings and given as arguments 
 that need them.
 
 The defaults of these classes are those of the former global variables (not those of the YAML
-file, which config.py sets): a function called without settings, as in the unit tests, behaves
-as before. The values of a report always come from build_settings.
+file, which config.py sets); the unit tests build them with ImageSettings(), SpectrumSettings()
+or Settings(). The functions that use them take them as a required argument (maintainer's
+decision, 02/12/2026; until then they defaulted to these classes, so a forgotten argument drew
+or computed silently with the defaults). The values of a report always come from build_settings.
 """
 
 from dataclasses import dataclass, field
@@ -36,7 +38,7 @@ class SurfaceColors:
     names: dict
 
 
-def surface_colors(user=None):
+def surface_colors(user: dict | None = None) -> SurfaceColors:
     """Colours of the iso-surfaces: the defaults (parameters.DEFAULT_SURFACE_COLORS), replaced by
     the ones of the YAML.
 
@@ -95,7 +97,7 @@ class ImageSettings:
     colors: SurfaceColors = DEFAULT_COLORS
     reference: Optional[tuple] = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if self.camera_views not in ("auto", 1, 2):
             raise ValueError(f"camera views must be 'auto', 1 or 2, not {self.camera_views!r}")
 

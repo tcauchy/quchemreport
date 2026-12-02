@@ -1078,7 +1078,8 @@ def render_energies(section, computed_data: ComputedData):
     return True
 
 
-def render_ref_MO_diagram(section, output_dir, computed_data: ComputedData, report_type, *, colors):
+def render_ref_MO_diagram(section: Container, output_dir: str, computed_data: ComputedData, report_type: str, *,
+                          colors: SurfaceColors) -> bool:
     """Pictures of the requested orbitals of the reference (two views when the molecule needs them).
 
     Parameters
@@ -1430,7 +1431,8 @@ def render_ref_population_analysis(section, computed_data: ComputedData, report_
     return True
 
 
-def fill_wavefunction_section(doc, output_dir, computed_data: ComputedData, report_type, config_output: OutputInclude, *, colors):
+def fill_wavefunction_section(doc: Document, output_dir: str, computed_data: ComputedData, report_type: str,
+                              config_output: OutputInclude, *, colors: SurfaceColors) -> None:
     
     """Wavefunction section: energies, orbitals, MEP map, population analysis."""
     section = Section('WAVEFUNCTION')
@@ -1833,7 +1835,8 @@ def render_condensed_fukui_functions(section, computed_data: ComputedData):
     return True
 
 
-def render_fukui_functions(section, output_dir, computed_data: ComputedData, report_type, *, colors):
+def render_fukui_functions(section: Container, output_dir: str, computed_data: ComputedData, report_type: str, *,
+                           colors: SurfaceColors) -> bool:
     """Pictures of the Fukui functions and of the dual descriptor in one grid: F+, F- and
     the dual descriptor side by side when the molecule needs only one view, otherwise one row
     each with its two views.
@@ -1886,7 +1889,8 @@ def render_fukui_functions(section, output_dir, computed_data: ComputedData, rep
     return isContentAdded
 
 
-def fill_reactivity_section(doc, output_dir, computed_data: ComputedData, report_type, config_output: OutputInclude, *, colors):
+def fill_reactivity_section(doc: Document, output_dir: str, computed_data: ComputedData, report_type: str,
+                            config_output: OutputInclude, *, colors: SurfaceColors) -> None:
     
     """Reactivity section: conceptual DFT indices, condensed and 3D Fukui functions."""
     section = Section('REACTIVITY')
@@ -2309,7 +2313,8 @@ def render_es_absorption_and_CD_spectrum(section, output_dir, computed_data: Com
     return isContentAdded
 
 
-def render_es_EDD(section, output_dir, computed_data: ComputedData, report_type, *, colors):
+def render_es_EDD(section: Container, output_dir: str, computed_data: ComputedData, report_type: str, *,
+                  colors: SurfaceColors) -> bool:
     """Density difference pictures of the selected states of every TD model.
 
     Parameters
@@ -2417,7 +2422,8 @@ def incomplete_amplitudes_warning(section, computed_data: ComputedData, log_idx,
     return True
 
 
-def transition_density_caption(two_views, without_log, source, emission=False, chiral=False, *, colors):
+def transition_density_caption(two_views: bool, without_log: Sequence[str], source: str, emission: bool = False,
+                               chiral: bool = False, *, colors: SurfaceColors) -> str:
     """Caption (LaTeX) of the transition density pictures (render_transition_densities)."""
     positive, negative = color_of('transition_density', 'positive', colors=colors), color_of('transition_density', 'negative', colors=colors)
     states = "of the emitting states, at their optimized geometry" if emission else "of the excited states"
@@ -2478,8 +2484,9 @@ def transition_density_warning(deviating):
             "transition densities.")
 
 
-def render_transition_densities(section, output_dir, computed_data: ComputedData, log_idx, tdms, prefix, source,
-                                emission=False, *, colors):
+def render_transition_densities(section: Container, output_dir: str, computed_data: ComputedData, log_idx: int,
+                                tdms: list | None, prefix: str, source: str, emission: bool = False, *,
+                                colors: SurfaceColors) -> bool:
     """Grid of the transition density (visu_mayavi.viz_TDEN) and transition dipole
     (visu_mayavi.viz_TDIP) pictures of one log, side by side for each state, with its
     oscillator strength, and the warning for the approximate densities.
@@ -2533,7 +2540,8 @@ def render_transition_densities(section, output_dir, computed_data: ComputedData
     return True
 
 
-def render_es_nto(section, output_dir, computed_data, report_type, *, colors):
+def render_es_nto(section: Container, output_dir: str, computed_data: ComputedData, report_type: str, *,
+                  colors: SurfaceColors) -> bool:
     """NTO pair pictures of the selected states, with their weights and the completeness of the amplitudes.
 
     Parameters
@@ -2606,7 +2614,8 @@ def render_es_nto(section, output_dir, computed_data, report_type, *, colors):
     return added
 
 
-def fill_excited_states_section(doc, output_dir, computed_data: ComputedData, report_type, config_output: OutputInclude, *, colors):
+def fill_excited_states_section(doc: Document, output_dir: str, computed_data: ComputedData, report_type: str,
+                                config_output: OutputInclude, *, colors: SurfaceColors) -> None:
     """Excited states section: transitions, spectra, density differences and NTO."""
     section = Section('EXCITED STATES')
 
@@ -2902,7 +2911,8 @@ def render_optimized_es_CPL_spectrum(section, output_dir, computed_data: Compute
     return isContentAdded
 
 
-def render_optimized_es_EDD(section, output_dir, computed_data: ComputedData, config: Config, report_type, *, colors):
+def render_optimized_es_EDD(section: Container, output_dir: str, computed_data: ComputedData, config: Config,
+                            report_type: str, *, colors: SurfaceColors) -> bool:
     """Density difference pictures of the emitting states.
 
     Returns
@@ -2979,7 +2989,9 @@ def render_optimized_es_EDD(section, output_dir, computed_data: ComputedData, co
     return isContentAdded    
 
 
-def fill_optimized_excited_states_section(doc, output_dir, computed_data: ComputedData, report_type, config: Config, config_output: OutputInclude, *, colors):
+def fill_optimized_excited_states_section(doc: Document, output_dir: str, computed_data: ComputedData, report_type: str,
+                                          config: Config, config_output: OutputInclude, *,
+                                          colors: SurfaceColors) -> None:
     
     """Optimized excited states section: emitting state, emission and CPL spectra, density differences."""
     section = Section('OPTIMIZED EXCITED STATES')

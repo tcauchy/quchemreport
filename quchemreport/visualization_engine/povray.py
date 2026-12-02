@@ -38,8 +38,12 @@ import re
 import shutil
 import subprocess
 import sys
+from typing import TYPE_CHECKING
 
 import numpy as np
+
+if TYPE_CHECKING:   # annotation only: Mayavi is imported by visu_mayavi, not here
+    from mayavi.core.scene import Scene
 
 # Rendering settings (see the module docstring for the measurements)
 ASSUMED_GAMMA = 2.2          # colours lit as VTK does
@@ -51,7 +55,7 @@ ANTIALIAS = ["+A0.1", "+AM2", "+R3"]
 
 # The executable and the number of threads are given to save and render
 # (settings.ImageSettings.povray and povray_threads); they were the global variables _executable
-# and _threads, set by configure, until 30/11/2026 (review step 5). A warning is still printed
+# and _threads, set by configure, until 02/12/2026 (review step 5). A warning is still printed
 # once per process (_warned): the same failure would otherwise be printed for every picture.
 _warned = set()
 
@@ -168,7 +172,8 @@ def export(figure, pov_path, background=(1.0, 1.0, 1.0), alpha=False, shadows=Tr
         f.write("\n".join(head) + "\n\n" + body)
 
 
-def render(pov_path, png_path, size, executable, threads=4, alpha=False):
+def render(pov_path: str, png_path: str, size: tuple[int, int], executable: str, threads: int,
+           alpha: bool = False) -> None:
     """Renders a POV-Ray file to png_path (width, height) with the POV-Ray executable and the
     number of threads; alpha: transparent background."""
     cmd = [executable, "+I" + pov_path, "+O" + png_path, "+W%d" % size[0], "+H%d" % size[1],
@@ -178,7 +183,8 @@ def render(pov_path, png_path, size, executable, threads=4, alpha=False):
         raise RuntimeError(result.stderr.strip().splitlines()[-1] if result.stderr.strip() else "no picture")
 
 
-def save(figure, png_path, size, executable, threads=4, alpha=False, background=(1.0, 1.0, 1.0), shadows=True):
+def save(figure: "Scene", png_path: str, size: tuple[int, int], executable: str | None, threads: int,
+         alpha: bool = False, background: tuple[float, float, float] = (1.0, 1.0, 1.0), shadows: bool = True) -> bool:
     """Replaces png_path (the VTK picture) by the POV-Ray rendering of the figure with the POV-Ray
     executable (None: VTK pictures, nothing done). False, with one warning, when POV-Ray fails
     (the VTK picture is then kept)."""

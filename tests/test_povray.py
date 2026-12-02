@@ -47,7 +47,7 @@ def test_renderer_option():
 def test_specular_zero_leaves_the_properties():
     """output.specular 0: the actors keep VTK's defaults (former pictures pixel for pixel)."""
     from mayavi import mlab
-    fig = visu_mayavi._init_scene(GEOM, PAIRS, Z)
+    fig = visu_mayavi._init_scene(GEOM, PAIRS, Z, images=ImageSettings())
     from tvtk.api import tvtk
     ren = tvtk.to_vtk(fig.scene.renderer)
     acts = ren.GetActors(); acts.InitTraversal()
@@ -71,8 +71,8 @@ def test_export_in_a_french_locale(tmp_path):
     except locale.Error:
         pytest.skip("no French locale")
     try:
-        fig = visu_mayavi._init_scene(GEOM, PAIRS, Z)
-        visu_mayavi.fit_camera(fig, visu_mayavi.views_of(GEOM, PAIRS, Z)[0])
+        fig = visu_mayavi._init_scene(GEOM, PAIRS, Z, images=ImageSettings())
+        visu_mayavi.fit_camera(fig, visu_mayavi.views_of(GEOM, PAIRS, Z, ImageSettings())[0])
         mlab.savefig(str(tmp_path / "w.png"), figure=fig, size=(200, 200))
         pov = tmp_path / "w.pov"
         povray.export(fig, str(pov))
@@ -93,8 +93,8 @@ def test_povray_picture_same_framing(tmp_path):
     from PIL import Image
     from mayavi import mlab
     images = ImageSettings(povray=POVRAY, povray_threads=2)
-    fig = visu_mayavi._init_scene(GEOM, PAIRS, Z)
-    visu_mayavi.fit_camera(fig, visu_mayavi.views_of(GEOM, PAIRS, Z)[0])
+    fig = visu_mayavi._init_scene(GEOM, PAIRS, Z, images=images)
+    visu_mayavi.fit_camera(fig, visu_mayavi.views_of(GEOM, PAIRS, Z, images)[0])
     vtk_png, pov_png = str(tmp_path / "vtk.png"), str(tmp_path / "pov.png")
     mlab.savefig(vtk_png, figure=fig, size=(300, 300))
     assert visu_mayavi._savefig(fig, pov_png, (300, 300), images=images) is True
@@ -116,8 +116,8 @@ def test_transparent_background(tmp_path):
     from PIL import Image
     from mayavi import mlab
     images = ImageSettings(povray=POVRAY, povray_threads=2)
-    fig = visu_mayavi._init_scene(GEOM, PAIRS, Z)
-    visu_mayavi.fit_camera(fig, visu_mayavi.views_of(GEOM, PAIRS, Z)[0])
+    fig = visu_mayavi._init_scene(GEOM, PAIRS, Z, images=images)
+    visu_mayavi.fit_camera(fig, visu_mayavi.views_of(GEOM, PAIRS, Z, images)[0])
     png = str(tmp_path / "skeleton.png")
     assert visu_mayavi._savefig(fig, png, (200, 200), alpha=True, images=images)
     mlab.close(fig)

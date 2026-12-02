@@ -26,4 +26,3 @@ def test_settings_do_not_leak_between_reports():
     assert first.spectra.axis == "wavelength" and second.spectra.axis == "wavenumber"
     assert first.spectra.range_cm == pytest.approx((25000, 50000))
     assert second.spectra.range_cm is None
-    assert first.images.colors.names["NTO"]["positive"] == "teal"

@@ -8,6 +8,9 @@ number. The report reads the same names (report_generator.generate_report).
 """
 
 import dataclasses
+from collections.abc import Sequence
+
+from numpy.typing import ArrayLike
 
 from quchemreport.config.config import Config
 from quchemreport.data_enrichment.compute_flags import ComputeFlags
@@ -23,9 +26,10 @@ from quchemreport.data_enrichment.mep_surface import MEP_SURFACE_ISOVALUE
 
 def generate_molecule_representation(
     computed_data: ComputedData, 
-    nuclear_repulsion_energy_from_xyz, elements_3D_coords, atom_pairs, atoms_Z,
-    log_idx, sources="N/A", images=ImageSettings()
-):
+    nuclear_repulsion_energy_from_xyz: float | None, elements_3D_coords: ArrayLike,
+    atom_pairs: Sequence[tuple[int, int]], atoms_Z: Sequence[int],
+    log_idx: int, sources: str = "N/A", *, images: ImageSettings
+) -> None:
     
     """Topology picture of one model (``img-log<k>-TOPOLOGY.png``).
 
@@ -40,7 +44,7 @@ def generate_molecule_representation(
         Model index.
     sources : str, optional
         Log files of the group, for the message.
-    images : ImageSettings, optional
+    images : ImageSettings
         Settings of the pictures.
     """
     output_dir = computed_data.metadata.output_dir
@@ -59,7 +63,7 @@ def generate_molecule_representation(
         )
         print(f"Picture generated for one topology (Source: {sources})")
 
-def output_molecule_representations(computed_data: ComputedData, images=ImageSettings()):
+def output_molecule_representations(computed_data: ComputedData, images: ImageSettings) -> None:
     """One topology picture per group of models with the same topology."""
     log_files = computed_data.metadata.log_files
 
@@ -97,7 +101,7 @@ def output_molecule_representations(computed_data: ComputedData, images=ImageSet
         )
 
 
-def output_MO_diagrams_clean(computed_data: ComputedData, images=ImageSettings()):
+def output_MO_diagrams_clean(computed_data: ComputedData, images: ImageSettings) -> None:
     
     """Pictures of the requested orbitals of the reference (one set per spin if unrestricted)."""
     ref_id = computed_data.metadata.ref_log_file_idx
@@ -160,7 +164,7 @@ def output_MO_diagrams_clean(computed_data: ComputedData, images=ImageSettings()
         print("Generation of the image for restricted MO Diagram done")
 
 
-def output_MEP_maps(computed_data: ComputedData, images=ImageSettings()):
+def output_MEP_maps(computed_data: ComputedData, images: ImageSettings) -> None:
     
     """MEP picture and colour bar of the reference, with the extrema markers and the colour range."""
     ref_id = computed_data.metadata.ref_log_file_idx
@@ -209,7 +213,7 @@ def output_MEP_maps(computed_data: ComputedData, images=ImageSettings()):
         print("Generation of the MEP Map image done")
 
 
-def output_fukui_functions(computed_data: ComputedData, images=ImageSettings()):
+def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -> None:
     
     """Pictures of f+ (SP plus), f- (SP minus) and of the dual descriptor, when computed."""
     ref_id = computed_data.metadata.ref_log_file_idx
@@ -316,7 +320,8 @@ def output_fukui_functions(computed_data: ComputedData, images=ImageSettings()):
             print("Generation of the image for Fukui Dual done")
 
 
-def output_es_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd, do_abso, spectra=SpectrumSettings()):
+def output_es_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: bool, do_abso: bool,
+                                         spectra: SpectrumSettings) -> None:
     
     """Absorption and CD spectra (pictures and text files) of every TD model.
 
@@ -379,7 +384,7 @@ def output_es_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd, do_
             print(f"Absorption spectrum done for {log_file}.")
 
 
-def output_es_EDD_OIF_DIP(computed_data: ComputedData, images=ImageSettings()):
+def output_es_EDD_OIF_DIP(computed_data: ComputedData, images: ImageSettings) -> None:
     
     """Density difference, overlap and dipole pictures of the selected states of every TD model."""
     ref_id = computed_data.metadata.ref_log_file_idx
@@ -480,8 +485,8 @@ def output_es_EDD_OIF_DIP(computed_data: ComputedData, images=ImageSettings()):
                 )
 
 
-def output_optimized_es_absorption_and_CD_spectrum(computed_data: ComputedData, config: Config, do_emi, do_CPL,
-                                                   spectra=SpectrumSettings()):
+def output_optimized_es_absorption_and_CD_spectrum(computed_data: ComputedData, config: Config, do_emi: bool,
+                                                   do_CPL: bool, spectra: SpectrumSettings) -> None:
     
     """Emission and CPL spectra (pictures and text files) of every optimized excited state.
 
@@ -567,7 +572,7 @@ def output_optimized_es_absorption_and_CD_spectrum(computed_data: ComputedData, 
             print(f"CPL spectrum done for {log_file}.") 
 
 
-def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config, images=ImageSettings()):
+def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config, images: ImageSettings) -> None:
     
     """Density difference and dipole pictures of the emitting state of every optimized excited state."""
     ref_id = computed_data.metadata.ref_log_file_idx
@@ -694,7 +699,7 @@ def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config, ima
                 print(f"Generating transition dipole images for selected transition: {emi_state}")
 
 
-def output_nto_images(computed_data: ComputedData, config: Config, settings=Settings()):
+def output_nto_images(computed_data: ComputedData, config: Config, settings: Settings) -> None:
     """Pictures of the NTO pairs (hole and electron, colours output.colors.NTO) of the selected states,
     computed one pair at a time on the common grid (calc_orb.nto_pair).
     """
@@ -722,7 +727,7 @@ def output_nto_images(computed_data: ComputedData, config: Config, settings=Sett
                                    reduction=1, images=images)  # already reduced by nto_pair
 
 
-def output_soc_pictures(computed_data: ComputedData, spectra=SpectrumSettings()):
+def output_soc_pictures(computed_data: ComputedData, spectra: SpectrumSettings) -> None:
     """Jablonski-Perrin diagram of every model with spin-orbit couplings (ORCA dosoc), and the
     phosphorescence spectrum of the optimized triplets."""
     output_dir = computed_data.metadata.output_dir
@@ -738,7 +743,7 @@ def output_soc_pictures(computed_data: ComputedData, spectra=SpectrumSettings())
 
 
 def generate_visualization(computed_data: ComputedData, config: Config, compute_flags: ComputeFlags,
-                           settings: Settings):
+                           settings: Settings) -> None:
     
     """Draw all the pictures of the report.
 

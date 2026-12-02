@@ -5,6 +5,8 @@ decreasing to the right, or the wavelength (nm, the habit of experimental chemis
 (``output.spectrum_secondary_axis``).
 """
 
+from collections.abc import Sequence
+
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
@@ -40,7 +42,7 @@ UNITS = {
 
 # The main axis of the spectra, the unit of the top axis and the range are given to each
 # function (spectra: settings.SpectrumSettings); they were the global variables SPECTRUM_AXIS,
-# SECONDARY_AXIS (set_spectrum_axis) and TD2UVvis.USER_RANGE_CM until 30/11/2026 (review step 5).
+# SECONDARY_AXIS (set_spectrum_axis) and TD2UVvis.USER_RANGE_CM until 02/12/2026 (review step 5).
 # Smallest distance between two labels of the top axis, per character of the longer label, as
 # a share of the axis length: 0.09 for the 3-digit nm labels, 0.15 for the 5-digit cm-1
 # labels (a fixed 0.09 still let "80000" and "70000" touch on a wavelength axis)
@@ -138,8 +140,9 @@ def _fit_ylim(axis, values, signed):
     axis.set_ylim(bottom - pad if (signed and bottom < 0) else 0.0, top + pad)
 
 
-def spectrum_figure(wavenumbers, curve, stick_positions, stick_heights, ylabel, stick_label,
-                    file_name, signed=False, sci_sticks=False, spectra=SpectrumSettings()):
+def spectrum_figure(wavenumbers: np.ndarray, curve: np.ndarray, stick_positions: Sequence[float],
+                    stick_heights: Sequence[float], ylabel: str, stick_label: str, file_name: str | None,
+                    signed: bool = False, sci_sticks: bool = False, *, spectra: SpectrumSettings) -> None:
     """Draw and save a spectrum (curve above, sticks below) on the chosen main axis, with the
     chosen unit on the top axis; dark states are open circles on the base line of the sticks.
 
@@ -159,7 +162,7 @@ def spectrum_figure(wavenumbers, curve, stick_positions, stick_heights, ylabel, 
         Dashed zero line for signed spectra (CD, CPL).
     sci_sticks : bool, optional
         Scientific notation for the sticks (phosphorescence: f about 1e-6).
-    spectra : settings.SpectrumSettings, optional
+    spectra : settings.SpectrumSettings
         Main axis, top axis and range (output.spectrum_axis, spectrum_secondary_axis,
         spectrum_range).
     """
@@ -241,7 +244,8 @@ def spectrum_figure(wavenumbers, curve, stick_positions, stick_heights, ylabel, 
     plt.close(fig)
 
 
-def absoUV(et_energies, et_oscs, xvalues, spectrum, file_name=None, spectra=SpectrumSettings()):
+def absoUV(et_energies: Sequence[float], et_oscs: Sequence[float], xvalues: np.ndarray, spectrum: np.ndarray,
+           file_name: str | None = None, *, spectra: SpectrumSettings) -> None:
     """Absorption spectrum: epsilon and oscillator strengths; saved as
     ``<file_name>-UV-Abso-Spectrum.png``.
 
@@ -257,7 +261,7 @@ def absoUV(et_energies, et_oscs, xvalues, spectrum, file_name=None, spectra=Spec
         Broadened spectrum (TD2UVvis.GaussianSpectrum).
     file_name : str
         Path prefix of the picture.
-    spectra : settings.SpectrumSettings, optional
+    spectra : settings.SpectrumSettings
         Axes and range (spectrum_figure).
     """
     spectrum_figure(xvalues, spectrum[0], et_energies, et_oscs,
@@ -265,14 +269,16 @@ def absoUV(et_energies, et_oscs, xvalues, spectrum, file_name=None, spectra=Spec
                     None if file_name is None else "{}-UV-Abso-Spectrum.png".format(file_name), spectra=spectra)
 
 
-def emiUV(et_energies, et_oscs, xvalues, spectrum, file_name=None, spectra=SpectrumSettings()):
+def emiUV(et_energies: Sequence[float], et_oscs: Sequence[float], xvalues: np.ndarray, spectrum: np.ndarray,
+          file_name: str | None = None, *, spectra: SpectrumSettings) -> None:
     """Emission spectrum of an optimized excited state; saved as ``<file_name>-UV-Emi-Spectrum.png`` (parameters as absoUV)."""
     spectrum_figure(xvalues, spectrum[0], et_energies, et_oscs,
                     r'molar emission / L mol$^{-1}$ cm$^{-1}$', 'Oscillator strength',
                     None if file_name is None else "{}-UV-Emi-Spectrum.png".format(file_name), spectra=spectra)
 
 
-def absoCD(et_energies, et_rotats, xvalues, CDspectrum, file_name=None, spectra=SpectrumSettings()):
+def absoCD(et_energies: Sequence[float], et_rotats: Sequence[float], xvalues: np.ndarray, CDspectrum: np.ndarray,
+           file_name: str | None = None, *, spectra: SpectrumSettings) -> None:
     """CD spectrum: Delta epsilon and rotatory strengths; saved as ``<file_name>-UV-CD-Spectrum.png`` (parameters as absoUV, with the rotatory strengths)."""
     spectrum_figure(xvalues, CDspectrum[0], et_energies, et_rotats,
                     r'$\Delta \epsilon$ / L mol$^{-1}$ cm$^{-1}$', 'Rotatory strength',
@@ -280,7 +286,8 @@ def absoCD(et_energies, et_rotats, xvalues, CDspectrum, file_name=None, spectra=
                     spectra=spectra)
 
 
-def emiCD(et_energies, et_rotats, xvalues, CDspectrum, file_name=None, spectra=SpectrumSettings()):
+def emiCD(et_energies: Sequence[float], et_rotats: Sequence[float], xvalues: np.ndarray, CDspectrum: np.ndarray,
+          file_name: str | None = None, *, spectra: SpectrumSettings) -> None:
     """CPL spectrum of an optimized excited state; saved as ``<file_name>-UV-CD-Emi-Spectrum.png``."""
     # the former label '$\Delta molar emission...' had an unclosed $ (raw mathtext text)
     spectrum_figure(xvalues, CDspectrum[0], et_energies, et_rotats,
@@ -394,7 +401,8 @@ def jablonski(soc, file_name=None, max_singlets=3, max_triplets=6):
     plt.close(fig)
 
 
-def phospho(energies, foscs, xvalues, spectrum, file_name=None, spectra=SpectrumSettings()):
+def phospho(energies: Sequence[float], foscs: Sequence[float], xvalues: np.ndarray, spectrum: np.ndarray,
+            file_name: str | None = None, *, spectra: SpectrumSettings) -> None:
     """Phosphorescence spectrum of the sublevels of a triplet (``<file_name>-Phospho-Spectrum.png``).
 
     Parameters as emiUV: the sticks are the sublevels with their oscillator strengths.

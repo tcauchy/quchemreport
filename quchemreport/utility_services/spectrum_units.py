@@ -20,13 +20,13 @@ def unit_name(name):
     return UNIT_ALIASES[key]
 
 
-def spectrum_axes(axis, secondary="auto"):
+def spectrum_axes(axis: str, secondary: str | None = "auto") -> tuple[str, str | None]:
     """Main axis of the spectra and unit of the top axis, (main, top), from the YAML options
     output.spectrum_axis and output.spectrum_secondary_axis: secondary "auto" (nm, or cm-1 when
     the main axis is in nm), a unit, or None / "none" (top = None, no top axis).
 
     Formerly visu_plots.set_spectrum_axis, which stored them in global variables of visu_plots
-    (review step 5, 30/11/2026: utility_services.settings.SpectrumSettings now holds them).
+    (review step 5, 02/12/2026: utility_services.settings.SpectrumSettings now holds them).
     """
     main = unit_name(axis)
     if secondary is None or str(secondary).lower() == "none":
