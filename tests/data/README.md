@@ -31,6 +31,7 @@ then). Use the smallest molecule and basis set that shows the behaviour to test,
 | `gaussian/ch3x_mep` | Gaussian 09 D.01 | CH3Cl and CH3Br single points (nosymm), PBE0/6-31G(d), all-electron halogens (MEP core correction) |
 | `gaussian/dispersion` | Gaussian 09 D.01 | H2O single points, 6-31G(d): B3LYP without dispersion, with GD3 and GD3BJ, and wB97XD / B97D3 (built-in D2 / D3(BJ)) |
 | `gaussian/solvent` | Gaussian 09 D.01 | H2O single point in water, SMD, PBE0/6-31G(d), `pop=hirshfeld` (Hirshfeld and CM5 charges) |
+| `gaussian/postscf` | Gaussian 09 D.01 | H2O single points, def2-SVP: MP2, B2PLYP, B2PLYP with GD3BJ, CCSD(T) (total energy of post-SCF methods, review finding 1.1; the double-hybrid energy is the line `E2(B2PLYP) = ... E(B2PLYP) = ...`, not `SCF Done`) |
 | `orca5/h2o_td` | ORCA 5.0.4 | H2O TD-DFT (frozen: ORCA 5 is no longer installed) |
 | `orca6/h2co` | ORCA 6.1 | formaldehyde, PBE0/def2-SVP: OPT+FREQ, TD, TD singlets+triplets, TD with SOC, SP+ / SP−, S1 and T1 optimisations |
 | `orca6/h2co_rotated` | ORCA 6.1 | the H2CO cation single point of `orca6/h2co` rotated by 90 degrees about x (ORCA keeps the input orientation): Fukui functions from a single point in another orientation (review finding 1.5) |
@@ -42,6 +43,7 @@ then). Use the smallest molecule and basis set that shows the behaviour to test,
 | `orca6/hcfclbr` | ORCA 6.1 | chiral HCFClBr, PBE0/def2-SVP: OPT+FREQ, TD, TD triplets, TD with SOC, SP+ / SP− (snapshot test); `TD_tda`: TDA 10 singlets with all the amplitudes (`tprint 1e-6`): velocity and magnetic transition dipoles, rotatory strengths in both gauges (earlier job, not in `jobs.txt`) |
 | `orca6/o2` | ORCA 6.1 | O2 triplet (open-shell UKS reference), PBE0/def2-SVP: OPT+FREQ, TD, SP+ / SP−, S1 optimisation |
 | `orca6/solvent` | ORCA 6.1 | H2O single point in water, CPCM, PBE0/def2-SVP, `Hirshfeld` charges |
+| `orca6/postscf` | ORCA 6.1 | H2O single points, def2-SVP: RI-MP2, B2PLYP, B2PLYP D3BJ, CCSD(T) (same purpose as `gaussian/postscf`; the D3BJ energy is in FINAL SINGLE POINT ENERGY, not in "MP2 TOTAL ENERGY") |
 | `geometries` | — | coordinates only, for tests that do not need a log: phenanthrene, and `mol01`-`mol10` (last geometries of real calculations, renamed by number: helicenes, spiro compounds, folded adducts, a cobalt complex, a 408-atom cage...) for the camera views (`tests/test_camera.py`) |
 | `mep_reference` | Gaussian 09 D.01 | exact MEP (`cubegen 8 potential=SCF`, fine grid) at 400 random points of the 0.002 a.u. iso-density surface, for `gaussian/h2co/OPT.log`, the two `gaussian/ch3i_mep` logs and the two `gaussian/ch3x_mep` logs (checkpoints of these jobs); `make_mep_reference.py JOB.fchk OUT.txt label` makes them (g09 environment needed) |
 

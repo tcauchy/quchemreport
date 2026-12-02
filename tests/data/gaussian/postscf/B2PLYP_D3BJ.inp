@@ -1,0 +1,12 @@
+%Chk=B2PLYP_D3BJ
+%NProcShared=4
+%mem=2GB
+#p B2PLYP/def2SVP EmpiricalDispersion=GD3BJ pop=full gfprint
+
+H2O B2PLYP_D3BJ
+
+0 1
+O 0.000 0.000 0.000
+H 0.000 0.757 0.587
+H 0.000 -0.757 0.587
+

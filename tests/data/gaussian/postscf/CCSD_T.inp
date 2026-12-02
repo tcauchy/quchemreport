@@ -1,0 +1,12 @@
+%Chk=CCSD_T
+%NProcShared=4
+%mem=2GB
+#p CCSD(T)/def2SVP pop=full gfprint
+
+H2O CCSD_T
+
+0 1
+O 0.000 0.000 0.000
+H 0.000 0.757 0.587
+H 0.000 -0.757 0.587
+
