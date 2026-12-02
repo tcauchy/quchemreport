@@ -536,10 +536,12 @@ def wavefunction_results_subsection(data_model: LogData, data_json, data):
         print(f"Warning: MO data of {getattr(data, 'quchemreport_logfile', '?')} could not be read "
               f"({type(e).__name__}: {e}); no orbital grids from this log.")
     
-    # cclib gives the energy in eV; stored in hartree (left None when absent)
-    total = _hartree(data_json, ['properties', 'energy', 'total'])
+    # Total energy of the method (coupled cluster, MP2, double hybrid or SCF), in hartree; left
+    # None when absent (see _total_energy)
+    total, method = _total_energy(data_json, data)
     if total is not None:
         data_model.results.wavefunction.total_molecular_energy = total
+        data_model.results.wavefunction.total_energy_method = method
     
     try_update_value(data_model, "results.wavefunction.Mulliken_partial_charges", data_json, ['properties', 'partial charges', 'mulliken'])
     
@@ -728,6 +730,54 @@ def td_results_subsection(data_model: LogData, data_json, data):
     try_update_value(data_model, "results.excited_states.et_eldips", data_json, ['transitions', 'electic transition dipoles'])
     try_update_value(data_model, "results.excited_states.et_veldips", data_json, ['transitions', 'velocity-gauge electric transition dipoles'])
     try_update_value(data_model, "results.excited_states.et_magdips", data_json, ['transitions', 'magnetic transition dipoles'])
+
+
+def _total_energy(data_json: dict, data) -> tuple[float | None, str | None]:
+    """Total electronic energy of the method of the log (hartree) and the name of that method.
+
+    The coupled-cluster energy (cclib ccenergies) when there is one, otherwise the last
+    Moller-Plesset energy (mpenergies: MP2 to MP5, and the total energy of a double-hybrid
+    functional), otherwise the SCF energy (Hartree-Fock or DFT, dispersion included).
+
+    Why (review finding 1.1, 02/12/2026): the report used the SCF energy alone (cclib's
+    properties.energy.total, which is scfenergies[-1]). For MP2, coupled cluster and double
+    hybrids this leaves out the correlation: H2O B2PLYP/def2-SVP, ORCA 6.1, -76.22474 instead of
+    the FINAL SINGLE POINT ENERGY -76.28924 Eh (64.5 mEh, 40 kcal/mol), and the ionization
+    potential, electron affinity and conceptual DFT indices followed. Measured on the logs of
+    tests/data/gaussian/postscf and orca6/postscf (Gaussian 09 D.01, ORCA 6.1): the value taken
+    here equals the program's final energy (archive block, FINAL SINGLE POINT ENERGY) for MP2,
+    CCSD(T) and the double hybrids. Two cases need the patched cclib of the lab (cclib PR
+    "Parse the total energy of double-hybrid functionals into mpenergies", issue #746): the
+    Gaussian double hybrids (E(B2PLYP) line, not read by cclib 8fc04021, which then gives the
+    SCF energy) and the dispersion energy of the ORCA double hybrids (added to scfenergies only).
+    The FINAL SINGLE POINT ENERGY of ORCA is not read instead: for a TD job it is the energy of
+    the excited state followed by the job (IRoot), not that of the ground state.
+
+    Parameters
+    ----------
+    data_json : dict
+        cclib's JSON of the log.
+    data : ccData
+        The same log (metadata["methods"] names the correlated methods).
+
+    Returns
+    -------
+    (float or None, str or None)
+        The energy and "SCF", "MP2" (to "MP5"), "double hybrid", "CCSD" or "CCSD(T)";
+        (None, None) when the log has no energy.
+    """
+    methods = (getattr(data, "metadata", None) or {}).get("methods") or []
+    energy = _hartree(data_json, ['properties', 'energy', 'coupled cluster', -1])
+    if energy is not None:
+        # Gaussian names the triples correction "CCSD-T", ORCA "CCSD(T)"
+        return energy, "CCSD(T)" if {"CCSD(T)", "CCSD-T"} & set(methods) else "CCSD"
+    energy = _hartree(data_json, ['properties', 'energy', 'moller plesset', -1, -1])
+    if energy is not None:
+        order = len(data_json['properties']['energy']['moller plesset'][-1]) + 1
+        # a double hybrid adds its MP2-like correlation to a DFT energy (cclib: methods DFT, MP2)
+        return energy, "double hybrid" if "DFT" in methods else f"MP{order}"
+    energy = _hartree(data_json, ['properties', 'energy', 'total'])
+    return (energy, "SCF") if energy is not None else (None, None)
 
 
 def _hartree(data_json, keys):

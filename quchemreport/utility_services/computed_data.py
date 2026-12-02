@@ -142,6 +142,7 @@ class WavefunctionResults:
     conceptual DFT indices (global indices and condensed Fukui functions) of the reference.
     """
     total_molecular_energy: List[Optional[float]]
+    total_energy_method: List[Optional[str]]
     homo_indexes: List[Optional[List[int]]]
     MO_energies: List[Optional[List[List[float]]]]
     Mulliken_partial_charges: Optional[List[float]]

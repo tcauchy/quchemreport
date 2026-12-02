@@ -153,6 +153,8 @@ class ResultsWaveFunction(CustomModel):
     MO_number_kept: int = None
     MO_coefs: List[List[List[float]]] = None
     total_molecular_energy: float = None
+    # method of total_molecular_energy: SCF, MP2..MP5, double hybrid, CCSD, CCSD(T) (scanlog._total_energy)
+    total_energy_method: str = None
     Mulliken_partial_charges: List[float] = None
     virial_ratio: float = None
     moments: List[List[float]] = None # List[List[float]]

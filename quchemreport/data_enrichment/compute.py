@@ -293,6 +293,7 @@ def extract_simple_data(list_data_models: List[LogData], ref_data:LogData, compu
         
         # Extract Wavefunction Results
         computed_data.results.wavefunction.total_molecular_energy[i] = log.results.wavefunction.total_molecular_energy
+        computed_data.results.wavefunction.total_energy_method[i] = log.results.wavefunction.total_energy_method
         computed_data.results.wavefunction.homo_indexes[i] = log.results.wavefunction.homo_indexes
         computed_data.results.wavefunction.MO_energies[i] = log.results.wavefunction.MO_energies
         computed_data.results.wavefunction.moments[i] = log.results.wavefunction.moments

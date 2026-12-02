@@ -1075,7 +1075,36 @@ def render_energies(section, computed_data: ComputedData):
                 table.add_row((row + [""] * n)[:4 + n])
         table.add_hline()
     section.append(NoEscape(r'\end{footnotesize}'))
+    note = energy_method_note(computed_data, [i for group in ordered for i in group])
+    if note:
+        section.append(NoEscape(r'\par\noindent{\small ' + escape_latex(note) + r'}\par\medskip'))
     return True
+
+
+def energy_method_note(computed_data: ComputedData, log_indexes: list[int]) -> str:
+    """Sentence under the energy table naming the correlated energies it gives, "" when all are
+    SCF energies (Hartree-Fock or DFT, the usual case).
+
+    Why (review finding 1.1, 02/12/2026, maintainer's choice of a note rather than a column):
+    the total energy of an MP2, coupled-cluster or double-hybrid log is no longer its SCF energy
+    (scanlog._total_energy); the reader is told which energy the table shows.
+    """
+    wavefunction = computed_data.results.wavefunction
+    functionals = computed_data.comp_details.general.functional
+    sentences = []
+    for i in log_indexes:
+        method = wavefunction.total_energy_method[i]
+        if method in (None, "SCF"):
+            continue
+        if method == "double hybrid":
+            name = functionals[i] or "double hybrid"
+            sentence = (f"Total energies include the MP2-like correlation of the double-hybrid "
+                        f"functional ({name}).")
+        else:
+            sentence = f"Total energies are {method} energies (SCF energy plus the {method} correlation)."
+        if sentence not in sentences:
+            sentences.append(sentence)
+    return " ".join(sentences)
 
 
 def render_ref_MO_diagram(section: Container, output_dir: str, computed_data: ComputedData, report_type: str, *,
