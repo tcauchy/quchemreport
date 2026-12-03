@@ -159,7 +159,8 @@ R_PER_CD_AREA = 2.296e-39
 def hartree_from_cm1_cclib(x):
     """Excitation energies of cclib (cm-1) in hartree, as printed in the log (cclib's factor
     219474.6313708). Used by the velocity-gauge rotatory strengths (compute); until step 3b
-    divided by 219474.6313705."""
+    divided by 219474.6313705. Also adds the excitation energy to the SCF energy of an optimized
+    excited state (compute.compute_optimized_state_energies, review finding 1.2)."""
     return cclib.parser.utils.convertor(x, "wavenumber", "hartree")
 
 

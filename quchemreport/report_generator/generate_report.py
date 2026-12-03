@@ -1574,13 +1574,22 @@ def render_thermo_data(section, computed_data: ComputedData):
             
             if (len(vibrational_int) != 0) and (rtemper != "N/A") :
                 if zero_point_energy != None:
-                    # cclib gives the zero-point correction; the sum uses the SCF energy of the same log
+                    # cclib gives the zero-point correction; the sum uses the electronic energy of
+                    # the same log. Excited-state frequencies (freq_es, review finding 1.2,
+                    # 03/12/2026): the energy of the optimized excited state, as Gaussian and ORCA
+                    # do; it was the ground state at that geometry, E_S0(R_S1) + ZPE: -114.33208
+                    # instead of Gaussian's -114.20571 hartree (h2co FREQ_ES1). The thermal sums,
+                    # enthalpy and free energy below come from the log and already contain the
+                    # excited state. No row when that energy is unknown (compute warned).
                     thermo_data_table.add_row(['Zero-point correction',
                                         "%.5f Hartrees" % zero_point_energy, " "])
-                    scf_energy = computed_data.results.wavefunction.total_molecular_energy[i]
-                    if scf_energy is not None:
+                    if "freq_es" in (computed_data.comp_details.general.job_type[i] or []):
+                        electronic_energy = computed_data.results.wavefunction.optimized_state_energy[i]
+                    else:
+                        electronic_energy = computed_data.results.wavefunction.total_molecular_energy[i]
+                    if electronic_energy is not None:
                         thermo_data_table.add_row(['Sum of electronic and zero-point energies',
-                                        "%.5f Hartrees" % (scf_energy + zero_point_energy), " "])
+                                        "%.5f Hartrees" % (electronic_energy + zero_point_energy), " "])
                 if electronic_thermal_energy != None:
                     thermo_data_table.add_row(["Sum of electronic and thermal energies at  %.2f K"  % rtemper, 
                                         "%.5f Hartrees" % electronic_thermal_energy, " "])

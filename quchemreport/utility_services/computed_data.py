@@ -143,6 +143,10 @@ class WavefunctionResults:
     """
     total_molecular_energy: List[Optional[float]]
     total_energy_method: List[Optional[str]]
+    # hartree, models of types opt_es / freq_es only: energy E_Sn(R_Sn) of the optimized excited
+    # state n (excited_state_number) at its own geometry; total_molecular_energy of these models is
+    # the ground state at that geometry, E_S0(R_Sn) (compute.compute_optimized_state_energies)
+    optimized_state_energy: List[Optional[float]]
     homo_indexes: List[Optional[List[int]]]
     MO_energies: List[Optional[List[List[float]]]]
     Mulliken_partial_charges: Optional[List[float]]

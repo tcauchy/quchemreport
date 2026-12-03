@@ -41,7 +41,8 @@ from quchemreport.data_enrichment import state_selection
 from quchemreport.data_enrichment.chiroptics import (is_chiral, transition_dipole, rotatory_strengths_velocity,
                                                      dissymmetry_factor)
 from quchemreport.utility_services.geometry import same_geometry
-from quchemreport.utility_services.units import ANGSTROM_PER_BOHR, NM_PER_CM, RADIATIVE_RATE_PER_F_CM1_SQUARED
+from quchemreport.utility_services.units import (ANGSTROM_PER_BOHR, NM_PER_CM, RADIATIVE_RATE_PER_F_CM1_SQUARED,
+                                                 hartree_from_cm1_cclib)
 from quchemreport.utility_services.naming import spin_letter, state_number
 
 # The number of threads of the grid computations is given to the functions (nproc, from
@@ -1647,6 +1648,65 @@ def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_da
     print(f"Computing Optimized Excited State EDD for {_emitting_state_label(computed_data, log_idx, emi_index)} done")
 
 
+def optimized_state_energy(total_energy: Optional[float], total_energy_method: Optional[str],
+                           et_energies: Optional[List[float]], state: int) -> tuple[Optional[float], Optional[str]]:
+    """Energy E_Sn(R_Sn) of the optimized excited state ``state`` (1-based, excited_state_number)
+    of an opt_es / freq_es model: its SCF energy plus the excitation energy of that state.
+
+    Returns
+    -------
+    (float or None, str or None)
+        The energy in hartree, or None and the reason it is not computed.
+    """
+    if total_energy is None:
+        return None, "no total energy"
+    # The excitation energies of a TD-DFT/CIS log are relative to its SCF ground state. Not
+    # measured for an MP2, double-hybrid or coupled-cluster ground state (no such excited-state
+    # log in tests/data): left empty rather than guessed.
+    if total_energy_method != "SCF":
+        return None, f"the ground-state energy is a {total_energy_method} energy, not an SCF energy"
+    if not et_energies or state > len(et_energies):
+        return None, f"the log has no excited state {state}"
+    # et_energies: cclib's cm-1, converted back with cclib's own factor (as printed in the log)
+    return total_energy + hartree_from_cm1_cclib(et_energies[state - 1]), None
+
+
+def compute_optimized_state_energies(computed_data: ComputedData, list_data_models: List[LogData],
+                                     config: Config) -> None:
+    """Energy of the optimized excited state of every opt_es / freq_es model
+    (results.wavefunction.optimized_state_energy).
+
+    Why (review finding 1.2, maintainer's decision of 03/12/2026): the total energy of an
+    opt_es / freq_es log (cclib's last SCF energy) is the ground state at the excited-state
+    geometry, E_S0(R_Sn), not the optimized state: the acetone OPT_ES1 of the review gave
+    -192.89516 instead of E(TD) -192.78044 hartree. E_S0(R_Sn) is kept (vertical emission =
+    E_Sn(R_Sn) - E_S0(R_Sn)) and E_Sn(R_Sn) is added here.
+
+    E_Sn(R_Sn) = E_SCF + excitation energy of state n of the log (the last TD block, at the final
+    geometry). Measured on the 12 opt_es / freq_es logs of tests/data on 03/12/2026 (Gaussian 09
+    and ORCA 6.1; h2co S1 and T1, O2, acetone S1 and T1 with SOC; TDA): within 1.5e-6 hartree of
+    the program's own value, Gaussian "Total Energy, E(TD-HF/TD-KS)" (excitation energies printed
+    in eV with 4 decimals) and ORCA FINAL SINGLE POINT ENERGY. One formula for both programs.
+
+    Limit: n indexes the states of the log, as everywhere excited_state_number is used. All the
+    test logs give the optimized state; an ORCA job with singlets and triplets that optimizes an
+    upper state is not checked (state crossings: Jablonski point of the review, later).
+    """
+    wavefunction = computed_data.results.wavefunction
+    for i, log in enumerate(list_data_models):
+        jobs = log.comp_details.general.job_type or []
+        if not any("_es" in jb for jb in jobs):
+            continue
+        state = config.logfiles[log.metadata.config_idx].excited_state_number
+        energy, reason = optimized_state_energy(wavefunction.total_molecular_energy[i],
+                                                wavefunction.total_energy_method[i],
+                                                computed_data.results.excited_states.et_energies[i], state)
+        wavefunction.optimized_state_energy[i] = energy
+        if energy is None:
+            print(f"Warning: {log.metadata.log_file}: energy of the optimized excited state {state} not "
+                  f"computed ({reason}).")
+
+
 def compute_optimized_excited_states(computed_data: ComputedData, list_data_models: List[LogData],
                                      ref_data: LogData, config: Config, report_type: str,
                                      compute_flags: ComputeFlags, step: float, settings: Settings) -> None:
@@ -1778,7 +1838,10 @@ def compute_data(list_data_models: List[LogData], validated_data: ValidatedData,
     
     # Extract and aggregate data from each log file (simple data from the reference log)
     extract_simple_data(list_data_models, list_data_models[validated_data.ref_log_file_idx], computed_data)
-    
+
+    # Energy of the optimized excited states (opt_es, freq_es): no flag, a sum per model
+    compute_optimized_state_energies(computed_data, list_data_models, config)
+
     # Compute molecule representations
     if compute_flags.compute_molecule_representations:
         compute_molecule_representations(computed_data)
