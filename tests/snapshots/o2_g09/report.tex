@@ -113,22 +113,24 @@ OPT\_ES1\_TDA.log&0.000000&0.000000&0.000000&0.000000&22.99896&10 triplets\\%
 \section{WAVEFUNCTION}%
 \label{sec:WAVEFUNCTION}%
 \begin{footnotesize}%
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth} >{\centering\arraybackslash}p{0.13\textwidth} c c c c c c}%
-\multicolumn{8}{l}{Table. Total energy (hartrees) and orbital energies (eV) (one row per spin for the unrestricted calculations)}\\%
+\setlength{\tabcolsep}{4pt}%
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth} >{\centering\arraybackslash}p{0.13\textwidth} c c c c c c c}%
+\multicolumn{9}{l}{Table. Total energy (hartrees) and orbital energies (eV) (one row per spin for the unrestricted calculations)}\\%
 \hline%
-Models&Calculation&Energy&HOMO no.&HOMO{-}1&HOMO&LUMO&LUMO+1\\%
+Models&Calculation&Energy&Optimized state&HOMO no.&HOMO{-}1&HOMO&LUMO&LUMO+1\\%
 \hline%
-OPT.log, FREQ.log, TD.log&unrestricted, $\alpha$&{-}150.16841&9&{-}8.68&{-}8.68&6.23&18.64\\%
-&unrestricted, $\beta$&&7&{-}12.80&{-}12.80&{-}2.53&{-}2.53\\%
-SPplus.log&unrestricted, $\alpha$&{-}149.69387&8&{-}27.13&{-}21.25&{-}17.17&{-}6.07\\%
-&unrestricted, $\beta$&&7&{-}26.74&{-}25.44&{-}16.66&{-}15.24\\%
-SPminus.log&unrestricted, $\alpha$&{-}150.12202&9&3.37&4.64&17.82&28.68\\%
-&unrestricted, $\beta$&&8&{-}1.43&5.07&8.74&18.40\\%
-OPT\_ES1\_TDA.log&unrestricted, $\alpha$&{-}150.10180&9&{-}10.41&{-}10.41&{-}1.05&18.67\\%
-&unrestricted, $\beta$&&7&{-}10.76&{-}10.76&{-}4.49&{-}4.49\\%
+OPT.log, FREQ.log, TD.log&unrestricted, $\alpha$&{-}150.16841&&9&{-}8.68&{-}8.68&6.23&18.64\\%
+&unrestricted, $\beta$&&&7&{-}12.80&{-}12.80&{-}2.53&{-}2.53\\%
+SPplus.log&unrestricted, $\alpha$&{-}149.69387&&8&{-}27.13&{-}21.25&{-}17.17&{-}6.07\\%
+&unrestricted, $\beta$&&&7&{-}26.74&{-}25.44&{-}16.66&{-}15.24\\%
+SPminus.log&unrestricted, $\alpha$&{-}150.12202&&9&3.37&4.64&17.82&28.68\\%
+&unrestricted, $\beta$&&&8&{-}1.43&5.07&8.74&18.40\\%
+OPT\_ES1\_TDA.log&unrestricted, $\alpha$&{-}150.10180&{-}150.00696 (T1)&9&{-}10.41&{-}10.41&{-}1.05&18.67\\%
+&unrestricted, $\beta$&&&7&{-}10.76&{-}10.76&{-}4.49&{-}4.49\\%
 \hline%
 \end{tabular}%
 \end{footnotesize}%
+\par\noindent{\small For the excited{-}state optimizations, Energy is the ground state at the optimized excited{-}state geometry, and Optimized state is the energy of that excited state at the same geometry (SCF energy plus its excitation energy); their difference is the vertical emission energy.}\par\medskip%
 \begin{figure}[H]%
 \centering%
 \begin{minipage}[t]{0.495\textwidth}\centering%

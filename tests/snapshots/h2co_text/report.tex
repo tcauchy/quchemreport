@@ -102,21 +102,23 @@ SPminus.log&&&&&31.30729&\\%
 \section{WAVEFUNCTION}%
 \label{sec:WAVEFUNCTION}%
 \begin{footnotesize}%
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth} >{\centering\arraybackslash}p{0.13\textwidth} c c c c c c}%
-\multicolumn{8}{l}{Table. Total energy (hartrees) and orbital energies (eV) (one row per spin for the unrestricted calculations)}\\%
+\setlength{\tabcolsep}{4pt}%
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth} >{\centering\arraybackslash}p{0.13\textwidth} c c c c c c c}%
+\multicolumn{9}{l}{Table. Total energy (hartrees) and orbital energies (eV) (one row per spin for the unrestricted calculations)}\\%
 \hline%
-Models&Calculation&Energy&HOMO no.&HOMO{-}1&HOMO&LUMO&LUMO+1\\%
+Models&Calculation&Energy&Optimized state&HOMO no.&HOMO{-}1&HOMO&LUMO&LUMO+1\\%
 \hline%
-OPT.log, FREQ.log, TD.log, TD\_T.log&restricted&{-}114.36803&8&{-}11.23&{-}7.57&{-}0.86&3.15\\%
-OPT\_ES1.log&restricted&{-}114.35487&8&{-}10.36&{-}7.60&{-}1.51&3.09\\%
-OPT\_ET1.log&restricted&{-}114.35252&8&{-}10.29&{-}7.58&{-}1.54&3.11\\%
-SPplus.log&unrestricted, $\alpha$&{-}113.97616&8&{-}21.98&{-}19.30&{-}10.45&{-}4.40\\%
-&unrestricted, $\beta$&&7&{-}22.77&{-}21.38&{-}13.72&{-}10.35\\%
-SPminus.log&unrestricted, $\alpha$&{-}114.29072&9&1.44&5.09&10.28&12.86\\%
-&unrestricted, $\beta$&&8&{-}0.74&1.66&9.47&10.59\\%
+OPT.log, FREQ.log, TD.log, TD\_T.log&restricted&{-}114.36803&&8&{-}11.23&{-}7.57&{-}0.86&3.15\\%
+OPT\_ES1.log&restricted&{-}114.35487&{-}114.22851 (S1)&8&{-}10.36&{-}7.60&{-}1.51&3.09\\%
+OPT\_ET1.log&restricted&{-}114.35252&{-}114.25992 (T1)&8&{-}10.29&{-}7.58&{-}1.54&3.11\\%
+SPplus.log&unrestricted, $\alpha$&{-}113.97616&&8&{-}21.98&{-}19.30&{-}10.45&{-}4.40\\%
+&unrestricted, $\beta$&&&7&{-}22.77&{-}21.38&{-}13.72&{-}10.35\\%
+SPminus.log&unrestricted, $\alpha$&{-}114.29072&&9&1.44&5.09&10.28&12.86\\%
+&unrestricted, $\beta$&&&8&{-}0.74&1.66&9.47&10.59\\%
 \hline%
 \end{tabular}%
-\end{footnotesize}
+\end{footnotesize}%
+\par\noindent{\small For the excited{-}state optimizations, Energy is the ground state at the optimized excited{-}state geometry, and Optimized state is the energy of that excited state at the same geometry (SCF energy plus its excitation energy); their difference is the vertical emission energy.}\par\medskip
 
 %
 \section{FREQUENCIES}%

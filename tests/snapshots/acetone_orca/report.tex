@@ -102,17 +102,19 @@ OPT\_ET1\_SOC.out&118.00231&10 singlets, 10 triplets\\%
 \section{WAVEFUNCTION}%
 \label{sec:WAVEFUNCTION}%
 \begin{footnotesize}%
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth} >{\centering\arraybackslash}p{0.13\textwidth} c c c c c c}%
-\multicolumn{8}{l}{Table. Total energy (hartrees) and orbital energies (eV)}\\%
+\setlength{\tabcolsep}{4pt}%
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth} >{\centering\arraybackslash}p{0.13\textwidth} c c c c c c c}%
+\multicolumn{9}{l}{Table. Total energy (hartrees) and orbital energies (eV)}\\%
 \hline%
-Models&Calculation&Energy&HOMO no.&HOMO{-}1&HOMO&LUMO&LUMO+1\\%
+Models&Calculation&Energy&Optimized state&HOMO no.&HOMO{-}1&HOMO&LUMO&LUMO+1\\%
 \hline%
-OPT\_FREQ.out&restricted&{-}192.78642&16&{-}9.91&{-}7.09&{-}0.18&1.66\\%
-OPT\_ES1.out&restricted&{-}192.75712&16&{-}9.06&{-}6.97&{-}1.38&1.81\\%
-OPT\_ET1\_SOC.out&restricted&{-}192.75106&16&{-}9.12&{-}6.98&{-}1.55&1.83\\%
+OPT\_FREQ.out&restricted&{-}192.78642&&16&{-}9.91&{-}7.09&{-}0.18&1.66\\%
+OPT\_ES1.out&restricted&{-}192.75712&{-}192.63873 (S1)&16&{-}9.06&{-}6.97&{-}1.38&1.81\\%
+OPT\_ET1\_SOC.out&restricted&{-}192.75106&{-}192.66516 (T1)&16&{-}9.12&{-}6.98&{-}1.55&1.83\\%
 \hline%
 \end{tabular}%
 \end{footnotesize}%
+\par\noindent{\small For the excited{-}state optimizations, Energy is the ground state at the optimized excited{-}state geometry, and Optimized state is the energy of that excited state at the same geometry (SCF energy plus its excitation energy); their difference is the vertical emission energy.}\par\medskip%
 \begin{figure}[H]%
 \centering%
 \begin{minipage}[t]{0.400\textwidth}\centering%
