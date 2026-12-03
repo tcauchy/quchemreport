@@ -9,7 +9,7 @@ path = log("gaussian/h2co/OPT.log")      # uncompressed copy in a temporary fold
 Z, xyz = geometry("phenanthrene")         # geometries/phenanthrene.xyz
 ```
 
-**Size budget: 10 MB for the whole folder** (3.8 MB on 28/11/2026, after the O2 and HCFClBr series of the snapshot tests) (raised from 2 MB on 27/11/2026, Thomas Cauchy:
+**Size budget: 10 MB for the whole folder** (3.8 MB on 28/11/2026, after the O2 and HCFClBr series of the snapshot tests; 4.5 MB on 03/12/2026, after the post-SCF and h2co S1 frequency logs) (raised from 2 MB on 27/11/2026, Thomas Cauchy:
 the logs printed with all the excitation amplitudes, the solvent and ECP cases need more; 2.0 MB
 then). Use the smallest molecule and basis set that shows the behaviour to test, and avoid
 `pop=full` / MO printing on large systems.
@@ -19,7 +19,7 @@ then). Use the smallest molecule and basis set that shows the behaviour to test,
 | Folder | Program | What it covers |
 |---|---|---|
 | `gaussian/h2o` | Gaussian 09 | H2O examples of the project (OPT, FREQ, TD singlets/triplets, SP±, unrestricted, second basis set, no `pop=full`, ES optimisation, truncated TD) |
-| `gaussian/h2co` | Gaussian 09 D.01 | formaldehyde, PBE0/6-31G(d): OPT, FREQ, TD, TD triplets, SP+ / SP−, S1 and T1 optimisations (emission); `TD_full`: TD with all the X and Y amplitudes printed (`IOp(9/40=4)`, transition densities) |
+| `gaussian/h2co` | Gaussian 09 D.01 | formaldehyde, PBE0/6-31G(d): OPT, FREQ, TD, TD triplets, SP+ / SP−, S1 and T1 optimisations (emission), S1 frequencies (type `freq_es`, review finding 1.2): `FREQ_ES1` at the end of `OPT_ES1`, and `OPT_FREQ_ES1` (optimisation + frequencies in one job from the ground-state geometry, the maintainer's practice); the planar S1 geometry is a saddle point (one imaginary frequency, -560 cm-1), kept as such; `TD_full`: TD with all the X and Y amplitudes printed (`IOp(9/40=4)`, transition densities) |
 | `gaussian/hcfclbr` | Gaussian 09 D.01 | chiral HCFClBr, PBE0/6-31G(d): OPT, FREQ, TD singlets, TD triplets, SP+ / SP− (full report of a chiral molecule, snapshot test); `TD_full`: TD 10 singlets with all the X and Y amplitudes (`IOp(9/40=4)`): electric, velocity and magnetic transition dipoles, rotatory strengths in both gauges (earlier job, not in `jobs.txt`) |
 | `gaussian/hcn_ts` | Gaussian 09 D.01 | HCN ⇄ HNC transition state, OPT=TS + FREQ (one imaginary frequency) |
 | `gaussian/ch3i` | Gaussian 09 D.01 | CH3I with the LANL2DZ ECP on iodine (46 core electrons) |
@@ -33,7 +33,7 @@ then). Use the smallest molecule and basis set that shows the behaviour to test,
 | `gaussian/solvent` | Gaussian 09 D.01 | H2O single point in water, SMD, PBE0/6-31G(d), `pop=hirshfeld` (Hirshfeld and CM5 charges) |
 | `gaussian/postscf` | Gaussian 09 D.01 | H2O single points, def2-SVP: MP2, B2PLYP, B2PLYP with GD3BJ, CCSD(T) (total energy of post-SCF methods, review finding 1.1; the double-hybrid energy is the line `E2(B2PLYP) = ... E(B2PLYP) = ...`, not `SCF Done`) |
 | `orca5/h2o_td` | ORCA 5.0.4 | H2O TD-DFT (frozen: ORCA 5 is no longer installed) |
-| `orca6/h2co` | ORCA 6.1 | formaldehyde, PBE0/def2-SVP: OPT+FREQ, TD, TD singlets+triplets, TD with SOC, SP+ / SP−, S1 and T1 optimisations |
+| `orca6/h2co` | ORCA 6.1 | formaldehyde, PBE0/def2-SVP: OPT+FREQ, TD, TD singlets+triplets, TD with SOC, SP+ / SP−, S1 and T1 optimisations, S1 numerical frequencies (review finding 1.2): `FREQ_ES1` at the end of `OPT_ES1`, and `OPT_FREQ_ES1` (optimisation + frequencies in one job from the ground-state geometry); the planar S1 geometry is a saddle point (one imaginary frequency, -490 cm-1), kept as such |
 | `orca6/h2co_rotated` | ORCA 6.1 | the H2CO cation single point of `orca6/h2co` rotated by 90 degrees about x (ORCA keeps the input orientation): Fukui functions from a single point in another orientation (review finding 1.5) |
 | `orca6/nh3_plan` | ORCA 6.1 | planar NH3, OPT+FREQ (one imaginary frequency) |
 | `orca6/maxiter` | ORCA 6.1 | H2O optimisation stopped at MaxIter (not converged, but "terminated normally") |
