@@ -8,7 +8,6 @@ Source: full review of 2026-11-28 (findings 1.x). File:line refer to commit 08f9
 
 | # | Error | Where | Evidence | Reports affected |
 |---|---|---|---|---|
-| 1.1 | Total energy is the SCF part only for double hybrids, MP2, coupled cluster; A, I and the conceptual DFT indices follow | `scanlog.py:567-574`, used by `generate_report.py:1000`, `1562-1565`, `calc_orb.py:915`, `971` | ORCA B2PLYP `tests/data/orca6/functionals/SP_B2PLYP.out`: −76.22474 Eh instead of FINAL SINGLE POINT ENERGY −76.28924 Eh (64.5 mEh) | only these methods |
 | 1.2 | Energy of an optimized excited state is the ground state at the excited geometry; for `freq_es`, E + ZPE mixes ground-state E and excited-state ZPE | `scanlog.py:567-574`, `generate_report.py:1562-1565` | acetone OPT_ES1: −192.89516 (SCF Done) instead of E(TD) −192.78044 | acetone OPT_ES1 / OPT_ET1 rows; label to decide |
 | 1.3 | Transition table printed with no rows when the grids are missing (TD without amplitudes, no MO coefficients, ORCA full TD-DFT) | `generate_report.py:2090-2099`, `2159-2166` | H2CO report, TD without amplitudes | none of the reference reports |
 | 1.8 | Condensed Fukui tables missing when `CDFT_indices: false` | `compute_flags.py:362`, `generate_report.py:1917-1919` | code reading | none of the reference reports |
