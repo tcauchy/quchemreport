@@ -960,10 +960,12 @@ def render_log_specific_table(doc, computed_data: ComputedData, software):
     doc.append(NoEscape(r'\end{footnotesize}'))
 
 
-def serialize_energies_data(total_energy, homo_ind, MO_energies, MO_labels, MO_indexes):
-    """Canonical JSON of the energy data of a model, to group models with the same table."""
+def serialize_energies_data(total_energy, homo_ind, MO_energies, MO_labels, MO_indexes, optimized_state_energy=None):
+    """Canonical JSON of the energy data of a model, to group models with the same table row
+    (an optimized excited state is never grouped with a model of another state energy)."""
     return json.dumps({
         "total_energy": total_energy,
+        "optimized_state_energy": optimized_state_energy,
         "homo_ind": homo_ind,
         "MO_energies": MO_energies,
         "MO_labels": MO_labels,
@@ -971,14 +973,33 @@ def serialize_energies_data(total_energy, homo_ind, MO_energies, MO_labels, MO_i
     }, sort_keys=True)
 
 
-def energies_rows(computed_data: ComputedData, log_indexes):
+def optimized_state_cell(computed_data: ComputedData, config: Config, i: int) -> str:
+    """'-114.22851 (S1)': energy (hartree) and name of the optimized excited state of model i
+    (opt_es, freq_es), "" when there is none or it was not computed (compute warned)."""
+    energy = computed_data.results.wavefunction.optimized_state_energy[i]
+    if energy is None:
+        return ""
+    name = optimized_state_name(computed_data, config, i)
+    # "S1 (state 2 of the log)": the table of the log files gives the detail
+    return "%.5f" % energy + (f" ({name.split(' (')[0]})" if name else "")
+
+
+def has_optimized_states(computed_data: ComputedData, log_indexes: list[int]) -> bool:
+    """Whether one of the models is an excited-state optimization or frequency job."""
+    job_types = computed_data.comp_details.general.job_type
+    return any("_es" in job for i in log_indexes for job in (job_types[i] or []))
+
+
+def energies_rows(computed_data: ComputedData, log_indexes: list[int], config: Config,
+                  with_state: bool) -> list[list]:
     """Rows of the energy table for a group of models with the same values (see render_energies).
 
     Returns
     -------
     list of list
-        [models, calculation, total energy, HOMO number, energies of the requested orbitals]
-        for each set of orbitals (one row, or alpha and beta rows for unrestricted models).
+        [models, calculation, total energy, (optimized state,) HOMO number, energies of the
+        requested orbitals] for each set of orbitals (one row, or alpha and beta rows for
+        unrestricted models); the optimized-state cell when with_state.
     """
     log_files = computed_data.metadata.log_files
     i_log = log_indexes[0]
@@ -998,13 +1019,21 @@ def energies_rows(computed_data: ComputedData, log_indexes):
     rows = []
     for spin, kind in enumerate(kinds):
         values = ["%.2f" % MO_energies[spin][MO_indexes[spin][k]] for k in range(len(MO_labels[spin]))]
-        rows.append([models if spin == 0 else "", NoEscape(kind), energy if spin == 0 else "",
-                     homo_ind[spin] + 1] + values)
+        state = [optimized_state_cell(computed_data, config, i_log) if spin == 0 else ""] if with_state else []
+        rows.append([models if spin == 0 else "", NoEscape(kind), energy if spin == 0 else ""] + state
+                    + [homo_ind[spin] + 1] + values)
     return rows
 
 
-def render_energies(section, computed_data: ComputedData):
+def render_energies(section, computed_data: ComputedData, config: Config) -> bool:
     """Energy tables of all the models (one table per group of identical values).
+
+    Why the column "Optimized state" (review finding 1.2, maintainer's decision of 03/12/2026):
+    the Energy of an opt_es / freq_es model is the ground state at the excited-state geometry,
+    E_S0(R_S1), read as the energy of S1 before; the energy of the optimized state E_S1(R_S1)
+    (compute.compute_optimized_state_energies) gets its own column, named (S1, T1...), and a
+    note says what both are. Column and note only when there is such a model. Words in the
+    table, symbols in the code and docs (maintainer's notation).
 
     Returns
     -------
@@ -1032,7 +1061,8 @@ def render_energies(section, computed_data: ComputedData):
         ):
             continue
 
-        key = serialize_energies_data(total_energy, homo_ind, MO_energies, MO_labels, MO_indexes)
+        key = serialize_energies_data(total_energy, homo_ind, MO_energies, MO_labels, MO_indexes,
+                                      computed_data.results.wavefunction.optimized_state_energy[i])
         seen[key].append(i)
 
     # Find the group of data tha contains the reference
@@ -1058,27 +1088,45 @@ def render_energies(section, computed_data: ComputedData):
               for label in computed_data.derived.wavefunction.MO_analysis.MO_labels[ordered[0][0]][0]]
     n = len(labels)
     open_shell = any(len(computed_data.results.wavefunction.homo_indexes[g[0]]) == 2 for g in ordered)
+    with_state = has_optimized_states(computed_data, [i for group in ordered for i in group])
+    state_columns = ["Optimized state"] if with_state else []
+    width = 4 + len(state_columns) + n
     # tabular, not longtable: the header was left alone at the bottom of a page
     section.append(NoEscape(r'\begin{footnotesize}'))
-    with section.create(Tabular(RAGGED + "{0.2\\textwidth} " + CENTERED + "{0.13\\textwidth} c c" + " c" * n)) as table:
-        table.add_row([MultiColumn(4 + n, align='l',
+    if with_state:
+        # The column "Optimized state" made the h2co table (4 orbitals) 29.97 pt wider than the
+        # text (pdflatex Overfull \hbox, 03/12/2026); 4 pt instead of 6 pt between the columns
+        # gives 2 x 2 pt x 9 columns = 36 pt back. Local to the footnotesize group; the tables
+        # without optimized states keep the default.
+        section.append(NoEscape(r'\setlength{\tabcolsep}{4pt}'))
+    with section.create(Tabular(RAGGED + "{0.2\\textwidth} " + CENTERED + "{0.13\\textwidth} c c"
+                                + " c" * len(state_columns) + " c" * n)) as table:
+        table.add_row([MultiColumn(width, align='l',
                                    data="Table. Total energy (hartrees) and orbital energies (eV)"
                                         + (" (one row per spin for the unrestricted calculations)"
                                            if open_shell else ""))])
         table.add_hline()
-        table.add_row(["Models", "Calculation", "Energy", "HOMO no."] + labels)
+        table.add_row(["Models", "Calculation", "Energy"] + state_columns + ["HOMO no."] + labels)
         table.add_hline()
         for group in ordered:
-            rows = energies_rows(computed_data, group)
+            rows = energies_rows(computed_data, group, config, with_state)
             for row in rows:
                 # groups computed with other orbital lists (should not happen) are padded
-                table.add_row((row + [""] * n)[:4 + n])
+                table.add_row((row + [""] * n)[:width])
         table.add_hline()
     section.append(NoEscape(r'\end{footnotesize}'))
     note = energy_method_note(computed_data, [i for group in ordered for i in group])
+    if with_state:
+        note = (note + " " if note else "") + OPTIMIZED_STATE_NOTE
     if note:
         section.append(NoEscape(r'\par\noindent{\small ' + escape_latex(note) + r'}\par\medskip'))
     return True
+
+
+OPTIMIZED_STATE_NOTE = ("For the excited-state optimizations, Energy is the ground state at the optimized "
+                        "excited-state geometry, and Optimized state is the energy of that excited state at "
+                        "the same geometry (SCF energy plus its excitation energy); their difference is the "
+                        "vertical emission energy.")
 
 
 def energy_method_note(computed_data: ComputedData, log_indexes: list[int]) -> str:
@@ -1461,7 +1509,7 @@ def render_ref_population_analysis(section, computed_data: ComputedData, report_
 
 
 def fill_wavefunction_section(doc: Document, output_dir: str, computed_data: ComputedData, report_type: str,
-                              config_output: OutputInclude, *, colors: SurfaceColors) -> None:
+                              config_output: OutputInclude, config: Config, *, colors: SurfaceColors) -> None:
     
     """Wavefunction section: energies, orbitals, MEP map, population analysis."""
     section = Section('WAVEFUNCTION')
@@ -1473,7 +1521,7 @@ def fill_wavefunction_section(doc: Document, output_dir: str, computed_data: Com
     
     # Render energies tables for each log file when available (reference first)
     if config_output.wavefunction.MO_analysis.energies:
-        added_energies = render_energies(section, computed_data)
+        added_energies = render_energies(section, computed_data, config)
     
     # Render the MO_diagram of the reference data
     if config_output.wavefunction.MO_analysis.MO_diagrams:
@@ -1496,7 +1544,7 @@ def fill_wavefunction_section(doc: Document, output_dir: str, computed_data: Com
         doc.append(section)
 
 
-def render_thermo_data(section, computed_data: ComputedData):
+def render_thermo_data(section, computed_data: ComputedData, config: Config) -> bool:
     
     """Table of the thermochemistry of each frequency calculation: imaginary frequencies, zero-point correction, sums of the electronic energy with the zero-point and thermal energies, enthalpy, Gibbs free energy and entropy at the temperature of the calculation.
 
@@ -1583,12 +1631,17 @@ def render_thermo_data(section, computed_data: ComputedData):
                     # excited state. No row when that energy is unknown (compute warned).
                     thermo_data_table.add_row(['Zero-point correction',
                                         "%.5f Hartrees" % zero_point_energy, " "])
+                    # the label names the state (S1, T1...) of an excited-state frequency job
+                    label = 'Sum of electronic and zero-point energies'
                     if "freq_es" in (computed_data.comp_details.general.job_type[i] or []):
                         electronic_energy = computed_data.results.wavefunction.optimized_state_energy[i]
+                        state = optimized_state_name(computed_data, config, i)
+                        if state:
+                            label = f"Sum of electronic ({state.split(' (')[0]}) and zero-point energies"
                     else:
                         electronic_energy = computed_data.results.wavefunction.total_molecular_energy[i]
                     if electronic_energy is not None:
-                        thermo_data_table.add_row(['Sum of electronic and zero-point energies',
+                        thermo_data_table.add_row([label,
                                         "%.5f Hartrees" % (electronic_energy + zero_point_energy), " "])
                 if electronic_thermal_energy != None:
                     thermo_data_table.add_row(["Sum of electronic and thermal energies at  %.2f K"  % rtemper, 
@@ -1695,7 +1748,7 @@ def render_IR_spectrum(section, computed_data: ComputedData):
     return isContentAdded
 
 
-def fill_frequencies_section(doc, computed_data: ComputedData, config_output: OutputInclude):
+def fill_frequencies_section(doc, computed_data: ComputedData, config_output: OutputInclude, config: Config):
     
     """Frequencies section: thermochemistry and IR data."""
     section = Section('FREQUENCIES')
@@ -1705,7 +1758,7 @@ def fill_frequencies_section(doc, computed_data: ComputedData, config_output: Ou
         
     # Render thermo data for each log file when available (reference first)
     if config_output.frequencies.thermo_data:
-        added_thermo_data = render_thermo_data(section, computed_data)
+        added_thermo_data = render_thermo_data(section, computed_data, config)
     
     # Render IR spectrum for each log file when available (reference first)
     if config_output.frequencies.IR_spectrum:
@@ -3229,10 +3282,10 @@ def generate_report(computed_data: ComputedData, config: Config, *,
         fill_computational_details_section(doc, computed_data)
     
     # Fill Wavefunction Section
-    fill_wavefunction_section(doc, output_dir, computed_data, report_type, config_output, colors=colors)
+    fill_wavefunction_section(doc, output_dir, computed_data, report_type, config_output, config, colors=colors)
     
     # Fill Frequencies Section
-    fill_frequencies_section(doc, computed_data, config_output)
+    fill_frequencies_section(doc, computed_data, config_output, config)
     
     # Fill NMR Section
     # TODO : fill_NMR_section(doc, computed_data, report_type)

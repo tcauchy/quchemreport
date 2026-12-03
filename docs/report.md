@@ -27,12 +27,16 @@ pictures are left out; with `verbosity: text` there are no orbital, MEP or densi
    once when they are the same), nuclear repulsion energy, temperature, excited states read.
 4. **Wavefunction**: one table of the total energies and of the energies of the requested
    orbitals (one row per group of identical calculations, alpha and beta rows for unrestricted
-   ones); orbital pictures;
+   ones). For an excited-state optimization (`opt_es`, `freq_es`), Energy is the ground state at
+   the optimized excited-state geometry, and the column Optimized state gives the energy of the
+   excited state itself (S1, T1...: SCF energy plus its excitation energy), with a note under the
+   table; their difference is the vertical emission energy. Orbital pictures;
    molecular electrostatic potential (MEP) with its extrema; atoms whose charge deviates by
    more than one standard deviation from the mean, for each charge model in the log: Mulliken,
    Hirshfeld and CM5 (Gaussian `pop=hirshfeld` prints both; ORCA `! Hirshfeld` gives
    Hirshfeld, ORCA has no CM5).
-5. **Frequencies**: thermochemistry (zero-point, thermal, enthalpy, free energy, entropy) and
+5. **Frequencies**: thermochemistry (zero-point, thermal, enthalpy, free energy, entropy; for an
+   excited-state frequency job, `freq_es`, the sums start from the energy of the excited state) and
    IR vibrations more intense than 50 km/mol (otherwise a sentence: no IR-active vibration, as
    for O2, or the most intense one).
 6. **Reactivity**: conceptual DFT indices (electron affinity A = E(N) - E(N+1), ionization
