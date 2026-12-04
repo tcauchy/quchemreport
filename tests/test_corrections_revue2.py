@@ -28,7 +28,7 @@ from quchemreport.data_enrichment import compute
 from quchemreport.utility_services.naming import spin_letter
 from quchemreport.utility_services.computed_data import init_computed_data
 from quchemreport.visualization_engine.visu_mayavi import CalcCutOff
-from quchemreport.report_generator.generate_report import quality_warnings
+from quchemreport.report_generator.logfiles import quality_warnings
 from tests.datafiles import geometry, log
 
 

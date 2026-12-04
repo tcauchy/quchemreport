@@ -19,7 +19,7 @@ import pytest
 from pylatex import Section
 
 from quchemreport.parser_engine import scanlog
-from quchemreport.report_generator import generate_report as gr
+from quchemreport.report_generator import wavefunction
 from quchemreport.utility_services.computed_data import init_computed_data
 from quchemreport.utility_services.log_data import LogData
 from tests.datafiles import DATA, log
@@ -85,8 +85,8 @@ def test_note_under_the_energy_table():
     cd = init_computed_data(3)
     cd.results.wavefunction.total_energy_method = ["SCF", "double hybrid", "CCSD(T)"]
     cd.comp_details.general.functional = ["PBE0", "B2PLYP", None]
-    assert gr.energy_method_note(cd, [0]) == ""
-    note = gr.energy_method_note(cd, [0, 1, 2])
+    assert wavefunction.energy_method_note(cd, [0]) == ""
+    note = wavefunction.energy_method_note(cd, [0, 1, 2])
     assert "double-hybrid functional (B2PLYP)" in note
     assert "Total energies are CCSD(T) energies" in note
     section = Section("x")

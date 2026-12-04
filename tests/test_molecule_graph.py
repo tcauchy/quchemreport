@@ -91,14 +91,14 @@ def test_identifiers_of_an_ion_and_of_a_radical():
 def test_report_says_why_the_inchi_is_missing():
     """Identification table: when RDKit found no bond orders, a row gives the reason."""
     from pylatex import Section
-    from quchemreport.report_generator import generate_report as gr
+    from quchemreport.report_generator import molecule
     from quchemreport.utility_services.computed_data import init_computed_data
     cd = init_computed_data(1)
     cd.molecule.formula = "CH3"
     cd.molecule.monoisotopic_mass = 15.0234751
     cd.molecule.identifiers_note = "no bond orders agree with the charge and the usual valences (radical or unusual ion)"
     section = Section("Molecule")
-    assert gr.render_molecule_identification(section, cd, "methyl", "full")
+    assert molecule.render_molecule_identification(section, cd, "methyl", "full")
     tex = section.dumps()
     assert "InChI, SMILES" in tex and "not determined from the geometry: no bond orders agree" in tex
     assert "15.02348 Da" in tex

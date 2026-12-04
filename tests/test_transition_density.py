@@ -129,13 +129,13 @@ def test_orca_transition_dipoles():
 
 
 def test_report_warning_and_caption():
-    from quchemreport.report_generator import generate_report as gr
-    assert gr.transition_density_warning([]) is None
-    text = gr.transition_density_warning(["S1 (1.4)", "S3 (0.9)"])
+    from quchemreport.report_generator import excited_states
+    assert excited_states.transition_density_warning([]) is None
+    text = excited_states.transition_density_warning(["S1 (1.4)", "S3 (0.9)"])
     assert "S1 (1.4), S3 (0.9)" in text and "IOp(9/40=4)" in text
-    caption = gr.transition_density_caption(False, [], "TD.log", colors=surface_colors())
+    caption = excited_states.transition_density_caption(False, [], "TD.log", colors=surface_colors())
     assert r"\frac{2}{3}" in caption and "TD.log" in caption
-    assert "emitting states" in gr.transition_density_caption(False, [], "OPT_ES1.log", emission=True, colors=surface_colors())
+    assert "emitting states" in excited_states.transition_density_caption(False, [], "OPT_ES1.log", emission=True, colors=surface_colors())
 
 
 def test_exact_difference_density():

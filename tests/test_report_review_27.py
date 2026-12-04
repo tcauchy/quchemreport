@@ -167,9 +167,9 @@ def fake_series():
 
 
 def test_logfile_rows_follow_the_sequence(monkeypatch):
-    from quchemreport.report_generator import generate_report as gr, layout
+    from quchemreport.report_generator import layout, logfiles
     monkeypatch.setattr(layout, "config_logfile", lambda config, cd, i: SimpleNamespace(excited_state_number=1))
-    rows = gr.logfile_rows(fake_series(), config=None)
+    rows = logfiles.logfile_rows(fake_series(), config=None)
     assert [r[1] for r in rows] == ["OPT.log (reference)", "FREQ.log", "TD.log", "TD_T.log", "SPplus.log",
                                     "SPminus.log", "OPT_ES1.log", "OPT_ET1.log"]
     assert [r[0] for r in rows] == ["Ground-state optimization", "Frequencies", "Vertical excited states", "",
@@ -180,11 +180,11 @@ def test_logfile_rows_follow_the_sequence(monkeypatch):
 
 
 def test_orca_opt_freq_in_one_job(monkeypatch):
-    from quchemreport.report_generator import generate_report as gr, layout
+    from quchemreport.report_generator import layout, logfiles
     monkeypatch.setattr(layout, "config_logfile", lambda config, cd, i: SimpleNamespace(excited_state_number=1))
     cd = fake_series()
     cd.comp_details.general.job_type[0] = ["opt", "freq"]
-    rows = gr.logfile_rows(cd, config=None)
+    rows = logfiles.logfile_rows(cd, config=None)
     assert rows[0][0] == "Ground-state optimization and frequencies"
 
 
@@ -286,16 +286,16 @@ def test_spectrum_axis_names():
 
 
 def test_dark_states_note():
-    from quchemreport.report_generator import generate_report as gr
-    assert gr.dark_states_note([0.5, 0.2]) == ""
-    assert "Open circles" in gr.dark_states_note([0.0, 0.5]) and gr.dark_states_note(None) == ""
+    from quchemreport.report_generator import excited_states
+    assert excited_states.dark_states_note([0.5, 0.2]) == ""
+    assert "Open circles" in excited_states.dark_states_note([0.0, 0.5]) and excited_states.dark_states_note(None) == ""
 
 
 def test_no_cd_spectrum_for_an_achiral_molecule():
     """The rotatory strengths of an achiral molecule are numerical noise (acetone: 4e-4): no CD or
     CPL spectrum, a sentence instead (Thomas Cauchy, 27/11/2026)."""
-    from quchemreport.report_generator import generate_report as gr
-    note = gr.achiral_note([0.0001, -0.0004], "circular dichroism", "TD.log")
+    from quchemreport.report_generator import excited_states
+    note = excited_states.achiral_note([0.0001, -0.0004], "circular dichroism", "TD.log")
     assert note.startswith("No circular dichroism spectrum") and "TD.log" in note and "4.0e-04" in note
-    assert gr.achiral_note([0.0, -13.56], "circular dichroism", "TD.log") == ""
-    assert gr.achiral_note(None, "circular dichroism", "TD.log") == ""
+    assert excited_states.achiral_note([0.0, -13.56], "circular dichroism", "TD.log") == ""
+    assert excited_states.achiral_note(None, "circular dichroism", "TD.log") == ""

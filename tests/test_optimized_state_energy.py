@@ -17,7 +17,7 @@ import pytest
 from pylatex import Section
 
 from quchemreport.data_enrichment import compute
-from quchemreport.report_generator import generate_report as gr
+from quchemreport.report_generator import frequencies, wavefunction
 from quchemreport.utility_services.computed_data import init_computed_data
 from tests.datafiles import DATA
 from tests.helpers import read_steps
@@ -69,7 +69,7 @@ def test_no_energy_without_an_scf_ground_state_or_the_state():
 def thermo_text(cd, config):
     """LaTeX of the thermochemistry tables, with pylatex's escaped hyphens ({-}) put back."""
     section = Section("x")
-    gr.render_thermo_data(section, cd, config)
+    frequencies.render_thermo_data(section, cd, config)
     return section.dumps().replace("{-}", "-")
 
 
@@ -158,7 +158,7 @@ def energy_table_data(job_types, et_sym, optimized):
 
 def energy_table_text(cd, config):
     section = Section("x")
-    assert gr.render_energies(section, cd, config)
+    assert wavefunction.render_energies(section, cd, config)
     return section.dumps().replace("{-}", "-")
 
 
@@ -174,7 +174,7 @@ def test_energy_table_shows_the_optimized_states():
     assert "OPT\\_ES1.log&restricted&-114.35487&-114.22851 (S1)&8&" in tex
     assert "OPT\\_ET1.log&restricted&-114.35252&-114.25992 (T1)&8&" in tex
     assert "multicolumn{7}" in tex
-    assert gr.OPTIMIZED_STATE_NOTE.split(";")[0] in tex
+    assert wavefunction.OPTIMIZED_STATE_NOTE.split(";")[0] in tex
 
 
 def test_energy_table_unchanged_without_optimized_states():

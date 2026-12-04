@@ -1,0 +1,326 @@
+"""Report section: optimized excited states (vertical emission, emission and CPL spectra,
+phosphorescence, density differences at the excited-state geometry).
+
+Moved from generate_report.py, unchanged (step 6 of the review, 04/12/2026).
+"""
+
+import os
+from pylatex import Document, Section, MultiColumn,LongTable
+from pylatex.base_classes import Container
+from pylatex.utils import NoEscape, escape_latex
+from quchemreport.config.config import Config, OutputInclude
+from quchemreport.utility_services.computed_data import ComputedData, config_logfile
+from quchemreport.utility_services.settings import SurfaceColors
+from quchemreport.utility_services.units import (NM_PER_CM, RADIATIVE_RATE_PER_F_CM1_SQUARED)
+from quchemreport.utility_services.naming import spin_letter, state_number
+from quchemreport.report_generator.excited_states import (
+    achiral_note,
+    fwhm_text,
+    incomplete_amplitudes_warning,
+    render_excited_state_transitions_table,
+    render_soc_couplings,
+    render_transition_densities)
+from quchemreport.report_generator.layout import CENTERED, color_of, figure_grid, figure_one_col
+
+
+def render_phosphorescence(section, output_dir, computed_data: ComputedData, report_type):
+    """Phosphorescence of the optimized triplets with SOC (compute.compute_phosphorescence):
+    table of the sublevels (energy, wavelength, oscillator strength, radiative rate), mean
+    radiative rate and radiative lifetime, spectrum, and the spin-orbit couplings at the
+    optimized geometry.
+
+    Returns
+    -------
+    bool
+        Whether something was added to the section.
+    """
+    added = False
+    data = computed_data.derived.optimized_excited_states.phosphorescence
+    for log_idx, phospho in enumerate(data):
+        if not phospho:
+            continue
+        log_file = computed_data.metadata.log_files[log_idx]
+        with section.create(LongTable("p{0.14\\textwidth}" + "".join(CENTERED + f"{{{w}\\textwidth}}" for w in (0.12, 0.1, 0.14, 0.14)))) as table:
+            table.add_row([MultiColumn(5, align=NoEscape('p{0.72\\textwidth}'), data=NoEscape(
+                f"Table. Phosphorescence from the sublevels of {phospho['state']} at its optimized "
+                "geometry (vertical emission, spin-orbit coupled states). Radiative rates "
+                f"$k_r = {RADIATIVE_RATE_PER_F_CM1_SQUARED:.4f}\\,f\\,\\tilde\\nu^2$ s$^{{-1}}$, "
+                r"$\tilde\nu$ in cm$^{-1}$ (Strickler-Berg). "
+                f"Source: {escape_latex(log_file)}"))])
+            table.add_hline()
+            table.add_row(["Sublevel", NoEscape(r"cm$^{-1}$"), "nm", "f", NoEscape(r"$k_r$ (s$^{-1}$)")])
+            table.add_hline()
+            for k, sub in enumerate(phospho["sublevels"], 1):
+                table.add_row([f"{phospho['state']} ({k})", f"{sub['energy']:.0f}", f"{NM_PER_CM / sub['energy']:.0f}",
+                               f"{sub['fosc']:.2e}", f"{sub['k_r']:.3g}"])
+            table.add_hline()
+            lifetime = phospho["lifetime"]
+            table.add_row([MultiColumn(5, align=NoEscape('p{0.72\\textwidth}'), data=NoEscape(
+                f"Mean radiative rate (sublevels in thermal equilibrium): {phospho['k_r']:.3g} s$^{{-1}}$; "
+                + (f"radiative lifetime {lifetime * 1e3:.3g} ms" if lifetime else "no radiative decay")))])
+        picture = f"img-log{log_idx + 1}-Phospho-Spectrum.png"
+        if os.path.isfile(output_dir + picture):
+            figure_one_col(section, picture, taillePng="10cm", caption=(
+                f"Calculated phosphorescence spectrum: one Gaussian band (FWHM = {fwhm_text(computed_data)}) per sublevel "
+                "of the triplet, weighted by its oscillator strength."), output_dir=output_dir)
+        render_soc_couplings(section, output_dir, computed_data, log_idx, report_type)
+        added = True
+    return added
+
+
+def render_optimized_es_transitions(section, computed_data: ComputedData, report_type, config: Config):
+    """Table of the emitting state of every optimized excited state.
+
+    Returns
+    -------
+    bool
+        Whether something was added to the section.
+    """
+    log_files = computed_data.metadata.log_files
+    job_types = computed_data.comp_details.general.job_type
+
+    isContentAdded = False
+
+    for i, _ in enumerate(log_files):
+        if job_types[i] == None or "opt_es" not in job_types[i]:
+            continue
+
+        emi_state = config_logfile(config, computed_data, i).excited_state_number
+        indices = emi_state - 1
+        et_energies = computed_data.results.excited_states.et_energies[i]
+        if et_energies is None or not 0 <= indices < len(et_energies):
+            print(f"Warning: excited_state_number {emi_state} of {log_files[i]} is not among its "
+                  f"{0 if et_energies is None else len(et_energies)} excited states: no emission table.")
+            continue
+        
+        content_added = render_excited_state_transitions_table(
+            section,
+            computed_data,
+            log_idx=i,
+            indices=[indices],
+            is_optimized=True,
+            report_type=report_type
+        )
+        
+        if (
+            isContentAdded == False
+            and content_added
+        ):
+            isContentAdded = True
+            
+    return isContentAdded
+
+
+def render_optimized_es_emission_spectrum(section, output_dir, computed_data: ComputedData, report_type):
+    
+    """Emission spectrum pictures.
+
+    Parameters
+    ----------
+    section : pylatex Section
+    output_dir : str
+        Folder of the pictures (with the final separator).
+    computed_data : ComputedData
+    report_type : str
+        full, si or text: most pictures are only shown in full reports.
+
+
+    Returns
+    -------
+    bool
+        Whether something was added to the section.
+    """
+    log_files = computed_data.metadata.log_files
+    job_types = computed_data.comp_details.general.job_type
+    
+    isContentAdded = False
+    
+    for log_idx,_ in enumerate(log_files):
+        
+        jobs = job_types[log_idx]
+        
+        if not any("_es" in jb for jb in jobs):
+            continue
+        
+        # UV visible Emission plots
+        imgNamePng = f"img-log{log_idx + 1}-UV-Emi-Spectrum.png"
+        if (not os.path.isfile(output_dir + imgNamePng)) :
+            continue
+        
+        figure_one_col(section, imgNamePng, taillePng="10cm", 
+            caption=(f"Calculated UV-visible emission spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)}). "
+                     f"(Source: {log_files[log_idx]})"), output_dir=output_dir)
+        
+        if (isContentAdded == False):
+            isContentAdded = True
+    
+    return isContentAdded
+
+
+def render_optimized_es_CPL_spectrum(section, output_dir, computed_data: ComputedData, report_type):
+    
+    """CPL spectrum pictures.
+
+    Parameters
+    ----------
+    section : pylatex Section
+    output_dir : str
+        Folder of the pictures (with the final separator).
+    computed_data : ComputedData
+    report_type : str
+        full, si or text: most pictures are only shown in full reports.
+
+
+    Returns
+    -------
+    bool
+        Whether something was added to the section.
+    """
+    log_files = computed_data.metadata.log_files
+    job_types = computed_data.comp_details.general.job_type
+    
+    isContentAdded = False
+    
+    for log_idx,_ in enumerate(log_files):
+        
+        jobs = job_types[log_idx]
+        
+        if not any("_es" in jb for jb in jobs):
+            continue
+    
+        imgNamePng = f"img-log{log_idx + 1}-UV-CD-Emi-Spectrum.png"
+        if (not os.path.isfile(output_dir + imgNamePng)) :
+            if computed_data.derived.optimized_excited_states.CPL_spectrum[log_idx] is not None:
+                note = achiral_note(computed_data.results.excited_states.et_rot[log_idx],
+                                    "circularly polarized luminescence", log_files[log_idx])
+                if note:
+                    section.append(note)
+                    isContentAdded = True
+            continue
+        
+        figure_one_col(section, imgNamePng, taillePng="10cm", 
+            caption=f"Calculated circularly polarized luminescence spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)})."
+        , output_dir=output_dir)
+        
+        if (isContentAdded == False):
+            isContentAdded = True
+    
+    return isContentAdded
+
+
+def render_optimized_es_EDD(section: Container, output_dir: str, computed_data: ComputedData, config: Config,
+                            report_type: str, *, colors: SurfaceColors) -> bool:
+    """Density difference pictures of the emitting states.
+
+    Returns
+    -------
+    bool
+        Whether something was added to the section.
+    """
+    if report_type == 'text':
+        return False
+    
+    log_files = computed_data.metadata.log_files
+    job_types = computed_data.comp_details.general.job_type
+    
+    isContentAdded = False
+    
+    cells = []
+    for log_idx,log_file in enumerate(log_files):
+        
+        jobs = job_types[log_idx]
+        
+        if not any("_es" in jb for jb in jobs):
+            continue
+        
+        emi_state = config_logfile(config, computed_data, log_idx).excited_state_number
+        et_sym = computed_data.results.excited_states.et_sym[log_idx]
+        if et_sym is None or not 0 < emi_state <= len(et_sym):
+            continue
+        letter = spin_letter(et_sym[emi_state - 1])
+        number = state_number(et_sym, emi_state - 1)
+        state = f"{letter}{number}" if letter else f"state {number}"
+        
+        # figure with EDD for emission (named by output_optimized_es_EDD_DIP)
+        imgNamePng = f"img-log{log_idx + 1}-emi-EDD-{letter}{number}.png" 
+        imgNamePng2 = f"img-log{log_idx + 1}-emi-EDD-{letter}{number}_cam2.png" 
+        if (not os.path.isfile(output_dir + imgNamePng)) :
+            continue
+        pngs = [imgNamePng] + ([imgNamePng2] if os.path.isfile(output_dir + imgNamePng2) else [])
+        cells.append((pngs, escape_latex(f"{state} ({log_file})")))
+
+    # One grid for all the optimized states (one figure per state before)
+    if cells:
+        two_views = any(len(pngs) == 2 for pngs, _ in cells)
+        figure_grid(section, cells, 1 if two_views else 2, max_width=None if two_views else 0.4, caption=
+                    "Electron density difference of the excited states at their optimized geometry"
+                    + (", from two points of view" if two_views else "")
+                    # Drawn for the emission (output_optimized_es_EDD_DIP: ground minus excited
+                    # state density, 27/11/2026): the positive surface is where the electron goes
+                    # back to, the reverse of the absorption EDD at the same geometry.
+                    + f", drawn for the emission (excited state to ground state). "
+                    f"{color_of('EDD', 'positive', capital=True, colors=colors)}: region the electron returns to in the emission; "
+                    f"{color_of('EDD', 'negative', colors=colors)}: region it leaves (the reverse of the absorption pictures); "
+                    "each surface encloses 30% of the density gained or lost.", output_dir=output_dir)
+        isContentAdded = True
+
+    # States whose printed amplitudes are incomplete, then the transition density of each
+    # emitting state (the transition of the emission)
+    if isContentAdded:
+        for log_idx, log_file in enumerate(log_files):
+            if not any("_es" in jb for jb in (job_types[log_idx] or [])):
+                continue
+            emi_state = config_logfile(config, computed_data, log_idx).excited_state_number
+            if emi_state:
+                incomplete_amplitudes_warning(section, computed_data, log_idx, [emi_state - 1],
+                                              f"the emission density difference ({log_file}) is approximate")
+
+    for log_idx, log_file in enumerate(log_files):
+        if not any("_es" in jb for jb in (job_types[log_idx] or [])):
+            continue
+        tdms = computed_data.derived.optimized_excited_states.transition_dipoles[log_idx]
+        if render_transition_densities(section, output_dir, computed_data, log_idx, tdms, "emi-", log_file,
+                                       emission=True, colors=colors):
+            isContentAdded = True
+
+    return isContentAdded    
+
+
+def fill_optimized_excited_states_section(doc: Document, output_dir: str, computed_data: ComputedData, report_type: str,
+                                          config: Config, config_output: OutputInclude, *,
+                                          colors: SurfaceColors) -> None:
+    
+    """Optimized excited states section: emitting state, emission and CPL spectra, density differences."""
+    section = Section('OPTIMIZED EXCITED STATES')
+    
+    added_optimized_es_transitions = False
+    added_optimized_es_emission_spectrum = False
+    added_optimized_es_CPL_spectrum = False
+    added_optimized_es_EDD = False
+    
+    # Render optimized excited states transition for each available TD logfile
+    if config_output.optimized_excited_states.transitions:
+        added_optimized_es_transitions = render_optimized_es_transitions(section, computed_data, report_type, config)
+        
+    # Render optimized excited states Emission Spectrum for each available TD logfile
+    if config_output.optimized_excited_states.emission_spectrum:
+        added_optimized_es_emission_spectrum = render_optimized_es_emission_spectrum(section, output_dir, computed_data, report_type)
+        # Phosphorescence of the optimized triplets with SOC (ORCA dosoc)
+        added_optimized_es_emission_spectrum = render_phosphorescence(
+            section, output_dir, computed_data, report_type) or added_optimized_es_emission_spectrum
+        
+    # Render optimized excited states CPL Spectrum for each available TD logfile
+    if config_output.optimized_excited_states.CPL_spectrum:
+        added_optimized_es_CPL_spectrum = render_optimized_es_CPL_spectrum(section, output_dir, computed_data, report_type)
+        
+    # Render optimized excited states EDD for each available TD logfile
+    if config_output.optimized_excited_states.electron_density_difference:
+        added_optimized_es_EDD = render_optimized_es_EDD(section, output_dir, computed_data, config, report_type, colors=colors)
+    
+    if (
+        added_optimized_es_transitions
+        or added_optimized_es_emission_spectrum
+        or added_optimized_es_CPL_spectrum
+        or added_optimized_es_EDD
+    ):
+        doc.append(section)

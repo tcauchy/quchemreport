@@ -134,14 +134,14 @@ def test_arrows_have_a_constant_thickness():
 
 def test_report_labels_and_caption():
     """Under the pictures: f and g only (the rotatory strengths are in the table)."""
-    from quchemreport.report_generator import generate_report as gr
-    label = gr.dissymmetry_label(33.84, 34.98, 2.1e-3)
+    from quchemreport.report_generator import excited_states
+    label = excited_states.dissymmetry_label(33.84, 34.98, 2.1e-3)
     assert label == r"$g = 2.1\times10^{-3}$"
-    assert "(sign uncertain)" in gr.dissymmetry_label(0.64, -0.55, 6.9e-4)
-    assert gr.dissymmetry_label(-5.3, None, None) == ""
-    caption = gr.transition_density_caption(False, [], "TD.log", chiral=True, colors=surface_colors())
+    assert "(sign uncertain)" in excited_states.dissymmetry_label(0.64, -0.55, 6.9e-4)
+    assert excited_states.dissymmetry_label(-5.3, None, None) == ""
+    caption = excited_states.transition_density_caption(False, [], "TD.log", chiral=True, colors=surface_colors())
     assert "274" in caption and r"$\odot$" in caption and "velocity" in caption
-    assert "274" not in gr.transition_density_caption(False, [], "TD.log", colors=surface_colors())
+    assert "274" not in excited_states.transition_density_caption(False, [], "TD.log", colors=surface_colors())
 
 
 def test_grid_cells_as_wide_as_their_pictures():
@@ -169,8 +169,8 @@ def test_grid_cells_as_wide_as_their_pictures():
 
 
 def test_continued_caption_is_short():
-    from quchemreport.report_generator import generate_report as gr, layout
-    caption = gr.transition_density_caption(True, [], "TD.log", chiral=True, colors=surface_colors())
+    from quchemreport.report_generator import excited_states, layout
+    caption = excited_states.transition_density_caption(True, [], "TD.log", chiral=True, colors=surface_colors())
     short = layout.continued_caption(caption)
     assert short.startswith("Transition density (charge) of the excited states")
     assert short.endswith("(Source: TD.log) (continued)") and len(short) < 200

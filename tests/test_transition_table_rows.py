@@ -13,7 +13,7 @@ import re
 
 import pytest
 
-from quchemreport.report_generator.generate_report import build_CIS_string
+from quchemreport.report_generator.excited_states import build_CIS_string
 from tests.helpers import run_report
 from tests.test_real_calculations import _td_without_amplitudes
 

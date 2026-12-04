@@ -12,7 +12,7 @@ from pylatex import Section
 
 from quchemreport.data_enrichment.mep_surface import MEP_SURFACE_ISOVALUE
 from quchemreport.parser_engine import scanlog
-from quchemreport.report_generator import generate_report as gr
+from quchemreport.report_generator import wavefunction
 from quchemreport.utility_services.computed_data import init_computed_data
 from quchemreport.utility_services.log_data import LogData
 from tests.datafiles import log
@@ -28,7 +28,7 @@ def test_mep_caption_gives_the_isovalue_of_the_picture(tmp_path, monkeypatch):
     cd.metadata.ref_log_file_idx = 0
     cd.molecule.atoms_Z = [[1]]
     section = Section("MEP")
-    gr.render_ref_MEP_maps(section, str(tmp_path) + "/", cd, "full")
+    wavefunction.render_ref_MEP_maps(section, str(tmp_path) + "/", cd, "full")
     assert f"({MEP_SURFACE_ISOVALUE:g} e{{-}}/bohr3)" in section.dumps()
 
 

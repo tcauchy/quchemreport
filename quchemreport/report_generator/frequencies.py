@@ -1,0 +1,248 @@
+"""Report section: frequencies (thermochemistry, IR spectrum).
+
+Moved from generate_report.py, unchanged (step 6 of the review, 04/12/2026).
+"""
+
+import numpy as np
+from pylatex import Section, MultiColumn,Tabular, LongTable
+from pylatex.utils import bold, NoEscape, escape_latex
+from quchemreport.config.config import Config, OutputInclude
+from quchemreport.utility_services.computed_data import ComputedData
+from quchemreport.utility_services.parameters import THRESHOLD_IR_INTENSITIES
+from quchemreport.utility_services.units import (KCAL_MOL_PER_HARTREE)
+from quchemreport.report_generator.layout import (
+    CENTERED,
+    format_imaginary,
+    imaginary_frequencies,
+    optimized_state_name)
+
+
+# km/mol: below this for every mode, the molecule has no IR-active vibration (O2, N2...)
+IR_INACTIVE = 0.1
+
+
+def render_thermo_data(section, computed_data: ComputedData, config: Config) -> bool:
+    
+    """Table of the thermochemistry of each frequency calculation: imaginary frequencies, zero-point correction, sums of the electronic energy with the zero-point and thermal energies, enthalpy, Gibbs free energy and entropy at the temperature of the calculation.
+
+    Returns
+    -------
+    bool
+        Whether something was added to the section.
+    """
+    ref_id = computed_data.metadata.ref_log_file_idx
+    log_files = computed_data.metadata.log_files
+    all_temperatures = computed_data.comp_details.freq.temperature
+    all_vibrational_int = computed_data.results.freq.vibrational_int
+    all_zero_point_energy = computed_data.results.freq.zero_point_energy
+    all_electronic_thermal_energy = computed_data.results.freq.electronic_thermal_energy
+    all_enthalpy = computed_data.results.freq.enthalpy
+    all_free_energy = computed_data.results.freq.free_energy
+    all_entropy = computed_data.results.freq.entropy
+    
+    isContentAdded = False
+    
+    # Display reference first if available
+    indices = list(range( len(log_files) ))
+    if ref_id in indices:
+        indices.remove(ref_id)
+        indices.insert(0, ref_id)
+    
+    # Display thermo data for each logfile when available
+    for i in indices:
+        
+        if all_temperatures[i] != None:
+            rtemper = all_temperatures[i]
+        else:
+            rtemper = []
+            
+        if all_vibrational_int[i] != None:
+            vibrational_int = np.array(all_vibrational_int[i])
+        else:
+            vibrational_int = []
+        
+        # TODO : TO CHECK : Unused nb_negatives value
+        # if len(vibrational_int) == 0 :
+        #     vibrational_int = []
+        # else :  
+        #     # Print number of negative frequencies   
+        #     nb_negatives = np.sum(vibrational_freq < 0, axis=0)
+        
+        log_file = log_files[i]
+        zero_point_energy = all_zero_point_energy[i]
+        electronic_thermal_energy = all_electronic_thermal_energy[i]
+        enthalpy = all_enthalpy[i]
+        free_energy = all_free_energy[i]
+        entropy = all_entropy[i]
+        
+        # Skip if no data to display
+        if (
+            zero_point_energy == None
+            and electronic_thermal_energy == None
+            and enthalpy == None
+            and free_energy == None
+            and entropy == None
+        ):
+            continue
+        
+        if (isContentAdded == False):
+            isContentAdded = True
+        
+        with section.create(LongTable("p{0.6\\textwidth} " + CENTERED + "{0.15\\textwidth} " + CENTERED + "{0.15\\textwidth}")) as thermo_data_table :
+            thermo_data_table.add_row(["Frequency and Thermochemistry specific results", " " , " "])
+            thermo_data_table.add_row([f"Source: {log_file}", " ", " "])
+            
+            imag = imaginary_frequencies(computed_data.results.freq.vibrational_freq[i])
+            if imag:
+                thermo_data_table.add_row([bold("Imaginary frequencies (not a minimum)"),
+                                           bold(format_imaginary(imag) + " cm-1"), " "])
+            
+            if (len(vibrational_int) != 0) and (rtemper != "N/A") :
+                if zero_point_energy != None:
+                    # cclib gives the zero-point correction; the sum uses the electronic energy of
+                    # the same log. Excited-state frequencies (freq_es, review finding 1.2,
+                    # 03/12/2026): the energy of the optimized excited state, as Gaussian and ORCA
+                    # do; it was the ground state at that geometry, E_S0(R_S1) + ZPE: -114.33208
+                    # instead of Gaussian's -114.20571 hartree (h2co FREQ_ES1). The thermal sums,
+                    # enthalpy and free energy below come from the log and already contain the
+                    # excited state. No row when that energy is unknown (compute warned).
+                    thermo_data_table.add_row(['Zero-point correction',
+                                        "%.5f Hartrees" % zero_point_energy, " "])
+                    # the label names the state (S1, T1...) of an excited-state frequency job
+                    label = 'Sum of electronic and zero-point energies'
+                    if "freq_es" in (computed_data.comp_details.general.job_type[i] or []):
+                        electronic_energy = computed_data.results.wavefunction.optimized_state_energy[i]
+                        state = optimized_state_name(computed_data, config, i)
+                        if state:
+                            label = f"Sum of electronic ({state.split(' (')[0]}) and zero-point energies"
+                    else:
+                        electronic_energy = computed_data.results.wavefunction.total_molecular_energy[i]
+                    if electronic_energy is not None:
+                        thermo_data_table.add_row([label,
+                                        "%.5f Hartrees" % (electronic_energy + zero_point_energy), " "])
+                if electronic_thermal_energy != None:
+                    thermo_data_table.add_row(["Sum of electronic and thermal energies at  %.2f K"  % rtemper, 
+                                        "%.5f Hartrees" % electronic_thermal_energy, " "])
+                if enthalpy != None:
+                    thermo_data_table.add_row(["Enthalpy at %.2f K" % rtemper,
+                                        "%.5f Hartrees" % enthalpy, " "])
+                if free_energy != None :
+                    thermo_data_table.add_row(["Gibbs free energy at %.2f K" % rtemper,
+                                        "%.5f Hartrees" % free_energy, " "])
+                if entropy != None :
+                    # cclib entropy in hartree/K -> cal/(mol K)
+                    thermo_data_table.add_row(["Entropy at %.2f K" % rtemper,
+                                        NoEscape(r"%.3f cal mol$^{-1}$ K$^{-1}$" % (entropy * KCAL_MOL_PER_HARTREE * 1000.0)), " "])
+                thermo_data_table.add_row([" ", " " , " "])
+    
+    return isContentAdded
+
+
+def render_IR_spectrum(section, computed_data: ComputedData):
+    
+    """Table of the IR vibrations more intense than THRESHOLD_IR_INTENSITIES (km/mol): frequency, intensity, symmetry.
+
+    Returns
+    -------
+    bool
+        Whether something was added to the section.
+    """
+    ref_id = computed_data.metadata.ref_log_file_idx
+    log_files = computed_data.metadata.log_files
+    all_vibrational_int = computed_data.results.freq.vibrational_int
+    all_vibrational_freq = computed_data.results.freq.vibrational_freq
+    all_vibrational_sym = computed_data.results.freq.vibrational_sym
+    
+    isContentAdded = False
+    
+    # Display reference first if available
+    indices = list(range( len(log_files) ))
+    if ref_id in indices:
+        indices.remove(ref_id)
+        indices.insert(0, ref_id)
+    
+    # Display thermo data for each logfile when available
+    for i in indices:
+        
+        if all_vibrational_int[i] != None:
+            vibrational_int = np.array(all_vibrational_int[i])
+        else:
+            vibrational_int = []
+            
+        if all_vibrational_freq[i] != None:
+            vibrational_freq = np.array(all_vibrational_freq[i])
+        else:
+            vibrational_freq = []   
+            
+        if all_vibrational_sym[i] != None:
+            vibrational_sym = np.array(all_vibrational_sym[i])
+        else:
+            vibrational_sym = np.array(["N/A" for _ in range(len(vibrational_int))])
+            
+        log_file = log_files[i]
+        if len(vibrational_freq) == 0 or len(vibrational_int) != len(vibrational_freq):
+            continue
+        isContentAdded = True
+        all_freq, all_int = vibrational_freq, vibrational_int
+        vib_filter = vibrational_int > THRESHOLD_IR_INTENSITIES
+        vib_order = np.argsort(vibrational_freq[vib_filter])[::-1]
+        vibrational_int = vibrational_int[vib_filter][vib_order]
+        vibrational_freq = vibrational_freq[vib_filter][vib_order]
+        vibrational_sym = vibrational_sym[vib_filter][vib_order] if len(vibrational_sym) == len(all_freq) else []
+
+        if len(vibrational_freq) == 0:
+            # No intense vibration: say so instead of leaving the section silent (O2, 26/11/2026:
+            # IR-inactive, the report showed nothing at all)
+            freqs = ", ".join("%d" % f for f in sorted(all_freq, reverse=True)[:6])
+            if np.max(all_int) < IR_INACTIVE:
+                text = (f"No IR-active vibration (all intensities below {IR_INACTIVE} km/mol). "
+                        f"Vibrations: {freqs}{', ...' if len(all_freq) > 6 else ''} cm$^{{-1}}$.")
+            else:
+                k = int(np.argmax(all_int))
+                text = (f"No vibration more intense than {THRESHOLD_IR_INTENSITIES:.0f} km/mol; the most intense: "
+                        f"{all_freq[k]:.0f} cm$^{{-1}}$ ({all_int[k]:.1f} km/mol).")
+            section.append(NoEscape(text + f" (Source: {escape_latex(log_file)})"))
+            continue
+
+        # The symmetry column only when the program gives it (ORCA: none)
+        has_sym = any(str(x) not in ("N/A", "", "None") for x in vibrational_sym)
+        section.append(NoEscape(r'\begin{center}'))
+        with section.create(Tabular('rc' + ('c' if has_sym else ''))) as ir_spectrum_table:
+            ncol = 3 if has_sym else 2
+            ir_spectrum_table.add_row([MultiColumn(ncol, align='c', data=NoEscape(
+                f"Table. Most intense (> {THRESHOLD_IR_INTENSITIES:.0f} km/mol) vibrations."))])
+            ir_spectrum_table.add_row([MultiColumn(ncol, align='c', data=f"Source: {log_file}")])
+            ir_spectrum_table.add_hline()
+            ir_spectrum_table.add_row([NoEscape(r"Wavenumber (cm$^{-1}$)"), "Intensity (km/mol)"]
+                                      + (["Symmetry"] if has_sym else []))
+            ir_spectrum_table.add_hline()
+            for k in range(len(vibrational_freq)):
+                ir_spectrum_table.add_row(["%d" % vibrational_freq[k], "%d" % vibrational_int[k]]
+                                          + ([vibrational_sym[k]] if has_sym else []))
+            ir_spectrum_table.add_hline()
+        section.append(NoEscape(r'\end{center}'))
+
+    return isContentAdded
+
+
+def fill_frequencies_section(doc, computed_data: ComputedData, config_output: OutputInclude, config: Config):
+    
+    """Frequencies section: thermochemistry and IR data."""
+    section = Section('FREQUENCIES')
+    
+    added_thermo_data = False
+    added_IR_spectrum = False
+        
+    # Render thermo data for each log file when available (reference first)
+    if config_output.frequencies.thermo_data:
+        added_thermo_data = render_thermo_data(section, computed_data, config)
+    
+    # Render IR spectrum for each log file when available (reference first)
+    if config_output.frequencies.IR_spectrum:
+        added_IR_spectrum = render_IR_spectrum(section, computed_data)
+
+    if (
+        added_thermo_data
+        or added_IR_spectrum
+    ):
+        doc.append(section)

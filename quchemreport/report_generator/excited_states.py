@@ -1,0 +1,848 @@
+"""Report section: vertical excited states (transitions table, absorption and CD spectra, density
+differences, transition densities, NTO, spin-orbit couplings).
+
+Moved from generate_report.py, unchanged (step 6 of the review, 04/12/2026).
+"""
+
+import os
+from collections.abc import Sequence
+import numpy as np
+from pylatex import Document, Section, MultiColumn,Tabular, LongTable
+from pylatex.base_classes import Container
+from pylatex.utils import italic, bold, NoEscape, escape_latex
+from quchemreport.config.config import OutputInclude
+from quchemreport.utility_services.computed_data import ComputedData
+from quchemreport.utility_services.settings import SurfaceColors
+from quchemreport.utility_services.units import (NM_PER_CM, CM1_PER_EV)
+from quchemreport.utility_services.naming import spin_letter, state_label, state_number
+from quchemreport.report_generator.layout import (
+    CENTERED,
+    RAGGED,
+    color_of,
+    figure_grid,
+    figure_one_col,
+    fmt_signed)
+
+
+def frontier_label(mo, homo):
+    """'H', 'H-1', 'L', 'L+2'... of the 0-based orbital mo, homo being the 0-based HOMO."""
+    if mo <= homo:
+        return "H" if mo == homo else f"H-{homo - mo}"
+    return "L" if mo == homo + 1 else f"L+{mo - homo - 1}"
+
+
+def build_CIS_string(transitions, homo_ind, filter_threshold=5):
+    """Main excitations of a state as LaTeX, e.g. ``H$\to$L (95)``: orbitals named from the
+    HOMO (H) and LUMO (L) of their spin, alpha/beta for unrestricted calculations, and weight
+    in % (C^2 x 100), for the weights of at least filter_threshold %.
+
+    The orbital numbers (16->17) of the former tables had to be compared with the HOMO
+    number of the wavefunction section; the orbital number is kept in the table caption.
+
+    "N/A" when the log gives no coefficient (NaN): ORCA without TDA prints the weights of the
+    excitations only, which cclib does not keep; int(NaN) stopped the report until 04/12/2026
+    (review finding 1.3, tests/data/orca6/h2co/TD_noTDA).
+    """
+    if transitions and all(np.isnan(ST[2]) for ST in transitions):
+        return "N/A"
+    parts = []
+    unrestricted = len(homo_ind) == 2
+    for ST in transitions:
+        if np.isnan(ST[2]):
+            continue
+        coeff = int(ST[2] ** 2 * 100)
+        if coeff >= filter_threshold:
+            mo_i, spin_i = ST[0]
+            mo_f, spin_f = ST[1]
+            spin = {0: r"$\alpha$", 1: r"$\beta$"} if unrestricted else {0: "", 1: ""}
+            homo_i = homo_ind[spin_i] if unrestricted else homo_ind[0]
+            homo_f = homo_ind[spin_f] if unrestricted else homo_ind[0]
+            parts.append(f"{frontier_label(mo_i, homo_i)}{spin.get(spin_i, '')}$\\to$"
+                         f"{frontier_label(mo_f, homo_f)}{spin.get(spin_f, '')} ({coeff})")
+    return NoEscape(", ".join(parts))
+
+
+# Spin contamination: <S^2> of an excited state of an open-shell reference farther than this
+# from S(S+1) is shown in bold (0.1, the usual warning level for UKS ground states).
+S2_CONTAMINATION = 0.1
+
+
+MULTIPLICITY_WORDS = {2: "doublet", 3: "triplet", 4: "quartet", 5: "quintet"}
+
+
+_GREEK = {"sigma": r"\Sigma", "pi": r"\Pi", "delta": r"\Delta", "phi": r"\Phi"}
+
+
+def fmt_spatial_symmetry(sym):
+    """Spatial symmetry of a state for LaTeX: 'sigma.u' (cclib, linear molecules) -> Sigma_u,
+    other labels (A1, B2...) unchanged."""
+    if "." in sym:
+        name, rest = sym.split(".", 1)
+        if name.lower() in _GREEK:
+            return NoEscape(f"${_GREEK[name.lower()]}_{{{escape_latex(rest)}}}$")
+    return escape_latex(sym)
+
+
+def velocity_rotatory_strengths(computed_data: ComputedData, log_idx):
+    """Rotatory strengths in the velocity gauge of a log, computed by
+    compute.compute_velocity_rotatory_strengths, or None (no velocity or magnetic transition
+    dipoles, e.g. ORCA without our cclib change)."""
+    return computed_data.derived.excited_states.rotatory_strengths_velocity[log_idx]
+
+
+def achiral_note(rotatory_strengths, spectrum, source):
+    """Sentence replacing a CD or CPL spectrum asked for an achiral molecule (chiroptics.is_chiral),
+    or "" when the molecule is chiral or has no rotatory strengths."""
+    from quchemreport.data_enrichment.chiroptics import is_chiral
+    from quchemreport.utility_services.parameters import CHIRAL_ROTATORY_STRENGTH
+    values = [abs(r) for r in (rotatory_strengths or []) if r is not None]
+    if not values or is_chiral(values):
+        return ""
+    return (f"No {spectrum} spectrum: every rotatory strength of {source} is below {CHIRAL_ROTATORY_STRENGTH:g} "
+            f"(1e-40 erg.esu.cm/G; largest {max(values):.1e}), so the molecule is not chiral and these values are "
+            "numerical noise.\n")
+
+
+def dark_states_note(heights):
+    """Caption sentence for the open circles of the spectra (visu_plots.DARK_MARKER), or "" when
+    no stick is below visu_plots.VISIBLE_SHARE of the largest one."""
+    from quchemreport.visualization_engine.visu_plots import VISIBLE_SHARE
+    values = [abs(h) for h in (heights or []) if h is not None]
+    if not values or not any(v <= VISIBLE_SHARE * max(values) for v in values):
+        return ""
+    return (f" Open circles: states too weak to be seen (below {100 * VISIBLE_SHARE:g} % of the largest stick); "
+            "the axis reaches the lowest computed state, even a dark one.")
+
+
+def fwhm_text(computed_data: ComputedData):
+    """FWHM of the spectra for the captions, e.g. '3000 cm-1' (output.spectrum_fwhm)."""
+    from quchemreport.utility_services.parameters import SPECTRUM_FWHM
+    return f"{(computed_data.metadata.spectrum_fwhm or SPECTRUM_FWHM):g} cm-1"
+
+
+def selection_note(computed_data: ComputedData, log_idx):
+    """Sentence of the transitions table giving why each state was selected (selection.mode
+    relevant, compute.select_excited_states_indices), states with the same reasons together, and
+    the states left out by the cap; "" for the other modes."""
+    reasons = computed_data.derived.excited_states.selection_reasons[log_idx]
+    if not reasons:
+        return ""
+    energies = computed_data.results.excited_states.et_energies[log_idx]
+    et_sym = computed_data.results.excited_states.et_sym[log_idx]
+    groups = {}
+    for k in sorted(reasons, key=lambda k: energies[k]):
+        groups.setdefault(", ".join(reasons[k]), []).append(state_label(et_sym, k))
+    text = (f" States shown ({len(reasons)} of {len(energies)}): "
+            + "; ".join(f"{', '.join(labels)}: {why}" for why, labels in groups.items()) + ".")
+    dropped = computed_data.derived.excited_states.selection_dropped[log_idx]
+    if dropped:
+        text += (" Also relevant but left out by the cap (selection.max_selected_states): "
+                 + ", ".join(state_label(et_sym, k) for k in sorted(dropped, key=lambda k: energies[k])) + ".")
+    return " " + escape_latex(text.strip())
+
+
+def render_excited_state_transitions_table(doc, computed_data: ComputedData, log_idx, is_optimized=False, indices=None, report_type="full", title=""):
+
+    """Table of the selected excited states of a model: symmetry, wavelength (nm) and
+    wavenumber (cm-1), oscillator and rotatory strengths, main excitations in %
+    (build_CIS_string), and charge-transfer indices in full reports.
+
+
+    Returns
+    -------
+    bool
+        Whether something was added to the section.
+    """
+    log_files = computed_data.metadata.log_files[log_idx]
+    homo_ind = computed_data.results.wavefunction.homo_indexes[log_idx]
+    et_energies = computed_data.results.excited_states.et_energies[log_idx]
+    et_oscs = computed_data.results.excited_states.et_oscs[log_idx]
+    et_rot = computed_data.results.excited_states.et_rot[log_idx]
+    et_transitions = computed_data.results.excited_states.et_transitions[log_idx]
+    et_sym = computed_data.results.excited_states.et_sym[log_idx]
+
+    # Skip is data is missing for excited state
+    if (
+        homo_ind == None
+        or et_energies == None
+        or et_oscs == None
+        or et_transitions == None
+        or et_sym == None
+    ):
+        return False
+    # Rotatory strengths are optional (not printed by every program/version): no R column then.
+    has_rot = et_rot is not None and len(et_rot) == len(et_energies)
+    # R(velocity), computed from the velocity and magnetic transition dipoles (Gaussian)
+    r_vel = velocity_rotatory_strengths(computed_data, log_idx) if has_rot else None
+    has_vel = r_vel is not None
+    
+    if is_optimized:
+        Tozer_lambda = computed_data.derived.optimized_excited_states.Tozer_lambda[log_idx]
+        d_ct = computed_data.derived.optimized_excited_states.d_ct[log_idx]
+        q_ct = computed_data.derived.optimized_excited_states.q_ct[log_idx]
+    else:
+        Tozer_lambda = computed_data.derived.excited_states.Tozer_lambda[log_idx]
+        d_ct = computed_data.derived.excited_states.d_ct[log_idx]
+        q_ct = computed_data.derived.excited_states.q_ct[log_idx]
+    
+    use_full = (report_type != 'text')
+
+    if is_optimized:
+        title = "Table. Excited state at its optimized geometry (vertical emission)."
+    else:
+        title = "Table. Vertical excitations from the ground state."
+
+    et_nm = [NM_PER_CM / e if e else 0 for e in et_energies]
+
+    if indices is None:
+        indices = range(len(et_transitions))
+    indices = list(indices)
+
+    # Charge-transfer indices of each state, None when not computed: no MO coefficients in the
+    # logs (no list at all), no excitation amplitudes for the state, or only their weights (ORCA
+    # without TDA). Until 04/12/2026 the table was left out when the lists were missing, and the
+    # rows of the states without indices were skipped, leaving a table without rows, although
+    # the wavelength, f and R are read (review finding 1.3). Now every state of indices (the
+    # selected states, given by render_es_transitions in full and si reports) has its row;
+    # the columns are shown when at least one state has the indices, "N/A" for the others
+    # (Thomas Cauchy, 04/12/2026). Text reports have no such columns.
+    def ct_values(idx):
+        if Tozer_lambda is None or d_ct is None or q_ct is None:
+            return None
+        values = (Tozer_lambda[idx], d_ct[idx], q_ct[idx])
+        return None if any(v is None for v in values) else values
+    has_ct = use_full and any(ct_values(idx) is not None for idx in indices)
+    no_ct = use_full and any(ct_values(idx) is None for idx in indices)
+    no_coefficients = any(et_transitions[idx] and all(np.isnan(t[2]) for t in et_transitions[idx])
+                          for idx in indices)
+    # Spatial symmetry only (A, B2...): the spin is in the S/T label; ORCA gives none, and
+    # the column is then left out
+    spatial = [str(sym).split("-", 1)[1] if "-" in str(sym) else "" for sym in et_sym]
+    has_sym = any(spatial[idx] for idx in indices)
+    # Rank of the state in the log (the excited_state_number of the YAML file) when it differs
+    # from the number within the multiplicity (TD with singlets and triplets): own column
+    # instead of the former "S1 (2)" next to a plain "T1"
+    mixed = any(state_number(et_sym, idx) != idx + 1 for idx in indices)
+
+    doc.append(NoEscape(r'\begin{center}'))
+    
+    # <S^2> of the states of an open-shell reference (scanlog._unrestricted_states)
+    et_s2 = computed_data.results.excited_states.et_s2[log_idx]
+    has_s2 = et_s2 is not None and len(et_s2) == len(et_energies)
+    if has_s2:
+        mult = computed_data.molecule.multiplicity[log_idx] or 1
+        s2_pure = (mult - 1) / 2 * ((mult - 1) / 2 + 1)
+    header = (["No."] if mixed else []) + ["State"] + (["Sym."] if has_sym else []) \
+        + ["nm", NoEscape(r"cm$^{-1}$"), italic("f")] + (["R (len.)", "R (vel.)"] if has_vel else ["R"] if has_rot else []) \
+        + ([NoEscape(r"$\langle S^2\rangle$")] if has_s2 else [])
+    if has_ct:
+        header += [NoEscape(r"$\Lambda$"), NoEscape(r"d$_{CT}$ (pm)"), NoEscape(r"q$_{CT}$ (e)")]
+    header += [NoEscape(r"Main excitations (\%)")]
+    ncols = len(header)
+
+    table_format = 'r' + 'c' * (ncols - 2) + CENTERED + '{5.5cm}'
+    with doc.create(Tabular(table_format)) as es_transitions_table:
+        es_transitions_table.add_row([MultiColumn(ncols, align='c', data=title)])
+        es_transitions_table.add_row([MultiColumn(ncols, align='c', data=f"Source: {log_files}")])
+        es_transitions_table.add_hline()
+        es_transitions_table.add_row(header)
+        es_transitions_table.add_hline()
+
+        for idx in indices:
+            
+            energy = et_energies[idx] if et_energies[idx] is not None else 0.0
+            nm_val = et_nm[idx] if et_nm[idx] is not None else 0
+            osc = et_oscs[idx]
+            if has_rot:
+                # 2 decimals (27/11/2026, Thomas Cauchy), as R(velocity), computed from the printed
+                # vectors to about 0.03 (4 decimals before: Gaussian printed 0.0 and -0.0001, ORCA 0.02572)
+                rot_val = fmt_signed(et_rot[idx], 2) if et_rot[idx] is not None else "N/A"
+
+            trans = et_transitions[idx]
+            CIS = build_CIS_string(trans, homo_ind, filter_threshold=0 if is_optimized else 5)
+
+            # S<n>/T<n> within the multiplicity (as the images)
+            row = ([f"{idx + 1}"] if mixed else []) + [state_label(et_sym, idx)] \
+                + ([fmt_spatial_symmetry(spatial[idx])] if has_sym else []) + [
+                f"{int(nm_val)}",
+                f"{int(energy)}",
+                f"{osc:.3f}",
+            ]
+            if has_rot:
+                row.append(f"{rot_val}")
+            if has_vel:
+                # 2 decimals, as R(length): computed from the printed vectors (4 decimals), up to 0.034 off (HCFClBr)
+                row.append(fmt_signed(r_vel[idx], 2) if r_vel[idx] is not None else "N/A")
+            if has_s2:
+                s2 = f"{et_s2[idx]:.3f}"
+                row.append(bold(s2) if abs(et_s2[idx] - s2_pure) > S2_CONTAMINATION else s2)
+
+            if has_ct:
+                ct = ct_values(idx)
+                row += [f"{v:.2f}" for v in ct] if ct is not None else ["N/A"] * 3
+
+            row.append(CIS)
+            es_transitions_table.add_row(row)
+
+        es_transitions_table.add_hline()
+        homo = homo_ind[0] + 1 if len(homo_ind) == 1 else f"{homo_ind[0] + 1}/{homo_ind[1] + 1}"
+        note = (f"H: HOMO (orbital {homo}"
+                + (r" for $\alpha$/$\beta$" if len(homo_ind) == 2 else "") + "), L: LUMO. ")
+        if mixed:
+            note += "No.: rank of the state in the log file. "
+        if has_vel:
+            note += (r"\textit{f}: oscillator strength; R: rotatory strength ($10^{-40}$ erg.esu.cm/G) in the length "
+                     r"and velocity gauges (velocity: computed from the printed velocity and magnetic transition "
+                     r"dipoles, within 0.04); R(length) depends on the origin of the program, R(velocity) does not. ")
+        elif has_rot:
+            note += r"\textit{f}: oscillator strength; R: rotatory strength. "
+        if has_s2:
+            note += (r"$\langle S^2\rangle$: " + f"{s2_pure:.2f} for a pure {MULTIPLICITY_WORDS.get(mult, 'spin')} state; "
+                     f"in bold, more than {S2_CONTAMINATION} away (spin contamination). ")
+        if has_ct:
+            note += (r"$\Lambda$: hole-electron overlap (0 to 1, small for charge transfer); "
+                     r"d$_{CT}$, q$_{CT}$: charge-transfer distance and charge.")
+        if no_coefficients:
+            note += (" N/A: the log gives the weights of the excitations without their coefficients "
+                     "(ORCA without TDA), which are not read: no main excitations, "
+                     + (r"$\Lambda$, d$_{CT}$, q$_{CT}$ or " if use_full else "")
+                     + "density difference.")
+        elif no_ct:
+            note += (r" $\Lambda$, d$_{CT}$, q$_{CT}$ " + ("(N/A) " if has_ct else "")
+                     + "not computed: no excitation amplitudes in the log, or no MO coefficients "
+                     "(pop=full gfprint for Gaussian).")
+        if use_full and not is_optimized:
+            note += selection_note(computed_data, log_idx)
+        es_transitions_table.add_row([MultiColumn(ncols, align=NoEscape(RAGGED + '{0.95\\textwidth}'),
+                                                  data=NoEscape(r"\footnotesize " + note))])
+
+    doc.append(NoEscape(r'\end{center}'))
+    
+    return True
+
+
+def render_es_transitions(section, computed_data: ComputedData, report_type):
+
+    """Transition tables of every TD model.
+
+    Returns
+    -------
+    bool
+        Whether something was added to the section.
+    """
+    log_files = computed_data.metadata.log_files
+    job_types = computed_data.comp_details.general.job_type
+    isContentAdded = False
+    
+    for i, _ in enumerate(log_files):
+        if job_types[i] == None or  "td" not in job_types[i]:
+            continue
+        
+        # full and si reports: the selected states (compute.select_excited_states_indices); text
+        # reports: every state, as before (Thomas Cauchy, 04/12/2026). Until 04/12/2026 the
+        # full and si tables relied on the states without Lambda being skipped (finding 1.3).
+        selected = computed_data.derived.excited_states.selected_indices[i]
+        content_added = render_excited_state_transitions_table(
+            section,
+            computed_data,
+            log_idx=i,
+            indices=selected if report_type != "text" and selected is not None else None,
+            report_type=report_type
+        )
+        
+        if (
+            isContentAdded == False 
+            and content_added
+        ):
+            isContentAdded = True
+            
+    return isContentAdded
+
+
+def render_es_absorption_and_CD_spectrum(section, output_dir, computed_data: ComputedData, report_type):
+    
+    """Absorption and CD spectrum pictures of every TD model.
+
+    Parameters
+    ----------
+    section : pylatex Section
+    output_dir : str
+        Folder of the pictures (with the final separator).
+    computed_data : ComputedData
+    report_type : str
+        full, si or text: most pictures are only shown in full reports.
+
+
+    Returns
+    -------
+    bool
+        Whether something was added to the section.
+    """
+    log_files = computed_data.metadata.log_files
+    job_types = computed_data.comp_details.general.job_type
+    isContentAdded = False
+    
+    for log_idx, log_file in enumerate(log_files):
+    
+        jobs = job_types[log_idx]
+        
+        if (
+            "td" not in jobs
+        ):
+            continue
+        
+        content_added = False
+            
+        # UV visible Absorption plots
+        imgNameAbso = f"img-log{log_idx + 1}-UV-Abso-Spectrum.png"
+        if (os.path.isfile(output_dir + imgNameAbso)) :
+            figure_one_col(section, imgNameAbso, taillePng="10cm", 
+                caption=(f"Calculated UV-visible absorption spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)})."
+                         + dark_states_note(computed_data.results.excited_states.et_oscs[log_idx])
+                         + f" (Source: {log_file})")
+            , output_dir=output_dir)
+            content_added = True
+            
+        
+        # Circular dischroism plots
+        imgNameCD= f"img-log{log_idx + 1}-UV-CD-Spectrum.png"
+        if (os.path.isfile(output_dir + imgNameCD)) :
+            figure_one_col(section, imgNameCD, taillePng="10cm", 
+                caption=(f"Calculated circular dichroism spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)})."
+                         + dark_states_note(computed_data.results.excited_states.et_rot[log_idx])
+                         + f" (Source: {log_file})")
+            , output_dir=output_dir)
+            content_added = True
+        elif computed_data.derived.excited_states.CD_spectrum[log_idx] is not None:
+            note = achiral_note(computed_data.results.excited_states.et_rot[log_idx], "circular dichroism", log_file)
+            if note:
+                section.append(note)
+                content_added = True
+            
+        if (
+            isContentAdded == False
+            and content_added
+        ):
+            isContentAdded = True
+            
+    return isContentAdded
+
+
+def render_es_EDD(section: Container, output_dir: str, computed_data: ComputedData, report_type: str, *,
+                  colors: SurfaceColors) -> bool:
+    """Density difference pictures of the selected states of every TD model.
+
+    Parameters
+    ----------
+    section : pylatex Section
+    output_dir : str
+        Folder of the pictures (with the final separator).
+    computed_data : ComputedData
+    report_type : str
+        full, si or text: most pictures are only shown in full reports.
+
+
+    Returns
+    -------
+    bool
+        Whether something was added to the section.
+    """
+    if report_type == 'text':
+        return False
+
+    log_files = computed_data.metadata.log_files
+    job_types = computed_data.comp_details.general.job_type
+
+    isContentAdded = False
+    
+    for log_idx, log_file in enumerate(log_files):
+        
+        et_transitions = computed_data.results.excited_states.et_transitions[log_idx]
+        et_sym = computed_data.results.excited_states.et_sym[log_idx]
+        jobs = job_types[log_idx]
+        
+        if (
+            "td" not in jobs
+            or et_transitions is None
+        ):
+            continue
+        
+        cells = []
+        shown = []      # indexes of the states with a picture, for incomplete_amplitudes_warning
+        for k in range(len(et_transitions)):
+            # viz_EDD names the files EDD-S<n> (singlet), EDD-T<n> (triplet), EDD-<n> (other states,
+            # e.g. unrestricted), see utility_services.naming
+            known = et_sym is not None and k < len(et_sym)
+            letter = spin_letter(et_sym[k]) if known else ""
+            number = state_number(et_sym, k) if known else k + 1
+            state = f"{letter}{number}" if letter else f"state {number}"
+            nomPng = f"img-log{log_idx + 1}-EDD-{letter}{number}.png"
+            nomPng_cam2 = f"img-log{log_idx + 1}-EDD-{letter}{number}_cam2.png"
+            if os.path.isfile(output_dir + nomPng):
+                pngs = [nomPng] + ([nomPng_cam2] if os.path.isfile(output_dir + nomPng_cam2) else [])
+                cells.append((pngs, escape_latex(state)))
+                shown.append(k)
+        if not cells:
+            continue
+        two_views = any(len(pngs) == 2 for pngs, _ in cells)
+        # EDD = attachment - detachment density (calc_orb.difference_density, since 27/11/2026;
+        # sum of c^2 (rho_end - rho_start) before): positive part (output.colors.EDD,
+        # blue by default) = electron, negative part (cream) = hole. Identical pictures for
+        # two states (acetone S1 and T1) are expected when both are the same single excitation
+        # (16->17): the surfaces enclose a share of the density, independent of c^2.
+        caption = ("Electron density difference (excited state minus ground state) of the excited states"
+                   + (", from two points of view" if two_views else "")
+                   + f". {color_of('EDD', 'positive', True, colors=colors)}: excited electron; "
+                   f"{color_of('EDD', 'negative', colors=colors)}: hole; each surface encloses 30% of the "
+                   f"density gained or lost. (Source: {log_file})")
+        figure_grid(section, cells, 2 if two_views else 3, caption, output_dir=output_dir)
+        # Only the states drawn above (the selected ones, also the rows of the table): with every
+        # state of the log, the warning named states without picture nor row, e.g. T4-T10 of
+        # HCFClBr G09 under T1-T3 (review finding 1.10, fixed 04/12/2026).
+        incomplete_amplitudes_warning(section, computed_data, log_idx, shown,
+                                      "their density differences, and their d_CT and q_CT in the table, are approximate")
+        isContentAdded = True
+        # transition densities of the same log, after its density differences
+        render_transition_densities(section, output_dir, computed_data, log_idx,
+                                    computed_data.derived.excited_states.transition_dipoles[log_idx], "", log_file, colors=colors)
+
+    return isContentAdded
+
+
+def incomplete_amplitudes_warning(section, computed_data: ComputedData, log_idx, indices, what):
+    """Paragraph naming the states of a log whose printed excitation amplitudes are incomplete
+    (sum X^2 below nto.X_NORM_COMPLETE_THRESHOLD), followed by what (the pictures and values
+    built from them, e.g. "their density differences ... are approximate"); nothing when they
+    are all complete.
+
+    Why (27/11/2026, Thomas Cauchy): measured against the density differences from all the
+    amplitudes (Gaussian IOp(9/40=4), acetone and HCFClBr), those from the amplitudes printed by
+    default differ by up to 21 % of the map and 35 pm of d_CT on the states whose printed
+    amplitudes are incomplete (acetone S5: d_CT 100 pm instead of 65), and by at most 12 % on
+    the others."""
+    from quchemreport.data_enrichment.nto import X_NORM_COMPLETE_THRESHOLD
+    et_transitions = computed_data.results.excited_states.et_transitions[log_idx]
+    et_sym = computed_data.results.excited_states.et_sym[log_idx]
+    if not et_transitions or not et_sym:
+        return False
+    names = []
+    for k in indices:
+        if k >= len(et_transitions) or not et_transitions[k]:
+            continue
+        norm = sum(c * c for _, _, c in et_transitions[k] if np.isfinite(c))
+        if norm < X_NORM_COMPLETE_THRESHOLD:
+            names.append(f"{state_label(et_sym, k)} ({norm:.3f})")
+    if not names:
+        return False
+    section.append(NoEscape(r'\par\noindent{\small ' + escape_latex(
+        f"The printed excitation amplitudes of {', '.join(names)} are incomplete (sum of the squared amplitudes "
+        f"in parentheses, below {X_NORM_COMPLETE_THRESHOLD}): {what}. Rerun the "
+        "excited-state calculation with all the amplitudes printed (Gaussian: IOp(9/40=4); ORCA: tprint 1e-6 "
+        "in the %tddft block, with TDA).") + r'}\par\medskip'))
+    return True
+
+
+def transition_density_caption(two_views: bool, without_log: Sequence[str], source: str, emission: bool = False,
+                               chiral: bool = False, *, colors: SurfaceColors) -> str:
+    """Caption (LaTeX) of the transition density pictures (render_transition_densities)."""
+    positive, negative = color_of('transition_density', 'positive', colors=colors), color_of('transition_density', 'negative', colors=colors)
+    states = "of the emitting states, at their optimized geometry" if emission else "of the excited states"
+    text = escape_latex(
+        f"Transition density (charge) {states}" + (", from two points of view" if two_views else "")
+        + f", left, and transition dipole, right. Left: {positive} positive, {negative} negative; each surface "
+        "encloses 30% of the positive or negative density. Right: electric transition dipole (blue arrow, "
+        f"from the {negative} to the {positive} regions, through the centre of the density; 1 e.bohr = 2.54 D "
+        "drawn as 4 bohr); its square gives the oscillator strength, ")
+    text += r"$f = \frac{2}{3}\,\Delta E\,|\mu|^2$"
+    text += escape_latex(". A blue sphere marks a forbidden transition: the dipoles of the positive and "
+                         "negative regions cancel. The lengths of the arrows are proportional to the dipoles (thin "
+                         "skeleton, arrows of constant thickness); their values are written in the corner, with ")
+    text += r"$\odot$ / $\otimes$"
+    text += escape_latex(" for an arrow pointing towards / away from the viewer (within 30 degrees of the line "
+                         "of sight), the state being then also shown from a second point of view.")
+    if chiral:
+        text += escape_latex(
+            " Magenta arrow: magnetic transition dipole m, 1 Bohr magneton drawn as 4 bohr: in common units "
+            "(1 Bohr magneton = alpha/2 e.bohr) it is magnified 2/alpha = 274 times relative to the electric "
+            "dipole. It is oriented so that the rotatory strength R is positive when the two arrows make an acute "
+            "angle (E-M angle of Gaussian); then g = 4R/D = (4/274) x (projection of the magenta arrow on the blue "
+            "one) / (length of the blue one). g is given with R(length) (rotatory strengths in the table of the "
+            "excited states); m and R(length) depend on the origin of the program, R(velocity) does not: when "
+            "the two gauges give opposite signs, the sign of g is not reliable.")
+    if without_log:
+        text += escape_latex(" The log gives no transition dipole: the arrows are computed from the printed "
+                             f"amplitudes ({', '.join(without_log)}).")
+    return text + escape_latex(f" (Source: {source})")
+
+
+def dissymmetry_label(r_length, r_velocity, g):
+    """Part of the label of a chiral state (LaTeX): the dissymmetry factor g, with "(sign
+    uncertain)" when the rotatory strengths of the two gauges have opposite signs; "" without g.
+
+    Why only g (27/11/2026, Thomas Cauchy): the rotatory strengths are in the table of the
+    excited states; under the pictures, f and g are the relevant numbers (absorption and its
+    dissymmetry). A first version gave R in both gauges there too."""
+    if g is None:
+        return ""
+    mantissa, exponent = f"{g:.1e}".split("e")
+    text = r"$g = " + mantissa + r"\times10^{" + str(int(exponent)) + r"}$"
+    if r_length is not None and r_velocity is not None and r_length * r_velocity < 0:
+        text += escape_latex(" (sign uncertain)")
+    return text
+
+
+def transition_density_warning(deviating):
+    """Paragraph listing the states whose density, built from the printed amplitudes, does not
+    give the transition dipole of the log (chiroptics.TRANSITION_DIPOLE_TOLERANCE)."""
+    if not deviating:
+        return None
+    return ("Transition densities built from the excitation amplitudes printed in the log: their dipoles depart "
+            "from the transition dipoles of the log for " + ", ".join(deviating) + " (relative deviation in "
+            "parentheses), so their shapes are approximate. The amplitudes below the printing threshold, and the "
+            "de-excitation amplitudes Y of TD-DFT, are missing. Rerun the excited-state calculation with all the "
+            "amplitudes printed (Gaussian: IOp(9/40=4); ORCA: tprint 1e-6 in the %tddft block, with TDA) for exact "
+            "transition densities.")
+
+
+def render_transition_densities(section: Container, output_dir: str, computed_data: ComputedData, log_idx: int,
+                                tdms: list | None, prefix: str, source: str, emission: bool = False, *,
+                                colors: SurfaceColors) -> bool:
+    """Grid of the transition density (visu_mayavi.viz_TDEN) and transition dipole
+    (visu_mayavi.viz_TDIP) pictures of one log, side by side for each state, with its
+    oscillator strength, and the warning for the approximate densities.
+
+    Why (27/11/2026, Thomas Cauchy): the transition density shows where the transition dipole,
+    hence the intensity, comes from; it replaces the overlap pictures (Oif), which were not
+    in the report and lost the signs of the amplitudes (calc_orb.TD)."""
+    from quchemreport.data_enrichment.chiroptics import TRANSITION_DIPOLE_TOLERANCE
+    et_sym = computed_data.results.excited_states.et_sym[log_idx]
+    et_oscs = computed_data.results.excited_states.et_oscs[log_idx]
+    et_rot = computed_data.results.excited_states.et_rot[log_idx]
+    r_vel = velocity_rotatory_strengths(computed_data, log_idx)
+    if tdms is None or et_sym is None:
+        return False
+    cells, deviating, without_log, chiral = [], [], [], False
+    for k, tdm in enumerate(tdms):
+        if tdm is None or k >= len(et_sym):
+            continue
+        letter, number = spin_letter(et_sym[k]), state_number(et_sym, k)
+        state = f"{letter}{number}" if letter else f"state {number}"
+        density = f"img-log{log_idx + 1}-{prefix}TDEN-{letter}{number}.png"
+        dipoles = f"img-log{log_idx + 1}-{prefix}TDIP-{letter}{number}.png"
+        if not (os.path.isfile(output_dir + density) and os.path.isfile(output_dir + dipoles)):
+            continue
+        pngs = [density, dipoles]
+        second = [p.replace(".png", "_cam2.png") for p in pngs]
+        if all(os.path.isfile(output_dir + p) for p in second):
+            pngs += second
+        label = escape_latex(state + (f": f = {et_oscs[k]:.4f}" if et_oscs is not None and k < len(et_oscs) else ""))
+        if tdm.get("magnetic") is not None:
+            r_length = et_rot[k] if et_rot is not None and k < len(et_rot) else None
+            r_velocity = r_vel[k] if r_vel is not None and k < len(r_vel) else None
+            g = dissymmetry_label(r_length, r_velocity, tdm.get("dissymmetry"))
+            if g:
+                label += ", " + g
+        cells.append((pngs, label))
+        chiral = chiral or tdm.get("magnetic") is not None
+        if tdm["source"] == "grid":
+            without_log.append(state)
+        elif tdm["deviation"] is not None and tdm["deviation"] > TRANSITION_DIPOLE_TOLERANCE:
+            deviating.append(f"{state} ({tdm['deviation']:.1f})")
+    if not cells:
+        return False
+    two_views = any(len(pngs) == 4 for pngs, _ in cells)
+    caption = transition_density_caption(two_views, without_log, source, emission, chiral, colors=colors)
+    # one state per row with two views, else two states (density | dipole) per row, as the NTO pairs
+    figure_grid(section, cells, 1 if two_views else 2, caption, escapeCaption=False, output_dir=output_dir)
+    warning = transition_density_warning(deviating)
+    if warning:
+        section.append(NoEscape(r'\par\noindent{\small ' + escape_latex(warning) + r'}\par\medskip'))
+    return True
+
+
+def render_es_nto(section: Container, output_dir: str, computed_data: ComputedData, report_type: str, *,
+                  colors: SurfaceColors) -> bool:
+    """NTO pair pictures of the selected states, with their weights and the completeness of the amplitudes.
+
+    Parameters
+    ----------
+    section : pylatex Section
+    output_dir : str
+        Folder of the pictures (with the final separator).
+    computed_data : ComputedData
+    report_type : str
+        full, si or text: most pictures are only shown in full reports.
+
+
+    Returns
+    -------
+    bool
+        Whether something was added to the section.
+    """
+    # The method and the completeness check were repeated for every state (one paragraph per
+    # state, 11 in the acetone test series); they are now given once per TD model, with the
+    # sum of X^2 of every state on one line and one warning naming the incomplete states.
+    added = False
+    for log_idx, states in enumerate(computed_data.derived.excited_states.nto_pairs):
+        et_sym = computed_data.results.excited_states.et_sym[log_idx]
+        log_file = computed_data.metadata.log_files[log_idx]
+        states = [state for state in states or [] if state["pairs"]]
+        if not states:
+            continue
+        cells, norms, incomplete, text_lines = [], [], [], []
+        for state in states:
+            # S<n> / T<n> as for the EDD (utility_services.naming); <n> for other states
+            label = state_label(et_sym, state["state"] - 1) if et_sym else str(state["state"])
+            name = label if label[0].isalpha() else f"state {label}"
+            if "x_norm" in state:
+                n = state.get("n_amplitudes", "?")
+                norms.append(f"{name} {state['x_norm']:.3f} ({n} amplitude{'s' if n != 1 else ''})")
+                if not state.get("complete", True):
+                    incomplete.append(name)
+            single = len(state["pairs"]) == 1
+            for pair_idx, pair in enumerate(state["pairs"], 1):
+                spin = {"alpha": r", $\alpha$", "beta": r", $\beta$"}.get(pair["spin"], "")
+                cell = (escape_latex(f"{name}{'' if single else f', pair {pair_idx}'}") + spin
+                        + escape_latex(f": {100 * pair['weight']:.1f}%"))
+                prefix = f"img-log{log_idx + 1}-NTO-{label}-pair{pair_idx}"
+                hole, electron = prefix + "-MO-hole.png", prefix + "-MO-electron.png"
+                if report_type != "text" and os.path.isfile(output_dir + hole) and os.path.isfile(output_dir + electron):
+                    cells.append(([hole, electron], NoEscape(cell)))
+                else:
+                    text_lines.append(NoEscape(f"NTO {cell}."))
+        added = True
+        section.append(f"Natural transition orbitals (NTO) of {log_file}. The weights are normalized "
+                       "over the printed excitation amplitudes X; the de-excitation amplitudes Y are "
+                       "excluded, and the canonical orbitals of the reference must match the TD "
+                       "calculation. ")
+        if norms:
+            section.append("Sum of the squared printed amplitudes X (about 1, or slightly above for "
+                           "full TD-DFT, when all amplitudes are printed): " + "; ".join(norms) + ". ")
+        if incomplete:
+            section.append(bold(f"Warning: the printed excitation amplitudes of {', '.join(incomplete)} "
+                                "are incomplete; their NTO weights and shapes are approximate. Rerun the "
+                                "excited-state calculation with a lower printing threshold "
+                                "(Gaussian: IOp(9/40=4); ORCA: TPrint in the %tddft block). "))
+        for line in text_lines:
+            section.append(NoEscape(r'\par '))
+            section.append(line)
+        figure_grid(section, cells, 2,
+                    "Natural transition orbitals of the excited states: hole (left) and electron "
+                    f"(right) of each pair, with its weight. {color_of('NTO', 'positive', True, colors=colors)} and "
+                    f"{color_of('NTO', 'negative', colors=colors)} show opposite orbital "
+                    f"phases; their absolute signs are arbitrary. (Source: {log_file})", output_dir=output_dir)
+    return added
+
+
+def fill_excited_states_section(doc: Document, output_dir: str, computed_data: ComputedData, report_type: str,
+                                config_output: OutputInclude, *, colors: SurfaceColors) -> None:
+    """Excited states section: transitions, spectra, density differences and NTO."""
+    section = Section('EXCITED STATES')
+
+    added_es_transition = False
+    added_es_abso_and_cd = False
+    added_es_EDD = False
+    added_es_nto = False
+    
+    # Render excited states transition for each available TD logfile
+    if config_output.excited_states.transitions:
+        added_es_transition = render_es_transitions(section, computed_data, report_type)
+    
+    # Render excited states Absorption and CD Spectrum for each available TD logfile
+    if (
+        config_output.excited_states.absorption_spectrum
+        or config_output.excited_states.CD_spectrum
+    ):
+        added_es_abso_and_cd = render_es_absorption_and_CD_spectrum(section, output_dir, computed_data, report_type)
+    
+    # Render excited states EDD for each available TD logfile
+    if config_output.excited_states.electron_density_difference:
+        added_es_EDD = render_es_EDD(section, output_dir, computed_data, report_type, colors=colors)
+
+    if config_output.excited_states.natural_transition_orbitals.enabled:
+        added_es_nto = render_es_nto(section, output_dir, computed_data, report_type, colors=colors)
+    # Spin-orbit couplings (ORCA dosoc), with the transitions
+    added_es_soc = False
+    if config_output.excited_states.transitions:
+        added_es_soc = render_es_soc(section, output_dir, computed_data, report_type)
+    
+    if (
+        added_es_transition
+        or added_es_abso_and_cd
+        or added_es_EDD
+        or added_es_nto
+        or added_es_soc
+    ):
+        doc.append(section)
+
+
+# Spin-orbit coupling tables: triplets (rows) and singlets (columns) shown at most
+SOC_TABLE_TRIPLETS = 6
+
+
+SOC_TABLE_SINGLETS = 3
+
+
+def render_soc_couplings(section, output_dir, computed_data: ComputedData, log_idx, report_type):
+    """Spin-orbit couplings of one model (ORCA ``dosoc``): table of |<Tn|H_SO|Sm>| (cm-1) for
+    the lowest triplets and singlets, with the energies of the states, and the
+    Jablonski-Perrin diagram (``img-log<k>-Jablonski.png``, full reports).
+
+    Returns
+    -------
+    bool
+        Whether something was added to the section.
+    """
+    soc = computed_data.results.excited_states.soc[log_idx]
+    if not soc or not soc["socme"]:
+        return False
+    log_file = computed_data.metadata.log_files[log_idx]
+    singlets = [{"number": 0, "energy": 0.0}] + soc["singlets"][:SOC_TABLE_SINGLETS]
+    triplets = soc["triplets"][:SOC_TABLE_TRIPLETS]
+    ncol = 1 + len(singlets)
+    # Fixed column widths: a title cell wider than the columns would widen the last one
+    width = 0.16 + 0.13 * len(singlets)
+    spec = "p{0.16\\textwidth}" + (CENTERED + "{0.13\\textwidth}") * len(singlets)
+    with section.create(LongTable(spec)) as table:
+        # ragged title, and the definition of the norm moved under the table: the justified
+        # title with the formula was stretched with large spaces
+        table.add_row([MultiColumn(ncol, align=NoEscape(RAGGED + f'{{{width:.2f}\\textwidth}}'), data=NoEscape(
+            r"Table. Spin-orbit couplings $|\langle T_n|H_{SO}|S_m\rangle|$ (cm$^{-1}$) between the "
+            r"triplets (rows) and the singlets (columns), state energies (eV) in parentheses. "
+            f"Source: {escape_latex(log_file)}"))])
+        table.add_hline()
+        table.add_row([""] + [NoEscape(f"S$_{s['number']}$ ({s['energy'] / CM1_PER_EV:.2f})") for s in singlets])
+        table.add_hline()
+        for t in triplets:
+            row = [NoEscape(f"T$_{t['number']}$ ({t['energy'] / CM1_PER_EV:.2f})")]
+            for s_ in singlets:
+                value = soc["socme"].get((t["number"], s_["number"]))
+                row.append("" if value is None else f"{value:.1f}")
+            table.add_row(row)
+        table.add_hline()
+        table.add_row([MultiColumn(ncol, align=NoEscape(RAGGED + f'{{{width:.2f}\\textwidth}}'), data=NoEscape(
+            r"\footnotesize $|\langle T_n|H_{SO}|S_m\rangle| = "
+            r"\sqrt{\sum_{M_S}|\langle T_n,M_S|H_{SO}|S_m\rangle|^2}$, over the three sublevels of the triplet."))])
+    picture = f"img-log{log_idx + 1}-Jablonski.png"
+    if report_type == "full" and os.path.isfile(output_dir + picture):
+        figure_one_col(section, picture, taillePng="11cm", escapeCaption=False, caption=(
+            "Jablonski-Perrin diagram of the vertical singlet and triplet states at the geometry of "
+            f"{escape_latex(log_file)}, with the spin-orbit couplings "
+            r"$|\langle T|H_{SO}|S\rangle|$ (cm$^{-1}$) of the intersystem "
+            "crossings from S$_1$ (triplets below S$_1$ + 0.3 eV) and from T$_1$ to S$_0$."), output_dir=output_dir)
+    return True
+
+
+def render_es_soc(section, output_dir, computed_data: ComputedData, report_type):
+    """Spin-orbit couplings of every TD model that has them (render_soc_couplings).
+
+    Returns
+    -------
+    bool
+        Whether something was added to the section.
+    """
+    added = False
+    for log_idx, jobs in enumerate(computed_data.comp_details.general.job_type):
+        if jobs and "td" in jobs:
+            added = render_soc_couplings(section, output_dir, computed_data, log_idx, report_type) or added
+    return added

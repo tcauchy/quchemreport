@@ -33,8 +33,9 @@ def test_dissymmetry_only_for_a_chiral_state():
 
 
 def test_report_does_not_compute_them():
-    """generate_report no longer imports the functions that compute R(velocity) and g."""
-    source = Path(compute.__file__).resolve().parent.parent / "report_generator" / "generate_report.py"
-    imported = {alias.name for node in ast.walk(ast.parse(source.read_text()))
+    """The report no longer imports the functions that compute R(velocity) and g (every module of
+    report_generator: generate_report.py was split into section modules on 04/12/2026)."""
+    package = Path(compute.__file__).resolve().parent.parent / "report_generator"
+    imported = {alias.name for source in package.glob("*.py") for node in ast.walk(ast.parse(source.read_text()))
                 if isinstance(node, ast.ImportFrom) for alias in node.names}
     assert not imported & {"rotatory_strengths_velocity", "dissymmetry_factor"}

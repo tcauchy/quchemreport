@@ -126,7 +126,7 @@ def test_state_labels_per_multiplicity():
 
 def _warnings(models):
     from quchemreport.data_enrichment import compute
-    from quchemreport.report_generator.generate_report import quality_warnings
+    from quchemreport.report_generator.logfiles import quality_warnings
     from quchemreport.utility_services.computed_data import init_computed_data
     computed = init_computed_data(len(models))
     with contextlib.redirect_stdout(io.StringIO()):
