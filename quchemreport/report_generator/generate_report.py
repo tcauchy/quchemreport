@@ -18,7 +18,6 @@ import json
 import os
 import re
 import subprocess
-import sys
 from collections import defaultdict
 from collections.abc import Sequence
 import numpy as np
@@ -49,6 +48,13 @@ RAGGED = r">{\raggedright\arraybackslash}p"
 CENTERED = r">{\centering\arraybackslash}p"
 
 # TODO : NEED TO THINK ABOUT THE MAX VALUE
+
+# Number of "!" errors of the LaTeX log quoted in the message of a failed compilation
+LATEX_ERRORS_SHOWN = 5
+
+
+class ReportError(Exception):
+    """The PDF report could not be compiled (cli.py prints the message and exits with status 1)."""
 
 # Margin kept around the drawn part of a picture by trim_option, fraction of the picture side.
 TRIM_MARGIN = 0.03
@@ -3184,7 +3190,14 @@ def render_report_document(reportFile: str, output_dir: str, doc: Document, mode
     output_dir : str
     doc : pylatex Document
     mode : str
-        ``"clean"``: hide the pdflatex output and remove the auxiliary files.
+        ``"clean"``: hide the pdflatex output and remove the auxiliary files (only after a
+        successful compilation).
+
+    Raises
+    ------
+    ReportError
+        pdflatex could not be started, returned a non-zero status or wrote no PDF. The .tex,
+        .log and .aux files, and the PDF if any, are kept.
     """
     # pylatex removes the LaTeX auxiliary files by default (clean_tex=True); clean_tex=False keeps
     # them (debug).
@@ -3209,12 +3222,20 @@ def render_report_document(reportFile: str, output_dir: str, doc: Document, mode
     # never used; a second pass gives the same text (4 reference reports, 04/12/2026).
     cmd = ["pdflatex", "-interaction=nonstopmode", os.path.basename(reportFile)]
     try:
-        subprocess.run(cmd, cwd=output_dir, stdout=subprocess.DEVNULL if mode == "clean" else None,
-                       check=False)
+        status = subprocess.run(cmd, cwd=output_dir, stdout=subprocess.DEVNULL if mode == "clean" else None,
+                                check=False).returncode
     except OSError as error:
-        # Keep the existing missing-PDF diagnostic when the compiler could not be started.
-        print(f"pdflatex: {error.strerror}", file=sys.stderr)
-    
+        raise ReportError(f"pdflatex could not be started ({error.strerror}): a LaTeX distribution "
+                          f"with pdflatex must be in the PATH. The LaTeX source is kept: {texFile}") from error
+
+    # Until 04/12/2026 the status was ignored: a failed compilation printed "Probably a LateX
+    # error.", removed the .log in clean mode and exited with status 0, so Slurm jobs and scripts
+    # saw a success (review finding 2.7; Codex, 02/12/2026: fake pdflatex returning 7, exit 0).
+    # A non-zero status with a PDF is a failure too (Thomas Cauchy, 04/12/2026): nonstopmode
+    # goes on after an error and the PDF may miss part of the report.
+    if status != 0 or not os.path.isfile(pdfFile):
+        raise ReportError(latex_failure_message(reportFile, status))
+
     # Cleaning auxilares files
     if mode=="clean" :
         if os.path.isfile(reportFile+'.aux') :
@@ -3225,10 +3246,37 @@ def render_report_document(reportFile: str, output_dir: str, doc: Document, mode
     #          os.remove(reportFile+'.tex')
     
     # Ending message
-    if (os.path.isfile(pdfFile)) :
-        print('Report file is ' + reportFile + ".pdf")
-    else :
-        print('Probably a LateX error.')
+    print('Report file is ' + reportFile + ".pdf")
+
+
+def latex_failure_message(reportFile: str, status: int) -> str:
+    """Message of a failed compilation: exit status, PDF, path of the LaTeX log and its first
+    errors (lines starting with "!", each with the next line, which gives the line number).
+
+    Parameters
+    ----------
+    reportFile : str
+        Path of the report without extension.
+    status : int
+        Exit status of pdflatex.
+
+    Returns
+    -------
+    str
+    """
+    pdfFile, logFile = reportFile + ".pdf", reportFile + ".log"
+    pdf = (f"the PDF was written but may be incomplete: {pdfFile}" if os.path.isfile(pdfFile)
+           else "no PDF was written")
+    message = f"pdflatex failed (exit status {status}): {pdf}. LaTeX source: {reportFile}.tex"
+    if not os.path.isfile(logFile):
+        return message + "; no LaTeX log."
+    with open(logFile, encoding="latin-1") as fd:     # pdflatex logs are not always UTF-8
+        lines = fd.read().splitlines()
+    errors = [" ".join(lines[i:i + 2]).strip() for i, line in enumerate(lines) if line.startswith("!")]
+    message += f"; LaTeX log: {logFile}"
+    if errors:
+        message += ". First errors: " + " | ".join(errors[:LATEX_ERRORS_SHOWN])
+    return message + "."
 
 
 def generate_report(computed_data: ComputedData, config: Config, *,
