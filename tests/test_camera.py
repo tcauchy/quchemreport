@@ -176,8 +176,9 @@ def test_second_picture_only_when_needed(name, second, tmp_path):
 @pytest.mark.parametrize("name", ["mol07", "mol09"])
 def test_picture_framing(name, tmp_path):
     """The molecule fills the picture without touching its border."""
-    visu, coords, pairs, Z = _scene(name)
-    visu.viz_topology(coords, pairs, Z, file_name=str(tmp_path / "t"), size=(200, 200), images=ImageSettings())
+    from quchemreport.visualization_engine import molecule
+    _, coords, pairs, Z = _scene(name)
+    molecule.viz_topology(coords, pairs, Z, file_name=str(tmp_path / "t"), size=(200, 200), images=ImageSettings())
     x0, y0, x1, y1 = _drawn_box(tmp_path / "t-TOPOLOGY.png")
     assert min(x0, y0, 1 - x1, 1 - y1) > 0.005
     assert max(x1 - x0, y1 - y0) > 0.75

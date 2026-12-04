@@ -68,45 +68,45 @@ def test_rotatory_strength_and_dissymmetry_factor_from_the_vectors():
 
 
 def test_line_of_sight_and_second_view():
-    from quchemreport.visualization_engine import visu_mayavi as vm
+    from quchemreport.visualization_engine import excited_states as vis_excited_states
     from quchemreport.utility_services import camera
     view = camera.View(np.array([0.0, 0.0, 1.0]), np.array([0.0, 1.0, 0.0]), "best")
-    assert vm.along_line_of_sight([0.1, 0.0, 1.0], view) == 1
-    assert vm.along_line_of_sight([0.0, 0.2, -1.0], view) == -1
-    assert vm.along_line_of_sight([1.0, 0.0, 1.0], view) == 0        # 45 degrees
-    assert vm.along_line_of_sight([0.0, 0.0, 0.0], view) == 0
+    assert vis_excited_states.along_line_of_sight([0.1, 0.0, 1.0], view) == 1
+    assert vis_excited_states.along_line_of_sight([0.0, 0.2, -1.0], view) == -1
+    assert vis_excited_states.along_line_of_sight([1.0, 0.0, 1.0], view) == 0        # 45 degrees
+    assert vis_excited_states.along_line_of_sight([0.0, 0.0, 0.0], view) == 0
     # arrows readable in the first view: the views of the molecule are kept
-    assert vm.dipole_views([view], [[1.0, 0.0, 0.0], None]) == [view]
+    assert vis_excited_states.dipole_views([view], [[1.0, 0.0, 0.0], None]) == [view]
     # an arrow along the line of sight: second view turned by 45 degrees, the arrow at 45 degrees
-    views = vm.dipole_views([view], [[0.0, 0.0, 1.0]])
+    views = vis_excited_states.dipole_views([view], [[0.0, 0.0, 1.0]])
     assert len(views) == 2 and views[0] is views[0]
     d2 = views[1].direction
     assert np.degrees(np.arccos(abs(d2 @ [0, 0, 1]))) == pytest.approx(45.0, abs=1e-6)
     assert abs(np.linalg.norm(d2) - 1) < 1e-9 and abs(views[1].up @ d2) < 1e-9
     # two arrows: one along the line of sight, one along the first turn axes
-    views = vm.dipole_views([view], [[0.0, 0.0, 1.0], [1.0, 0.0, 0.0]])
+    views = vis_excited_states.dipole_views([view], [[0.0, 0.0, 1.0], [1.0, 0.0, 0.0]])
     worst = min(np.degrees(np.arccos(abs(views[1].direction @ v))) for v in ([0, 0, 1], [1, 0, 0]))
-    assert worst >= vm.SECOND_VIEW_ANGLE - 1e-6
+    assert worst >= vis_excited_states.SECOND_VIEW_ANGLE - 1e-6
     # a second view of the molecule that shows the arrow is kept
     side = camera.View(np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0]), "globular")
-    assert vm.dipole_views([view, side], [[0.0, 0.0, 1.0]]) == [view, side]
+    assert vis_excited_states.dipole_views([view, side], [[0.0, 0.0, 1.0]]) == [view, side]
 
 
 def test_dipole_legend():
-    from quchemreport.visualization_engine import visu_mayavi as vm
+    from quchemreport.visualization_engine import excited_states as vis_excited_states
     from quchemreport.utility_services import camera
     view = camera.View(np.array([0.0, 0.0, 1.0]), np.array([0.0, 1.0, 0.0]), "best")
-    lines = vm.dipole_legend([0.0, 0.239, 0.0], [0.0, 0.1, -1.0], view)
-    assert lines[0][0] == "μ = 0.239 e·a₀" and lines[1][0].endswith(vm.AWAY_FROM_VIEWER)
-    assert vm.dipole_legend(None, None, view)[0][0] == "μ = 0 (forbidden)"
+    lines = vis_excited_states.dipole_legend([0.0, 0.239, 0.0], [0.0, 0.1, -1.0], view)
+    assert lines[0][0] == "μ = 0.239 e·a₀" and lines[1][0].endswith(vis_excited_states.AWAY_FROM_VIEWER)
+    assert vis_excited_states.dipole_legend(None, None, view)[0][0] == "μ = 0 (forbidden)"
 
 
 def test_legend_is_written_on_the_picture(tmp_path):
     from PIL import Image
-    from quchemreport.visualization_engine import visu_mayavi as vm
+    from quchemreport.visualization_engine import excited_states as vis_excited_states
     png = str(tmp_path / "blank.png")
     Image.new("RGB", (300, 300), "white").save(png)
-    vm.write_legend(png, [("μ = 0.086 e·a₀ ⊗", (0, 0.6, 1))])
+    vis_excited_states.write_legend(png, [("μ = 0.086 e·a₀ ⊗", (0, 0.6, 1))])
     pixels = np.asarray(Image.open(png).convert("RGB"))
     corner, rest = pixels[:40, :200], pixels[100:, :]
     assert (corner < 250).any() and (rest == 255).all()
@@ -116,18 +116,18 @@ def test_arrows_have_a_constant_thickness():
     """The dimensions of the arrow glyph, fractions of its length, give the same radii (bohr)
     for every length; an arrow shorter than its tip is a cone scaled down."""
     from mayavi import mlab
-    from quchemreport.visualization_engine import visu_mayavi as vm
+    from quchemreport.visualization_engine import excited_states as vis_excited_states
     mlab.options.offscreen = True
     figure = mlab.figure()
     before = len(figure.children)
     for length in (0.3, 1.0, 4.0, 10.0):
-        vm._arrow(figure, [0, 0, 0], [length, 0, 0], (0, 0, 1))
+        vis_excited_states._arrow(figure, [0, 0, 0], [length, 0, 0], (0, 0, 1))
         source = figure.children[-1].children[0].children[0].glyph.glyph_source.glyph_source
-        shrink = min(1.0, length / vm.ARROW_TIP_LENGTH)
-        assert source.shaft_radius * length == pytest.approx(vm.ARROW_SHAFT_RADIUS * shrink)
-        assert source.tip_radius * length == pytest.approx(vm.ARROW_TIP_RADIUS * shrink)
-        assert source.tip_length * length == pytest.approx(min(length, vm.ARROW_TIP_LENGTH))
-    vm._arrow(figure, [0, 0, 0], [0, 0, 0], (0, 0, 1))      # zero vector: nothing drawn
+        shrink = min(1.0, length / vis_excited_states.ARROW_TIP_LENGTH)
+        assert source.shaft_radius * length == pytest.approx(vis_excited_states.ARROW_SHAFT_RADIUS * shrink)
+        assert source.tip_radius * length == pytest.approx(vis_excited_states.ARROW_TIP_RADIUS * shrink)
+        assert source.tip_length * length == pytest.approx(min(length, vis_excited_states.ARROW_TIP_LENGTH))
+    vis_excited_states._arrow(figure, [0, 0, 0], [0, 0, 0], (0, 0, 1))      # zero vector: nothing drawn
     assert len(figure.children) == before + 4
     mlab.close(figure)
 

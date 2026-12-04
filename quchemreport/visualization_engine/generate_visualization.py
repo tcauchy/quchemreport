@@ -16,7 +16,8 @@ from quchemreport.config.config import Config
 from quchemreport.data_enrichment.compute_flags import ComputeFlags
 from quchemreport.data_enrichment.chiroptics import is_chiral
 from quchemreport.utility_services.computed_data import ComputedData, config_logfile
-from quchemreport.visualization_engine import visu_mayavi, visu_plots, visu_txt
+from quchemreport.visualization_engine import (excited_states, molecule, reactivity, visu_mayavi, visu_plots,
+                                                visu_txt, wavefunction)
 from quchemreport.data_enrichment import calc_orb
 from quchemreport.utility_services.parameters import GRID_STEP
 from quchemreport.utility_services.settings import ImageSettings, Settings, SpectrumSettings
@@ -55,7 +56,7 @@ def generate_molecule_representation(
         and atom_pairs is not None
         and atoms_Z is not None
     ):
-        visu_mayavi.viz_topology(
+        molecule.viz_topology(
             elements_3D_coords,
             atom_pairs,
             atoms_Z,
@@ -121,7 +122,7 @@ def output_MO_diagrams_clean(computed_data: ComputedData, images: ImageSettings)
     
     # Generate visualization of the MO Diagrams for unrestricted calculation
     if MO_data.alpha is not None:
-            visu_mayavi.viz_MO(
+            wavefunction.viz_MO(
                 MO_data.alpha.discretized_MO_voxels, 
                 MO_data.alpha.grid_X, 
                 MO_data.alpha.grid_Y, 
@@ -135,7 +136,7 @@ def output_MO_diagrams_clean(computed_data: ComputedData, images: ImageSettings)
             print("Generation of the image for Alpha MO Diagram done")
             
     if MO_data.beta is not None:
-        visu_mayavi.viz_MO(
+        wavefunction.viz_MO(
             MO_data.beta.discretized_MO_voxels, 
             MO_data.beta.grid_X, 
             MO_data.beta.grid_Y, 
@@ -150,7 +151,7 @@ def output_MO_diagrams_clean(computed_data: ComputedData, images: ImageSettings)
     
     # Generate visualization of the MO Diagram for restricted calculation
     if MO_data.restricted is not None:
-        visu_mayavi.viz_MO(
+        wavefunction.viz_MO(
             MO_data.restricted.discretized_MO_voxels, 
             MO_data.restricted.grid_X, 
             MO_data.restricted.grid_Y, 
@@ -196,7 +197,7 @@ def output_MEP_maps(computed_data: ComputedData, images: ImageSettings) -> None:
         and grid_Z is not None
     ):
         print("\nGenerating MEP Map ...")
-        visu_mayavi.viz_Potential(
+        wavefunction.viz_Potential(
             rho,
             MEP,
             grid_X,
@@ -249,7 +250,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
             and grid_Z_SPp is not None
         ):
             print("Generating the image for Fukui SP Plus ...")
-            visu_mayavi.viz_Fukui(
+            reactivity.viz_Fukui(
                 delta_rho_SPp,
                 grid_X_SPp,
                 grid_Y_SPp,
@@ -278,7 +279,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
             and grid_Z_SPm is not None
         ):
             print("Generating the image for Fukui SP Minus ...")
-            visu_mayavi.viz_Fukui(
+            reactivity.viz_Fukui(
                 delta_rho_SPm,
                 grid_X_SPm,
                 grid_Y_SPm,
@@ -307,7 +308,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
             and grid_Z_dual is not None
         ):
             print("Generating the image for Fukui Dual ...")
-            visu_mayavi.viz_Fdual(
+            reactivity.viz_Fdual(
                 delta_rho_dual,
                 grid_X_dual,
                 grid_Y_dual,
@@ -444,7 +445,7 @@ def output_es_EDD_OIF_DIP(computed_data: ComputedData, images: ImageSettings) ->
             
             print("Excited State EDD visualization in progress for the transition:", k+1)
             discretized_EDD_voxels = [TD_output[k][0]]
-            visu_mayavi.viz_EDD(
+            excited_states.viz_EDD(
                 discretized_EDD_voxels,
                 grid_X,
                 grid_Y,
@@ -462,19 +463,19 @@ def output_es_EDD_OIF_DIP(computed_data: ComputedData, images: ImageSettings) ->
             tdm = tdms[k] if tdms is not None else None
             if tdm is not None:
                 print("Transition density visualization in progress for the transition:", k+1)
-                visu_mayavi.viz_TDEN([TD_output[k][3]], grid_X, grid_Y, grid_Z,
+                excited_states.viz_TDEN([TD_output[k][3]], grid_X, grid_Y, grid_Z,
                                      elements_3D_coords, atom_pairs, atoms_Z, et_sym[k],
                                      file_name=output_dir + "img" + f"-log{log_idx + 1}",
                                      labels=[state_number(et_sym, k)],
                                      vectors=[tdm["dipole"], tdm.get("magnetic")], images=images)
-                visu_mayavi.viz_TDIP(elements_3D_coords, atom_pairs, atoms_Z, et_sym[k], tdm["dipole"],
+                excited_states.viz_TDIP(elements_3D_coords, atom_pairs, atoms_Z, et_sym[k], tdm["dipole"],
                                      tdm["centre"], magnetic=tdm.get("magnetic"),
                                      file_name=output_dir + "img" + f"-log{log_idx + 1}",
                                      label=state_number(et_sym, k), images=images)
             data_dip = all_data_dip[k]
             if data_dip is not None:
                 print("Generating transition dipole images for selected transition:", k+1)
-                visu_mayavi.viz_dip(
+                excited_states.viz_dip(
                     data_dip,
                     elements_3D_coords,
                     atom_pairs,
@@ -655,7 +656,7 @@ def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config, ima
         
         # file img-log<i+1>-emi-EDD-S<n>.png (T<n> for a triplet, <n> for other states), as in the report
         print(f"Optimized Excited State EDD visualization in progress for the state {emi_state}")
-        visu_mayavi.viz_EDD(
+        excited_states.viz_EDD(
             discretized_EDD_voxels,
             grid_X,
             grid_Y,
@@ -672,12 +673,12 @@ def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config, ima
         if tdm is not None:
             # The sign of a transition density is arbitrary: the same picture serves the
             # absorption and the emission (no reversal, unlike the density difference)
-            visu_mayavi.viz_TDEN([TD_output[0][3]], grid_X, grid_Y, grid_Z,
+            excited_states.viz_TDEN([TD_output[0][3]], grid_X, grid_Y, grid_Z,
                                  elements_3D_coords, atom_pairs, atoms_Z, et_sym[emi_index],
                                  file_name=output_dir + f"img-log{log_idx + 1}-emi",
                                  labels=[state_number(et_sym, emi_index)],
                                  vectors=[tdm["dipole"], tdm.get("magnetic")], images=images)
-            visu_mayavi.viz_TDIP(elements_3D_coords, atom_pairs, atoms_Z, et_sym[emi_index], tdm["dipole"],
+            excited_states.viz_TDIP(elements_3D_coords, atom_pairs, atoms_Z, et_sym[emi_index], tdm["dipole"],
                                  tdm["centre"], magnetic=tdm.get("magnetic"),
                                  file_name=output_dir + f"img-log{log_idx + 1}-emi",
                                  label=state_number(et_sym, emi_index), images=images)
@@ -687,7 +688,7 @@ def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config, ima
             if data_dip is not None:
                 # charge-transfer arrow reversed as the density difference (emission)
                 data_dip = {k: ((v[1], v[0]) if k == "CTDIP" else v) for k, v in data_dip.items()}
-                visu_mayavi.viz_dip(
+                excited_states.viz_dip(
                     data_dip,
                     elements_3D_coords,
                     atom_pairs,
@@ -721,7 +722,7 @@ def output_nto_images(computed_data: ComputedData, config: Config, settings: Set
                                                   grid_step=GRID_STEP,
                                                   nproc=settings.nproc,
                                                   reduction=images.reduction_smooth)
-                visu_mayavi.viz_MO(data, x, y, z, ref.results.geometry.elements_3D_coords,
+                wavefunction.viz_MO(data, x, y, z, ref.results.geometry.elements_3D_coords,
                                    ref.molecule.connectivity.atom_pairs, ref.molecule.atoms_Z,
                                    file_name=prefix, labels=["hole", "electron"], kind="NTO",
                                    reduction=1, images=images)  # already reduced by nto_pair

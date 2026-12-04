@@ -1,0 +1,75 @@
+"""3D pictures of the Fukui functions and of the dual descriptor.
+
+Moved from visu_mayavi.py, unchanged (step 8 of the review, 04/12/2026).
+"""
+
+from collections.abc import Sequence
+from mayavi import mlab
+import numpy as np
+from numpy.typing import ArrayLike
+from quchemreport.utility_services.settings import ImageSettings
+from quchemreport.visualization_engine.visu_mayavi import (
+    AtomPairs,
+    CalcCutOff,
+    _init_scene,
+    _iso_surfaces,
+    _reduced_grid,
+    _save_views)
+
+
+@_reduced_grid("sensitive")
+def viz_Fukui(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elements_3D_coords: ArrayLike,
+              atom_pairs: AtomPairs, atoms_Z: Sequence[int], file_name: str | None = None,
+              labels: str | None = None, size: tuple[int, int] | None = None, *, images: ImageSettings) -> None:
+    """Picture of a Fukui function (``-fukui-<label>.png``) at 30 % (CalcCutOff).
+
+    Parameters
+    ----------
+    data : numpy.ndarray
+        Fukui function on the grid (calc_orb.Fukui).
+    X, Y, Z : numpy.ndarray
+    elements_3D_coords, atom_pairs, atoms_Z :
+        See _init_scene.
+    file_name : str, optional
+    labels : str, optional
+        ``SP_plus`` or ``SP_minus`` in the file name.
+    size : tuple of int, optional
+    images : ImageSettings
+        Settings of the pictures (as viz_MO).
+    """
+
+    figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
+    Cutoffp, Cutoffn = CalcCutOff(data,IsoContourPercent=30) 
+    F_data = mlab.pipeline.scalar_field(X, Y, Z, data, figure=figure)
+    _iso_surfaces(F_data, figure, [(Cutoffp, images.colors.rgb["fukui"]["positive"]),
+                                    (Cutoffn, images.colors.rgb["fukui"]["negative"])], images.specular)
+    
+    if file_name is not None:
+        _save_views(figure, "{}-fukui-{}.png".format(file_name, labels), elements_3D_coords, atom_pairs, atoms_Z, size,
+                    images=images)
+    # Closed as in the other viz_* functions. Until 30/11/2026 only the surfaces were removed:
+    # the figure, with its skeleton, stayed open in the Mayavi engine until the end of the
+    # process (3 figures per report with Fukui functions; review journal, section 6).
+    mlab.close(figure)
+
+
+@_reduced_grid("sensitive")
+def viz_Fdual(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elements_3D_coords: ArrayLike,
+              atom_pairs: AtomPairs, atoms_Z: Sequence[int], file_name: str | None = None,
+              size: tuple[int, int] | None = None, *, images: ImageSettings) -> None:
+    """Picture of the dual descriptor (``-Fdual.png``) at 30 % (CalcCutOff); parameters as
+    viz_Fukui, without labels.
+    """
+    figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
+    Cutoffp, Cutoffn = CalcCutOff(data,IsoContourPercent=30) 
+
+    F_data = mlab.pipeline.scalar_field(X, Y, Z, data, figure=figure)
+    #print("positive Cutoff :", Cutoffp)
+    _iso_surfaces(F_data, figure, [(Cutoffp, images.colors.rgb["fukui"]["positive"]),
+                                    (Cutoffn, images.colors.rgb["fukui"]["negative"])], images.specular)
+
+    if file_name is not None:
+        _save_views(figure, "{}-Fdual.png".format(file_name), elements_3D_coords, atom_pairs, atoms_Z, size,
+                    images=images)
+        # np.save("{}-Fdual.npy".format(file_name), data)
+    mlab.close(figure)   # as viz_Fukui
