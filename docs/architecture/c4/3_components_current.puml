@@ -20,7 +20,7 @@ Container_Boundary(app, "Report application") {
   Component(qc, "quality_check_engine", "conformity", $QC_DESC)
   Component(enr, "data_enrichment", "compute, calc_orb, qmckl_backend, mep_surface, state_selection...", $ENR_DESC)
   Component(vis, "visualization_engine", "generate_visualization, visu_mayavi, camera, povray, visu_plots", $VIS_DESC)
-  Component(rep, "report_generator", "generate_report (3238 lines)", $REP_DESC)
+  Component(rep, "report_generator", "generate_report, layout, one module per section", $REP_DESC)
   Component(util, "utility_services", "log_data, validated_data, computed_data, units, naming, parameters", $UTIL_DESC)
 }
 

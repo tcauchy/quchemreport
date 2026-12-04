@@ -4,7 +4,7 @@ generate_visualization draws, for the outputs asked in the YAML file (ComputeFla
 pictures (visu_mayavi), the spectra (visu_plots) and their text files (visu_txt), in the output
 folder. File names follow the convention of docs/architecture.md: ``img-log<k>-<content>.png``
 with k the model index plus one; pictures of the reference only (Fukui functions) have no
-number. The report reads the same names (report_generator.generate_report).
+number. The report reads the same names (the section modules of report_generator).
 """
 
 import dataclasses

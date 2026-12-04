@@ -136,11 +136,16 @@ Gaussian's cubegen is below 0.002 a.u. (`tests/data/mep_reference`,
   with matplotlib;
 - `visu_txt.py`: text files of the spectra.
 
-### 6. Report (`report_generator/generate_report.py`)
+### 6. Report (`report_generator/`)
 
 `generate_report` builds a LaTeX document with pylatex, section by section (`fill_*_section`
 functions, which call `render_*` functions for each table or figure), and compiles it with
-`pdflatex` (`render_report_document`). The `output.verbosity` option gives three kinds of
+`pdflatex` (`render_report_document`). Each section has its module (since 04/12/2026, step 6
+of the review): `logfiles`, `molecule` (also the other topologies and the atomic
+coordinates), `computational_details`, `wavefunction` (also the energies of the logs),
+`frequencies`, `reactivity`, `excited_states` (also the spin-orbit couplings) and
+`optimized_excited_states`; `layout` holds what they share (grids of pictures, trimming,
+long tables, captions, colours, formatting of values). The `output.verbosity` option gives three kinds of
 report: `full` (all tables and pictures), `si` (supporting information layout, fewer
 pictures) and `text` (no grid pictures).
 
