@@ -3187,8 +3187,7 @@ def render_report_document(reportFile: str, output_dir: str, doc: Document, mode
         ``"clean"``: hide the pdflatex output and remove the auxiliary files.
     """
     # pylatex removes the LaTeX auxiliary files by default (clean_tex=True); clean_tex=False keeps
-    # them (debug). Compiling with "pdflatex --shell-escape", tried to include SVG pictures, did
-    # not work.
+    # them (debug).
     if not os.path.isdir(output_dir):
         os.makedirs(output_dir)
     
@@ -3203,7 +3202,12 @@ def render_report_document(reportFile: str, output_dir: str, doc: Document, mode
     # LaTeX needs the report folder for the relative picture paths. Set it for the child
     # process so that generating a report cannot move other work in the parent process.
     doc.generate_tex(reportFile)
-    cmd = ["pdflatex", "--shell-escape", "-interaction=nonstopmode", os.path.basename(reportFile)]
+    # No --shell-escape (removed 04/12/2026, review finding 2.7): it lets the .tex file run shell
+    # commands, and the report needs none. It had been added to include SVG pictures, which did
+    # not work. The 9 reference reports compile to the same text and number of pages without it.
+    # One pass is enough: the "Rerun" warnings come from \label never referenced and lastpage
+    # never used; a second pass gives the same text (4 reference reports, 04/12/2026).
+    cmd = ["pdflatex", "-interaction=nonstopmode", os.path.basename(reportFile)]
     try:
         subprocess.run(cmd, cwd=output_dir, stdout=subprocess.DEVNULL if mode == "clean" else None,
                        check=False)
