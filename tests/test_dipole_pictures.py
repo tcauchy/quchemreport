@@ -147,7 +147,7 @@ def test_report_labels_and_caption():
 def test_grid_cells_as_wide_as_their_pictures():
     """A state seen from two points of view (4 pictures) takes a row; two states with one view
     (2 pictures) share the next one, at the same picture size."""
-    from quchemreport.report_generator import generate_report as gr
+    from quchemreport.report_generator import layout
 
     class Doc(list):
         pass
@@ -155,7 +155,7 @@ def test_grid_cells_as_wide_as_their_pictures():
     doc = Doc()
     cells = [(["a1.png", "a2.png", "a3.png", "a4.png"], "S1"), (["b1.png", "b2.png"], "S2"),
              (["c1.png", "c2.png"], "S3"), (["d1.png", "d2.png"], "S4")]
-    gr.figure_grid(doc, cells, 1, "caption", output_dir="")
+    layout.figure_grid(doc, cells, 1, "caption", output_dir="")
     text = "".join(str(x) for x in doc)
     rows = text.split(r"\\[2mm]")
     assert [row.count("minipage}[t]") for row in rows] == [1, 2, 1]
@@ -163,18 +163,18 @@ def test_grid_cells_as_wide_as_their_pictures():
     assert text.count(r"\begin{minipage}[t]{0.495\textwidth}") == 3
     # uniform cells: unchanged, ncol per row
     doc = Doc()
-    gr.figure_grid(doc, [([f"{k}.png"], str(k)) for k in range(5)], 3, "caption", output_dir="")
+    layout.figure_grid(doc, [([f"{k}.png"], str(k)) for k in range(5)], 3, "caption", output_dir="")
     rows = "".join(str(x) for x in doc).split(r"\\[2mm]")
     assert [row.count("minipage}[t]") for row in rows] == [3, 2]
 
 
 def test_continued_caption_is_short():
-    from quchemreport.report_generator import generate_report as gr
+    from quchemreport.report_generator import generate_report as gr, layout
     caption = gr.transition_density_caption(True, [], "TD.log", chiral=True, colors=surface_colors())
-    short = gr.continued_caption(caption)
+    short = layout.continued_caption(caption)
     assert short.startswith("Transition density (charge) of the excited states")
     assert short.endswith("(Source: TD.log) (continued)") and len(short) < 200
-    assert gr.continued_caption("Orbitals. Blue: positive") == "Orbitals. (continued)"
+    assert layout.continued_caption("Orbitals. Blue: positive") == "Orbitals. (continued)"
 
 
 def test_orca_velocity_rotatory_strengths():

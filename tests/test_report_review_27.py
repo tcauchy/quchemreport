@@ -95,27 +95,27 @@ def white_picture(path, box, size=(1200, 1200), dpi=None):
 
 
 def test_trim_option_cuts_the_common_white_border(tmp_path, monkeypatch):
-    from quchemreport.report_generator import generate_report as gr
+    from quchemreport.report_generator import layout
     white_picture(tmp_path / "a.png", (100, 300, 1100, 900))
     white_picture(tmp_path / "b.png", (200, 250, 1000, 800))
-    m = gr.TRIM_MARGIN * 1200
+    m = layout.TRIM_MARGIN * 1200
     # union 100-1100 x 250-900; trim = left bottom right top, in bp (72 dpi without pHYs)
     expected = [100 - m, 1200 - 900 - m, 1200 - 1100 - m, 250 - m]
-    option = gr.trim_option(["a.png", "b.png"], str(tmp_path))
+    option = layout.trim_option(["a.png", "b.png"], str(tmp_path))
     assert option.startswith(",trim=") and option.endswith(",clip")
     values = [float(v[:-2]) for v in option[len(",trim="):-len(",clip")].split()]
     assert np.allclose(values, expected, atol=0.1)
-    assert np.isclose(gr.trimmed_ratio(["a.png", "b.png"], str(tmp_path)), (650 + 2 * m) / (1000 + 2 * m))
+    assert np.isclose(layout.trimmed_ratio(["a.png", "b.png"], str(tmp_path)), (650 + 2 * m) / (1000 + 2 * m))
 
 
 def test_trim_option_uses_the_resolution_and_skips_unreadable(tmp_path, monkeypatch):
-    from quchemreport.report_generator import generate_report as gr
+    from quchemreport.report_generator import layout
     white_picture(tmp_path / "hd.png", (0, 600, 1200, 1200), dpi=(144, 144))
-    values = [float(v[:-2]) for v in gr.trim_option(["hd.png"], str(tmp_path))[len(",trim="):-len(",clip")].split()]
-    assert np.allclose(values, [0, 0, 0, (600 - gr.TRIM_MARGIN * 1200) / 2], atol=0.1)
-    assert gr.trim_option(["missing.png"], str(tmp_path)) == ""
+    values = [float(v[:-2]) for v in layout.trim_option(["hd.png"], str(tmp_path))[len(",trim="):-len(",clip")].split()]
+    assert np.allclose(values, [0, 0, 0, (600 - layout.TRIM_MARGIN * 1200) / 2], atol=0.1)
+    assert layout.trim_option(["missing.png"], str(tmp_path)) == ""
     white_picture(tmp_path / "small.png", (0, 0, 10, 10), size=(100, 100))
-    assert gr.trim_option(["hd.png", "small.png"], str(tmp_path)) == ""     # different sizes
+    assert layout.trim_option(["hd.png", "small.png"], str(tmp_path)) == ""     # different sizes
 
 
 def test_gas_phase_and_solvent_descriptions():
@@ -167,8 +167,8 @@ def fake_series():
 
 
 def test_logfile_rows_follow_the_sequence(monkeypatch):
-    from quchemreport.report_generator import generate_report as gr
-    monkeypatch.setattr(gr, "config_logfile", lambda config, cd, i: SimpleNamespace(excited_state_number=1))
+    from quchemreport.report_generator import generate_report as gr, layout
+    monkeypatch.setattr(layout, "config_logfile", lambda config, cd, i: SimpleNamespace(excited_state_number=1))
     rows = gr.logfile_rows(fake_series(), config=None)
     assert [r[1] for r in rows] == ["OPT.log (reference)", "FREQ.log", "TD.log", "TD_T.log", "SPplus.log",
                                     "SPminus.log", "OPT_ES1.log", "OPT_ET1.log"]
@@ -180,8 +180,8 @@ def test_logfile_rows_follow_the_sequence(monkeypatch):
 
 
 def test_orca_opt_freq_in_one_job(monkeypatch):
-    from quchemreport.report_generator import generate_report as gr
-    monkeypatch.setattr(gr, "config_logfile", lambda config, cd, i: SimpleNamespace(excited_state_number=1))
+    from quchemreport.report_generator import generate_report as gr, layout
+    monkeypatch.setattr(layout, "config_logfile", lambda config, cd, i: SimpleNamespace(excited_state_number=1))
     cd = fake_series()
     cd.comp_details.general.job_type[0] = ["opt", "freq"]
     rows = gr.logfile_rows(cd, config=None)

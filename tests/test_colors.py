@@ -93,7 +93,7 @@ def test_config_reads_output_colors(tmp_path):
 
 def test_captions_follow_the_colors():
     """Caption names follow each report's colours independently."""
-    from quchemreport.report_generator.generate_report import color_of
+    from quchemreport.report_generator.layout import color_of
     defaults = surface_colors()
     custom = surface_colors(Colors(NTO={"positive": "teal"}).as_dict())
     assert color_of("NTO", "positive", True, colors=defaults) == "Blue-grey"
