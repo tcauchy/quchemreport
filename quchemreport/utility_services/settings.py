@@ -49,8 +49,8 @@ def surface_colors(user: dict | None = None) -> SurfaceColors:
 
     Formerly parameters.set_surface_colors, which filled the module dictionaries
     surface_colors and surface_color_names and changed parameters.colors["CTDIP"] (the arrow
-    of the charge transfer, drawn with the EDD gain colour: visu_mayavi.viz_dip now takes it
-    from here).
+    of the charge transfer, drawn with the EDD gain colour:
+    visualization_engine.excited_states.viz_dip now takes it from here).
     """
     user = user or {}
     rgb, names = {}, {}

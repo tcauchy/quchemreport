@@ -82,4 +82,5 @@ includes the single points, and by `same_geometry` for the Fukui grids (review f
 ## References
 
 None: the measurements above are the evidence; the definitions of I, A and the Fukui
-functions are those of `data_enrichment.calc_orb.CDFT_Indices` and `calc_orb.Fukui`.
+functions are those of `data_enrichment.calc_orb.CDFT_Indices` and
+`data_enrichment.conceptual_dft.Fukui`.

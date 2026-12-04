@@ -117,21 +117,27 @@ of the review):
 - optimized excited states: energies, emission and CPL spectra, phosphorescence, transitions,
   density differences (`optimized_excited_states.compute_optimized_excited_states`).
 
-The grids are computed by `calc_orb.py`. Orbitals and densities are evaluated with QMCkl
+The grids are computed by `calc_orb.py` (orbitals on the grid, electron count),
+`transition_densities.py` (density differences, transition densities),
+`electrostatic_potential.py` (MEP) and `conceptual_dft.py` (Fukui functions, global indices),
+split from `calc_orb.py` on 04/12/2026 (step 8 of the review). Orbitals and densities are evaluated with QMCkl
 (`qmckl_backend.py`), which replaced orbkit (default since 19/11/2026, orbkit removed on
 29/11/2026). The MEP is the nuclear
 potential minus the Coulomb potential of the electron density, computed by FFT convolution on
 the grid; the cores of heavy atoms, badly sampled by the grid, are integrated apart
-(`calc_orb.Potential`). On the molecular surface, its root mean square difference with
-Gaussian's cubegen is below 0.002 a.u. (`tests/data/mep_reference`,
+(`data_enrichment.electrostatic_potential.Potential`). On the molecular surface, its root mean
+square difference with Gaussian's cubegen is below 0.002 a.u. (`tests/data/mep_reference`,
 `test_mep_against_gaussian`).
 
 ### 5. Pictures (`visualization_engine/`)
 
 `generate_visualization.generate_visualization` writes the pictures in the output folder:
 
-- `visu_mayavi.py`: 3D pictures (topology, MO, MEP, EDD, Fukui, NTO), rendered off-screen with
-  Mayavi/VTK;
+- `visu_mayavi.py`: the common Mayavi/VTK scene, rendered off-screen (atoms and bonds, points
+  of view, saving, iso-surfaces, labels); the 3D pictures are in the modules named as the
+  sections of the report (since 04/12/2026, step 8 of the review): `molecule.py` (topology),
+  `wavefunction.py` (MO, MEP), `excited_states.py` (EDD, transition densities and dipoles),
+  `reactivity.py` (Fukui functions); the NTO pictures use `viz_MO`;
 - `utility_services/camera.py` (moved there on 29/11/2026: pure geometry, also used by
   `data_enrichment.wavefunction` to orient degenerate orbitals): points of view chosen from the
   geometry, independent of the orientation of the program; a second picture (`_cam2`) only for
@@ -183,9 +189,9 @@ only (MEP, Fukui functions...) are single values.
   have no number (`img-fukui-SP_plus.png`). Text files of the spectra are `log<k>-...txt`.
 - **Documentation.** Each non-obvious choice is explained where it is made, with the
   measurements that decided it and the alternatives that were rejected (for instance
-  `visu_mayavi._save_views_through`, `camera.py`, `mep_surface.py`). Docstrings use a sentence
-  saying what the function does, then NumPy-style `Parameters` and `Returns` sections for the
-  public functions.
+  `visualization_engine.wavefunction._save_views_through`, `camera.py`, `mep_surface.py`).
+  Docstrings use a sentence saying what the function does, then NumPy-style `Parameters` and
+  `Returns` sections for the public functions.
 
 ## Tests
 

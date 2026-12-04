@@ -1,9 +1,11 @@
 """Pictures of the transition dipoles and rotatory strengths (27/11/2026, Thomas Cauchy).
 
-- Arrows of constant thickness (visu_mayavi._arrow): the glyph of mlab.quiver3d was scaled as a
-  whole with the length, so long arrows were thick and short ones were threads.
+- Arrows of constant thickness (visualization_engine.excited_states._arrow): the glyph of
+  mlab.quiver3d was scaled as a whole with the length, so long arrows were thick and short ones were
+  threads.
 - An arrow within 30 degrees of the line of sight is marked in the legend and a second view is
-  added, turned by the smallest angle that shows every arrow (visu_mayavi.dipole_views).
+  added, turned by the smallest angle that shows every arrow
+  (visualization_engine.excited_states.dipole_views).
 - The values of the dipoles are written on the picture (write_legend), no minimum length.
 - R(velocity) from the velocity and magnetic transition dipoles read by cclib
   (chiroptics.rotatory_strengths_velocity), the dissymmetry factor g = 4R/D, both in the report.

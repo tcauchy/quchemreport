@@ -75,11 +75,12 @@ SAME_GEOMETRY_ATOL = 1e-4
 # isosurface opacity
 surf_opacity = 1
 
-# Colours of the dipole arrows (visu_mayavi.viz_dip, viz_TDEN); the iso-surfaces use
-# DEFAULT_SURFACE_COLORS below. Their lengths: visu_mayavi.BOHR_PER_DEBYE. The overlap surface and
-# arrow (Oif, OVDIP) were removed on 27/11/2026 (replaced by the transition density).
-# The charge-transfer arrow (CTDIP) takes the EDD gain colour of the report (settings.ImageSettings
-# colors, visu_mayavi.viz_dip); until 02/12/2026 set_surface_colors wrote it here.
+# Colours of the dipole arrows (visualization_engine.excited_states.viz_dip, viz_TDEN); the
+# iso-surfaces use DEFAULT_SURFACE_COLORS below. Their lengths:
+# visualization_engine.excited_states.BOHR_PER_DEBYE. The overlap surface and arrow (Oif, OVDIP)
+# were removed on 27/11/2026 (replaced by the transition density). The charge-transfer arrow (CTDIP)
+# takes the EDD gain colour of the report (settings.ImageSettings colors,
+# visualization_engine.excited_states.viz_dip); until 02/12/2026 set_surface_colors wrote it here.
 colors = {"GSDIP" : (0.1, 0.1, 0.1),
           "ELDIP" : (0, 0.6, 1),
           "VELDIP" : (0.6, 1, 0.2),

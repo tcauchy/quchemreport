@@ -304,10 +304,10 @@ def compute_MEP_maps(computed_data, ref_data, nproc, step):
     
     """Molecular electrostatic potential of the reference and its extrema on the surface.
 
-    The MEP grid (calc_orb.Potential) is stored with the density; its local minima and
-    maxima on the 0.001 e-/bohr3 density isosurface (mep_surface) and the half-width of
-    the colour scale of the picture, which depends on the charge, are stored too. A MEP that
-    cannot be computed (missing data, electron count inconsistent with an ECP, memory) is
+    The MEP grid (data_enrichment.electrostatic_potential.Potential) is stored with the density; its
+    local minima and maxima on the 0.001 e-/bohr3 density isosurface (mep_surface) and the
+    half-width of the colour scale of the picture, which depends on the charge, are stored too. A
+    MEP that cannot be computed (missing data, electron count inconsistent with an ECP, memory) is
     skipped with a warning.
 
     Parameters

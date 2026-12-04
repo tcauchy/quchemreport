@@ -26,7 +26,7 @@ def viz_Fukui(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, ele
     Parameters
     ----------
     data : numpy.ndarray
-        Fukui function on the grid (calc_orb.Fukui).
+        Fukui function on the grid (data_enrichment.conceptual_dft.Fukui).
     X, Y, Z : numpy.ndarray
     elements_3D_coords, atom_pairs, atoms_Z :
         See _init_scene.

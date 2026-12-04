@@ -2,8 +2,8 @@
 
 Finding 1.4 of the review of 28/11/2026 (validation/revue_complete_20261128/JOURNAL.md): with
 Hirshfeld charges in the reference but not in the single points of the ions (or the reverse),
-calc_orb.CDFT_Indices subtracted an empty list from an array and the report stopped
-("engine error"). A condensed Fukui function needs the charges of both its logs: one that
+data_enrichment.conceptual_dft.CDFT_Indices subtracted an empty list from an array and the report
+stopped ("engine error"). A condensed Fukui function needs the charges of both its logs: one that
 cannot be computed is left empty, as when no log prints Hirshfeld charges.
 
 The logs of tests/data print no Hirshfeld charges; the Mulliken charges of the same logs stand

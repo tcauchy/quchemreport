@@ -92,7 +92,8 @@ def dipole_angle(dipole, magnetic):
 
 
 def transition_dipole(td_entry, log_dipole, symmetry, transitions, magnetic=None):
-    """Transition density and dipole of one state, from an entry of calc_orb.TD.
+    """Transition density and dipole of one state, from an entry of
+    data_enrichment.transition_densities.TD.
 
     Turns the transition density of the entry, in place, into the charge transition density
     -rho_T (electrons of charge -1), with the phase that makes its dipole parallel to the

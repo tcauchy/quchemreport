@@ -21,8 +21,8 @@ def compute_CDFT_global_indices(computed_data: ComputedData, ref_data: LogData, 
     Electron affinity A, ionization potential I, electronegativity, hardness,
     electrophilicity and DeltaN, from the energies of the reference and of the single
     points with one more and one electron less, and condensed Fukui functions from their
-    Mulliken and Hirshfeld charges (calc_orb.CDFT_Indices). Values that cannot be computed
-    are None.
+    Mulliken and Hirshfeld charges (data_enrichment.conceptual_dft.CDFT_Indices). Values that cannot
+    be computed are None.
 
     Parameters
     ----------
@@ -40,7 +40,7 @@ def compute_CDFT_global_indices(computed_data: ComputedData, ref_data: LogData, 
 
     # Compute the CDFT Indices for SP Plus, Minus and Dual if the data is available 
     # Corresponding values are set to None if the necessary data are
-    # not available inside calc_orb.CDFT_Indices to compute them
+    # not available inside data_enrichment.conceptual_dft.CDFT_Indices to compute them
     A, I, Khi, Eta, Omega, DeltaN, fplus_lambda_mulliken, fminus_lambda_mulliken, \
         fdual_lambda_mulliken, fplus_lambda_hirshfeld, fminus_lambda_hirshfeld, \
         fdual_lambda_hirshfeld = conceptual_dft.CDFT_Indices(ref_data, log_SP_plus, log_SP_minus)

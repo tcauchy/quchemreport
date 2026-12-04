@@ -270,7 +270,7 @@ def viz_Potential(r_data: np.ndarray, V_data: np.ndarray, X: np.ndarray, Y: np.n
     Parameters
     ----------
     r_data : numpy.ndarray
-        Electron density on the grid (calc_orb.Potential).
+        Electron density on the grid (data_enrichment.electrostatic_potential.Potential).
     V_data : numpy.ndarray
         MEP on the grid (hartree/e).
     X, Y, Z : numpy.ndarray

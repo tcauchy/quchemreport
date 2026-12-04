@@ -38,7 +38,7 @@ def viz_EDD(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.ndar
     Parameters
     ----------
     data : list of numpy.ndarray
-        Density differences (calc_orb.TD).
+        Density differences (data_enrichment.transition_densities.TD).
     X, Y, Z : numpy.ndarray
     elements_3D_coords, atom_pairs, atoms_Z :
         See _init_scene.
@@ -138,10 +138,11 @@ def viz_TDEN(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.nda
         same views (dipole_views).
 
     Why (27/11/2026, Thomas Cauchy): replaces the overlap pictures (Oif, sum C^2 phi_i phi_a),
-    which lost the signs of the amplitudes (see calc_orb.TD). The transition density is what
-    gives the transition dipole, hence the oscillator strength: a forbidden transition shows
-    positive and negative regions whose dipoles cancel. The arrow was first drawn on the same
-    picture, over the lobes: unreadable, hence the separate picture of viz_TDIP.
+    which lost the signs of the amplitudes (see data_enrichment.transition_densities.TD). The
+    transition density is what gives the transition dipole, hence the oscillator strength: a
+    forbidden transition shows positive and negative regions whose dipoles cancel. The arrow was
+    first drawn on the same picture, over the lobes: unreadable, hence the separate picture of
+    viz_TDIP.
     """
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     for i, series in enumerate(data):
@@ -350,9 +351,10 @@ def viz_dip(data: dict[str, tuple], elements_3D_coords: ArrayLike, atom_pairs: A
         State number (first element).
     size : tuple of int, optional
 
-    Until 27/11/2026: an overlap arrow (OVDIP, see calc_orb.TD) was drawn too, the transition
-    dipole started at the origin of the program and was scaled differently from the ground state
-    dipole, and the labels were written at end x scale instead of at the tip of the arrows.
+    Until 27/11/2026: an overlap arrow (OVDIP, see data_enrichment.transition_densities.TD) was
+    drawn too, the transition dipole started at the origin of the program and was scaled differently
+    from the ground state dipole, and the labels were written at end x scale instead of at the tip
+    of the arrows.
     """
     lengths = {"GSDIP": BOHR_PER_DEBYE, "ELDIP": units.DEBYE_PER_EBOHR * BOHR_PER_DEBYE, "CTDIP": 1.0}
     # the charge-transfer arrow takes the EDD gain colour (output.colors)

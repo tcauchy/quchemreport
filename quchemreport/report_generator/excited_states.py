@@ -486,11 +486,12 @@ def render_es_EDD(section: Container, output_dir: str, computed_data: ComputedDa
         if not cells:
             continue
         two_views = any(len(pngs) == 2 for pngs, _ in cells)
-        # EDD = attachment - detachment density (calc_orb.difference_density, since 27/11/2026;
-        # sum of c^2 (rho_end - rho_start) before): positive part (output.colors.EDD,
-        # blue by default) = electron, negative part (cream) = hole. Identical pictures for
-        # two states (acetone S1 and T1) are expected when both are the same single excitation
-        # (16->17): the surfaces enclose a share of the density, independent of c^2.
+        # EDD = attachment - detachment density
+        # (data_enrichment.transition_densities.difference_density, since 27/11/2026; sum of c^2
+        # (rho_end - rho_start) before): positive part (output.colors.EDD, blue by default) =
+        # electron, negative part (cream) = hole. Identical pictures for two states (acetone S1 and
+        # T1) are expected when both are the same single excitation (16->17): the surfaces enclose a
+        # share of the density, independent of c^2.
         caption = ("Electron density difference (excited state minus ground state) of the excited states"
                    + (", from two points of view" if two_views else "")
                    + f". {color_of('EDD', 'positive', True, colors=colors)}: excited electron; "
@@ -608,13 +609,13 @@ def transition_density_warning(deviating):
 def render_transition_densities(section: Container, output_dir: str, computed_data: ComputedData, log_idx: int,
                                 tdms: list | None, prefix: str, source: str, emission: bool = False, *,
                                 colors: SurfaceColors) -> bool:
-    """Grid of the transition density (visu_mayavi.viz_TDEN) and transition dipole
-    (visu_mayavi.viz_TDIP) pictures of one log, side by side for each state, with its
-    oscillator strength, and the warning for the approximate densities.
+    """Grid of the transition density (visualization_engine.excited_states.viz_TDEN) and transition
+    dipole (visualization_engine.excited_states.viz_TDIP) pictures of one log, side by side for each
+    state, with its oscillator strength, and the warning for the approximate densities.
 
     Why (27/11/2026, Thomas Cauchy): the transition density shows where the transition dipole,
     hence the intensity, comes from; it replaces the overlap pictures (Oif), which were not
-    in the report and lost the signs of the amplitudes (calc_orb.TD)."""
+    in the report and lost the signs of the amplitudes (data_enrichment.transition_densities.TD)."""
     from quchemreport.data_enrichment.chiroptics import TRANSITION_DIPOLE_TOLERANCE
     et_sym = computed_data.results.excited_states.et_sym[log_idx]
     et_oscs = computed_data.results.excited_states.et_oscs[log_idx]

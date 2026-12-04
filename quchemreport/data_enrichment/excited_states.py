@@ -224,11 +224,11 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
     """Electron density differences, charge-transfer indices and transition dipoles of the
     selected excited states of one TD model.
 
-    The orbitals of the excitation amplitudes are put on the grid (calc_orb.TD), which
-    gives for each selected state the density difference, the Tozer Lambda index, the
-    charge-transfer distance d_CT and charge q_CT, and the dipoles drawn in the pictures
-    (ground state, overlap, charge-transfer and electric transition dipoles). States
-    without excitation amplitudes in the log are skipped with a warning.
+    The orbitals of the excitation amplitudes are put on the grid
+    (data_enrichment.transition_densities.TD), which gives for each selected state the density
+    difference, the Tozer Lambda index, the charge-transfer distance d_CT and charge q_CT, and the
+    dipoles drawn in the pictures (ground state, overlap, charge-transfer and electric transition
+    dipoles). States without excitation amplitudes in the log are skipped with a warning.
 
     Parameters
     ----------
@@ -260,7 +260,8 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
 
     # The selection needs only the energies and strengths: made before the grids, so that the
     # table of full and si reports shows the selected states even without MO coefficients
-    # (review finding 1.3, 04/12/2026; it was made after calc_orb.TD before)
+    # (review finding 1.3, 04/12/2026; it was made after data_enrichment.transition_densities.TD
+    # before)
     selection = config.output.include.excited_states.selection
     selected_indices = select_excited_states_indices(computed_data, log_idx, selection_mode=selection.mode,
                                                      n=selection.first_n, selection=selection)
@@ -304,8 +305,8 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
         print(f"Warning: no excitation amplitudes in the log for the state(s) {missing}: "
               "no EDD, Lambda, d_CT and q_CT for them.")
     # ORCA without TDA prints the weights of the excitations, not their coefficients: cclib
-    # gives NaN, and calc_orb.TD returns no density for these states. Said since 04/12/2026
-    # (review finding 1.3: the EDD were missing without a message).
+    # gives NaN, and data_enrichment.transition_densities.TD returns no density for these states.
+    # Said since 04/12/2026 (review finding 1.3: the EDD were missing without a message).
     weights_only = [k + 1 for k, t in enumerate(et_transitions) if len(t) and all(np.isnan(c) for _, _, c in t)]
     if weights_only:
         print(f"Warning: the log gives the weights of the excitations without their coefficients for the "

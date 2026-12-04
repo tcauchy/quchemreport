@@ -249,8 +249,8 @@ def test_h2co_full_report(solver):
     assert "Transition density (charge)" in report.tex
     # Planar molecule: a single view per picture (utility_services.camera), except the
     # transition densities and dipoles of the states whose dipole is perpendicular to the plane,
-    # along the line of sight (visu_mayavi.dipole_views, 27/11/2026): then both pictures get the
-    # second view
+    # along the line of sight (visualization_engine.excited_states.dipole_views, 27/11/2026): then
+    # both pictures get the second view
     second = [f for f in report.files if "_cam2" in f]
     assert all("-TDEN-" in f or "-TDIP-" in f for f in second)
     assert sorted(f.replace("-TDEN-", "-TDIP-") for f in second if "-TDEN-" in f) == \
@@ -526,7 +526,8 @@ def test_phosphorescence_from_optimized_triplet(tmp_path):
 
 def test_edd_of_a_pure_beta_excitation():
     """The emitting state of triplet O2 (ORCA, UKS) is a pure beta excitation: it formerly got no
-    EDD (calc_orb.TD only looked at the alpha orbitals) and an empty optimized-state table."""
+    EDD (data_enrichment.transition_densities.TD only looked at the alpha orbitals) and an empty
+    optimized-state table."""
     from quchemreport.data_enrichment import transition_densities
     model = read_steps("orca6/o2/OPT_ES1.out", "orca")[-1]
     state = model.results.excited_states.et_transitions[0]

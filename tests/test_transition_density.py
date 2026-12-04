@@ -1,11 +1,12 @@
 """Transition densities and transition dipoles of the excited states (27/11/2026).
 
-calc_orb.TD computes the transition density rho_T = f sum_ia (X_ia + Y_ia) phi_i phi_a through
-the natural transition orbitals of X + Y (calc_orb.transition_orbital_pairs), and its dipole;
+data_enrichment.transition_densities.TD computes the transition density
+rho_T = f sum_ia (X_ia + Y_ia) phi_i phi_a through the natural transition orbitals of X + Y
+(data_enrichment.transition_densities.transition_orbital_pairs), and its dipole;
 chiroptics.transition_dipole turns it into the charge density with the phase of the dipole of the
-log and measures how far the printed amplitudes are from that dipole. The overlap density
-sum C^2 phi_i phi_a used before lost the signs of the amplitudes (3 to 53 degrees away from
-the dipole of Gaussian on HCFClBr, validation/calculs_20261127/tdip).
+log and measures how far the printed amplitudes are from that dipole. The overlap density sum C^2
+phi_i phi_a used before lost the signs of the amplitudes (3 to 53 degrees away from the dipole of
+Gaussian on HCFClBr, validation/calculs_20261127/tdip).
 
 Data: gaussian/h2co (default printing: X above 0.1), gaussian/h2co/TD_full (IOp(9/40=4): all
 the X and Y amplitudes), orca6/h2co. The de-excitations (Y) and the ORCA transition dipoles
