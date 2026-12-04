@@ -1,0 +1,10 @@
+%Chk=TD_noMO
+%NProcShared=4
+%mem=2GB
+#p PBE1PBE/6-31G(d) td=(nstates=5) geom=check guess=read
+
+TD_noMO
+
+0 1
+
+
