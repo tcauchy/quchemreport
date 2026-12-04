@@ -20,6 +20,7 @@ from threadpoolctl import threadpool_limits
 
 from quchemreport.utility_services import units
 from quchemreport.utility_services.parameters import GRID_MARGIN
+from quchemreport.data_enrichment.electron_count import valence_electrons
 
 L_OF = {"s": 0, "p": 1, "d": 2, "f": 3, "g": 4, "h": 5, "i": 6}
 POINT_CHUNK = 20000
@@ -138,9 +139,11 @@ def occupations(data_model, n_mo):
     restricted = len(wf.MO_energies) == 1
     if not restricted:
         return [np.array([1.0 if i <= wf.homo_indexes[s] else 0.0 for i in range(n_mo)]) for s in range(2)]
-    general = data_model.comp_details.general
-    ele_num = (np.sum(data_model.molecule.atoms_Z) - np.sum(general.core_electrons_per_atoms)
-               - data_model.molecule.charge)
+    # electron_count.valence_electrons: sum(Z) - ECP core electrons - charge, the count also used
+    # by the check before the grids and by the MEP. Until 05/12/2026 written again here, with
+    # np.sum(core_electrons_per_atoms), which failed if cclib gave no core electrons (never seen:
+    # 113 logs of tests/data all have them, validation/revue_complete_20261128/point_10.6).
+    ele_num = valence_electrons(data_model)
     ue = data_model.molecule.multiplicity - 1
     occ = np.zeros(n_mo)
     for i in range(n_mo):

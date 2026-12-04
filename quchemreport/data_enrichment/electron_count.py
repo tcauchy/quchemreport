@@ -1,7 +1,7 @@
 """Electrons described by the orbitals of a model: nuclear charges seen by the valence electrons
 (effective core potentials), number of valence electrons, and the check that the occupied
-orbitals hold them. Used before the grid computations (data_enrichment.wavefunction, reactivity)
-and by electrostatic_potential.
+orbitals hold them. Used before the grid computations (data_enrichment.wavefunction, reactivity),
+by electrostatic_potential and by qmckl_backend (occupations).
 
 Moved from calc_orb.py, unchanged (step 10 of the review, point 10.6, 05/12/2026).
 """
