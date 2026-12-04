@@ -2462,6 +2462,7 @@ def render_es_EDD(section: Container, output_dir: str, computed_data: ComputedDa
             continue
         
         cells = []
+        shown = []      # indexes of the states with a picture, for incomplete_amplitudes_warning
         for k in range(len(et_transitions)):
             # viz_EDD names the files EDD-S<n> (singlet), EDD-T<n> (triplet), EDD-<n> (other states,
             # e.g. unrestricted), see utility_services.naming
@@ -2474,6 +2475,7 @@ def render_es_EDD(section: Container, output_dir: str, computed_data: ComputedDa
             if os.path.isfile(output_dir + nomPng):
                 pngs = [nomPng] + ([nomPng_cam2] if os.path.isfile(output_dir + nomPng_cam2) else [])
                 cells.append((pngs, escape_latex(state)))
+                shown.append(k)
         if not cells:
             continue
         two_views = any(len(pngs) == 2 for pngs, _ in cells)
@@ -2488,7 +2490,10 @@ def render_es_EDD(section: Container, output_dir: str, computed_data: ComputedDa
                    f"{color_of('EDD', 'negative', colors=colors)}: hole; each surface encloses 30% of the "
                    f"density gained or lost. (Source: {log_file})")
         figure_grid(section, cells, 2 if two_views else 3, caption, output_dir=output_dir)
-        incomplete_amplitudes_warning(section, computed_data, log_idx, range(len(et_transitions)),
+        # Only the states drawn above (the selected ones, also the rows of the table): with every
+        # state of the log, the warning named states without picture nor row, e.g. T4-T10 of
+        # HCFClBr G09 under T1-T3 (review finding 1.10, fixed 04/12/2026).
+        incomplete_amplitudes_warning(section, computed_data, log_idx, shown,
                                       "their density differences, and their d_CT and q_CT in the table, are approximate")
         isContentAdded = True
         # transition densities of the same log, after its density differences
