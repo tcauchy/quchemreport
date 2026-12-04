@@ -156,9 +156,34 @@ class FrequenciesInclude(BaseModel):
 class ReactivityInclude(BaseModel):
     """``output.include.reactivity``: conceptual DFT indices and Fukui functions (they need the
     single points of the cation and anion at the reference geometry).
+
+    - ``CDFT_indices``: what needs no grid, from the energies and atomic charges of the three
+      logs: global indices (A, I, electronegativity, hardness, electrophilicity, DeltaN) and
+      condensed Fukui functions (Mulliken and Hirshfeld tables);
+    - ``fukui_functions``: the 3D Fukui functions and dual descriptor, densities of the ions
+      on the grid (the costly part); it switches ``CDFT_indices`` on.
     """
     CDFT_indices: bool
     fukui_functions: bool
+
+    @model_validator(mode="after")
+    def fukui_functions_include_cdft_indices(self) -> "ReactivityInclude":
+        """``fukui_functions: true`` sets ``CDFT_indices`` to true, with a Note.
+
+        Why (review finding 1.8, Thomas Cauchy's decision of 04/12/2026): the condensed Fukui
+        tables were shown under fukui_functions but computed under CDFT_indices only, so
+        ``CDFT_indices: false, fukui_functions: true`` gave the 3D pictures without the tables
+        and without a message. The two options are now split by cost: the indices and condensed
+        values use the same single points as the 3D functions and need no grid, so asking for
+        the 3D functions costs nothing more for them. Done here, on the configuration, so that
+        the computation (compute_flags) and the report read the same value.
+        """
+        if self.fukui_functions and not self.CDFT_indices:
+            print("Note: output.include.reactivity.CDFT_indices set to true because "
+                  "fukui_functions is true (same single points, no grid: global indices and "
+                  "condensed Fukui functions).")
+            self.CDFT_indices = True
+        return self
 
 
 class ExcitedStatesSelection(BaseModel):

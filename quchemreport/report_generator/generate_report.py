@@ -1996,15 +1996,16 @@ def fill_reactivity_section(doc: Document, output_dir: str, computed_data: Compu
     added_condensed_fukui_functions = False
     added_fukui_functions = False
     
-    # Render CDFT global indicies
+    # CDFT_indices: what needs no grid, global indices and condensed Fukui functions, computed
+    # together (compute.compute_CDFT_global_indices). The condensed tables were under
+    # fukui_functions until 04/12/2026, so CDFT_indices: false lost them (review finding 1.8);
+    # fukui_functions: true now switches CDFT_indices on (config.ReactivityInclude).
     if config_output.reactivity.CDFT_indices:
         added_CDFT_global_indices = render_CDFT_global_indices(section, computed_data, report_type)
-    
-    if config_output.reactivity.fukui_functions:
-        # Render condensed fukui functions
         added_condensed_fukui_functions = render_condensed_fukui_functions(section, computed_data)
-    
-        # Render fukui functions
+
+    if config_output.reactivity.fukui_functions:
+        # 3D Fukui functions and dual descriptor (grids)
         added_fukui_functions = render_fukui_functions(section, output_dir, computed_data, report_type, colors=colors)
     
     if (

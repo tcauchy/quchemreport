@@ -169,6 +169,8 @@ output:
     # Computation of the Fukui functions requires comparing a reference state
     # (neutral molecule) with either an anion state (one electron more)
     # and/or a cation state (one electron less), using the same molecular geometry.
+    # CDFT_indices: global indices and condensed Fukui functions (no grid);
+    # fukui_functions: 3D Fukui functions on a grid (sets CDFT_indices to true).
     reactivity:
       CDFT_indices: false
       fukui_functions: false

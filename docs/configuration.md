@@ -180,9 +180,12 @@ correction), basis set, solvent and convergence criteria of each log file.
 
 **`frequencies`**: `thermo_data` (thermochemistry) and `IR_spectrum` (intense IR vibrations).
 
-**`reactivity`**: `CDFT_indices` (conceptual DFT global indices) and `fukui_functions`
-(condensed values and 3D pictures). Both need the single points of the cation and of the
-anion at the reference geometry (type `sp`).
+**`reactivity`**: `CDFT_indices` (what needs no grid: conceptual DFT global indices and
+condensed Fukui functions, from the energies and atomic charges) and `fukui_functions` (3D
+Fukui functions and dual descriptor, computed on a grid). `fukui_functions: true` sets
+`CDFT_indices` to true, with a Note: the indices use the same single points and cost nothing
+more. Both need the single points of the cation and of the anion at the reference geometry
+(type `sp`).
 
 **`excited_states`** (logs of type `td`)
 

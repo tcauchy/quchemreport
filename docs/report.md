@@ -43,8 +43,9 @@ pictures are left out; with `verbosity: text` there are no orbital, MEP or densi
    potential I = E(N-1) - E(N), electronegativity (I + A)/2, hardness I - A,
    electrophilicity, DeltaN, in eV), condensed Fukui functions (Mulliken and Hirshfeld
    charges; every atom up to 20 atoms, otherwise the atoms whose dual descriptor departs from
-   the mean by more than one standard deviation) and 3D Fukui functions and dual descriptor,
-   side by side in one figure.
+   the mean by more than one standard deviation), both with `CDFT_indices`; 3D Fukui
+   functions and dual descriptor, side by side in one figure, with `fukui_functions` (which
+   also shows the former).
 7. **Excited states**: table of the selected states (S<n>/T<n>, with the rank of the state in
    the log when singlets and triplets are mixed; spatial symmetry; wavelength, wavenumber,
    oscillator and rotatory strengths, R in the length and velocity gauges when the log gives the
