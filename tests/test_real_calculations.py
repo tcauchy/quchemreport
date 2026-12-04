@@ -16,7 +16,7 @@ import re
 import numpy as np
 import pytest
 
-from quchemreport.data_enrichment import calc_orb, electrostatic_potential
+from quchemreport.data_enrichment import electron_count, electrostatic_potential
 from quchemreport.data_enrichment import qmckl_backend as qb
 from tests.helpers import read_steps, run_report, without_lines
 
@@ -50,7 +50,7 @@ def test_ecp_mep(path, solver, core, valence):
     Validated against Gaussian's cubegen potential (LANL2DZ): RMS 0.0006 a.u. on the 0.002 a.u.
     iso-density surface (see test_mep_against_gaussian)."""
     model = read_steps(path, solver)[-1]
-    np.testing.assert_array_equal(calc_orb.nuclear_charges(model), np.array([6, 53, 1, 1, 1]) - core)
+    np.testing.assert_array_equal(electron_count.nuclear_charges(model), np.array([6, 53, 1, 1, 1]) - core)
     with contextlib.redirect_stdout(io.StringIO()):
         rho, mep, X, Y, Z, _ = electrostatic_potential.Potential(model, grid_step=0.25, nproc=4)
     assert np.sum(rho) * 0.25 ** 3 == pytest.approx(valence, abs=0.01)
@@ -63,14 +63,14 @@ def test_ecp_mep(path, solver, core, valence):
     ("orca6/h2co/SPminus.out", "orca"), ("gaussian/ch3i/OPT.log", "gaussian"), ("orca6/ch3i/OPT.out", "orca"),
 ])
 def test_electron_count_is_consistent(path, solver):
-    assert calc_orb.electron_count_error(read_steps(path, solver)[-1]) is None
+    assert electron_count.electron_count_error(read_steps(path, solver)[-1]) is None
 
 
 def test_electron_count_detects_unread_core_electrons():
     """ECP core electrons not read (cclib without the patch of cclib/cclib#1972): MEP/Fukui skipped."""
     model = read_steps("gaussian/ch3i/OPT.log")[-1]
     model.comp_details.general.core_electrons_per_atoms = [0] * 5
-    assert "16 electrons" in calc_orb.electron_count_error(model)
+    assert "16 electrons" in electron_count.electron_count_error(model)
 
 
 # ------------------------------------------------------------------- mixed basis (defect 2)

@@ -6,7 +6,7 @@ Moved from compute.py, unchanged (step 7 of the review, 04/12/2026).
 
 from typing import List, Optional
 import numpy as np
-from quchemreport.data_enrichment import calc_orb, conceptual_dft
+from quchemreport.data_enrichment import conceptual_dft, electron_count
 from quchemreport.data_enrichment.compute_flags import ComputeFlags
 from quchemreport.utility_services.computed_data import ComputedData, FukuiData
 from quchemreport.utility_services.log_data import LogData
@@ -91,7 +91,7 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
         print("Warning: Fukui functions skipped: no log file with MO coefficients for the reference.")
         return
     for model in (ref_data, log_SP_plus, log_SP_minus):
-        problem = calc_orb.electron_count_error(model) if model is not None else None
+        problem = electron_count.electron_count_error(model) if model is not None else None
         if problem:
             print(f"Warning: Fukui functions skipped ({model.metadata.log_file}): {problem}.")
             return

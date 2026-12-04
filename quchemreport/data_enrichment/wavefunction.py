@@ -7,7 +7,7 @@ Moved from compute.py, unchanged (step 7 of the review, 04/12/2026).
 from typing import List
 import numpy as np
 from quchemreport.config.config import Config
-from quchemreport.data_enrichment import calc_orb, electrostatic_potential, mep_surface
+from quchemreport.data_enrichment import calc_orb, electron_count, electrostatic_potential, mep_surface
 from quchemreport.utility_services.computed_data import ComputedData, MODiagramsComputedData
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services.units import (ANGSTROM_PER_BOHR)
@@ -318,7 +318,7 @@ def compute_MEP_maps(computed_data, ref_data, nproc, step):
     if ref_data is None:
         print("Warning: MEP map skipped: no log file with MO coefficients for the reference.")
         return None
-    problem = calc_orb.electron_count_error(ref_data)
+    problem = electron_count.electron_count_error(ref_data)
     if problem:
         print(f"Warning: MEP map skipped: {problem}.")
         return None

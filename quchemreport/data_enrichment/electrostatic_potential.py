@@ -9,7 +9,7 @@ import numpy as np
 from quchemreport.utility_services.parameters import GRID_STEP
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.data_enrichment import qmckl_backend
-from quchemreport.data_enrichment.calc_orb import nuclear_charges, valence_electrons
+from quchemreport.data_enrichment.electron_count import nuclear_charges, valence_electrons
 
 
 def Potential(data_model: LogData, grid_step=GRID_STEP, nproc=4):
