@@ -6,7 +6,7 @@ Moved from compute.py, unchanged (step 7 of the review, 04/12/2026).
 
 from typing import List, Optional
 import numpy as np
-from quchemreport.data_enrichment import calc_orb
+from quchemreport.data_enrichment import calc_orb, conceptual_dft
 from quchemreport.data_enrichment.compute_flags import ComputeFlags
 from quchemreport.utility_services.computed_data import ComputedData, FukuiData
 from quchemreport.utility_services.log_data import LogData
@@ -43,7 +43,7 @@ def compute_CDFT_global_indices(computed_data: ComputedData, ref_data: LogData, 
     # not available inside calc_orb.CDFT_Indices to compute them
     A, I, Khi, Eta, Omega, DeltaN, fplus_lambda_mulliken, fminus_lambda_mulliken, \
         fdual_lambda_mulliken, fplus_lambda_hirshfeld, fminus_lambda_hirshfeld, \
-        fdual_lambda_hirshfeld = calc_orb.CDFT_Indices(ref_data, log_SP_plus, log_SP_minus)
+        fdual_lambda_hirshfeld = conceptual_dft.CDFT_Indices(ref_data, log_SP_plus, log_SP_minus)
     
     computed_data.results.wavefunction.A = A
     computed_data.results.wavefunction.I = I
@@ -120,7 +120,7 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
         print(" Compute : Computing Fukui Functions : SP Plus")
         print("-----------------------------------------------------------------")
         
-        rho_voxels_SPp, grid_X_spp, grid_Y_spp, grid_Z_spp, precomp_rho_opt = calc_orb.Fukui(
+        rho_voxels_SPp, grid_X_spp, grid_Y_spp, grid_Z_spp, precomp_rho_opt = conceptual_dft.Fukui(
             ref_data,
             log_SP_plus,
             label=None,
@@ -141,7 +141,7 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
         print(" Compute : Computing Fukui Functions : SP Minus")
         print("-----------------------------------------------------------------")
         
-        rho_voxels_SPm, grid_X_spm, grid_Y_spm, grid_Z_spm, precomp_rho_opt = calc_orb.Fukui(
+        rho_voxels_SPm, grid_X_spm, grid_Y_spm, grid_Z_spm, precomp_rho_opt = conceptual_dft.Fukui(
             ref_data,
             log_SP_minus,
             label=None,
@@ -165,7 +165,7 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
         print(" Compute : Computing Fukui Functions : Dual")
         print("-----------------------------------------------------------------")
         
-        rho_voxels_dual, grid_X_dual, grid_Y_dual, grid_Z_dual = calc_orb.Fdual(ref_data,  rho_voxels_SPp, rho_voxels_SPm, grid_step=step)
+        rho_voxels_dual, grid_X_dual, grid_Y_dual, grid_Z_dual = conceptual_dft.Fdual(ref_data,  rho_voxels_SPp, rho_voxels_SPm, grid_step=step)
         computed_data.derived.reactivity.fukui_functions.dual = FukuiData(
             rho_voxels_dual,
             grid_X_dual,

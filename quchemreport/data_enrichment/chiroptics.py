@@ -9,7 +9,7 @@ computation layer) for a few functions.
 
 import numpy as np
 
-from quchemreport.data_enrichment import calc_orb
+from quchemreport.data_enrichment import transition_densities
 from quchemreport.utility_services.naming import spin_letter
 from quchemreport.utility_services.parameters import CHIRAL_ROTATORY_STRENGTH
 from quchemreport.utility_services.units import (hartree_from_cm1_cclib, ROTATORY_STRENGTH_PER_EBOHR_BOHR_MAGNETON,
@@ -115,7 +115,7 @@ def transition_dipole(td_entry, log_dipole, symmetry, transitions, magnetic=None
     if rho_T is None:       # no signed amplitudes (ORCA without TDA)
         return None
     mu_grid, centre = (np.asarray(v, dtype=float) for v in td_entry[4])
-    if calc_orb.transition_density_factor(transitions) > 1.0 and spin_letter(symmetry) == "T":
+    if transition_densities.transition_density_factor(transitions) > 1.0 and spin_letter(symmetry) == "T":
         return None
     rho_T *= -1.0                       # charge density: its dipole is mu_grid
     exact = None if log_dipole is None else np.asarray(log_dipole, dtype=float)

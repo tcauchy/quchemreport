@@ -12,7 +12,7 @@ in for them, so that the Hirshfeld values expected are the Mulliken ones, comput
 import numpy as np
 import pytest
 
-from quchemreport.data_enrichment import calc_orb
+from quchemreport.data_enrichment import conceptual_dft
 from tests.helpers import read_steps
 
 
@@ -38,7 +38,7 @@ def give_hirshfeld(*models):
 
 def test_no_hirshfeld_charges_anywhere(h2co):
     ref, anion, cation = h2co
-    r = calc_orb.CDFT_Indices(ref, anion, cation)
+    r = conceptual_dft.CDFT_Indices(ref, anion, cation)
     assert len(r[9]) == 0 and len(r[10]) == 0 and len(r[11]) == 0
     np.testing.assert_allclose(r[6], mulliken(ref) - mulliken(anion))
 
@@ -46,7 +46,7 @@ def test_no_hirshfeld_charges_anywhere(h2co):
 def test_hirshfeld_charges_everywhere(h2co):
     ref, anion, cation = h2co
     give_hirshfeld(ref, anion, cation)
-    r = calc_orb.CDFT_Indices(ref, anion, cation)
+    r = conceptual_dft.CDFT_Indices(ref, anion, cation)
     fplus, fminus = mulliken(ref) - mulliken(anion), mulliken(cation) - mulliken(ref)
     np.testing.assert_array_equal(r[9], fplus)
     np.testing.assert_array_equal(r[10], fminus)
@@ -56,7 +56,7 @@ def test_hirshfeld_charges_everywhere(h2co):
 def test_hirshfeld_charges_in_the_reference_only(h2co):
     ref, anion, cation = h2co
     give_hirshfeld(ref)
-    r = calc_orb.CDFT_Indices(ref, anion, cation)          # stopped with a ValueError before
+    r = conceptual_dft.CDFT_Indices(ref, anion, cation)          # stopped with a ValueError before
     assert len(r[9]) == 0 and len(r[10]) == 0 and len(r[11]) == 0
     assert r[2] is not None                                 # global indices still computed
     np.testing.assert_allclose(r[8], (mulliken(ref) - mulliken(anion)) - (mulliken(cation) - mulliken(ref)))
@@ -65,6 +65,6 @@ def test_hirshfeld_charges_in_the_reference_only(h2co):
 def test_hirshfeld_charges_for_f_minus_only(h2co):
     ref, anion, cation = h2co
     give_hirshfeld(ref, cation)
-    r = calc_orb.CDFT_Indices(ref, anion, cation)
+    r = conceptual_dft.CDFT_Indices(ref, anion, cation)
     assert len(r[9]) == 0 and len(r[11]) == 0              # f+ and the dual descriptor need the anion
     np.testing.assert_array_equal(r[10], mulliken(cation) - mulliken(ref))

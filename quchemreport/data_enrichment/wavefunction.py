@@ -8,7 +8,7 @@ import re
 from typing import List
 import numpy as np
 from quchemreport.config.config import Config
-from quchemreport.data_enrichment import calc_orb, mep_surface
+from quchemreport.data_enrichment import calc_orb, electrostatic_potential, mep_surface
 from quchemreport.utility_services.computed_data import ComputedData, MODiagramsComputedData
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services.units import (ANGSTROM_PER_BOHR)
@@ -294,7 +294,7 @@ def compute_MO_diagrams(computed_data: ComputedData, ref_data: LogData, nproc, s
 def compute_MEP_worker_direct(ref_data, nproc, step):
     """Compute the MEP in the current process; None on MemoryError."""
     try:
-        rho, MEP, grid_X, grid_Y, grid_Z, precomputed_rho_opt = calc_orb.Potential(ref_data, grid_step=step, nproc=nproc)
+        rho, MEP, grid_X, grid_Y, grid_Z, precomputed_rho_opt = electrostatic_potential.Potential(ref_data, grid_step=step, nproc=nproc)
         return rho, MEP, grid_X, grid_Y, grid_Z, precomputed_rho_opt
     except MemoryError:
         return None

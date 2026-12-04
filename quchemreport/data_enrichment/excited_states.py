@@ -8,7 +8,7 @@ import sys
 from typing import List
 import numpy as np
 from quchemreport.config.config import Config
-from quchemreport.data_enrichment import TD2UVvis, calc_orb
+from quchemreport.data_enrichment import TD2UVvis, transition_densities
 from quchemreport.data_enrichment.nto import build_nto_pairs, X_NORM_COMPLETE_THRESHOLD
 from quchemreport.data_enrichment.compute_flags import ComputeFlags
 from quchemreport.utility_services.computed_data import ComputedData
@@ -311,7 +311,7 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
         print(f"Warning: the log gives the weights of the excitations without their coefficients for the "
               f"state(s) {weights_only} (ORCA without TDA): no EDD, Lambda, d_CT and q_CT for them.")
     try:
-        TD_output, grid_X, grid_Y, grid_Z = calc_orb.TD(
+        TD_output, grid_X, grid_Y, grid_Z = transition_densities.TD(
             ref_data, et_transitions, grid_step=step, nproc=nproc, verbose=verbose,
             deexcitations=computed_data.results.excited_states.et_deexcitations[log_idx])
     except MemoryError :

@@ -7,7 +7,7 @@ Moved from compute.py, unchanged (step 7 of the review, 04/12/2026).
 import sys
 from typing import List, Optional
 from quchemreport.config.config import Config
-from quchemreport.data_enrichment import TD2UVvis, calc_orb
+from quchemreport.data_enrichment import TD2UVvis, transition_densities
 from quchemreport.data_enrichment.compute_flags import ComputeFlags
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.utility_services.log_data import LogData
@@ -210,7 +210,7 @@ def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_da
     try:
         # Compute the TD_ouput with only the data for the emi_transition (only for the user-given state)
         deexc = computed_data.results.excited_states.et_deexcitations[log_idx]
-        TD_output, grid_X, grid_Y, grid_Z = calc_orb.TD(
+        TD_output, grid_X, grid_Y, grid_Z = transition_densities.TD(
             ref_data, [emi_transition], grid_step=step, nproc=nproc,
             deexcitations=[deexc[emi_index]] if deexc and emi_index < len(deexc) else None)
     except MemoryError :

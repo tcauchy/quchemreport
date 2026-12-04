@@ -27,11 +27,11 @@ def model(path, solver="gaussian"):
 
 
 def td_output(m, states, step=0.15):
-    from quchemreport.data_enrichment import calc_orb
+    from quchemreport.data_enrichment import transition_densities
     es = m.results.excited_states
     transitions = [es.et_transitions[k] for k in states]
     deexcitations = [es.et_deexcitations[k] for k in states] if es.et_deexcitations else None
-    out, X, Y, Z = calc_orb.TD(m, transitions, grid_step=step, nproc=4, deexcitations=deexcitations)
+    out, X, Y, Z = transition_densities.TD(m, transitions, grid_step=step, nproc=4, deexcitations=deexcitations)
     return out, transitions, X
 
 
@@ -47,7 +47,7 @@ def test_split_deexcitations():
 
 
 def test_edd_amplitudes_keep_the_default_printing():
-    from quchemreport.data_enrichment.calc_orb import edd_amplitudes
+    from quchemreport.data_enrichment.transition_densities import edd_amplitudes
     t = [((7, 0), (8, 0), 0.69), ((6, 0), (8, 0), 0.05), ((7, 0), (9, 0), -0.12)]
     assert edd_amplitudes(t) == [t[0], t[2]]
     assert edd_amplitudes([((7, 0), (8, 0), 0.05)]) == [((7, 0), (8, 0), 0.05)]
@@ -55,10 +55,10 @@ def test_edd_amplitudes_keep_the_default_printing():
 
 def test_transition_pairs_give_the_sum_over_orbitals():
     """The natural transition orbital pairs give sum_ia c phi_i phi_a (all the pairs kept)."""
-    from quchemreport.data_enrichment import calc_orb
+    from quchemreport.data_enrichment import calc_orb, transition_densities
     m = model("gaussian/h2co/TD.log")
     t = m.results.excited_states.et_transitions[3]      # several amplitudes
-    rho = calc_orb.transition_density(m, t, [], calc_orb.MO(m, [0], grid_step=0.2)[1], 0.2, 4)
+    rho = transition_densities.transition_density(m, t, [], calc_orb.MO(m, [0], grid_step=0.2)[1], 0.2, 4)
     mos = sorted({x for (i, _), (a, _), _ in t for x in (i, a)})
     grids, *_ = calc_orb.MO(m, mos, spin="alpha", grid_step=0.2, nproc=4)
     phi = dict(zip(mos, grids))
@@ -141,7 +141,7 @@ def test_report_warning_and_caption():
 def test_exact_difference_density():
     """Attachment - detachment: the diagonal sum C^2 (phi_a^2 - phi_i^2) for one configuration,
     zero integral and a positive part of about one electron for several configurations."""
-    from quchemreport.data_enrichment import calc_orb
+    from quchemreport.data_enrichment import calc_orb, transition_densities
     m = model("gaussian/h2co/TD.log")
     es = m.results.excited_states
     X = calc_orb.MO(m, [0], grid_step=0.2)[1]
@@ -149,10 +149,10 @@ def test_exact_difference_density():
     single = next(t for t in es.et_transitions if len(t) == 1)
     (i, _), (a, _), c = single[0]
     grids, *_ = calc_orb.MO(m, [i, a], spin="alpha", grid_step=0.2, nproc=4)
-    exact = calc_orb.difference_density(m, single, [], X, 0.2, 4)
+    exact = transition_densities.difference_density(m, single, [], X, 0.2, 4)
     assert np.max(np.abs(exact - c * c * (grids[1] ** 2 - grids[0] ** 2))) < 1e-8 * np.max(np.abs(exact))
     several = max(es.et_transitions, key=len)
-    rho = calc_orb.difference_density(m, several, [], X, 0.2, 4)
+    rho = transition_densities.difference_density(m, several, [], X, 0.2, 4)
     assert abs(np.sum(rho) * d3r) < 0.02
     assert 0.3 < np.sum(rho[rho > 0]) * d3r < 1.0
 

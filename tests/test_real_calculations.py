@@ -16,7 +16,7 @@ import re
 import numpy as np
 import pytest
 
-from quchemreport.data_enrichment import calc_orb
+from quchemreport.data_enrichment import calc_orb, electrostatic_potential
 from quchemreport.data_enrichment import qmckl_backend as qb
 from tests.helpers import read_steps, run_report, without_lines
 
@@ -52,7 +52,7 @@ def test_ecp_mep(path, solver, core, valence):
     model = read_steps(path, solver)[-1]
     np.testing.assert_array_equal(calc_orb.nuclear_charges(model), np.array([6, 53, 1, 1, 1]) - core)
     with contextlib.redirect_stdout(io.StringIO()):
-        rho, mep, X, Y, Z, _ = calc_orb.Potential(model, grid_step=0.25, nproc=4)
+        rho, mep, X, Y, Z, _ = electrostatic_potential.Potential(model, grid_step=0.25, nproc=4)
     assert np.sum(rho) * 0.25 ** 3 == pytest.approx(valence, abs=0.01)
     assert mep.min() < -0.005      # negative belt around iodine
 
@@ -363,7 +363,7 @@ def _mep_error(path, reference, step=0.1):
     ref = np.loadtxt(f"{DATA}/mep_reference/{reference}.txt")
     model = read_steps(path)[-1]
     with contextlib.redirect_stdout(io.StringIO()):
-        _, mep, X, Y, Z, _ = calc_orb.Potential(model, grid_step=step, nproc=4)
+        _, mep, X, Y, Z, _ = electrostatic_potential.Potential(model, grid_step=step, nproc=4)
     ours = RegularGridInterpolator((X[:, 0, 0], Y[0, :, 0], Z[0, 0, :]), mep)(ref[:, :3])
     return np.sqrt(np.mean((ours - ref[:, 3]) ** 2)), np.corrcoef(ours, ref[:, 3])[0, 1]
 
@@ -396,7 +396,7 @@ def test_mep_core_spheres(path, cores):
         X, Y, Z = wf.grid(0.075)
         axes = [X[:, 0, 0], Y[0, :, 0], Z[0, 0, :]]
         rho = wf.density(X, Y, Z)
-        found = calc_orb._badly_sampled_cores(wf, axes, rho, 0.075 ** 3)
+        found = electrostatic_potential._badly_sampled_cores(wf, axes, rho, 0.075 ** 3)
     assert [model.molecule.atoms_Z[i] for i, _, _ in found] == cores
     for i, charge, mask in found:   # exact charge within CORE_RADIUS, close to the grid's
         assert 0.0 < charge < model.molecule.atoms_Z[i]
@@ -459,7 +459,7 @@ def test_mep_surface_extrema(path):
     from quchemreport.utility_services.units import ANGSTROM_PER_BOHR, KCAL_MOL_PER_HARTREE
     model = read_steps(path)[-1]
     with contextlib.redirect_stdout(io.StringIO()):
-        rho, mep, X, Y, Z, _ = calc_orb.Potential(model, grid_step=0.1, nproc=4)
+        rho, mep, X, Y, Z, _ = electrostatic_potential.Potential(model, grid_step=0.1, nproc=4)
     coords = np.asarray(model.results.geometry.elements_3D_coords).reshape(-1, 3) / ANGSTROM_PER_BOHR
     extrema = mep_surface.mep_surface_extrema(rho, mep, X, Y, Z, coords)
     expected = SURFACE_EXTREMA[path]
@@ -527,11 +527,11 @@ def test_phosphorescence_from_optimized_triplet(tmp_path):
 def test_edd_of_a_pure_beta_excitation():
     """The emitting state of triplet O2 (ORCA, UKS) is a pure beta excitation: it formerly got no
     EDD (calc_orb.TD only looked at the alpha orbitals) and an empty optimized-state table."""
-    from quchemreport.data_enrichment import calc_orb
+    from quchemreport.data_enrichment import transition_densities
     model = read_steps("orca6/o2/OPT_ES1.out", "orca")[-1]
     state = model.results.excited_states.et_transitions[0]
     assert {sub[0][1] for sub in state} == {1} and {sub[1][1] for sub in state} == {1}
-    out, X, Y, Z = calc_orb.TD(model, [state], grid_step=0.3, nproc=2)
+    out, X, Y, Z = transition_densities.TD(model, [state], grid_step=0.3, nproc=2)
     edd, tozer = out[0][0], out[0][1]
     d3r = (X[1, 0, 0] - X[0, 0, 0]) * (Y[0, 1, 0] - Y[0, 0, 0]) * (Z[0, 0, 1] - Z[0, 0, 0])
     assert abs(edd.sum() * d3r) < 0.02          # an electron moved, none created
