@@ -1,0 +1,87 @@
+"""Every selected excited state keeps its row in the transition tables (review finding 1.3).
+
+Until 04/12/2026, in full and si reports, the table was left out when the charge-transfer indices
+(Lambda, d_CT, q_CT) were not computed (no MO coefficients in the logs), and the rows of the
+states without indices were skipped (no excitation amplitudes, or only their weights with ORCA
+without TDA): a table with a header and no row, although the wavelength, f and R are read. With
+ORCA without TDA a text report stopped ("cannot convert float NaN to integer"). Now the columns
+are shown when at least one state has the indices, "N/A" for the others (Thomas Cauchy,
+04/12/2026). Logs: tests/data/gaussian/h2co OPT_noMO, TD_noMO and orca6/h2co TD_noTDA (5701791).
+"""
+import math
+import re
+
+import pytest
+
+from quchemreport.report_generator.generate_report import build_CIS_string
+from tests.helpers import run_report
+from tests.test_real_calculations import _td_without_amplitudes
+
+NO_MAP = {"output.include.wavefunction.MEP_maps": False}
+G09_NO_MO = [{"path": "gaussian/h2co/OPT_noMO.log", "type": "opt", "reference": True},
+             {"path": "gaussian/h2co/TD_noMO.log", "type": "td"}]
+ORCA_NO_TDA = [{"path": "orca6/h2co/OPT_FREQ.out", "type": ["opt", "freq"], "reference": True},
+               {"path": "orca6/h2co/TD_noTDA.out", "type": "td"}]
+
+
+def absorption_rows(tex):
+    """Rows of the first "Vertical excitations" table (None: no such table)."""
+    m = re.search(r"Table\. Vertical excitations from the ground state\.(.*?)\\end\{tabular\}", tex, re.DOTALL)
+    if m is None:
+        return None
+    return [r for r in m.group(1).split(r"\hline")[2].strip().splitlines() if r.strip() != "%"]
+
+
+def test_main_excitations_without_coefficients():
+    # ORCA without TDA: cclib gives NaN coefficients
+    assert build_CIS_string([((7, 0), (8, 0), math.nan)], [7]) == "N/A"
+    assert build_CIS_string([((7, 0), (8, 0), math.nan), ((6, 0), (8, 0), 0.9)], [7]) == "H-1$\\to$L (81)"
+    assert build_CIS_string([((7, 0), (8, 0), 0.99)], [7]) == "H$\\to$L (98)"
+
+
+def test_full_report_without_mo_coefficients_keeps_the_rows():
+    report = run_report(G09_NO_MO, **NO_MAP)
+    assert report.returncode == 0, report.output[-2000:]
+    rows = absorption_rows(report.tex)
+    assert rows is not None and len(rows) == 5                  # no table before
+    assert "hole-electron overlap" not in report.tex             # columns hidden
+    assert "not computed: no excitation amplitudes in the log, or no MO coefficients" in report.tex
+
+
+def test_text_report_without_tda_does_not_stop():
+    report = run_report(ORCA_NO_TDA, "orca", **NO_MAP, **{"output.verbosity": "text"})
+    assert report.returncode == 0, report.output[-2000:]       # NaN crash before
+    rows = absorption_rows(report.tex)
+    assert len(rows) == 5 and all(r.rstrip("\\%").endswith("N/A") for r in rows)
+    assert "weights of the excitations without their coefficients" in report.tex
+
+
+@pytest.mark.slow
+def test_full_report_without_tda_keeps_the_rows_and_says_why():
+    report = run_report(ORCA_NO_TDA, "orca", **NO_MAP)
+    assert report.returncode == 0, report.output[-2000:]
+    rows = absorption_rows(report.tex)
+    assert len(rows) == 5                                        # 0 rows before
+    assert "hole-electron overlap" not in report.tex
+    assert "Warning: the log gives the weights of the excitations without their coefficients" in report.output
+    assert not report.images("EDD")
+
+
+@pytest.mark.slow
+def test_full_report_without_amplitudes_keeps_the_rows():
+    report = run_report([{"path": "gaussian/h2co/OPT.log", "type": "opt", "reference": True},
+                         {"path": _td_without_amplitudes(), "type": "td"}], **NO_MAP)
+    assert report.returncode == 0, report.output[-2000:]
+    assert len(absorption_rows(report.tex)) == 5                 # 0 rows before
+    assert "not computed: no excitation amplitudes in the log" in report.tex
+
+
+@pytest.mark.parametrize("verbosity, rows", [("full", 3), ("text", 5)])
+def test_full_table_shows_the_selected_states_and_text_all(verbosity, rows):
+    # the selection is stored (derived.excited_states.selected_indices) and given to the table of
+    # full and si reports; text reports keep every state (Thomas Cauchy, 04/12/2026)
+    report = run_report(G09_NO_MO, **NO_MAP, **{"output.verbosity": verbosity,
+                                                "output.include.excited_states.selection.mode": "first_n",
+                                                "output.include.excited_states.selection.first_n": 3})
+    assert report.returncode == 0, report.output[-2000:]
+    assert len(absorption_rows(report.tex)) == rows

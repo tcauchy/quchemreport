@@ -2035,10 +2035,18 @@ def build_CIS_string(transitions, homo_ind, filter_threshold=5):
 
     The orbital numbers (16->17) of the former tables had to be compared with the HOMO
     number of the wavefunction section; the orbital number is kept in the table caption.
+
+    "N/A" when the log gives no coefficient (NaN): ORCA without TDA prints the weights of the
+    excitations only, which cclib does not keep; int(NaN) stopped the report until 04/12/2026
+    (review finding 1.3, tests/data/orca6/h2co/TD_noTDA).
     """
+    if transitions and all(np.isnan(ST[2]) for ST in transitions):
+        return "N/A"
     parts = []
     unrestricted = len(homo_ind) == 2
     for ST in transitions:
+        if np.isnan(ST[2]):
+            continue
         coeff = int(ST[2] ** 2 * 100)
         if coeff >= filter_threshold:
             mo_i, spin_i = ST[0]
@@ -2172,18 +2180,6 @@ def render_excited_state_transitions_table(doc, computed_data: ComputedData, log
     
     use_full = (report_type != 'text')
 
-    # Skip is data is missing for optimized excited state
-    if (
-        use_full
-        and
-        (
-            Tozer_lambda == None
-            or d_ct == None
-            or q_ct == None
-        )
-    ):
-        return False
-    
     if is_optimized:
         title = "Table. Excited state at its optimized geometry (vertical emission)."
     else:
@@ -2194,6 +2190,24 @@ def render_excited_state_transitions_table(doc, computed_data: ComputedData, log
     if indices is None:
         indices = range(len(et_transitions))
     indices = list(indices)
+
+    # Charge-transfer indices of each state, None when not computed: no MO coefficients in the
+    # logs (no list at all), no excitation amplitudes for the state, or only their weights (ORCA
+    # without TDA). Until 04/12/2026 the table was left out when the lists were missing, and the
+    # rows of the states without indices were skipped, leaving a table without rows, although
+    # the wavelength, f and R are read (review finding 1.3). Now every state of indices (the
+    # selected states, given by render_es_transitions in full and si reports) has its row;
+    # the columns are shown when at least one state has the indices, "N/A" for the others
+    # (Thomas Cauchy, 04/12/2026). Text reports have no such columns.
+    def ct_values(idx):
+        if Tozer_lambda is None or d_ct is None or q_ct is None:
+            return None
+        values = (Tozer_lambda[idx], d_ct[idx], q_ct[idx])
+        return None if any(v is None for v in values) else values
+    has_ct = use_full and any(ct_values(idx) is not None for idx in indices)
+    no_ct = use_full and any(ct_values(idx) is None for idx in indices)
+    no_coefficients = any(et_transitions[idx] and all(np.isnan(t[2]) for t in et_transitions[idx])
+                          for idx in indices)
     # Spatial symmetry only (A, B2...): the spin is in the S/T label; ORCA gives none, and
     # the column is then left out
     spatial = [str(sym).split("-", 1)[1] if "-" in str(sym) else "" for sym in et_sym]
@@ -2214,7 +2228,7 @@ def render_excited_state_transitions_table(doc, computed_data: ComputedData, log
     header = (["No."] if mixed else []) + ["State"] + (["Sym."] if has_sym else []) \
         + ["nm", NoEscape(r"cm$^{-1}$"), italic("f")] + (["R (len.)", "R (vel.)"] if has_vel else ["R"] if has_rot else []) \
         + ([NoEscape(r"$\langle S^2\rangle$")] if has_s2 else [])
-    if use_full:
+    if has_ct:
         header += [NoEscape(r"$\Lambda$"), NoEscape(r"d$_{CT}$ (pm)"), NoEscape(r"q$_{CT}$ (e)")]
     header += [NoEscape(r"Main excitations (\%)")]
     ncols = len(header)
@@ -2237,20 +2251,6 @@ def render_excited_state_transitions_table(doc, computed_data: ComputedData, log
                 # vectors to about 0.03 (4 decimals before: Gaussian printed 0.0 and -0.0001, ORCA 0.02572)
                 rot_val = fmt_signed(et_rot[idx], 2) if et_rot[idx] is not None else "N/A"
 
-            if use_full:
-                lambda_val = Tozer_lambda[idx]
-                d_ct_val = d_ct[idx]
-                q_ct_val = q_ct[idx]
-            
-                # Skip if no data computed
-                # Only print the visualization of the user-selected excited transition
-                if (
-                    lambda_val is None
-                    or d_ct_val is None
-                    or q_ct_val is None
-                ):
-                    continue
-
             trans = et_transitions[idx]
             CIS = build_CIS_string(trans, homo_ind, filter_threshold=0 if is_optimized else 5)
 
@@ -2270,12 +2270,9 @@ def render_excited_state_transitions_table(doc, computed_data: ComputedData, log
                 s2 = f"{et_s2[idx]:.3f}"
                 row.append(bold(s2) if abs(et_s2[idx] - s2_pure) > S2_CONTAMINATION else s2)
 
-            if use_full:
-                row += [
-                    f"{lambda_val:.2f}",
-                    f"{d_ct_val:.2f}",
-                    f"{q_ct_val:.2f}",
-                ]
+            if has_ct:
+                ct = ct_values(idx)
+                row += [f"{v:.2f}" for v in ct] if ct is not None else ["N/A"] * 3
 
             row.append(CIS)
             es_transitions_table.add_row(row)
@@ -2295,11 +2292,20 @@ def render_excited_state_transitions_table(doc, computed_data: ComputedData, log
         if has_s2:
             note += (r"$\langle S^2\rangle$: " + f"{s2_pure:.2f} for a pure {MULTIPLICITY_WORDS.get(mult, 'spin')} state; "
                      f"in bold, more than {S2_CONTAMINATION} away (spin contamination). ")
-        if use_full:
+        if has_ct:
             note += (r"$\Lambda$: hole-electron overlap (0 to 1, small for charge transfer); "
                      r"d$_{CT}$, q$_{CT}$: charge-transfer distance and charge.")
-            if not is_optimized:
-                note += selection_note(computed_data, log_idx)
+        if no_coefficients:
+            note += (" N/A: the log gives the weights of the excitations without their coefficients "
+                     "(ORCA without TDA), which are not read: no main excitations, "
+                     + (r"$\Lambda$, d$_{CT}$, q$_{CT}$ or " if use_full else "")
+                     + "density difference.")
+        elif no_ct:
+            note += (r" $\Lambda$, d$_{CT}$, q$_{CT}$ " + ("(N/A) " if has_ct else "")
+                     + "not computed: no excitation amplitudes in the log, or no MO coefficients "
+                     "(pop=full gfprint for Gaussian).")
+        if use_full and not is_optimized:
+            note += selection_note(computed_data, log_idx)
         es_transitions_table.add_row([MultiColumn(ncols, align=NoEscape(RAGGED + '{0.95\\textwidth}'),
                                                   data=NoEscape(r"\footnotesize " + note))])
 
@@ -2325,10 +2331,15 @@ def render_es_transitions(section, computed_data: ComputedData, report_type):
         if job_types[i] == None or  "td" not in job_types[i]:
             continue
         
+        # full and si reports: the selected states (compute.select_excited_states_indices); text
+        # reports: every state, as before (Thomas Cauchy, 04/12/2026). Until 04/12/2026 the
+        # full and si tables relied on the states without Lambda being skipped (finding 1.3).
+        selected = computed_data.derived.excited_states.selected_indices[i]
         content_added = render_excited_state_transitions_table(
             section,
             computed_data,
             log_idx=i,
+            indices=selected if report_type != "text" and selected is not None else None,
             report_type=report_type
         )
         

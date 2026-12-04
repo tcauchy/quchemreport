@@ -48,8 +48,10 @@ pictures are left out; with `verbosity: text` there are no orbital, MEP or densi
 7. **Excited states**: table of the selected states (S<n>/T<n>, with the rank of the state in
    the log when singlets and triplets are mixed; spatial symmetry; wavelength, wavenumber,
    oscillator and rotatory strengths, R in the length and velocity gauges when the log gives the
-   velocity and magnetic transition dipoles (Gaussian); Lambda, d_CT in pm, q_CT in e; main excitations in %
-   named from the HOMO and LUMO, e.g. H-1->L), absorption and CD spectra (CD only for a chiral molecule; Gaussian bands,
+   velocity and magnetic transition dipoles (Gaussian); Lambda, d_CT in pm, q_CT in e (full and si reports;
+   left out when no state has them: no MO coefficients or no excitation amplitudes in the logs, N/A for
+   a state without them); main excitations in % named from the HOMO and LUMO, e.g. H-1->L, N/A when
+   the log gives only their weights, as ORCA without TDA), absorption and CD spectra (CD only for a chiral molecule; Gaussian bands,
    3000 cm-1 wide by default, `output.spectrum_fwhm`; axes in cm-1, eV or nm, `output.spectrum_axis` and
    `spectrum_secondary_axis`; range: from the lowest computed state, dark states as open circles, to
    the last visible band, with a 10 % margin, or `output.spectrum_range`), density

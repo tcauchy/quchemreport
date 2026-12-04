@@ -1155,6 +1155,14 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
     ):
         return
 
+    # The selection needs only the energies and strengths: made before the grids, so that the
+    # table of full and si reports shows the selected states even without MO coefficients
+    # (review finding 1.3, 04/12/2026; it was made after calc_orb.TD before)
+    selection = config.output.include.excited_states.selection
+    selected_indices = select_excited_states_indices(computed_data, log_idx, selection_mode=selection.mode,
+                                                     n=selection.first_n, selection=selection)
+    computed_data.derived.excited_states.selected_indices[log_idx] = [int(k) for k in selected_indices]
+
     if ref_data is None:
         print("Warning: transitions and EDD skipped: no log file with MO coefficients for the reference.")
         return
@@ -1192,6 +1200,13 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
     if missing:
         print(f"Warning: no excitation amplitudes in the log for the state(s) {missing}: "
               "no EDD, Lambda, d_CT and q_CT for them.")
+    # ORCA without TDA prints the weights of the excitations, not their coefficients: cclib
+    # gives NaN, and calc_orb.TD returns no density for these states. Said since 04/12/2026
+    # (review finding 1.3: the EDD were missing without a message).
+    weights_only = [k + 1 for k, t in enumerate(et_transitions) if len(t) and all(np.isnan(c) for _, _, c in t)]
+    if weights_only:
+        print(f"Warning: the log gives the weights of the excitations without their coefficients for the "
+              f"state(s) {weights_only} (ORCA without TDA): no EDD, Lambda, d_CT and q_CT for them.")
     try:
         TD_output, grid_X, grid_Y, grid_Z = calc_orb.TD(
             ref_data, et_transitions, grid_step=step, nproc=nproc, verbose=verbose,
@@ -1211,10 +1226,6 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
     gs_eldip = None
     if moments is not None and len(moments) > 1:
         gs_eldip = (np.array(moments[0]) + np.array(moments[1]), np.array(moments[0]))
-    
-    selection = config.output.include.excited_states.selection
-    selected_indices = select_excited_states_indices(computed_data, log_idx, selection_mode=selection.mode,
-                                                     n=selection.first_n, selection=selection)
     
     if (len(et_transitions)> 0):
     

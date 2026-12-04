@@ -282,6 +282,11 @@ class ExcitedStatesDerivedData:
     # the cap (max_selected_states) left out
     selection_reasons: List[Optional[Any]]
     selection_dropped: List[Optional[Any]]
+    # indices (0-based) of the selected states, every selection.mode (compute.select_excited_states_
+    # indices); the transition table of full and si reports shows these states. Stored since
+    # 04/12/2026: before, the table showed the states that had a Lambda index, which only the
+    # selected states with amplitudes and MO coefficients get (review finding 1.3)
+    selected_indices: List[Optional[List[int]]]
     Tozer_lambda: List[Optional[List[float]]]
     d_ct: List[Optional[List[float]]]
     q_ct: List[Optional[List[float]]]
