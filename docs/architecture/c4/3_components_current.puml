@@ -18,7 +18,7 @@ Container_Boundary(app, "Report application") {
   Component(cfg, "config", "pydantic", $CFG_DESC)
   Component(parser, "parser_engine", "scanlog, orca_soc", $PARSER_DESC)
   Component(qc, "quality_check_engine", "conformity", $QC_DESC)
-  Component(enr, "data_enrichment", "compute, calc_orb, qmckl_backend, mep_surface, state_selection...", $ENR_DESC)
+  Component(enr, "data_enrichment", "compute + one module per section, calc_orb, qmckl_backend, mep_surface...", $ENR_DESC)
   Component(vis, "visualization_engine", "generate_visualization, visu_mayavi, camera, povray, visu_plots", $VIS_DESC)
   Component(rep, "report_generator", "generate_report, layout, one module per section", $REP_DESC)
   Component(util, "utility_services", "log_data, validated_data, computed_data, units, naming, parameters", $UTIL_DESC)

@@ -71,7 +71,7 @@ Which computations are run depends on the outputs requested in the YAML file:
 The spin-orbit coupling results of ORCA (`dosoc true`) are read by
 `parser_engine/orca_soc.py` into `results.excited_states.soc`: cclib reads only the spin-free
 states of these calculations, on purpose (cclib issues #1172 and #1419); this reader should
-move to cclib once it has attributes for them. `data_enrichment/compute.py`
+move to cclib once it has attributes for them. `data_enrichment/optimized_excited_states.py`
 (`compute_phosphorescence`) derives the phosphorescence of an optimized triplet from them.
 
 QuChemReport relies on cclib for the parsing. The cclib changes made for QuChemReport (core
@@ -101,17 +101,21 @@ The result is a `ValidatedData` object (`utility_services/validated_data.py`).
 
 ### 4. Computations (`data_enrichment/`)
 
-`compute.compute_data` fills a `ComputedData` object (`utility_services/computed_data.py`):
+`compute.compute_data` fills a `ComputedData` object (`utility_services/computed_data.py`),
+calling the modules of the same name as the sections of the report (since 04/12/2026, step 7
+of the review):
 
-- simple data copied from each log (`extract_simple_data`);
-- MO labels and energies, MO pictures (`compute_MO_diagrams`);
+- simple data copied from each log (`compute.extract_simple_data`), topologies
+  (`molecule.py`);
+- MO labels and energies, MO pictures (`wavefunction.compute_MO_diagrams`);
 - molecular electrostatic potential and its extrema on the molecular surface
-  (`compute_MEP_maps`, `mep_surface.py`);
-- population analysis, conceptual DFT indices and Fukui functions (`compute_reactivity`);
+  (`wavefunction.compute_MEP_maps`, `mep_surface.py`), population analysis (`wavefunction.py`);
+- conceptual DFT indices and Fukui functions (`reactivity.compute_reactivity`);
 - excited states: selection of the states, absorption and CD spectra, transitions, electron
-  density differences, natural transition orbitals (`compute_excited_states`, `nto.py`);
-- optimized excited states: emission and CPL spectra, transitions, density differences
-  (`compute_optimized_excited_states`).
+  density differences, natural transition orbitals (`excited_states.compute_excited_states`,
+  `nto.py`);
+- optimized excited states: energies, emission and CPL spectra, phosphorescence, transitions,
+  density differences (`optimized_excited_states.compute_optimized_excited_states`).
 
 The grids are computed by `calc_orb.py`. Orbitals and densities are evaluated with QMCkl
 (`qmckl_backend.py`), which replaced orbkit (default since 19/11/2026, orbkit removed on
@@ -129,7 +133,7 @@ Gaussian's cubegen is below 0.002 a.u. (`tests/data/mep_reference`,
 - `visu_mayavi.py`: 3D pictures (topology, MO, MEP, EDD, Fukui, NTO), rendered off-screen with
   Mayavi/VTK;
 - `utility_services/camera.py` (moved there on 29/11/2026: pure geometry, also used by
-  `data_enrichment.compute` to orient degenerate orbitals): points of view chosen from the
+  `data_enrichment.wavefunction` to orient degenerate orbitals): points of view chosen from the
   geometry, independent of the orientation of the program; a second picture (`_cam2`) only for
   the molecules that need one;
 - `visu_plots.py`: spectra (UV-visible, CD, emission, CPL, phosphorescence) and Jablonski diagram

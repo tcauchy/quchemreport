@@ -1,10 +1,10 @@
 """Energy of the optimized excited state of the opt_es / freq_es logs (review finding 1.2, 03/12/2026).
 
 The total energy of these logs is cclib's last SCF energy: the ground state at the excited-state
-geometry, E_S0(R_Sn). compute.optimized_state_energy adds the excitation energy of the optimized
-state, E_Sn(R_Sn). The expected values are read in the logs themselves, not through cclib: the
-last "Total Energy, E(TD-HF/TD-KS)" (or E(CIS)) of Gaussian 09 and the last FINAL SINGLE POINT
-ENERGY of ORCA 6.1 (the energy of the IRoot state in a TD job).
+geometry, E_S0(R_Sn). data_enrichment.optimized_excited_states.optimized_state_energy adds the
+excitation energy of the optimized state, E_Sn(R_Sn). The expected values are read in the logs
+themselves, not through cclib: the last "Total Energy, E(TD-HF/TD-KS)" (or E(CIS)) of Gaussian 09
+and the last FINAL SINGLE POINT ENERGY of ORCA 6.1 (the energy of the IRoot state in a TD job).
 """
 import contextlib
 import gzip

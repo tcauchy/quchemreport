@@ -1,6 +1,6 @@
 """Conformity check of the medium (quality_control.checks.solvent) and choice of the ion of the
-CDFT indices and Fukui functions by medium (compute.ion_single_point), review point "solvent",
-04/12/2026 (docs/decisions/2026-12-04-solvent-consistency.md).
+CDFT indices and Fukui functions by medium (data_enrichment.reactivity.ion_single_point), review
+point "solvent", 04/12/2026 (docs/decisions/2026-12-04-solvent-consistency.md).
 
 Real logs of formaldehyde at the ground-state optimized geometry: gas phase (OPT / OPT_FREQ,
 SPplus = cation, SPminus = anion) and water (Gaussian 09 SMD, ORCA 6.1 CPCM), commit 8d5250f.
@@ -116,8 +116,8 @@ def test_command_line_stops_with_status_1():
 
 
 def choose_cation(solver, names):
-    """Cation chosen by compute.ion_single_point (the first log is the reference), its
-    ionization energy (eV) and the console output."""
+    """Cation chosen by data_enrichment.reactivity.ion_single_point (the first log is the reference),
+    its ionization energy (eV) and the console output."""
     found = models(solver, names)
     out = io.StringIO()
     with contextlib.redirect_stdout(out):

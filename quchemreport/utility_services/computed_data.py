@@ -145,7 +145,8 @@ class WavefunctionResults:
     total_energy_method: List[Optional[str]]
     # hartree, models of types opt_es / freq_es only: energy E_Sn(R_Sn) of the optimized excited
     # state n (excited_state_number) at its own geometry; total_molecular_energy of these models is
-    # the ground state at that geometry, E_S0(R_Sn) (compute.compute_optimized_state_energies)
+    # the ground state at that geometry, E_S0(R_Sn)
+    # (data_enrichment.optimized_excited_states.compute_optimized_state_energies)
     optimized_state_energy: List[Optional[float]]
     homo_indexes: List[Optional[List[int]]]
     MO_energies: List[Optional[List[List[float]]]]
@@ -300,7 +301,7 @@ class ExcitedStatesDerivedData:
     transition_dipoles: List[Optional[List[Any]]]
     # rotatory strengths in the velocity gauge (10^-40 cgs) of every log that has the velocity
     # and magnetic transition dipoles, vertical and optimized excited states alike
-    # (compute.compute_velocity_rotatory_strengths); None without them
+    # (data_enrichment.excited_states.compute_velocity_rotatory_strengths); None without them
     rotatory_strengths_velocity: List[Optional[List[Any]]]
     abso_spectrum: List[Optional[Any]]
     CD_spectrum: List[Optional[Any]]
@@ -330,8 +331,9 @@ class OptimizedExcitedStatesDerivedData:
     # index of the log whose orbitals and geometry gave the emission EDD (the opt_es log
     # itself when it has MO coefficients, else the ground-state reference)
     orbitals_log_idx: List[Optional[int]]
-    # Phosphorescence of an optimized triplet with SOC (compute.compute_phosphorescence):
-    # sublevels (energy cm-1, fosc, k_r s-1), mean k_r, radiative lifetime, spectrum
+    # Phosphorescence of an optimized triplet with SOC
+    # (data_enrichment.optimized_excited_states.compute_phosphorescence): sublevels (energy cm-1,
+    # fosc, k_r s-1), mean k_r, radiative lifetime, spectrum
     phosphorescence: List[Optional[Any]]
 
 @dataclass

@@ -24,10 +24,10 @@ from quchemreport.report_generator.layout import CENTERED, color_of, figure_grid
 
 
 def render_phosphorescence(section, output_dir, computed_data: ComputedData, report_type):
-    """Phosphorescence of the optimized triplets with SOC (compute.compute_phosphorescence):
-    table of the sublevels (energy, wavelength, oscillator strength, radiative rate), mean
-    radiative rate and radiative lifetime, spectrum, and the spin-orbit couplings at the
-    optimized geometry.
+    """Phosphorescence of the optimized triplets with SOC
+    (data_enrichment.optimized_excited_states.compute_phosphorescence): table of the sublevels
+    (energy, wavelength, oscillator strength, radiative rate), mean radiative rate and radiative
+    lifetime, spectrum, and the spin-orbit couplings at the optimized geometry.
 
     Returns
     -------

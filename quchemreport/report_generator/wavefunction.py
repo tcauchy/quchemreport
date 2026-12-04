@@ -98,9 +98,9 @@ def render_energies(section, computed_data: ComputedData, config: Config) -> boo
     Why the column "Optimized state" (review finding 1.2, maintainer's decision of 03/12/2026):
     the Energy of an opt_es / freq_es model is the ground state at the excited-state geometry,
     E_S0(R_S1), read as the energy of S1 before; the energy of the optimized state E_S1(R_S1)
-    (compute.compute_optimized_state_energies) gets its own column, named (S1, T1...), and a
-    note says what both are. Column and note only when there is such a model. Words in the
-    table, symbols in the code and docs (maintainer's notation).
+    (data_enrichment.optimized_excited_states.compute_optimized_state_energies) gets its own
+    column, named (S1, T1...), and a note says what both are. Column and note only when there is
+    such a model. Words in the table, symbols in the code and docs (maintainer's notation).
 
     Returns
     -------
@@ -299,8 +299,9 @@ def render_ref_MO_diagram(section: Container, output_dir: str, computed_data: Co
 
 
 def degenerate_note(computed_data: ComputedData, ref_id):
-    """Sentence naming the shown orbitals that are degenerate (compute.degenerate_partners) and
-    how their pairs are drawn (compute.show_degenerate_pairs); empty when there is none."""
+    """Sentence naming the shown orbitals that are degenerate
+    (data_enrichment.wavefunction.degenerate_partners) and how their pairs are drawn
+    (data_enrichment.wavefunction.show_degenerate_pairs); empty when there is none."""
     from quchemreport.data_enrichment.wavefunction import degenerate_partners
     energies = computed_data.results.wavefunction.MO_energies[ref_id]
     homo_ind = computed_data.results.wavefunction.homo_indexes[ref_id]

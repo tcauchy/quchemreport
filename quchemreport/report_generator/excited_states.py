@@ -85,8 +85,8 @@ def fmt_spatial_symmetry(sym):
 
 def velocity_rotatory_strengths(computed_data: ComputedData, log_idx):
     """Rotatory strengths in the velocity gauge of a log, computed by
-    compute.compute_velocity_rotatory_strengths, or None (no velocity or magnetic transition
-    dipoles, e.g. ORCA without our cclib change)."""
+    data_enrichment.excited_states.compute_velocity_rotatory_strengths, or None (no velocity or
+    magnetic transition dipoles, e.g. ORCA without our cclib change)."""
     return computed_data.derived.excited_states.rotatory_strengths_velocity[log_idx]
 
 
@@ -122,8 +122,8 @@ def fwhm_text(computed_data: ComputedData):
 
 def selection_note(computed_data: ComputedData, log_idx):
     """Sentence of the transitions table giving why each state was selected (selection.mode
-    relevant, compute.select_excited_states_indices), states with the same reasons together, and
-    the states left out by the cap; "" for the other modes."""
+    relevant, data_enrichment.excited_states.select_excited_states_indices), states with the
+    same reasons together, and the states left out by the cap; "" for the other modes."""
     reasons = computed_data.derived.excited_states.selection_reasons[log_idx]
     if not reasons:
         return ""
@@ -338,9 +338,10 @@ def render_es_transitions(section, computed_data: ComputedData, report_type):
         if job_types[i] == None or  "td" not in job_types[i]:
             continue
         
-        # full and si reports: the selected states (compute.select_excited_states_indices); text
-        # reports: every state, as before (Thomas Cauchy, 04/12/2026). Until 04/12/2026 the
-        # full and si tables relied on the states without Lambda being skipped (finding 1.3).
+        # full and si reports: the selected states
+        # (data_enrichment.excited_states.select_excited_states_indices); text reports: every state,
+        # as before (Thomas Cauchy, 04/12/2026). Until 04/12/2026 the full and si tables relied on
+        # the states without Lambda being skipped (finding 1.3).
         selected = computed_data.derived.excited_states.selected_indices[i]
         content_added = render_excited_state_transitions_table(
             section,

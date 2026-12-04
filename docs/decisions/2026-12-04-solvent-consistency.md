@@ -4,7 +4,7 @@
 - Status: accepted
 - Kind: science (see CONTRIBUTING.md)
 - Code: `config.QualityChecks.solvent`, `quality_check_engine.conformity.check_solvent`;
-  choice of the ions of the CDFT indices and Fukui functions: `data_enrichment.compute.ion_single_point`
+  choice of the ions of the CDFT indices and Fukui functions: `data_enrichment.reactivity.ion_single_point`
 - Study: `tests/data/gaussian/h2co` and `tests/data/orca6/h2co` (`SP*_SMD`, `SP*_CPCM`); commit 8d5250f
 
 ## Problem

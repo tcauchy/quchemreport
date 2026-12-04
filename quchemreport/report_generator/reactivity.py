@@ -236,9 +236,9 @@ def fill_reactivity_section(doc: Document, output_dir: str, computed_data: Compu
     added_fukui_functions = False
     
     # CDFT_indices: what needs no grid, global indices and condensed Fukui functions, computed
-    # together (compute.compute_CDFT_global_indices). The condensed tables were under
-    # fukui_functions until 04/12/2026, so CDFT_indices: false lost them (review finding 1.8);
-    # fukui_functions: true now switches CDFT_indices on (config.ReactivityInclude).
+    # together (data_enrichment.reactivity.compute_CDFT_global_indices). The condensed tables were
+    # under fukui_functions until 04/12/2026, so CDFT_indices: false lost them (review finding
+    # 1.8); fukui_functions: true now switches CDFT_indices on (config.ReactivityInclude).
     if config_output.reactivity.CDFT_indices:
         added_CDFT_global_indices = render_CDFT_global_indices(section, computed_data, report_type)
         added_condensed_fukui_functions = render_condensed_fukui_functions(section, computed_data)

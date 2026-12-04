@@ -34,8 +34,8 @@ SPECTRUM_FWHM = 3000.0
 # Thomas Cauchy, 27/11/2026; 5 to 20 % change the selection by one state at most on the
 # calibration molecules), and largest number of states kept, not the number of computed
 # states (15, Thomas Cauchy, 27/11/2026: 10 was too small with absorption, CD, singlets and
-# triplets). Formerly written in config, compute.select_excited_states_indices and
-# state_selection.relevant_states.
+# triplets). Formerly written in config, data_enrichment.excited_states.select_excited_states_indices
+# and state_selection.relevant_states.
 SELECTION_BAND_SHARE = 0.20
 SELECTION_MAX_STATES = 15
 # Threads of the grid computations when resources.nproc is omitted (the former default of
