@@ -8,9 +8,8 @@ from collections.abc import Sequence
 from mayavi import mlab
 import numpy as np
 from numpy.typing import ArrayLike
-import os
 from quchemreport.utility_services import units
-from quchemreport.utility_services.naming import spin_letter
+from quchemreport.utility_services.naming import second_view
 from quchemreport.utility_services.parameters import colors
 from quchemreport.utility_services.settings import ImageSettings
 from quchemreport.utility_services import camera
@@ -29,11 +28,11 @@ from quchemreport.visualization_engine.visu_mayavi import (
 
 @_reduced_grid("sensitive")
 def viz_EDD(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.ndarray,
-            elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequence[int], et_sym: str,
-            file_name: str | None = None, labels: Sequence[int] | None = None,
+            elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequence[int],
+            file_names: Sequence[str] | None = None,
             size: tuple[int, int] | None = None, *, images: ImageSettings) -> None:
-    """Pictures of electron density differences of excited states
-    (``-EDD-<S|T><n>.png``): electron gain and loss at 30 % (CalcCutOff).
+    """Pictures of electron density differences of excited states (naming.edd_picture):
+    electron gain and loss at 30 % (CalcCutOff).
 
     Parameters
     ----------
@@ -42,11 +41,9 @@ def viz_EDD(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.ndar
     X, Y, Z : numpy.ndarray
     elements_3D_coords, atom_pairs, atoms_Z :
         See _init_scene.
-    et_sym : str
-        Symmetry string of the states (S or T in the file names).
-    file_name : str, optional
-    labels : list, optional
-        State numbers in the file names.
+    file_names : list of str, optional
+        Path of the picture of each state (naming.edd_picture); until 04/12/2026 a path prefix,
+        the symmetry string and the numbers of the states (step 9 of the review).
     size : tuple of int, optional
     images : ImageSettings
         Settings of the pictures (as viz_MO).
@@ -58,10 +55,8 @@ def viz_EDD(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.ndar
         D_data = mlab.pipeline.scalar_field(X, Y, Z, series, figure=figure)
         surfaces = _iso_surfaces(D_data, figure, [(Cutoffp, images.colors.rgb["EDD"]["positive"]),
                                                   (Cutoffn, images.colors.rgb["EDD"]["negative"])], images.specular)
-        if file_name is not None:
-            # EDD-S<n> (singlet), EDD-T<n> (triplet), EDD-<n> (other, e.g. unrestricted)
-            name = "{}-EDD-{}{}".format(file_name, spin_letter(et_sym), labels[i] if labels is not None else i)
-            _save_views(figure, name + ".png", elements_3D_coords, atom_pairs, atoms_Z, size, images=images)
+        if file_names is not None:
+            _save_views(figure, file_names[i], elements_3D_coords, atom_pairs, atoms_Z, size, images=images)
         for module in [D_data] + surfaces:
             module.remove()
 
@@ -120,10 +115,10 @@ def _arrow(figure, start, vector, color, label=None):
 
 @_reduced_grid("sensitive")
 def viz_TDEN(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.ndarray,
-             elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequence[int], et_sym: str,
-             file_name: str | None = None, labels: Sequence[int] | None = None,
+             elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequence[int],
+             file_names: Sequence[str] | None = None,
              size: tuple[int, int] | None = None, vectors: Sequence | None = None, *, images: ImageSettings) -> None:
-    """Pictures of the charge transition density of excited states (``-TDEN-<S|T><n>.png``):
+    """Pictures of the charge transition density of excited states (naming.transition_density_picture):
     its positive and negative regions at 30 % (CalcCutOff). The transition dipole is drawn
     beside it (viz_TDIP).
 
@@ -131,8 +126,10 @@ def viz_TDEN(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.nda
     ----------
     data : list of numpy.ndarray
         Charge transition densities (chiroptics.transition_dipole).
-    X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, et_sym, file_name, labels, size, images :
+    X, Y, Z, elements_3D_coords, atom_pairs, atoms_Z, size, images :
         As viz_EDD.
+    file_names : list of str, optional
+        Path of the picture of each state (naming.transition_density_picture).
     vectors : list, optional
         Arrows of the dipole picture drawn beside it (viz_TDIP): the density is seen from the
         same views (dipole_views).
@@ -151,9 +148,8 @@ def viz_TDEN(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.nda
         surfaces = _iso_surfaces(T_data, figure, [(Cutoffp, images.colors.rgb["transition_density"]["positive"]),
                                                   (Cutoffn, images.colors.rgb["transition_density"]["negative"])],
                                  images.specular)
-        if file_name is not None:
-            name = "{}-TDEN-{}{}".format(file_name, spin_letter(et_sym), labels[i] if labels is not None else i)
-            _save_views(figure, name + ".png", elements_3D_coords, atom_pairs, atoms_Z, size,
+        if file_names is not None:
+            _save_views(figure, file_names[i], elements_3D_coords, atom_pairs, atoms_Z, size,
                         views=dipole_views(views_of(elements_3D_coords, atom_pairs, atoms_Z, images), vectors),
                         images=images)
         for module in [T_data] + surfaces:
@@ -274,11 +270,11 @@ def dipole_legend(dipole, magnetic, view):
     return lines
 
 
-def viz_TDIP(elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequence[int], et_sym: str,
+def viz_TDIP(elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequence[int],
              dipole: Sequence[float] | None, centre: ArrayLike, magnetic: Sequence[float] | None = None,
-             file_name: str | None = None, label: int | None = None, size: tuple[int, int] | None = None, *,
+             file_name: str | None = None, size: tuple[int, int] | None = None, *,
              images: ImageSettings) -> None:
-    """Picture of the transition dipoles of one excited state (``-TDIP-<S|T><n>.png``), drawn
+    """Picture of the transition dipoles of one excited state (naming.transition_dipole_picture), drawn
     beside its transition density (viz_TDEN, same views: dipole_views), on a thin skeleton:
     the electric transition dipole as a blue arrow centred on the density
     (1 e.bohr = TRANSITION_DIPOLE_BOHR_PER_EBOHR bohr), or a blue sphere for a forbidden
@@ -295,8 +291,10 @@ def viz_TDIP(elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequ
 
     Parameters
     ----------
-    elements_3D_coords, atom_pairs, atoms_Z, et_sym, file_name, size, images :
+    elements_3D_coords, atom_pairs, atoms_Z, size, images :
         As viz_EDD.
+    file_name : str, optional
+        Path of the picture (naming.transition_dipole_picture); the second view adds "_cam2".
     dipole : list or None
         Electric transition dipole (e.bohr), None for a forbidden transition.
     centre : array
@@ -304,8 +302,6 @@ def viz_TDIP(elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequ
     magnetic : list, optional
         Magnetic transition dipole (Bohr magnetons, as printed by Gaussian in "a.u."), drawn
         when given.
-    label : int, optional
-        State number in the file name.
     """
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, thin=True, images=images)
     centre = np.asarray(centre, dtype=float)
@@ -319,11 +315,9 @@ def viz_TDIP(elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequ
         vector = np.asarray(magnetic, dtype=float) * TRANSITION_DIPOLE_BOHR_PER_EBOHR
         _arrow(figure, centre - vector / 2, vector, colors["MAGDIP"])
     if file_name is not None:
-        name = "{}-TDIP-{}{}.png".format(file_name, spin_letter(et_sym), label)
         views = dipole_views(views_of(elements_3D_coords, atom_pairs, atoms_Z, images), [dipole, magnetic])
-        root, ext = os.path.splitext(name)
         for k, view in enumerate(views[:2]):
-            view_name = name if k == 0 else f"{root}_cam2{ext}"
+            view_name = file_name if k == 0 else second_view(file_name)
             fit_camera(figure, view)
             _savefig(figure, view_name, size, images=images)
             write_legend(view_name, dipole_legend(dipole, magnetic, view))
@@ -331,9 +325,9 @@ def viz_TDIP(elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequ
 
 
 def viz_dip(data: dict[str, tuple], elements_3D_coords: ArrayLike, atom_pairs: AtomPairs,
-            atoms_Z: Sequence[int], et_sym: str, file_name: str | None = None,
-            labels: Sequence[int] | None = None, size: tuple[int, int] | None = None, *, images: ImageSettings) -> None:
-    """Picture of dipole arrows (``-DIP-<S|T><n>.png``): ground state dipole (GSDIP, from the
+            atoms_Z: Sequence[int], file_name: str | None = None,
+            size: tuple[int, int] | None = None, *, images: ImageSettings) -> None:
+    """Picture of dipole arrows (naming.dipole_picture): ground state dipole (GSDIP, from the
     origin of the program), transition dipole (ELDIP, from the centre of the transition
     density) with the same scale (BOHR_PER_DEBYE), and the charge-transfer arrow (CTDIP, from
     the barycentre of the density lost to that of the density gained: its length is d_CT).
@@ -345,10 +339,8 @@ def viz_dip(data: dict[str, tuple], elements_3D_coords: ArrayLike, atom_pairs: A
         ELDIP in e.bohr from the centre, CTDIP in bohr.
     elements_3D_coords, atom_pairs, atoms_Z :
         See _init_scene.
-    et_sym : str
     file_name : str, optional
-    labels : list, optional
-        State number (first element).
+        Path of the picture (naming.dipole_picture).
     size : tuple of int, optional
 
     Until 27/11/2026: an overlap arrow (OVDIP, see data_enrichment.transition_densities.TD) was
@@ -368,8 +360,7 @@ def viz_dip(data: dict[str, tuple], elements_3D_coords: ArrayLike, atom_pairs: A
         _arrow(figure, start, vector, arrow_colors[dip_type], dip_type)
 
     if file_name is not None:
-        name = "{}-DIP-{}{}".format(file_name, spin_letter(et_sym), labels[0])
-        _save_views(figure, name + ".png", elements_3D_coords, atom_pairs, atoms_Z, size, images=images)
+        _save_views(figure, file_name, elements_3D_coords, atom_pairs, atoms_Z, size, images=images)
 
     mlab.clf(figure=figure)
     mlab.close()

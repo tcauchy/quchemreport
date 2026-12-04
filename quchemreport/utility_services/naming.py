@@ -108,6 +108,12 @@ def transition_dipole_picture(log_idx, state, emission=False):
     return f"{log_prefix(log_idx, emission)}-TDIP-{state}.png"
 
 
+def dipole_picture(log_idx, state, emission=False):
+    """Dipole arrows of a state (visualization_engine.excited_states.viz_dip; state as in
+    edd_picture). Not shown in the report (found on 04/12/2026, step 9 of the review)."""
+    return f"{log_prefix(log_idx, emission)}-DIP-{state}.png"
+
+
 def nto_prefix(log_idx, state, pair):
     """Prefix of the pictures of an NTO pair (pair numbered from 1); the hole and the electron are
     drawn by viz_MO, which adds '-MO-hole' and '-MO-electron' (nto_picture)."""

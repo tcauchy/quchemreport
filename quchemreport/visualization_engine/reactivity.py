@@ -20,8 +20,8 @@ from quchemreport.visualization_engine.visu_mayavi import (
 @_reduced_grid("sensitive")
 def viz_Fukui(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elements_3D_coords: ArrayLike,
               atom_pairs: AtomPairs, atoms_Z: Sequence[int], file_name: str | None = None,
-              labels: str | None = None, size: tuple[int, int] | None = None, *, images: ImageSettings) -> None:
-    """Picture of a Fukui function (``-fukui-<label>.png``) at 30 % (CalcCutOff).
+              size: tuple[int, int] | None = None, *, images: ImageSettings) -> None:
+    """Picture of a Fukui function (naming.fukui_picture) at 30 % (CalcCutOff).
 
     Parameters
     ----------
@@ -31,8 +31,7 @@ def viz_Fukui(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, ele
     elements_3D_coords, atom_pairs, atoms_Z :
         See _init_scene.
     file_name : str, optional
-    labels : str, optional
-        ``SP_plus`` or ``SP_minus`` in the file name.
+        Path of the picture (naming.fukui_picture: SP_plus for f+, SP_minus for f-).
     size : tuple of int, optional
     images : ImageSettings
         Settings of the pictures (as viz_MO).
@@ -45,7 +44,7 @@ def viz_Fukui(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, ele
                                     (Cutoffn, images.colors.rgb["fukui"]["negative"])], images.specular)
     
     if file_name is not None:
-        _save_views(figure, "{}-fukui-{}.png".format(file_name, labels), elements_3D_coords, atom_pairs, atoms_Z, size,
+        _save_views(figure, file_name, elements_3D_coords, atom_pairs, atoms_Z, size,
                     images=images)
     # Closed as in the other viz_* functions. Until 30/11/2026 only the surfaces were removed:
     # the figure, with its skeleton, stayed open in the Mayavi engine until the end of the
@@ -57,8 +56,8 @@ def viz_Fukui(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, ele
 def viz_Fdual(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elements_3D_coords: ArrayLike,
               atom_pairs: AtomPairs, atoms_Z: Sequence[int], file_name: str | None = None,
               size: tuple[int, int] | None = None, *, images: ImageSettings) -> None:
-    """Picture of the dual descriptor (``-Fdual.png``) at 30 % (CalcCutOff); parameters as
-    viz_Fukui, without labels.
+    """Picture of the dual descriptor (naming.dual_descriptor_picture) at 30 % (CalcCutOff);
+    parameters as viz_Fukui.
     """
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     Cutoffp, Cutoffn = CalcCutOff(data,IsoContourPercent=30) 
@@ -69,7 +68,7 @@ def viz_Fdual(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, ele
                                     (Cutoffn, images.colors.rgb["fukui"]["negative"])], images.specular)
 
     if file_name is not None:
-        _save_views(figure, "{}-Fdual.png".format(file_name), elements_3D_coords, atom_pairs, atoms_Z, size,
+        _save_views(figure, file_name, elements_3D_coords, atom_pairs, atoms_Z, size,
                     images=images)
         # np.save("{}-Fdual.npy".format(file_name), data)
     mlab.close(figure)   # as viz_Fukui

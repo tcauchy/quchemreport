@@ -21,7 +21,8 @@ from quchemreport.visualization_engine import (excited_states, molecule, reactiv
 from quchemreport.data_enrichment import calc_orb
 from quchemreport.utility_services.parameters import GRID_STEP
 from quchemreport.utility_services.settings import ImageSettings, Settings, SpectrumSettings
-from quchemreport.utility_services.naming import state_label, state_number
+from quchemreport.utility_services import naming
+from quchemreport.utility_services.naming import state_label
 from quchemreport.data_enrichment.mep_surface import MEP_SURFACE_ISOVALUE
 
 
@@ -60,7 +61,7 @@ def generate_molecule_representation(
             elements_3D_coords,
             atom_pairs,
             atoms_Z,
-            file_name=output_dir+f"img-log{log_idx+1}", images=images
+            file_name=output_dir + naming.topology_picture(log_idx), images=images
         )
         print(f"Picture generated for one topology (Source: {sources})")
 
@@ -130,8 +131,8 @@ def output_MO_diagrams_clean(computed_data: ComputedData, images: ImageSettings)
                 elements_3D_coords,
                 atom_pairs,
                 atoms_Z,
-                file_name=output_dir+f"img-log{ref_id + 1}", 
-                labels=MO_data.alpha.labels, images=images
+                file_names=[output_dir + naming.mo_picture(ref_id, label) for label in MO_data.alpha.labels],
+                images=images
             )
             print("Generation of the image for Alpha MO Diagram done")
             
@@ -144,8 +145,8 @@ def output_MO_diagrams_clean(computed_data: ComputedData, images: ImageSettings)
             elements_3D_coords,
             atom_pairs,
             atoms_Z,
-            file_name=output_dir+f"img-log{ref_id + 1}", 
-            labels=MO_data.beta.labels, images=images
+            file_names=[output_dir + naming.mo_picture(ref_id, label) for label in MO_data.beta.labels],
+            images=images
         )
         print("Generation of the image for Beta MO Diagram done")
     
@@ -159,8 +160,8 @@ def output_MO_diagrams_clean(computed_data: ComputedData, images: ImageSettings)
             elements_3D_coords,
             atom_pairs,
             atoms_Z,
-            file_name=output_dir+f"img-log{ref_id + 1}", 
-            labels=MO_data.restricted.labels, images=images
+            file_names=[output_dir + naming.mo_picture(ref_id, label) for label in MO_data.restricted.labels],
+            images=images
         )
         print("Generation of the image for restricted MO Diagram done")
 
@@ -206,7 +207,8 @@ def output_MEP_maps(computed_data: ComputedData, images: ImageSettings) -> None:
             elements_3D_coords,
             atom_pairs,
             atoms_Z,
-            file_name=output_dir+f"img-log{ref_id + 1}",
+            file_name=output_dir + naming.mep_picture(ref_id),
+            colorbar_file_name=output_dir + naming.mep_colorbar_picture(ref_id),
             isovalue=computed_data.derived.wavefunction.MEP_maps.surface_isovalue or MEP_SURFACE_ISOVALUE,
             extrema=computed_data.derived.wavefunction.MEP_maps.surface_extrema,
             color_range=computed_data.derived.wavefunction.MEP_maps.color_range, images=images
@@ -258,8 +260,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
                 elements_3D_coords,
                 atom_pairs,
                 atoms_Z,
-                file_name=output_dir+"img",
-                labels="SP_plus", images=images
+                file_name=output_dir + naming.fukui_picture("SP_plus"), images=images
             )
             print("Generation of the image for Fukui SP Plus done")
     
@@ -287,8 +288,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
                 elements_3D_coords,
                 atom_pairs,
                 atoms_Z,
-                file_name=output_dir+"img",
-                labels="SP_minus", images=images
+                file_name=output_dir + naming.fukui_picture("SP_minus"), images=images
             )
             print("Generation of the image for Fukui SP Minus done")
     
@@ -316,7 +316,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
                 elements_3D_coords,
                 atom_pairs,
                 atoms_Z,
-                file_name=output_dir+"img", images=images
+                file_name=output_dir + naming.dual_descriptor_picture(), images=images
             )
             print("Generation of the image for Fukui Dual done")
 
@@ -366,7 +366,8 @@ def output_es_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: boo
             # Write both Absorption and Circular dichroism spectra in text file to compare with experimental data
             visu_txt.textfile_CD(xvalues, abso_spectrum, CD_spectrum, file_name=output_dir+f"log{log_idx + 1}-",)                        
             # IF CD plot CD spectrum 
-            visu_plots.absoCD(et_energies, et_rotats, xvalues, CD_spectrum, file_name=output_dir+"img"+f"-log{log_idx + 1}", spectra=spectra)
+            visu_plots.absoCD(et_energies, et_rotats, xvalues, CD_spectrum,
+                              file_name=output_dir + naming.cd_spectrum_picture(log_idx), spectra=spectra)
             print(f"Circular dichroism spectrum done for {log_file}.")
         
         # Output calculated Absorption spectra in text files and figures
@@ -381,7 +382,8 @@ def output_es_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: boo
                 visu_txt.textfile_UV(xvalues, abso_spectrum, file_name=output_dir+f"log{log_idx + 1}-")       
 
             # Plotting UV spectrum 
-            visu_plots.absoUV(et_energies, et_oscs, xvalues, abso_spectrum, file_name=output_dir+"img"+f"-log{log_idx + 1}", spectra=spectra)
+            visu_plots.absoUV(et_energies, et_oscs, xvalues, abso_spectrum,
+                              file_name=output_dir + naming.absorption_spectrum_picture(log_idx), spectra=spectra)
             print(f"Absorption spectrum done for {log_file}.")
 
 
@@ -453,8 +455,7 @@ def output_es_EDD_OIF_DIP(computed_data: ComputedData, images: ImageSettings) ->
                 elements_3D_coords,
                 atom_pairs,
                 atoms_Z,
-                et_sym[k],
-                file_name=output_dir+"img"+f"-log{log_idx + 1}", labels=[state_number(et_sym, k)], images=images
+                file_names=[output_dir + naming.edd_picture(log_idx, state_label(et_sym, k))], images=images
             ) 
             
             # Transition density with its transition dipole (every allowed state; the overlap
@@ -464,14 +465,15 @@ def output_es_EDD_OIF_DIP(computed_data: ComputedData, images: ImageSettings) ->
             if tdm is not None:
                 print("Transition density visualization in progress for the transition:", k+1)
                 excited_states.viz_TDEN([TD_output[k][3]], grid_X, grid_Y, grid_Z,
-                                     elements_3D_coords, atom_pairs, atoms_Z, et_sym[k],
-                                     file_name=output_dir + "img" + f"-log{log_idx + 1}",
-                                     labels=[state_number(et_sym, k)],
+                                     elements_3D_coords, atom_pairs, atoms_Z,
+                                     file_names=[output_dir + naming.transition_density_picture(
+                                         log_idx, state_label(et_sym, k))],
                                      vectors=[tdm["dipole"], tdm.get("magnetic")], images=images)
-                excited_states.viz_TDIP(elements_3D_coords, atom_pairs, atoms_Z, et_sym[k], tdm["dipole"],
+                excited_states.viz_TDIP(elements_3D_coords, atom_pairs, atoms_Z, tdm["dipole"],
                                      tdm["centre"], magnetic=tdm.get("magnetic"),
-                                     file_name=output_dir + "img" + f"-log{log_idx + 1}",
-                                     label=state_number(et_sym, k), images=images)
+                                     file_name=output_dir + naming.transition_dipole_picture(
+                                         log_idx, state_label(et_sym, k)),
+                                     images=images)
             data_dip = all_data_dip[k]
             if data_dip is not None:
                 print("Generating transition dipole images for selected transition:", k+1)
@@ -480,9 +482,7 @@ def output_es_EDD_OIF_DIP(computed_data: ComputedData, images: ImageSettings) ->
                     elements_3D_coords,
                     atom_pairs,
                     atoms_Z,
-                    et_sym[k],
-                    file_name=output_dir+"img"+f"-log{log_idx + 1}",
-                    labels=[state_number(et_sym, k)], images=images
+                    file_name=output_dir + naming.dipole_picture(log_idx, state_label(et_sym, k)), images=images
                 )
 
 
@@ -564,12 +564,14 @@ def output_optimized_es_absorption_and_CD_spectrum(computed_data: ComputedData, 
                 visu_txt.textfile_emiUV(xvalues, emi_spectrum, file_name=output_dir+f"log{log_idx + 1}-")   
             
             # Plotting emiUV spectrum 
-            visu_plots.emiUV([emi_energy], [emi_osc], xvalues, emi_spectrum, file_name=output_dir+f"img-log{log_idx + 1}", spectra=spectra)
+            visu_plots.emiUV([emi_energy], [emi_osc], xvalues, emi_spectrum,
+                             file_name=output_dir + naming.emission_spectrum_picture(log_idx), spectra=spectra)
             print(f"Generating Emission spectrum done for {log_file}.")            
         
         if draw_cpl:
             # plot CPL spectrum 
-            visu_plots.emiCD([emi_energy], [emi_rotat], xvalues, CPL_spectrum, file_name=output_dir+f"img-log{log_idx + 1}", spectra=spectra)
+            visu_plots.emiCD([emi_energy], [emi_rotat], xvalues, CPL_spectrum,
+                             file_name=output_dir + naming.cpl_spectrum_picture(log_idx), spectra=spectra)
             print(f"CPL spectrum done for {log_file}.") 
 
 
@@ -664,8 +666,8 @@ def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config, ima
             elements_3D_coords,
             atom_pairs,
             atoms_Z,
-            et_sym[emi_index], 
-            file_name=output_dir+f"img-log{log_idx + 1}-emi", labels=[state_number(et_sym, emi_index)], images=images
+            file_names=[output_dir + naming.edd_picture(log_idx, state_label(et_sym, emi_index), emission=True)],
+            images=images
         ) 
         
         tdms = computed_data.derived.optimized_excited_states.transition_dipoles[log_idx]
@@ -674,14 +676,15 @@ def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config, ima
             # The sign of a transition density is arbitrary: the same picture serves the
             # absorption and the emission (no reversal, unlike the density difference)
             excited_states.viz_TDEN([TD_output[0][3]], grid_X, grid_Y, grid_Z,
-                                 elements_3D_coords, atom_pairs, atoms_Z, et_sym[emi_index],
-                                 file_name=output_dir + f"img-log{log_idx + 1}-emi",
-                                 labels=[state_number(et_sym, emi_index)],
+                                 elements_3D_coords, atom_pairs, atoms_Z,
+                                 file_names=[output_dir + naming.transition_density_picture(
+                                     log_idx, state_label(et_sym, emi_index), emission=True)],
                                  vectors=[tdm["dipole"], tdm.get("magnetic")], images=images)
-            excited_states.viz_TDIP(elements_3D_coords, atom_pairs, atoms_Z, et_sym[emi_index], tdm["dipole"],
+            excited_states.viz_TDIP(elements_3D_coords, atom_pairs, atoms_Z, tdm["dipole"],
                                  tdm["centre"], magnetic=tdm.get("magnetic"),
-                                 file_name=output_dir + f"img-log{log_idx + 1}-emi",
-                                 label=state_number(et_sym, emi_index), images=images)
+                                 file_name=output_dir + naming.transition_dipole_picture(
+                                     log_idx, state_label(et_sym, emi_index), emission=True),
+                                 images=images)
 
         if (emi_rotat != 0.0):
             data_dip = all_data_dip[emi_index]
@@ -693,9 +696,9 @@ def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config, ima
                     elements_3D_coords,
                     atom_pairs,
                     atoms_Z,
-                    et_sym[emi_index],
-                    file_name=output_dir+f"img-log{log_idx + 1}-emi",
-                    labels=[state_number(et_sym, emi_index)], images=images
+                    file_name=output_dir + naming.dipole_picture(log_idx, state_label(et_sym, emi_index),
+                                                                 emission=True),
+                    images=images
                 )
                 print(f"Generating transition dipole images for selected transition: {emi_state}")
 
@@ -714,8 +717,8 @@ def output_nto_images(computed_data: ComputedData, config: Config, settings: Set
             # file img-log<i+1>-NTO-S<n>-pair<p> (T<n> for a triplet), as in the report
             label = state_label(et_sym, state["state"] - 1) if et_sym else str(state["state"])
             for pair_idx, pair in enumerate(state["pairs"], 1):
-                prefix = (computed_data.metadata.output_dir +
-                          f"img-log{log_idx+1}-NTO-{label}-pair{pair_idx}")
+                names = [computed_data.metadata.output_dir + naming.nto_picture(log_idx, label, pair_idx, part)
+                         for part in ("hole", "electron")]
                 print(f"Generating NTO images: log {log_idx+1}, state {state['state']}, pair {pair_idx}")
                 # Common grid, every k-th point (smooth images, like the MOs), evaluated directly
                 data, x, y, z = calc_orb.nto_pair(ref, pair["hole"], pair["electron"],
@@ -724,7 +727,7 @@ def output_nto_images(computed_data: ComputedData, config: Config, settings: Set
                                                   reduction=images.reduction_smooth)
                 wavefunction.viz_MO(data, x, y, z, ref.results.geometry.elements_3D_coords,
                                    ref.molecule.connectivity.atom_pairs, ref.molecule.atoms_Z,
-                                   file_name=prefix, labels=["hole", "electron"], kind="NTO",
+                                   file_names=names, kind="NTO",
                                    reduction=1, images=images)  # already reduced by nto_pair
 
 
@@ -734,13 +737,14 @@ def output_soc_pictures(computed_data: ComputedData, spectra: SpectrumSettings) 
     output_dir = computed_data.metadata.output_dir
     for log_idx, soc in enumerate(computed_data.results.excited_states.soc):
         if soc and soc["socme"]:
-            visu_plots.jablonski(soc, file_name=output_dir + f"img-log{log_idx + 1}")
+            visu_plots.jablonski(soc, file_name=output_dir + naming.jablonski_picture(log_idx))
     for log_idx, phospho in enumerate(computed_data.derived.optimized_excited_states.phosphorescence):
         if phospho:
             visu_plots.phospho([s["energy"] for s in phospho["sublevels"]],
                                [s["fosc"] for s in phospho["sublevels"]],
                                phospho["xvalues"], phospho["spectrum"],
-                               file_name=output_dir + f"img-log{log_idx + 1}", spectra=spectra)
+                               file_name=output_dir + naming.phosphorescence_spectrum_picture(log_idx),
+                               spectra=spectra)
 
 
 def generate_visualization(computed_data: ComputedData, config: Config, compute_flags: ComputeFlags,

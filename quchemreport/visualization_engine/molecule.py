@@ -20,6 +20,7 @@ from quchemreport.visualization_engine.visu_mayavi import (
     tab,
     views_of,
     write_labels)
+from quchemreport.utility_services.naming import second_view
 
 
 ## Visualize
@@ -34,7 +35,7 @@ ATOM_RADIUS = 0.25
 
 def viz_topology(elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequence[int],
                  file_name: str | None = None, size: tuple[int, int] | None = None, *, images: ImageSettings) -> None:
-    """Picture of the molecule with the symbol and number of each atom (``-TOPOLOGY.png``),
+    """Picture of the molecule with the symbol and number of each atom (naming.topology_picture),
     from the first view of the other pictures, so that the numbers can be followed.
 
     Parameters
@@ -42,7 +43,8 @@ def viz_topology(elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: 
     elements_3D_coords, atom_pairs, atoms_Z :
         Geometry (Angstrom), bonds and atomic numbers (see _init_scene).
     file_name : str, optional
-        Path prefix of the picture.
+        Path of the picture (naming.topology_picture); the second view adds "_cam2"
+        (naming.second_view).
     size : tuple of int, optional
     images : ImageSettings
         Settings of the pictures (size when size is not given, views, renderer...).
@@ -58,7 +60,7 @@ def viz_topology(elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: 
         fit_camera(figure, view, margin=TOPOLOGY_MARGIN)
         if file_name is None:
             continue
-        name = "{}-TOPOLOGY{}.png".format(file_name, "" if k == 0 else "_cam2")
+        name = file_name if k == 0 else second_view(file_name)
         _savefig(figure, name, size, images=images)
         labels, avoid = _point_labels(figure, size, geom, texts, ATOM_RADIUS,
                                       bonds=atom_pairs, bond_radius=BOND_RADIUS)

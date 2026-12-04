@@ -246,8 +246,8 @@ def spectrum_figure(wavenumbers: np.ndarray, curve: np.ndarray, stick_positions:
 
 def absoUV(et_energies: Sequence[float], et_oscs: Sequence[float], xvalues: np.ndarray, spectrum: np.ndarray,
            file_name: str | None = None, *, spectra: SpectrumSettings) -> None:
-    """Absorption spectrum: epsilon and oscillator strengths; saved as
-    ``<file_name>-UV-Abso-Spectrum.png``.
+    """Absorption spectrum: epsilon and oscillator strengths; saved as file_name
+    (naming.absorption_spectrum_picture).
 
     Parameters
     ----------
@@ -260,39 +260,41 @@ def absoUV(et_energies: Sequence[float], et_oscs: Sequence[float], xvalues: np.n
     spectrum : numpy.ndarray
         Broadened spectrum (TD2UVvis.GaussianSpectrum).
     file_name : str
-        Path prefix of the picture.
+        Path of the picture (until 04/12/2026 a path prefix, step 9 of the review).
     spectra : settings.SpectrumSettings
         Axes and range (spectrum_figure).
     """
     spectrum_figure(xvalues, spectrum[0], et_energies, et_oscs,
                     r'$\epsilon$ / L mol$^{-1}$ cm$^{-1}$', 'Oscillator strength',
-                    None if file_name is None else "{}-UV-Abso-Spectrum.png".format(file_name), spectra=spectra)
+                    file_name, spectra=spectra)
 
 
 def emiUV(et_energies: Sequence[float], et_oscs: Sequence[float], xvalues: np.ndarray, spectrum: np.ndarray,
           file_name: str | None = None, *, spectra: SpectrumSettings) -> None:
-    """Emission spectrum of an optimized excited state; saved as ``<file_name>-UV-Emi-Spectrum.png`` (parameters as absoUV)."""
+    """Emission spectrum of an optimized excited state; saved as file_name
+    (naming.emission_spectrum_picture; parameters as absoUV)."""
     spectrum_figure(xvalues, spectrum[0], et_energies, et_oscs,
                     r'molar emission / L mol$^{-1}$ cm$^{-1}$', 'Oscillator strength',
-                    None if file_name is None else "{}-UV-Emi-Spectrum.png".format(file_name), spectra=spectra)
+                    file_name, spectra=spectra)
 
 
 def absoCD(et_energies: Sequence[float], et_rotats: Sequence[float], xvalues: np.ndarray, CDspectrum: np.ndarray,
            file_name: str | None = None, *, spectra: SpectrumSettings) -> None:
-    """CD spectrum: Delta epsilon and rotatory strengths; saved as ``<file_name>-UV-CD-Spectrum.png`` (parameters as absoUV, with the rotatory strengths)."""
+    """CD spectrum: Delta epsilon and rotatory strengths; saved as file_name
+    (naming.cd_spectrum_picture; parameters as absoUV, with the rotatory strengths)."""
     spectrum_figure(xvalues, CDspectrum[0], et_energies, et_rotats,
                     r'$\Delta \epsilon$ / L mol$^{-1}$ cm$^{-1}$', 'Rotatory strength',
-                    None if file_name is None else "{}-UV-CD-Spectrum.png".format(file_name), signed=True,
+                    file_name, signed=True,
                     spectra=spectra)
 
 
 def emiCD(et_energies: Sequence[float], et_rotats: Sequence[float], xvalues: np.ndarray, CDspectrum: np.ndarray,
           file_name: str | None = None, *, spectra: SpectrumSettings) -> None:
-    """CPL spectrum of an optimized excited state; saved as ``<file_name>-UV-CD-Emi-Spectrum.png``."""
+    """CPL spectrum of an optimized excited state; saved as file_name (naming.cpl_spectrum_picture)."""
     # the former label '$\Delta molar emission...' had an unclosed $ (raw mathtext text)
     spectrum_figure(xvalues, CDspectrum[0], et_energies, et_rotats,
                     r'$\Delta$ molar emission / L mol$^{-1}$ cm$^{-1}$', 'Rotatory strength',
-                    None if file_name is None else "{}-UV-CD-Emi-Spectrum.png".format(file_name), signed=True,
+                    file_name, signed=True,
                     spectra=spectra)
 
 
@@ -334,14 +336,14 @@ def jablonski(soc, file_name=None, max_singlets=3, max_triplets=6):
 
     Singlets (left) and triplets (right) at the geometry of the calculation, in eV; dashed
     arrows give the intersystem crossings S1 -> Tn (triplets below S1 + parameters.ISC_WINDOW_EV) and
-    T1 -> S0, labelled with |<T|H_SO|S>| (cm-1). Saved as ``<file_name>-Jablonski.png``.
+    T1 -> S0, labelled with |<T|H_SO|S>| (cm-1). Saved as file_name (naming.jablonski_picture).
 
     Parameters
     ----------
     soc : dict
         SOC results (parser_engine.orca_soc.read_orca_soc).
     file_name : str, optional
-        Path prefix of the picture.
+        Path of the picture.
     max_singlets, max_triplets : int, optional
         Number of excited singlets and triplets drawn (at most).
     """
@@ -397,17 +399,18 @@ def jablonski(soc, file_name=None, max_singlets=3, max_triplets=6):
         ax.spines[side].set_visible(False)
     fig.tight_layout()
     if file_name is not None:
-        fig.savefig("{}-Jablonski.png".format(file_name), dpi=300)
+        fig.savefig(file_name, dpi=300)
     plt.close(fig)
 
 
 def phospho(energies: Sequence[float], foscs: Sequence[float], xvalues: np.ndarray, spectrum: np.ndarray,
             file_name: str | None = None, *, spectra: SpectrumSettings) -> None:
-    """Phosphorescence spectrum of the sublevels of a triplet (``<file_name>-Phospho-Spectrum.png``).
+    """Phosphorescence spectrum of the sublevels of a triplet, saved as file_name
+    (naming.phosphorescence_spectrum_picture).
 
     Parameters as emiUV: the sticks are the sublevels with their oscillator strengths.
     """
     spectrum_figure(xvalues, spectrum[0], energies, foscs,
                     r'molar emission / L mol$^{-1}$ cm$^{-1}$', 'Oscillator strength',
-                    None if file_name is None else "{}-Phospho-Spectrum.png".format(file_name), sci_sticks=True,
+                    file_name, sci_sticks=True,
                     spectra=spectra)

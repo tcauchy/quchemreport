@@ -54,6 +54,7 @@ from quchemreport.utility_services.parameters import surf_opacity
 from quchemreport.utility_services.settings import ImageSettings
 from quchemreport.utility_services import camera
 from quchemreport.utility_services.geometry import kabsch_rotation
+from quchemreport.utility_services.naming import second_view
 
 # Bonds of a geometry: index pairs, both directions (LogData connectivity)
 AtomPairs = Sequence[tuple[int, int]]
@@ -498,10 +499,9 @@ def _save_views(figure: Scene, file_name: str, elements_3D_coords: ArrayLike, at
     instead of those of the molecule (views_of). images: settings of the pictures."""
     if views is None:
         views = views_of(elements_3D_coords, atom_pairs, atoms_Z, images)
-    root, ext = os.path.splitext(file_name)
     for k, view in enumerate(views[:2]):
         fit_camera(figure, view)
-        _savefig(figure, file_name if k == 0 else f"{root}_cam2{ext}", size, images=images)
+        _savefig(figure, file_name if k == 0 else second_view(file_name), size, images=images)
     return figure
 
 ## Set the Iso contour value for mayavi from a percent

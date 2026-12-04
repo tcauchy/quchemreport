@@ -27,6 +27,7 @@ from quchemreport.visualization_engine.visu_mayavi import (
     project,
     views_of,
     write_labels)
+from quchemreport.utility_services.naming import second_view
 
 
 # Opacity of the skeleton drawn over the opaque MEP surface (see _save_views_through).
@@ -58,12 +59,11 @@ def _save_views_through(figure: Scene, file_name: str, elements_3D_coords: Array
     including those behind it (the price of the X-ray view)."""
     size = _size(size, images)
     views = views_of(elements_3D_coords, atom_pairs, atoms_Z, images)
-    root, ext = os.path.splitext(file_name)
     skeleton = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     # Magenta background: the white hydrogens must not be taken for the background
     skeleton.scene.background = (1.0, 0.0, 1.0)
     for k, view in enumerate(views[:2]):
-        name = file_name if k == 0 else f"{root}_cam2{ext}"
+        name = file_name if k == 0 else second_view(file_name)
         fit_camera(figure, view)
         # no cast shadow: those of the extrema markers looked like dark MEP values
         _savefig(figure, name, size, shadows=False, images=images)
@@ -105,10 +105,10 @@ def _composite_overlay(figure: Scene, overlay: Scene, name: str, size: tuple[int
 
 @_reduced_grid("smooth")
 def viz_MO(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elements_3D_coords: ArrayLike,
-           atom_pairs: AtomPairs, atoms_Z: Sequence[int], file_name: str | None = None,
-           labels: Sequence[str] | None = None, size: tuple[int, int] | None = None, kind: str = "MO", *,
+           atom_pairs: AtomPairs, atoms_Z: Sequence[int], file_names: Sequence[str] | None = None,
+           size: tuple[int, int] | None = None, kind: str = "MO", *,
            images: ImageSettings) -> None:
-    """Pictures of molecular orbitals (``-MO-<label>.png``), positive and negative lobes at
+    """Pictures of molecular orbitals (naming.mo_picture, nto_picture), positive and negative lobes at
     the iso-values enclosing 20 % of each sign (CalcCutOff).
 
     Parameters
@@ -119,10 +119,9 @@ def viz_MO(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elemen
         Grid (bohr).
     elements_3D_coords, atom_pairs, atoms_Z :
         Geometry, bonds and atomic numbers (see _init_scene).
-    file_name : str, optional
-        Path prefix of the pictures.
-    labels : list of str, optional
-        Labels of the orbitals in the file names (index when omitted).
+    file_names : list of str, optional
+        Path of the picture of each orbital (naming.mo_picture, naming.nto_picture); until
+        04/12/2026 a path prefix and the labels of the orbitals (step 9 of the review).
     size : tuple of int, optional
     kind : str, optional
         Colours of the lobes: those of "MO" (default) or "NTO" in images.colors (output.colors).
@@ -150,8 +149,8 @@ def viz_MO(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elemen
         MO_data = mlab.pipeline.scalar_field(X, Y, Z, series, figure=figure)
         surfaces = _iso_surfaces(MO_data, figure, [(Cutoffp, lobes["positive"]), (Cutoffn, lobes["negative"])],
                                  images.specular)
-        if file_name is not None:
-            _save_views(figure, "{}-MO-{}.png".format(file_name, labels[i] if labels is not None else i), elements_3D_coords, atom_pairs, atoms_Z, size,
+        if file_names is not None:
+            _save_views(figure, file_names[i], elements_3D_coords, atom_pairs, atoms_Z, size,
                         images=images)
         for module in [MO_data] + surfaces:
             module.remove()
@@ -261,11 +260,11 @@ def _draw_extrema(figure, extrema):
 @_reduced_grid("smooth")
 def viz_Potential(r_data: np.ndarray, V_data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray,
                   elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequence[int],
-                  file_name: str | None = None, size: tuple[int, int] | None = None,
-                  isovalue: float = mep_surface.MEP_SURFACE_ISOVALUE, extrema: list[dict] | None = None,
+                  file_name: str | None = None, colorbar_file_name: str | None = None,
+                  size: tuple[int, int] | None = None, isovalue: float = mep_surface.MEP_SURFACE_ISOVALUE, extrema: list[dict] | None = None,
                   color_range: float | None = None, *, images: ImageSettings) -> None:
     """Picture of the molecular electrostatic potential mapped on a density isosurface
-    (``-MEP.png``) and its colour bar (``-MEP_colorbar.png``).
+    (naming.mep_picture) and its colour bar (naming.mep_colorbar_picture).
 
     Parameters
     ----------
@@ -277,8 +276,8 @@ def viz_Potential(r_data: np.ndarray, V_data: np.ndarray, X: np.ndarray, Y: np.n
         Grid (bohr).
     elements_3D_coords, atom_pairs, atoms_Z :
         See _init_scene.
-    file_name : str, optional
-        Path prefix of the pictures.
+    file_name, colorbar_file_name : str, optional
+        Paths of the picture and of its colour bar (naming.mep_picture, mep_colorbar_picture).
     size : tuple of int, optional
     isovalue : float, optional
         Density of the isosurface (e-/bohr3), mep_surface.MEP_SURFACE_ISOVALUE (0.001) by default.
@@ -333,7 +332,7 @@ def viz_Potential(r_data: np.ndarray, V_data: np.ndarray, X: np.ndarray, Y: np.n
     surf.module_manager.scalar_lut_manager.lut.table = TURBO_TABLE
     _draw_extrema(figure, extrema)
     if file_name is not None:
-        _save_views_through(figure, "{}-MEP.png".format(file_name), elements_3D_coords, atom_pairs, atoms_Z, size,
+        _save_views_through(figure, file_name, elements_3D_coords, atom_pairs, atoms_Z, size,
                             extrema=extrema, images=images)
-        mep_colorbar("{}-MEP_colorbar.png".format(file_name), color_range)
+        mep_colorbar(colorbar_file_name, color_range)
     mlab.close(figure)

@@ -27,6 +27,8 @@ NAMES = [
     (naming.transition_density_picture(5, "S1", emission=True), "img-log6-emi-TDEN-S1.png"),
     (naming.transition_dipole_picture(2, "S2"), "img-log3-TDIP-S2.png"),
     (naming.transition_dipole_picture(5, "S1", emission=True), "img-log6-emi-TDIP-S1.png"),
+    (naming.dipole_picture(2, "S2"), "img-log3-DIP-S2.png"),
+    (naming.dipole_picture(5, "S1", emission=True), "img-log6-emi-DIP-S1.png"),
     (naming.nto_picture(2, "S1", 1, "hole"), "img-log3-NTO-S1-pair1-MO-hole.png"),
     (naming.nto_picture(2, "T2", 2, "electron"), "img-log3-NTO-T2-pair2-MO-electron.png"),
     (naming.absorption_spectrum_picture(2), "img-log3-UV-Abso-Spectrum.png"),
