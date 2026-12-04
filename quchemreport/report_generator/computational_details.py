@@ -8,7 +8,7 @@ from pylatex import Section, MultiColumn,Tabular, LongTable
 from pylatex.utils import italic, NoEscape
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.utility_services.log_data import functional_label
-from quchemreport.utility_services.naming import spin_letter
+from quchemreport.utility_services.naming import states_summary
 from quchemreport.report_generator.layout import (CENTERED, RAGGED, reference_first,
                                                   render_grouped_values_with_logs)
 
@@ -28,20 +28,6 @@ def program_label(package, version):
     if name == "ORCA":
         v = v.split(".post")[0]
     return f"{name} {v}".strip()
-
-
-def states_summary(et_sym):
-    """'10 singlets, 10 triplets' from the symmetries of the states read in the log."""
-    if not et_sym:
-        return ""
-    counts = {}
-    for sym in et_sym:
-        letter = spin_letter(sym)
-        kind = {"S": "singlet", "T": "triplet"}.get(letter, "state")
-        counts[kind] = counts.get(kind, 0) + 1
-    order = ["singlet", "triplet", "state"]
-    return ", ".join(f"{counts[kind]} {kind}{'s' if counts[kind] > 1 else ''}"
-                     for kind in order if kind in counts)
 
 
 # Columns of the geometry convergence criteria (cclib geovalues / geotargets) by program

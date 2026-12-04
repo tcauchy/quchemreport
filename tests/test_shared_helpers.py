@@ -48,3 +48,11 @@ def test_emitting_state_index():
     assert naming.emitting_state_index(6, 5) is None and naming.emitting_state_index(0, 5) is None
     assert naming.emitting_state_index(-1, 5) is None and naming.emitting_state_index(None, 5) is None
     assert naming.emitting_state_index(1, 0) is None
+
+
+def test_states_summary():
+    """naming.states_summary (step 10.5, 05/12/2026): fixed order, a word per multiplicity."""
+    assert naming.states_summary(["Triplet-A", "Singlet-A", "Triplet-B", "Singlet-B"]) == "2 singlets, 2 triplets"
+    assert naming.states_summary(["Doublet-A"] * 3) == "3 doublets"
+    assert naming.states_summary(["Quartet", "Doublet", "3.002-?Sym"]) == "1 doublet, 1 quartet, 1 state"
+    assert naming.states_summary([]) == "" and naming.states_summary(None) == ""

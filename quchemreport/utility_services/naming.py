@@ -21,6 +21,30 @@ def spin_letter(state_symmetry):
     return ""
 
 
+# Words of the multiplicities in the summaries of the states (states_summary), in this order
+SPIN_WORDS = {"S": "singlet", "D": "doublet", "T": "triplet", "Q": "quartet", "P": "quintet"}
+
+
+def states_summary(state_symmetries):
+    """'10 singlets, 10 triplets' from the symmetries of the excited states of a log: singlets,
+    doublets, triplets, quartets, quintets, then the states without a multiplicity ('state').
+
+    Why (step 10 of the review, Thomas Cauchy, 05/12/2026): the table of the log files and the
+    computational details had each their summary. The first one followed the order of the log
+    (HCFClBr ORCA with spin-orbit coupling: "10 triplets, 10 singlets", "10 singlets,
+    10 triplets" in the second), the second one wrote "states" for doublets and quartets. One
+    summary, in a fixed order, with a word for each multiplicity."""
+    if not state_symmetries:
+        return ""
+    counts = {}
+    for sym in state_symmetries:
+        word = SPIN_WORDS.get(spin_letter(sym), "state")
+        counts[word] = counts.get(word, 0) + 1
+    order = list(SPIN_WORDS.values()) + ["state"]
+    return ", ".join(f"{counts[word]} {word}{'s' if counts[word] > 1 else ''}"
+                     for word in order if word in counts)
+
+
 def state_number(state_symmetries, k):
     """Number of the state k (0-based, in the order of the log, i.e. of the energies) within
     its multiplicity: the n of S<n> / T<n>. A TD with singlets and triplets (ORCA: triplets

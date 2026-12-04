@@ -6,7 +6,7 @@ Moved from generate_report.py, unchanged (step 6 of the review, 04/12/2026).
 from pylatex import Section, LongTable
 from pylatex.utils import bold, NoEscape, escape_latex
 from quchemreport.config.config import Config
-from quchemreport.utility_services.naming import spin_letter
+from quchemreport.utility_services.naming import states_summary
 from quchemreport.report_generator.layout import (
     RAGGED,
     Xltabular,
@@ -44,22 +44,6 @@ JOB_SEQUENCE = {"opt": (0, "Ground-state optimization"), "freq": (1, "Frequencie
                 "td": (2, "Vertical excited states"), "sp": (3, "Single points"),
                 "nmr": (4, "NMR"), "opt_es": (5, "Excited-state optimizations"),
                 "freq_es": (6, "Excited-state frequencies")}
-
-
-def excited_states_count(et_sym):
-    """'10 singlets, 10 triplets' from the symmetries of the excited states of a log."""
-    if not et_sym:
-        return ""
-    names = {"S": "singlet", "D": "doublet", "T": "triplet", "Q": "quartet", "P": "quintet"}
-    counts = {}
-    for sym in et_sym:
-        letter = spin_letter(sym)
-        counts[letter] = counts.get(letter, 0) + 1
-    parts = []
-    for letter, n in counts.items():
-        word = names.get(letter, "state")
-        parts.append(f"{n} {word}{'s' if n > 1 else ''}")
-    return ", ".join(parts)
 
 
 def logfile_rows(computed_data, config):
@@ -100,7 +84,7 @@ def logfile_rows(computed_data, config):
             geometry = "optimized" if any(j.startswith("opt") for j in jobs) else "own"
         details = []
         if "td" in jobs:
-            details.append(excited_states_count(computed_data.results.excited_states.et_sym[i]))
+            details.append(states_summary(computed_data.results.excited_states.et_sym[i]))
         if "opt_es" in jobs:
             state = optimized_state_name(computed_data, config, i)
             if state:
