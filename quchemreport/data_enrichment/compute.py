@@ -833,14 +833,29 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
         )
 
 
-def ion_single_point(list_data_models, charges, charge, reference):
+def ion_single_point(list_data_models: List[LogData], charges: List[int], charge: int,
+                     reference: LogData) -> Optional[LogData]:
     """Log of the ion of a given charge for the CDFT indices and the Fukui functions.
 
-    The conceptual DFT quantities are vertical: the ion at the geometry of the reference. With
-    several logs of that charge (an optimization of the ion next to its single point, for
-    example), the first one at the geometry and orientation of the reference is taken, else
-    the first one, and the choice is printed. Before 28/11/2026 the first log of that charge
-    was taken silently (review finding 1.5).
+    The conceptual DFT quantities are vertical: the ion at the geometry of the reference, in
+    its medium. With several logs of that charge (an optimization of the ion next to its single
+    point, the ion in the gas phase and in a solvent...), they are ranked, the YAML order
+    breaking the ties:
+
+    1. same geometry and orientation as the reference (geometry.same_geometry), same medium
+       (implicit solvent or gas phase, scanlog.solvent_description);
+    2. same geometry and orientation, another medium: taken with a warning;
+    3. another geometry (only when quality_control.checks.nuclear_repulsion is off).
+
+    The geometry comes first (Thomas Cauchy, 04/12/2026: the same geometry and the same
+    orientation matter most; the Fukui grids need both, review finding 1.5). Another medium
+    only happens when quality_control.checks.solvent is off; the warning keeps it visible.
+
+    History: before 28/11/2026 the first log of that charge was taken silently (finding 1.5);
+    until 04/12/2026 the medium was not looked at, so with a gas-phase reference and the
+    cation both in the gas phase and in water, the first one in the YAML file was taken:
+    I = 7.129 or 10.663 eV (Gaussian 09 SMD), 7.352 or 10.700 eV (ORCA 6.1 CPCM) for the same
+    files (formaldehyde, docs/decisions/2026-12-04-solvent-consistency.md).
 
     Parameters
     ----------
@@ -857,12 +872,25 @@ def ion_single_point(list_data_models, charges, charge, reference):
     candidates = [i for i, c in enumerate(charges) if c == charge and i < len(list_data_models)]
     if not candidates:
         return None
-    same = [i for i in candidates if same_geometry(reference, list_data_models[i])]
-    chosen = list_data_models[(same or candidates)[0]]
+    medium = reference.comp_details.general.solvent
+
+    def rank(i: int) -> tuple:
+        """(other geometry, other medium): False first, so the best candidate is the smallest."""
+        model = list_data_models[i]
+        return (not same_geometry(reference, model), model.comp_details.general.solvent != medium)
+
+    best = min(candidates, key=rank)      # min keeps the first of equal ranks: YAML order
+    chosen = list_data_models[best]
+    other_geometry, other_medium = rank(best)
+    chosen_medium = chosen.comp_details.general.solvent
     if len(candidates) > 1:
-        print(f"Note: {len(candidates)} logs have the charge {charge}; {chosen.metadata.log_file} is used "
-              f"for the CDFT indices and Fukui functions"
-              + (" (at the geometry of the reference)." if same else " (none at the geometry of the reference)."))
+        print(f"Note: {len(candidates)} logs have the charge {charge}; {chosen.metadata.log_file} "
+              f"({chosen_medium}) is used for the CDFT indices and Fukui functions"
+              + (" (none at the geometry of the reference)." if other_geometry else " (at the geometry of the reference)."))
+    if other_medium:
+        print(f"Warning: the ion of charge {charge}, {chosen.metadata.log_file}, is in another medium "
+              f"({chosen_medium}) than the reference ({medium}): the CDFT indices and Fukui functions mix "
+              "the two media (quality_control.checks.solvent: false).")
     return chosen
 
 

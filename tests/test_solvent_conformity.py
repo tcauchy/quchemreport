@@ -1,9 +1,11 @@
-"""Conformity check of the medium (quality_control.checks.solvent), review point "solvent",
+"""Conformity check of the medium (quality_control.checks.solvent) and choice of the ion of the
+CDFT indices and Fukui functions by medium (compute.ion_single_point), review point "solvent",
 04/12/2026 (docs/decisions/2026-12-04-solvent-consistency.md).
 
 Real logs of formaldehyde at the ground-state optimized geometry: gas phase (OPT / OPT_FREQ,
 SPplus = cation, SPminus = anion) and water (Gaussian 09 SMD, ORCA 6.1 CPCM), commit 8d5250f.
-Before the check, a gas-phase reference with ions in water went through without a message.
+Before the check, a gas-phase reference with ions in water went through without a message; with
+the cation both in the gas phase and in water, the first one in the YAML file was taken.
 """
 import contextlib
 import io
@@ -13,6 +15,7 @@ import pytest
 import yaml
 
 from quchemreport.config.config import Config
+from quchemreport.data_enrichment import calc_orb, compute
 from quchemreport.parser_engine.scanlog import process_logfile_list
 from quchemreport.quality_check_engine import conformity
 from tests.helpers import report_config, run_report
@@ -22,6 +25,9 @@ CASES = {
     "gaussian": ("gaussian/h2co", "log", "OPT", "SMD", "water (SMD-IEFPCM, dielectric constant 78.36)"),
     "orca": ("orca6/h2co", "out", "OPT_FREQ", "CPCM", "water (CPCM, dielectric constant 80.15)"),
 }
+# Ionization energy (eV) all in the gas phase / all in water, from these logs (Slurm job 61647,
+# validation/revue_complete_20261128/point_solvent/measure_solvent.py)
+IONIZATION = {"gaussian": (10.6634, 7.1800), "orca": (10.6998, 7.5062)}
 TYPES = {"OPT": ["opt"], "OPT_FREQ": ["opt", "freq"]}   # the others are single points
 
 
@@ -107,3 +113,44 @@ def test_command_line_stops_with_status_1():
     assert report.returncode == 1
     assert "different media" in report.output and "SPplus_SMD" in report.output
     assert not [f for f in report.files if f.endswith(".pdf")]
+
+
+def choose_cation(solver, names):
+    """Cation chosen by compute.ion_single_point (the first log is the reference), its
+    ionization energy (eV) and the console output."""
+    found = models(solver, names)
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        cation = compute.ion_single_point(found, [m.molecule.charge for m in found], 1, found[0])
+    return cation, calc_orb.CDFT_Indices(found[0], None, cation)[1], out.getvalue()
+
+
+@pytest.mark.parametrize("solver", CASES)
+@pytest.mark.parametrize("water_first", [True, False])
+def test_ion_in_the_medium_of_the_reference_whatever_the_yaml_order(solver, water_first):
+    # until 04/12/2026 the first cation in the YAML file was taken: I = 7.13 eV (G09) when the
+    # cation in water came first
+    ref, suffix = CASES[solver][2], CASES[solver][3]
+    cations = [f"SPplus_{suffix}", "SPplus"] if water_first else ["SPplus", f"SPplus_{suffix}"]
+    cation, ionization, out = choose_cation(solver, [ref] + cations)
+    assert cation.comp_details.general.solvent == "none (gas phase)"
+    assert ionization == pytest.approx(IONIZATION[solver][0], abs=1e-3)
+    assert "(none (gas phase)) is used" in out and "Warning" not in out
+
+
+@pytest.mark.parametrize("solver", CASES)
+def test_ion_only_in_another_medium_is_used_with_a_warning(solver):
+    ref, suffix, water = CASES[solver][2], CASES[solver][3], CASES[solver][4]
+    cation, _, out = choose_cation(solver, [ref, f"SPplus_{suffix}"])
+    assert cation.metadata.log_file.endswith(f"SPplus_{suffix}.{CASES[solver][1]}")
+    assert "Warning: the ion of charge 1" in out
+    assert f"({water}) than the reference (none (gas phase))" in out
+
+
+@pytest.mark.parametrize("solver", CASES)
+def test_ion_in_water_for_a_reference_in_water(solver):
+    suffix, water = CASES[solver][3], CASES[solver][4]
+    cation, ionization, out = choose_cation(solver, [f"SP_{suffix}", "SPplus", f"SPplus_{suffix}"])
+    assert cation.comp_details.general.solvent == water
+    assert ionization == pytest.approx(IONIZATION[solver][1], abs=1e-3)
+    assert "Warning" not in out
