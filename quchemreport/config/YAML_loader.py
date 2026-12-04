@@ -1,9 +1,97 @@
 """Reading of the YAML configuration file."""
 
+import difflib
+import typing
+
 import yaml
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from quchemreport.config.config import Config
+
+# Keys of older YAML files that docs/configuration.md describes as ignored. They give a Note
+# with logging.level debug only, not a warning: on 04/12/2026 the 404 quchemreport YAML files
+# found (example.yaml, the M2 models, /home/lumomat) all had output.include.NMR, and 360 had
+# camera_view (validation/revue_complete_20261128/point_yaml_keys; Thomas Cauchy's decision).
+LEGACY_KEYS = {
+    "output.include.NMR": "accepted but not shown in the report yet",
+    "camera_view": "ignored, the points of view are chosen from the geometry (output.camera_views)",
+}
+
+
+def _model_in(annotation) -> type[BaseModel] | None:
+    """The pydantic model of a field annotation (X, Optional[X], List[X]...), or None."""
+    if isinstance(annotation, type) and issubclass(annotation, BaseModel):
+        return annotation
+    for arg in typing.get_args(annotation):
+        model = _model_in(arg)
+        if model is not None:
+            return model
+    return None
+
+
+def unknown_keys(data, model: type[BaseModel] = Config, path: str = "") -> list[tuple[str, str | None]]:
+    """Keys of a YAML mapping that no field of the configuration models knows.
+
+    pydantic ignores them (its default), so a misspelt option keeps its default value without a
+    message: ``spectrum_axes: nm`` left the axis in wavenumbers (review finding 1.6, Codex
+    02/12/2026). The models that refuse unknown keys themselves (``extra="forbid"``: Colors,
+    SurfaceColors) are left to pydantic, which stops with an error.
+
+    Parameters
+    ----------
+    data : object
+        The YAML content (a mapping at the top level).
+    model : pydantic model class, optional
+        Model of ``data``, Config by default.
+    path : str, optional
+        Dotted path of ``data`` (``logfiles[2]`` for an entry of a list).
+
+    Returns
+    -------
+    list of (str, str or None)
+        Dotted path of each unknown key, and the closest known key of the same level, if any.
+    """
+    if not isinstance(data, dict) or model.model_config.get("extra") == "forbid":
+        return []
+    fields = {(field.alias or name): field for name, field in model.model_fields.items()}
+    found = []
+    for key, value in data.items():
+        where = f"{path}.{key}" if path else str(key)
+        if key not in fields:
+            close = difflib.get_close_matches(str(key), list(fields), n=1)
+            found.append((where, close[0] if close else None))
+            continue
+        sub = _model_in(fields[key].annotation)
+        if sub is None:
+            continue
+        if isinstance(value, list):
+            for i, item in enumerate(value):
+                found += unknown_keys(item, sub, f"{where}[{i}]")
+        else:
+            found += unknown_keys(value, sub, where)
+    return found
+
+
+def report_unknown_keys(config_dict, path: str) -> None:
+    """Print a warning for each unknown key of the YAML file (a Note, in debug only, for the
+    documented keys of older files, LEGACY_KEYS). Nothing stops: the keys are ignored as before.
+
+    Parameters
+    ----------
+    config_dict : object
+        The YAML content.
+    path : str
+        Path of the YAML file, for the messages.
+    """
+    logging = config_dict.get("logging") if isinstance(config_dict, dict) else None
+    debug = isinstance(logging, dict) and logging.get("level") == "debug"
+    for where, close in unknown_keys(config_dict):
+        if where in LEGACY_KEYS:
+            if debug:
+                print(f"Note: {where} in {path}: {LEGACY_KEYS[where]}.")
+            continue
+        print(f"Warning: unknown key {where} in {path}, ignored"
+              + (f" (did you mean {close}?)" if close else "") + ".")
 
 def load_yaml_config(path: str) -> Config:
     """Read the YAML configuration file and validate it.
@@ -23,6 +111,8 @@ def load_yaml_config(path: str) -> Config:
         The file does not exist.
     ValueError
         The file is not valid YAML, or an option is wrong (the message lists the options).
+
+    An unknown key is ignored with a warning (report_unknown_keys).
     """
     try:
         with open(path, "r") as f:
@@ -32,6 +122,7 @@ def load_yaml_config(path: str) -> Config:
     except yaml.YAMLError as e:
         raise ValueError(f"Error parsing the YAML file {path}: {e}")
 
+    report_unknown_keys(config_dict, path)
     try:
         return Config(**config_dict)
     except ValidationError as e:

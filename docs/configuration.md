@@ -10,6 +10,9 @@ General rules:
 - options marked *required* must be present, even when their part of the report is disabled;
 - a wrong value stops QuChemReport before any log file is read, with a message naming the
   option (for instance `('output', 'verbosity'): Output verbosity must be one of ...`);
+- an unknown key is ignored with a warning naming it and the closest known key, for instance
+  `Warning: unknown key output.spectrum_axes in report.yaml, ignored (did you mean spectrum_axis?).`:
+  a misspelt option keeps its default value (keys of `output.colors` are refused instead);
 - an output whose data are missing in the log files is simply left out of the report.
 
 ## `common_solver` (required)
@@ -220,4 +223,5 @@ anion at the reference geometry (type `sp`).
 
 `camera_view` (still present in older YAML files) is ignored: the points of view of the
 pictures are chosen automatically from the geometry (see [The report](report.md)); only their number
-can be set, with `output.camera_views`.
+can be set, with `output.camera_views`. It gives no warning (a Note with `logging.level: debug`),
+nor does `output.include.NMR`.
