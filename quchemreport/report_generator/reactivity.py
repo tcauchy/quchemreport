@@ -13,6 +13,7 @@ from quchemreport.config.config import OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.utility_services.settings import SurfaceColors
 from quchemreport.report_generator.layout import color_of, figure_grid, fmt_signed
+from quchemreport.utility_services.naming import dual_descriptor_picture, fukui_picture, second_view
 
 
 def render_CDFT_global_indices(section, computed_data: ComputedData, report_type):
@@ -205,11 +206,11 @@ def render_fukui_functions(section: Container, output_dir: str, computed_data: C
     # (utility_services.camera), puts each function on its own row with its two views.
     has = lambda name: os.path.isfile(output_dir + name)
     cells = []
-    for name, label in (("img-fukui-SP_plus.png", "F+ (electrophilic sites)"),
-                        ("img-fukui-SP_minus.png", "F- (nucleophilic sites)"),
-                        ("img-Fdual.png", "Dual descriptor")):
+    for name, label in ((fukui_picture("SP_plus"), "F+ (electrophilic sites)"),
+                        (fukui_picture("SP_minus"), "F- (nucleophilic sites)"),
+                        (dual_descriptor_picture(), "Dual descriptor")):
         if has(name):
-            name2 = name.replace(".png", "_cam2.png")
+            name2 = second_view(name)
             cells.append(([name] + ([name2] if has(name2) else []), escape_latex(label)))
     if cells:
         two_views = any(len(pngs) == 2 for pngs, _ in cells)

@@ -1,4 +1,5 @@
-"""Names of the excited-state images, shared by visualization_engine and report_generator."""
+"""Names shared by visualization_engine and report_generator: labels of the excited states and
+names of the picture files."""
 
 
 # Letters of the multiplicities; the states of an open-shell reference are named after it by
@@ -38,3 +39,111 @@ def state_label(state_symmetries, k):
 def state_labels(state_symmetries):
     """Labels (S1, T1, S2...) of all the states (see state_label)."""
     return [state_label(state_symmetries, k) for k in range(len(state_symmetries))]
+
+
+# Names of the picture files of the output folder, written by visualization_engine and read by
+# report_generator. Why one function per kind of picture (step 9 of the review, 04/12/2026): each
+# name was built twice, as a prefix in generate_visualization completed by a suffix in the viz_*
+# and visu_plots functions, and as a whole f-string in the report (22 places); a difference of one
+# character left the picture out of the report without a message (the report shows the files it
+# finds, os.path.isfile). log_idx is the index of the model (0-based); the names carry log_idx + 1.
+# Every name matches execution_engine.output_folder.OWN_FILES (the files deleted by
+# output.if_exists: overwrite), tests/test_picture_names.py.
+
+def log_prefix(log_idx, emission=False):
+    """'img-log<k>' of the pictures of a model, 'img-log<k>-emi' for those of its emitting state."""
+    return f"img-log{log_idx + 1}" + ("-emi" if emission else "")
+
+
+def second_view(name):
+    """Name of the second point of view of a picture: '_cam2' before '.png'."""
+    if not name.endswith(".png"):
+        raise ValueError(f"not a picture name: {name}")
+    return name[:-len(".png")] + "_cam2.png"
+
+
+def topology_picture(log_idx):
+    """Molecule with the atom numbers."""
+    return f"{log_prefix(log_idx)}-TOPOLOGY.png"
+
+
+def mo_picture(log_idx, label):
+    """Molecular orbital; label as in MO_labels ('HOMO', 'LUMO+1', 'HOMO_alpha'...)."""
+    return f"{log_prefix(log_idx)}-MO-{label}.png"
+
+
+def mep_picture(log_idx):
+    """Molecular electrostatic potential on the density isosurface."""
+    return f"{log_prefix(log_idx)}-MEP.png"
+
+
+def mep_colorbar_picture(log_idx):
+    """Colour bar of the MEP picture."""
+    return f"{log_prefix(log_idx)}-MEP_colorbar.png"
+
+
+def fukui_picture(kind):
+    """Fukui function of the reference; kind 'SP_plus' (f+) or 'SP_minus' (f-)."""
+    return f"img-fukui-{kind}.png"
+
+
+def dual_descriptor_picture():
+    """Dual descriptor f+ - f- of the reference."""
+    return "img-Fdual.png"
+
+
+def edd_picture(log_idx, state, emission=False):
+    """Electron density difference of a state; state 'S1', 'T2' or the number alone ('3') for a
+    state without multiplicity."""
+    return f"{log_prefix(log_idx, emission)}-EDD-{state}.png"
+
+
+def transition_density_picture(log_idx, state, emission=False):
+    """Transition density of a state (state as in edd_picture)."""
+    return f"{log_prefix(log_idx, emission)}-TDEN-{state}.png"
+
+
+def transition_dipole_picture(log_idx, state, emission=False):
+    """Transition dipoles (arrows) of a state (state as in edd_picture)."""
+    return f"{log_prefix(log_idx, emission)}-TDIP-{state}.png"
+
+
+def nto_prefix(log_idx, state, pair):
+    """Prefix of the pictures of an NTO pair (pair numbered from 1); the hole and the electron are
+    drawn by viz_MO, which adds '-MO-hole' and '-MO-electron' (nto_picture)."""
+    return f"{log_prefix(log_idx)}-NTO-{state}-pair{pair}"
+
+
+def nto_picture(log_idx, state, pair, part):
+    """Hole (part 'hole') or electron (part 'electron') of an NTO pair."""
+    return f"{nto_prefix(log_idx, state, pair)}-MO-{part}.png"
+
+
+def absorption_spectrum_picture(log_idx):
+    """UV-visible absorption spectrum."""
+    return f"{log_prefix(log_idx)}-UV-Abso-Spectrum.png"
+
+
+def cd_spectrum_picture(log_idx):
+    """Circular dichroism spectrum."""
+    return f"{log_prefix(log_idx)}-UV-CD-Spectrum.png"
+
+
+def emission_spectrum_picture(log_idx):
+    """Emission spectrum of an optimized excited state."""
+    return f"{log_prefix(log_idx)}-UV-Emi-Spectrum.png"
+
+
+def cpl_spectrum_picture(log_idx):
+    """Circularly polarized luminescence spectrum of an optimized excited state."""
+    return f"{log_prefix(log_idx)}-UV-CD-Emi-Spectrum.png"
+
+
+def phosphorescence_spectrum_picture(log_idx):
+    """Phosphorescence spectrum of an optimized triplet (spin-orbit coupling)."""
+    return f"{log_prefix(log_idx)}-Phospho-Spectrum.png"
+
+
+def jablonski_picture(log_idx):
+    """Jablonski-Perrin diagram of a calculation with spin-orbit coupling."""
+    return f"{log_prefix(log_idx)}-Jablonski.png"

@@ -12,6 +12,7 @@ from cclib.parser.utils import PeriodicTable
 from quchemreport.config.config import OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.report_generator.layout import RAGGED, figure_grid, figure_one_col
+from quchemreport.utility_services.naming import second_view, topology_picture
 
 
 def render_ref_molecule_representation(section, output_dir, computed_data: ComputedData):
@@ -25,7 +26,7 @@ def render_ref_molecule_representation(section, output_dir, computed_data: Compu
     ref_id = computed_data.metadata.ref_log_file_idx
     log_file = computed_data.metadata.log_files[ref_id]
     
-    nomPng = f"img-log{ref_id + 1}-TOPOLOGY.png"
+    nomPng = topology_picture(ref_id)
     
     if ( not os.path.isfile(output_dir + nomPng) ):
         print(f"{nomPng} not found. Molecule representation for the reference can not be added to the report.\n")
@@ -37,7 +38,7 @@ def render_ref_molecule_representation(section, output_dir, computed_data: Compu
 
 def topology_figure(doc, output_dir, nomPng, source):
     """Molecule picture with the atom numbers, and its second view when there is one."""
-    nomPng2 = nomPng.replace("-TOPOLOGY.png", "-TOPOLOGY_cam2.png")
+    nomPng2 = second_view(nomPng)
     caption = "Chemical structure diagram with atomic numbering"
     if os.path.isfile(output_dir + nomPng2):
         figure_grid(doc, [([nomPng, nomPng2], "")], 1, max_width=0.8,
@@ -280,7 +281,7 @@ def fill_additional_molecule_representations_section(doc, computed_data: Compute
             if (log_idx == ref_id):
                 continue
             
-            nomPng = f"img-log{log_idx + 1}-TOPOLOGY.png"
+            nomPng = topology_picture(log_idx)
             
             if ( not os.path.isfile(output_dir + nomPng) ):
                 print(f"{nomPng} not found. Molecule representation for the reference can not be added to the report.\n")

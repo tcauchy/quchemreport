@@ -14,7 +14,11 @@ from quchemreport.config.config import OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.utility_services.settings import SurfaceColors
 from quchemreport.utility_services.units import (NM_PER_CM, CM1_PER_EV)
-from quchemreport.utility_services.naming import spin_letter, state_label, state_number
+from quchemreport.utility_services.naming import (absorption_spectrum_picture, cd_spectrum_picture,
+                                                  edd_picture, jablonski_picture, nto_picture,
+                                                  second_view, spin_letter, state_label,
+                                                  state_number, transition_density_picture,
+                                                  transition_dipole_picture)
 from quchemreport.report_generator.layout import (
     CENTERED,
     RAGGED,
@@ -395,7 +399,7 @@ def render_es_absorption_and_CD_spectrum(section, output_dir, computed_data: Com
         content_added = False
             
         # UV visible Absorption plots
-        imgNameAbso = f"img-log{log_idx + 1}-UV-Abso-Spectrum.png"
+        imgNameAbso = absorption_spectrum_picture(log_idx)
         if (os.path.isfile(output_dir + imgNameAbso)) :
             figure_one_col(section, imgNameAbso, taillePng="10cm", 
                 caption=(f"Calculated UV-visible absorption spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)})."
@@ -406,7 +410,7 @@ def render_es_absorption_and_CD_spectrum(section, output_dir, computed_data: Com
             
         
         # Circular dischroism plots
-        imgNameCD= f"img-log{log_idx + 1}-UV-CD-Spectrum.png"
+        imgNameCD= cd_spectrum_picture(log_idx)
         if (os.path.isfile(output_dir + imgNameCD)) :
             figure_one_col(section, imgNameCD, taillePng="10cm", 
                 caption=(f"Calculated circular dichroism spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)})."
@@ -477,8 +481,8 @@ def render_es_EDD(section: Container, output_dir: str, computed_data: ComputedDa
             letter = spin_letter(et_sym[k]) if known else ""
             number = state_number(et_sym, k) if known else k + 1
             state = f"{letter}{number}" if letter else f"state {number}"
-            nomPng = f"img-log{log_idx + 1}-EDD-{letter}{number}.png"
-            nomPng_cam2 = f"img-log{log_idx + 1}-EDD-{letter}{number}_cam2.png"
+            nomPng = edd_picture(log_idx, f"{letter}{number}")
+            nomPng_cam2 = second_view(nomPng)
             if os.path.isfile(output_dir + nomPng):
                 pngs = [nomPng] + ([nomPng_cam2] if os.path.isfile(output_dir + nomPng_cam2) else [])
                 cells.append((pngs, escape_latex(state)))
@@ -506,7 +510,7 @@ def render_es_EDD(section: Container, output_dir: str, computed_data: ComputedDa
         isContentAdded = True
         # transition densities of the same log, after its density differences
         render_transition_densities(section, output_dir, computed_data, log_idx,
-                                    computed_data.derived.excited_states.transition_dipoles[log_idx], "", log_file, colors=colors)
+                                    computed_data.derived.excited_states.transition_dipoles[log_idx], log_file, colors=colors)
 
     return isContentAdded
 
@@ -607,11 +611,13 @@ def transition_density_warning(deviating):
 
 
 def render_transition_densities(section: Container, output_dir: str, computed_data: ComputedData, log_idx: int,
-                                tdms: list | None, prefix: str, source: str, emission: bool = False, *,
+                                tdms: list | None, source: str, emission: bool = False, *,
                                 colors: SurfaceColors) -> bool:
     """Grid of the transition density (visualization_engine.excited_states.viz_TDEN) and transition
     dipole (visualization_engine.excited_states.viz_TDIP) pictures of one log, side by side for each
-    state, with its oscillator strength, and the warning for the approximate densities.
+    state, with its oscillator strength, and the warning for the approximate densities. emission:
+    pictures of the emitting state (img-log<k>-emi-..., naming); it replaces the prefix argument
+    ("" or "emi-", given together with emission) on 04/12/2026 (step 9 of the review).
 
     Why (27/11/2026, Thomas Cauchy): the transition density shows where the transition dipole,
     hence the intensity, comes from; it replaces the overlap pictures (Oif), which were not
@@ -629,12 +635,12 @@ def render_transition_densities(section: Container, output_dir: str, computed_da
             continue
         letter, number = spin_letter(et_sym[k]), state_number(et_sym, k)
         state = f"{letter}{number}" if letter else f"state {number}"
-        density = f"img-log{log_idx + 1}-{prefix}TDEN-{letter}{number}.png"
-        dipoles = f"img-log{log_idx + 1}-{prefix}TDIP-{letter}{number}.png"
+        density = transition_density_picture(log_idx, f"{letter}{number}", emission)
+        dipoles = transition_dipole_picture(log_idx, f"{letter}{number}", emission)
         if not (os.path.isfile(output_dir + density) and os.path.isfile(output_dir + dipoles)):
             continue
         pngs = [density, dipoles]
-        second = [p.replace(".png", "_cam2.png") for p in pngs]
+        second = [second_view(p) for p in pngs]
         if all(os.path.isfile(output_dir + p) for p in second):
             pngs += second
         label = escape_latex(state + (f": f = {et_oscs[k]:.4f}" if et_oscs is not None and k < len(et_oscs) else ""))
@@ -706,8 +712,8 @@ def render_es_nto(section: Container, output_dir: str, computed_data: ComputedDa
                 spin = {"alpha": r", $\alpha$", "beta": r", $\beta$"}.get(pair["spin"], "")
                 cell = (escape_latex(f"{name}{'' if single else f', pair {pair_idx}'}") + spin
                         + escape_latex(f": {100 * pair['weight']:.1f}%"))
-                prefix = f"img-log{log_idx + 1}-NTO-{label}-pair{pair_idx}"
-                hole, electron = prefix + "-MO-hole.png", prefix + "-MO-electron.png"
+                hole = nto_picture(log_idx, label, pair_idx, "hole")
+                electron = nto_picture(log_idx, label, pair_idx, "electron")
                 if report_type != "text" and os.path.isfile(output_dir + hole) and os.path.isfile(output_dir + electron):
                     cells.append(([hole, electron], NoEscape(cell)))
                 else:
@@ -825,7 +831,7 @@ def render_soc_couplings(section, output_dir, computed_data: ComputedData, log_i
         table.add_row([MultiColumn(ncol, align=NoEscape(RAGGED + f'{{{width:.2f}\\textwidth}}'), data=NoEscape(
             r"\footnotesize $|\langle T_n|H_{SO}|S_m\rangle| = "
             r"\sqrt{\sum_{M_S}|\langle T_n,M_S|H_{SO}|S_m\rangle|^2}$, over the three sublevels of the triplet."))])
-    picture = f"img-log{log_idx + 1}-Jablonski.png"
+    picture = jablonski_picture(log_idx)
     if report_type == "full" and os.path.isfile(output_dir + picture):
         figure_one_col(section, picture, taillePng="11cm", escapeCaption=False, caption=(
             "Jablonski-Perrin diagram of the vertical singlet and triplet states at the geometry of "

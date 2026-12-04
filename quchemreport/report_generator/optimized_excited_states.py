@@ -12,7 +12,10 @@ from quchemreport.config.config import Config, OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData, config_logfile
 from quchemreport.utility_services.settings import SurfaceColors
 from quchemreport.utility_services.units import (NM_PER_CM, RADIATIVE_RATE_PER_F_CM1_SQUARED)
-from quchemreport.utility_services.naming import spin_letter, state_number
+from quchemreport.utility_services.naming import (cpl_spectrum_picture, edd_picture,
+                                                  emission_spectrum_picture,
+                                                  phosphorescence_spectrum_picture, second_view,
+                                                  spin_letter, state_number)
 from quchemreport.report_generator.excited_states import (
     achiral_note,
     fwhm_text,
@@ -58,7 +61,7 @@ def render_phosphorescence(section, output_dir, computed_data: ComputedData, rep
             table.add_row([MultiColumn(5, align=NoEscape('p{0.72\\textwidth}'), data=NoEscape(
                 f"Mean radiative rate (sublevels in thermal equilibrium): {phospho['k_r']:.3g} s$^{{-1}}$; "
                 + (f"radiative lifetime {lifetime * 1e3:.3g} ms" if lifetime else "no radiative decay")))])
-        picture = f"img-log{log_idx + 1}-Phospho-Spectrum.png"
+        picture = phosphorescence_spectrum_picture(log_idx)
         if os.path.isfile(output_dir + picture):
             figure_one_col(section, picture, taillePng="10cm", caption=(
                 f"Calculated phosphorescence spectrum: one Gaussian band (FWHM = {fwhm_text(computed_data)}) per sublevel "
@@ -143,7 +146,7 @@ def render_optimized_es_emission_spectrum(section, output_dir, computed_data: Co
             continue
         
         # UV visible Emission plots
-        imgNamePng = f"img-log{log_idx + 1}-UV-Emi-Spectrum.png"
+        imgNamePng = emission_spectrum_picture(log_idx)
         if (not os.path.isfile(output_dir + imgNamePng)) :
             continue
         
@@ -188,7 +191,7 @@ def render_optimized_es_CPL_spectrum(section, output_dir, computed_data: Compute
         if not any("_es" in jb for jb in jobs):
             continue
     
-        imgNamePng = f"img-log{log_idx + 1}-UV-CD-Emi-Spectrum.png"
+        imgNamePng = cpl_spectrum_picture(log_idx)
         if (not os.path.isfile(output_dir + imgNamePng)) :
             if computed_data.derived.optimized_excited_states.CPL_spectrum[log_idx] is not None:
                 note = achiral_note(computed_data.results.excited_states.et_rot[log_idx],
@@ -242,8 +245,8 @@ def render_optimized_es_EDD(section: Container, output_dir: str, computed_data: 
         state = f"{letter}{number}" if letter else f"state {number}"
         
         # figure with EDD for emission (named by output_optimized_es_EDD_DIP)
-        imgNamePng = f"img-log{log_idx + 1}-emi-EDD-{letter}{number}.png" 
-        imgNamePng2 = f"img-log{log_idx + 1}-emi-EDD-{letter}{number}_cam2.png" 
+        imgNamePng = edd_picture(log_idx, f"{letter}{number}", emission=True)
+        imgNamePng2 = second_view(imgNamePng)
         if (not os.path.isfile(output_dir + imgNamePng)) :
             continue
         pngs = [imgNamePng] + ([imgNamePng2] if os.path.isfile(output_dir + imgNamePng2) else [])
@@ -279,7 +282,7 @@ def render_optimized_es_EDD(section: Container, output_dir: str, computed_data: 
         if not any("_es" in jb for jb in (job_types[log_idx] or [])):
             continue
         tdms = computed_data.derived.optimized_excited_states.transition_dipoles[log_idx]
-        if render_transition_densities(section, output_dir, computed_data, log_idx, tdms, "emi-", log_file,
+        if render_transition_densities(section, output_dir, computed_data, log_idx, tdms, log_file,
                                        emission=True, colors=colors):
             isContentAdded = True
 

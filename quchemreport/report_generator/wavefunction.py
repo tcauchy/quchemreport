@@ -25,6 +25,8 @@ from quchemreport.report_generator.layout import (
     fmt_signed,
     optimized_state_name,
     trim_option)
+from quchemreport.utility_services.naming import (mep_colorbar_picture, mep_picture, mo_picture,
+                                                  second_view)
 
 
 def serialize_energies_data(total_energy, homo_ind, MO_energies, MO_labels, MO_indexes, optimized_state_energy=None):
@@ -262,8 +264,8 @@ def render_ref_MO_diagram(section: Container, output_dir: str, computed_data: Co
     # Unrestricted calculation: alpha and beta orbitals of each label side by side
     if len(homo_ind) == 2:
         for label_alpha, label_beta in zip(MO_labels[0], MO_labels[1]):
-            nomPng_alpha = f"img-log{ref_id + 1}-MO-{label_alpha}.png"
-            nomPng_beta  = f"img-log{ref_id + 1}-MO-{label_beta}.png"
+            nomPng_alpha = mo_picture(ref_id, label_alpha)
+            nomPng_beta  = mo_picture(ref_id, label_beta)
             base_label = label_alpha.replace("_alpha", "").upper()
             pngs = [nomPng_alpha, nomPng_beta]
             present = [os.path.isfile(os.path.join(output_dir, png)) for png in pngs]
@@ -276,8 +278,8 @@ def render_ref_MO_diagram(section: Container, output_dir: str, computed_data: Co
     # Restricted calculation: one picture per orbital, or two views
     else:
         for label in MO_labels[0]:
-            nomPng = f"img-log{ref_id + 1}-MO-{label}.png"
-            nomPng2 = f"img-log{ref_id + 1}-MO-{label}_cam2.png"
+            nomPng = mo_picture(ref_id, label)
+            nomPng2 = second_view(nomPng)
             if os.path.isfile(os.path.join(output_dir, nomPng)):
                 pngs = [nomPng] + ([nomPng2] if os.path.isfile(os.path.join(output_dir, nomPng2)) else [])
                 cells.append((pngs, escape_latex(label.upper())))
@@ -364,8 +366,8 @@ def render_ref_MEP_maps(section, output_dir, computed_data: ComputedData, report
     
     # MEP figure (visualization_engine.wavefunction.viz_Potential): fixed, symmetric colour scale,
     # with its colour bar
-    nomPng = f"img-log{ref_id + 1}-MEP.png"
-    nomBar = f"img-log{ref_id + 1}-MEP_colorbar.png"
+    nomPng = mep_picture(ref_id)
+    nomBar = mep_colorbar_picture(ref_id)
     color_range = maps.color_range
     caption = ("Molecular Electrostatic Potential (MEP) mapped on the electron density isosurface "
                f"({isovalue:g} e-/bohr3). Red: negative MEP (electron-rich regions), blue: positive MEP "
@@ -383,7 +385,7 @@ def render_ref_MEP_maps(section, output_dir, computed_data: ComputedData, report
                     "hidden side are not written).")
     elif maps.surface_extrema is not None:
         caption += f"No local extremum of the MEP standing out by more than {weakest} on this surface."
-    nomPng2 = f"img-log{ref_id + 1}-MEP_cam2.png"
+    nomPng2 = second_view(nomPng)
     two = os.path.isfile(output_dir + nomPng2)
     if two:
         caption += " Two points of view."
