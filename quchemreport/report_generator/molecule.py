@@ -11,7 +11,7 @@ from pylatex.utils import NoEscape
 from cclib.parser.utils import PeriodicTable
 from quchemreport.config.config import OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData
-from quchemreport.report_generator.layout import RAGGED, figure_grid, figure_one_col
+from quchemreport.report_generator.layout import RAGGED, figure_grid, figure_one_col, reference_first
 from quchemreport.utility_services.naming import second_view, topology_picture
 
 
@@ -193,7 +193,7 @@ def geometry_groups(computed_data):
     """
     ref_id = computed_data.metadata.ref_log_file_idx
     all_atoms = computed_data.results.geometry.elements_3D_coords
-    order = [ref_id] + [i for i in range(len(all_atoms)) if i != ref_id]
+    order = reference_first(len(all_atoms), ref_id)
     groups = []
     for i in order:
         if all_atoms[i] is None or computed_data.molecule.atoms_Z[i] is None:

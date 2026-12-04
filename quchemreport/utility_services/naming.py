@@ -1,6 +1,7 @@
-"""Names shared by visualization_engine and report_generator: labels of the excited states and
-names of the picture files."""
+"""Names shared by data_enrichment, visualization_engine and report_generator: labels of the
+excited states and of the orbitals, names of the picture files."""
 
+import re
 
 # Letters of the multiplicities; the states of an open-shell reference are named after it by
 # scanlog._unrestricted_states (triplet O2: T1, T2...; a radical: D1, D2...)
@@ -36,10 +37,74 @@ def state_label(state_symmetries, k):
     return f"{spin_letter(state_symmetries[k])}{state_number(state_symmetries, k)}"
 
 
+def state_name(state_symmetries, k):
+    """Name of the state k in the picture names: state_label ('S1', or '3' for a state without
+    a multiplicity), or the rank k + 1 when the symmetries are unknown (None, or shorter
+    than k + 1)."""
+    if state_symmetries is None or k >= len(state_symmetries):
+        return str(k + 1)
+    return state_label(state_symmetries, k)
+
+
+def state_caption(state_symmetries, k):
+    """Name of the state k in the captions of the report: 'S1', 'T2'... or 'state 3' for a
+    state without a multiplicity (state_name). Why one function (step 10 of the review,
+    04/12/2026): spin_letter + state_number + "state {number}" were written by hand in four
+    places of the report."""
+    name = state_name(state_symmetries, k)
+    return name if name[0].isalpha() else f"state {name}"
+
+
+def emitting_state_index(excited_state_number, n_states):
+    """0-based index of the state given by excited_state_number (1-based, among all the states of
+    the log, as in the YAML file), None when it is missing or not in [1, n_states]. Why one
+    function (step 10 of the review, 04/12/2026): the conversion and its check were written in
+    eight places of data_enrichment, visualization_engine and report_generator, in three forms."""
+    if excited_state_number is None or not 0 < excited_state_number <= n_states:
+        return None
+    return excited_state_number - 1
+
+
 def state_labels(state_symmetries):
     """Labels (S1, T1, S2...) of all the states (see state_label)."""
     return [state_label(state_symmetries, k) for k in range(len(state_symmetries))]
 
+
+
+# Orbitals. Why one place (step 10 of the review, 04/12/2026): the labels of MO_analysis.MO_list
+# were parsed twice with two regular expressions (data_enrichment.wavefunction and calc_orb, which
+# also accepted spaces), and the names HOMO-1 / H-1 of the report were written by two functions.
+# Labels: lower case, as in the YAML file and the picture names ('homo', 'lumo+2'); names: upper
+# case in the report ('HOMO-1'), short in the main excitations ('H-1').
+ORBITAL_LABEL = re.compile(r"(homo|lumo)([+-]?\d*)")
+
+
+def parse_orbital_label(label):
+    """('homo' or 'lumo', offset) of a label of MO_list ('HOMO', 'lumo+2', 'homo-1'; case
+    ignored, no space), None when it is not one."""
+    m = ORBITAL_LABEL.fullmatch(str(label).lower())
+    return (m.group(1), int(m.group(2) or 0)) if m else None
+
+
+def orbital_label(acronym, offset):
+    """Label of an orbital from its acronym and offset: ('homo', 0) -> 'homo', ('lumo', 2) -> 'lumo+2'."""
+    if offset == 0:
+        return acronym
+    return f"{acronym}{f'+{offset}' if offset > 0 else offset}"
+
+
+def orbital_index(acronym, offset, homo):
+    """0-based index of an orbital: homo + offset, one more for a LUMO (lumo+n is homo + n + 1)."""
+    return homo + offset + (1 if acronym == "lumo" else 0)
+
+
+def orbital_name(index, homo, short=False):
+    """'HOMO', 'HOMO-1', 'LUMO', 'LUMO+2'... of the 0-based orbital index (homo: 0-based HOMO);
+    'H', 'H-1', 'L', 'L+2'... when short."""
+    occupied, virtual = ("H", "L") if short else ("HOMO", "LUMO")
+    if index <= homo:
+        return occupied if index == homo else f"{occupied}-{homo - index}"
+    return virtual if index == homo + 1 else f"{virtual}+{index - homo - 1}"
 
 # Names of the picture files of the output folder, written by visualization_engine and read by
 # report_generator. Why one function per kind of picture (step 9 of the review, 04/12/2026): each

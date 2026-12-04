@@ -16,8 +16,9 @@ from quchemreport.utility_services.settings import SurfaceColors
 from quchemreport.utility_services.units import (NM_PER_CM, CM1_PER_EV)
 from quchemreport.utility_services.naming import (absorption_spectrum_picture, cd_spectrum_picture,
                                                   edd_picture, jablonski_picture, nto_picture,
-                                                  second_view, spin_letter, state_label,
-                                                  state_number, transition_density_picture,
+                                                  orbital_name, second_view, state_caption,
+                                                  state_label, state_name, state_number,
+                                                  transition_density_picture,
                                                   transition_dipole_picture)
 from quchemreport.report_generator.layout import (
     CENTERED,
@@ -26,13 +27,6 @@ from quchemreport.report_generator.layout import (
     figure_grid,
     figure_one_col,
     fmt_signed)
-
-
-def frontier_label(mo, homo):
-    """'H', 'H-1', 'L', 'L+2'... of the 0-based orbital mo, homo being the 0-based HOMO."""
-    if mo <= homo:
-        return "H" if mo == homo else f"H-{homo - mo}"
-    return "L" if mo == homo + 1 else f"L+{mo - homo - 1}"
 
 
 def build_CIS_string(transitions, homo_ind, filter_threshold=5):
@@ -61,8 +55,8 @@ def build_CIS_string(transitions, homo_ind, filter_threshold=5):
             spin = {0: r"$\alpha$", 1: r"$\beta$"} if unrestricted else {0: "", 1: ""}
             homo_i = homo_ind[spin_i] if unrestricted else homo_ind[0]
             homo_f = homo_ind[spin_f] if unrestricted else homo_ind[0]
-            parts.append(f"{frontier_label(mo_i, homo_i)}{spin.get(spin_i, '')}$\\to$"
-                         f"{frontier_label(mo_f, homo_f)}{spin.get(spin_f, '')} ({coeff})")
+            parts.append(f"{orbital_name(mo_i, homo_i, short=True)}{spin.get(spin_i, '')}$\\to$"
+                         f"{orbital_name(mo_f, homo_f, short=True)}{spin.get(spin_f, '')} ({coeff})")
     return NoEscape(", ".join(parts))
 
 
@@ -477,11 +471,8 @@ def render_es_EDD(section: Container, output_dir: str, computed_data: ComputedDa
         for k in range(len(et_transitions)):
             # viz_EDD names the files EDD-S<n> (singlet), EDD-T<n> (triplet), EDD-<n> (other states,
             # e.g. unrestricted), see utility_services.naming
-            known = et_sym is not None and k < len(et_sym)
-            letter = spin_letter(et_sym[k]) if known else ""
-            number = state_number(et_sym, k) if known else k + 1
-            state = f"{letter}{number}" if letter else f"state {number}"
-            nomPng = edd_picture(log_idx, f"{letter}{number}")
+            state = state_caption(et_sym, k)
+            nomPng = edd_picture(log_idx, state_name(et_sym, k))
             nomPng_cam2 = second_view(nomPng)
             if os.path.isfile(output_dir + nomPng):
                 pngs = [nomPng] + ([nomPng_cam2] if os.path.isfile(output_dir + nomPng_cam2) else [])
@@ -633,10 +624,9 @@ def render_transition_densities(section: Container, output_dir: str, computed_da
     for k, tdm in enumerate(tdms):
         if tdm is None or k >= len(et_sym):
             continue
-        letter, number = spin_letter(et_sym[k]), state_number(et_sym, k)
-        state = f"{letter}{number}" if letter else f"state {number}"
-        density = transition_density_picture(log_idx, f"{letter}{number}", emission)
-        dipoles = transition_dipole_picture(log_idx, f"{letter}{number}", emission)
+        state = state_caption(et_sym, k)
+        density = transition_density_picture(log_idx, state_name(et_sym, k), emission)
+        dipoles = transition_dipole_picture(log_idx, state_name(et_sym, k), emission)
         if not (os.path.isfile(output_dir + density) and os.path.isfile(output_dir + dipoles)):
             continue
         pngs = [density, dipoles]
@@ -700,8 +690,8 @@ def render_es_nto(section: Container, output_dir: str, computed_data: ComputedDa
         cells, norms, incomplete, text_lines = [], [], [], []
         for state in states:
             # S<n> / T<n> as for the EDD (utility_services.naming); <n> for other states
-            label = state_label(et_sym, state["state"] - 1) if et_sym else str(state["state"])
-            name = label if label[0].isalpha() else f"state {label}"
+            label = state_name(et_sym, state["state"] - 1)
+            name = state_caption(et_sym, state["state"] - 1)
             if "x_norm" in state:
                 n = state.get("n_amplitudes", "?")
                 norms.append(f"{name} {state['x_norm']:.3f} ({n} amplitude{'s' if n != 1 else ''})")

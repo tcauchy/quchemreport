@@ -14,7 +14,8 @@ from quchemreport.report_generator.layout import (
     CENTERED,
     format_imaginary,
     imaginary_frequencies,
-    optimized_state_name)
+    optimized_state_name,
+    reference_first)
 
 
 # km/mol: below this for every mode, the molecule has no IR-active vibration (O2, N2...)
@@ -43,10 +44,7 @@ def render_thermo_data(section, computed_data: ComputedData, config: Config) -> 
     isContentAdded = False
     
     # Display reference first if available
-    indices = list(range( len(log_files) ))
-    if ref_id in indices:
-        indices.remove(ref_id)
-        indices.insert(0, ref_id)
+    indices = reference_first(len(log_files), ref_id)
     
     # Display thermo data for each logfile when available
     for i in indices:
@@ -156,10 +154,7 @@ def render_IR_spectrum(section, computed_data: ComputedData):
     isContentAdded = False
     
     # Display reference first if available
-    indices = list(range( len(log_files) ))
-    if ref_id in indices:
-        indices.remove(ref_id)
-        indices.insert(0, ref_id)
+    indices = reference_first(len(log_files), ref_id)
     
     # Display thermo data for each logfile when available
     for i in indices:

@@ -15,7 +15,7 @@ from quchemreport.utility_services.settings import Settings
 from quchemreport.data_enrichment.chiroptics import (is_chiral, transition_dipole)
 from quchemreport.utility_services.units import (NM_PER_CM, RADIATIVE_RATE_PER_F_CM1_SQUARED,
                                                  hartree_from_cm1_cclib)
-from quchemreport.utility_services.naming import spin_letter, state_number
+from quchemreport.utility_services.naming import emitting_state_index, spin_letter, state_number
 from quchemreport.data_enrichment.excited_states import _has_orbitals, add_dissymmetry, spectrum_fwhm
 
 
@@ -46,11 +46,8 @@ def compute_optimized_es_emi_and_CPL_spectrum(computed_data: ComputedData, log_i
     ):
         return
     
-    emi_index = emi_state - 1
-    if (
-        emi_index < 0
-        or emi_index >= len(et_transitions)
-    ):
+    emi_index = emitting_state_index(emi_state, len(et_transitions))
+    if emi_index is None:
         print("Incoherent excited state optimization detected. Problem with root number")
         print(f"Emission state (user input) = {emi_state} ; expected to be within [1, {len(et_transitions)}]")
         return
@@ -115,11 +112,12 @@ def compute_phosphorescence(computed_data: ComputedData, log_idx: int, emi_state
     """
     soc = computed_data.results.excited_states.soc[log_idx]
     et_sym = computed_data.results.excited_states.et_sym[log_idx]
-    if soc is None or emi_state is None or not et_sym or not 0 < emi_state <= len(et_sym):
+    emi_index = emitting_state_index(emi_state, len(et_sym)) if et_sym else None
+    if soc is None or emi_index is None:
         return
-    if spin_letter(et_sym[emi_state - 1]) != "T":
+    if spin_letter(et_sym[emi_index]) != "T":
         return
-    label = f"T{state_number(et_sym, emi_state - 1)}"
+    label = f"T{state_number(et_sym, emi_index)}"
     sublevels = [{"energy": s["energy"], "fosc": s["fosc"],
                   "k_r": RADIATIVE_RATE_PER_F_CM1_SQUARED * s["fosc"] * s["energy"] ** 2}
                  for s in soc["states"][1:] if s["components"] and s["components"][0][1] == label]
@@ -178,11 +176,8 @@ def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_da
     ):
         return
     
-    emi_index = emi_state - 1
-    if (
-        emi_index < 0
-        or emi_index >= len(et_transitions)
-    ):
+    emi_index = emitting_state_index(emi_state, len(et_transitions))
+    if emi_index is None:
         print("Incoherent excited state optimization detected. Problem with root number")
         print(f"Emission state (user input) = {emi_state} ; expected to be within [1, {len(et_transitions)}]")
         return

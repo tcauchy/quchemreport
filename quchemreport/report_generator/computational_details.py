@@ -9,7 +9,8 @@ from pylatex.utils import italic, NoEscape
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.utility_services.log_data import functional_label
 from quchemreport.utility_services.naming import spin_letter
-from quchemreport.report_generator.layout import CENTERED, RAGGED, render_grouped_values_with_logs
+from quchemreport.report_generator.layout import (CENTERED, RAGGED, reference_first,
+                                                  render_grouped_values_with_logs)
 
 
 def program_label(package, version):
@@ -113,7 +114,7 @@ def render_log_specific_table(doc, computed_data: ComputedData, software):
 
     criteria = GEOMETRY_CRITERIA.get(software, [])
     n_crit = len(criteria)
-    order = [ref_id] + [i for i in range(len(log_files)) if i != ref_id]
+    order = reference_first(len(log_files), ref_id)
     geo = {}
     for i in order:
         if n_crit and geometric_targets[i] is not None and geometric_values[i] is not None \

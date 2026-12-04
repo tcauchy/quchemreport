@@ -22,7 +22,7 @@ from quchemreport.data_enrichment import calc_orb
 from quchemreport.utility_services.parameters import GRID_STEP
 from quchemreport.utility_services.settings import ImageSettings, Settings, SpectrumSettings
 from quchemreport.utility_services import naming
-from quchemreport.utility_services.naming import state_label
+from quchemreport.utility_services.naming import emitting_state_index, state_label
 from quchemreport.data_enrichment.mep_surface import MEP_SURFACE_ISOVALUE
 
 
@@ -524,8 +524,8 @@ def output_optimized_es_absorption_and_CD_spectrum(computed_data: ComputedData, 
         ):
             continue
 
-        emi_index = emi_state - 1
-        if emi_index < 0 or emi_index >= len(et_energy):
+        emi_index = emitting_state_index(emi_state, len(et_energy))
+        if emi_index is None:
             print("Incoherent excited state optimization detected. Problem with root number")
             print(f"Emission state (user input) = {emi_state} ; expected to be within [1, {len(et_energy)}]")
             continue
@@ -610,11 +610,8 @@ def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config, ima
         ):
             continue
         
-        emi_index = emi_state - 1
-        if (
-            emi_index < 0
-            or emi_index >= len(et_transitions)
-        ):
+        emi_index = emitting_state_index(emi_state, len(et_transitions))
+        if emi_index is None:
             continue
     
         et_sym = computed_data.results.excited_states.et_sym[log_idx]
@@ -715,7 +712,7 @@ def output_nto_images(computed_data: ComputedData, config: Config, settings: Set
         et_sym = computed_data.results.excited_states.et_sym[log_idx]
         for state in states or []:
             # file img-log<i+1>-NTO-S<n>-pair<p> (T<n> for a triplet), as in the report
-            label = state_label(et_sym, state["state"] - 1) if et_sym else str(state["state"])
+            label = naming.state_name(et_sym, state["state"] - 1)
             for pair_idx, pair in enumerate(state["pairs"], 1):
                 names = [computed_data.metadata.output_dir + naming.nto_picture(log_idx, label, pair_idx, part)
                          for part in ("hole", "electron")]

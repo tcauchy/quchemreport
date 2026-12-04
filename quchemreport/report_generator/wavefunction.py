@@ -26,7 +26,7 @@ from quchemreport.report_generator.layout import (
     optimized_state_name,
     trim_option)
 from quchemreport.utility_services.naming import (mep_colorbar_picture, mep_picture, mo_picture,
-                                                  second_view)
+                                                  orbital_name, second_view)
 
 
 def serialize_energies_data(total_energy, homo_ind, MO_energies, MO_labels, MO_indexes, optimized_state_energy=None):
@@ -317,7 +317,7 @@ def degenerate_note(computed_data: ComputedData, ref_id):
             if not partners:
                 continue
             group = sorted([i] + partners)
-            names = "/".join(_orbital_name(k, homo_ind[spin]) for k in group)
+            names = "/".join(orbital_name(k, homo_ind[spin]) for k in group)
             names += {0: r" ($\alpha$)", 1: r" ($\beta$)"}[spin] if len(indexes) == 2 else ""
             if names not in groups:
                 groups.append(names)
@@ -326,13 +326,6 @@ def degenerate_note(computed_data: ComputedData, ref_id):
     return (" Degenerate orbitals: " + ", ".join(groups) + ". Any combination of degenerate orbitals "
             "is as valid: the pictures of a degenerate pair show the two combinations seen alike from "
             "this point of view.")
-
-
-def _orbital_name(index, homo):
-    """HOMO, HOMO-1, LUMO, LUMO+2... of the 0-based orbital index."""
-    if index <= homo:
-        return "HOMO" if index == homo else f"HOMO-{homo - index}"
-    return "LUMO" if index == homo + 1 else f"LUMO+{index - homo - 1}"
 
 
 def render_ref_MEP_maps(section, output_dir, computed_data: ComputedData, report_type):

@@ -4,7 +4,6 @@ electrostatic potential maps and population analysis.
 Moved from compute.py, unchanged (step 7 of the review, 04/12/2026).
 """
 
-import re
 from typing import List
 import numpy as np
 from quchemreport.config.config import Config
@@ -12,13 +11,7 @@ from quchemreport.data_enrichment import calc_orb, electrostatic_potential, mep_
 from quchemreport.utility_services.computed_data import ComputedData, MODiagramsComputedData
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services.units import (ANGSTROM_PER_BOHR)
-
-
-def format_MO_label(acronym, offset):
-    """Label of an orbital from its acronym and offset: (homo, 0) -> homo, (lumo, 2) -> lumo+2."""
-    if offset == 0:
-        return acronym
-    return f"{acronym}{f'+{offset}' if offset > 0 else offset}"
+from quchemreport.utility_services.naming import orbital_index, orbital_label, parse_orbital_label
 
 
 def compute_MO_labels_and_indexes(log_data: LogData, config: Config, log_file):
@@ -61,9 +54,9 @@ def compute_MO_labels_and_indexes(log_data: LogData, config: Config, log_file):
     # Parsing MO_list_labels
     label_data = []
     for label in MO_list_labels:
-        m = re.fullmatch(r"(homo|lumo)([+-]?\d*)", label.lower())
-        if m:
-            label_data.append((m.group(1), int(m.group(2) or 0)))
+        parsed = parse_orbital_label(label)
+        if parsed:
+            label_data.append(parsed)
         else:
             warning = True
     
@@ -75,11 +68,10 @@ def compute_MO_labels_and_indexes(log_data: LogData, config: Config, log_file):
             w = True
         if acronym == "lumo" and offset < 0:
             w = True
-        # same index as below: lumo+n is homo + n + 1
-        shift = offset + (1 if acronym == "lumo" else 0)
-        if HO_ind[0] + shift < 0 or HO_ind[0] + shift > max_MO_index:
+        # same index as below (naming.orbital_index)
+        if not 0 <= orbital_index(acronym, offset, HO_ind[0]) <= max_MO_index:
             w = True
-        if len(HO_ind) == 2 and (HO_ind[1] + shift < 0 or HO_ind[1] + shift > max_MO_index):
+        if len(HO_ind) == 2 and not 0 <= orbital_index(acronym, offset, HO_ind[1]) <= max_MO_index:
             w = True
             
         if w == True:
@@ -100,11 +92,8 @@ def compute_MO_labels_and_indexes(log_data: LogData, config: Config, log_file):
             spin_labels = []
             spin_indexes = []
             for (acronym, offset) in valid_labels:
-                spin_labels.append(f"{format_MO_label(acronym, offset)}_{spin}")
-                index = HO_ind[i] + offset
-                if acronym == "lumo":
-                    index += 1
-                spin_indexes.append(index)
+                spin_labels.append(f"{orbital_label(acronym, offset)}_{spin}")
+                spin_indexes.append(orbital_index(acronym, offset, HO_ind[i]))
             
             MO_labels.append(spin_labels)
             MO_indexes.append(spin_indexes)
@@ -113,11 +102,8 @@ def compute_MO_labels_and_indexes(log_data: LogData, config: Config, log_file):
         spin_indexes = []
         
         for (acronym, offset) in valid_labels:
-            spin_labels.append(format_MO_label(acronym, offset))
-            index = HO_ind[0] + offset
-            if acronym == "lumo":
-                index += 1
-            spin_indexes.append(index)
+            spin_labels.append(orbital_label(acronym, offset))
+            spin_indexes.append(orbital_index(acronym, offset, HO_ind[0]))
             
         MO_labels.append(spin_labels)
         MO_indexes.append(spin_indexes)
@@ -274,8 +260,9 @@ def compute_MO_diagrams(computed_data: ComputedData, ref_data: LogData, nproc, s
     else:
         
             MO_labels = MO_labels[0]
-            # MO_list = MO_indexes[0]
-            discretized_MO_voxels, grid_X, grid_Y, grid_Z = calc_orb.MO(ref_data, MO_labels, spin="none", grid_step=step, nproc=nproc)
+            # the indexes, as for the unrestricted orbitals above: until 04/12/2026 the labels were
+            # given and parsed again by calc_orb (step 10 of the review)
+            discretized_MO_voxels, grid_X, grid_Y, grid_Z = calc_orb.MO(ref_data, MO_indexes[0], spin="none", grid_step=step, nproc=nproc)
             direction, centre, _ = _view_and_centre(ref_data)
             show_degenerate_pairs(discretized_MO_voxels, list(MO_indexes[0]), ref_data.results.wavefunction.MO_energies[0],
                                   grid_X, grid_Y, grid_Z, direction, centre,

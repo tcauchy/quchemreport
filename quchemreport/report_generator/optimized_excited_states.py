@@ -12,10 +12,10 @@ from quchemreport.config.config import Config, OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData, config_logfile
 from quchemreport.utility_services.settings import SurfaceColors
 from quchemreport.utility_services.units import (NM_PER_CM, RADIATIVE_RATE_PER_F_CM1_SQUARED)
-from quchemreport.utility_services.naming import (cpl_spectrum_picture, edd_picture,
+from quchemreport.utility_services.naming import (cpl_spectrum_picture, edd_picture, emitting_state_index,
                                                   emission_spectrum_picture,
                                                   phosphorescence_spectrum_picture, second_view,
-                                                  spin_letter, state_number)
+                                                  state_caption, state_name)
 from quchemreport.report_generator.excited_states import (
     achiral_note,
     fwhm_text,
@@ -89,9 +89,9 @@ def render_optimized_es_transitions(section, computed_data: ComputedData, report
             continue
 
         emi_state = config_logfile(config, computed_data, i).excited_state_number
-        indices = emi_state - 1
         et_energies = computed_data.results.excited_states.et_energies[i]
-        if et_energies is None or not 0 <= indices < len(et_energies):
+        indices = emitting_state_index(emi_state, len(et_energies)) if et_energies is not None else None
+        if indices is None:
             print(f"Warning: excited_state_number {emi_state} of {log_files[i]} is not among its "
                   f"{0 if et_energies is None else len(et_energies)} excited states: no emission table.")
             continue
@@ -238,14 +238,13 @@ def render_optimized_es_EDD(section: Container, output_dir: str, computed_data: 
         
         emi_state = config_logfile(config, computed_data, log_idx).excited_state_number
         et_sym = computed_data.results.excited_states.et_sym[log_idx]
-        if et_sym is None or not 0 < emi_state <= len(et_sym):
+        emi_index = emitting_state_index(emi_state, len(et_sym)) if et_sym is not None else None
+        if emi_index is None:
             continue
-        letter = spin_letter(et_sym[emi_state - 1])
-        number = state_number(et_sym, emi_state - 1)
-        state = f"{letter}{number}" if letter else f"state {number}"
+        state = state_caption(et_sym, emi_index)
         
         # figure with EDD for emission (named by output_optimized_es_EDD_DIP)
-        imgNamePng = edd_picture(log_idx, f"{letter}{number}", emission=True)
+        imgNamePng = edd_picture(log_idx, state_name(et_sym, emi_index), emission=True)
         imgNamePng2 = second_view(imgNamePng)
         if (not os.path.isfile(output_dir + imgNamePng)) :
             continue
@@ -274,8 +273,10 @@ def render_optimized_es_EDD(section: Container, output_dir: str, computed_data: 
             if not any("_es" in jb for jb in (job_types[log_idx] or [])):
                 continue
             emi_state = config_logfile(config, computed_data, log_idx).excited_state_number
-            if emi_state:
-                incomplete_amplitudes_warning(section, computed_data, log_idx, [emi_state - 1],
+            transitions = computed_data.results.excited_states.et_transitions[log_idx]
+            emi_index = emitting_state_index(emi_state, len(transitions or []))
+            if emi_index is not None:
+                incomplete_amplitudes_warning(section, computed_data, log_idx, [emi_index],
                                               f"the emission density difference ({log_file}) is approximate")
 
     for log_idx, log_file in enumerate(log_files):

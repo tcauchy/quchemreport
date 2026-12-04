@@ -16,7 +16,6 @@ the nuclear charges seen by the orbitals are Z minus the core electrons (nuclear
 inconsistent electron counts are detected before any grid is computed (electron_count_error).
 """
 
-import re
 import numpy as np
 from quchemreport.utility_services.parameters import GRID_STEP
 
@@ -56,18 +55,6 @@ def electron_count_error(data_model: LogData):
             "(effective core potential not read by cclib?)")
 
 
-def _mo_index(label, homo):
-    """Zero-based MO index from an int or a label such as 'homo', 'lumo+2' (syntax of MO_list in
-    the YAML file, docs/configuration.md)."""
-    if isinstance(label, (int, np.integer)):
-        return int(label)
-    m = re.fullmatch(r"(homo|lumo)\s*([+-]\s*\d+)?", str(label).strip().lower())
-    if m is None:
-        raise ValueError(f"Unsupported MO label {label!r}")
-    offset = int(m.group(2).replace(" ", "")) if m.group(2) else 0
-    return homo + offset + (1 if m.group(1) == "lumo" else 0)
-
-
 ## Calculations
 def MO(data_model: LogData, MO_list, spin="none", grid_step=GRID_STEP, nproc=4):
     """Molecular orbitals of a model on the grid.
@@ -76,8 +63,9 @@ def MO(data_model: LogData, MO_list, spin="none", grid_step=GRID_STEP, nproc=4):
     ----------
     data_model : LogData
         Model with the basis set and the MO coefficients.
-    MO_list : list of int or str
-        Orbitals: 0-based indexes, or labels such as ``"homo"``, ``"lumo+2"``.
+    MO_list : list of int
+        0-based indexes of the orbitals (naming.orbital_index; labels such as "lumo+2" were
+        also accepted until 04/12/2026).
     spin : str, optional
         ``"alpha"``, ``"beta"`` (unrestricted calculations) or ``"none"`` (restricted).
     grid_step : float, optional
@@ -96,8 +84,7 @@ def MO(data_model: LogData, MO_list, spin="none", grid_step=GRID_STEP, nproc=4):
     wf = qmckl_backend.Wavefunction(data_model, nproc=nproc)
     X, Y, Z = wf.grid(grid_step)
     spin_index = 1 if spin == "beta" else 0
-    homo = data_model.results.wavefunction.homo_indexes[spin_index]
-    return wf.mo([_mo_index(i, homo) for i in MO_list], spin_index, X, Y, Z), X, Y, Z
+    return wf.mo([int(i) for i in MO_list], spin_index, X, Y, Z), X, Y, Z
 
 
 def nto_pair(data_model: LogData, hole, electron, grid_step=GRID_STEP, nproc=4, reduction=1):
