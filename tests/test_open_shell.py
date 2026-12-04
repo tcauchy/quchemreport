@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from quchemreport.data_enrichment import TD2UVvis
-from quchemreport.data_enrichment.compute import degenerate_partners, show_degenerate_pairs
+from quchemreport.data_enrichment.wavefunction import degenerate_partners, show_degenerate_pairs
 from quchemreport.report_generator.excited_states import fmt_spatial_symmetry
 from quchemreport.report_generator.reactivity import fukui_table_atoms
 from quchemreport.utility_services.naming import state_labels

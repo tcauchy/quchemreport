@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 from quchemreport.config.config import Config
 from quchemreport.parser_engine.scanlog import process_logfile_list
 import quchemreport.quality_check_engine.conformity as conformity
-from quchemreport.data_enrichment import calc_orb, compute, qmckl_backend
+from quchemreport.data_enrichment import calc_orb, compute, compute_flags, qmckl_backend, reactivity, wavefunction
 from quchemreport.utility_services.parameters import DEFAULT_NPROC
 from quchemreport.utility_services import units
 from quchemreport.utility_services.computed_data import init_computed_data
@@ -60,17 +60,17 @@ class CorrectionsTest(unittest.TestCase):
     def test_sp_found_at_index_zero(self):
         cd = init_computed_data(3)
         compute.extract_simple_data(self.models, self.opt, cd)
-        flags = compute.ComputeFlags(**{k: False for k in compute.ComputeFlags.__dataclass_fields__})
+        flags = compute_flags.ComputeFlags(**{k: False for k in compute_flags.ComputeFlags.__dataclass_fields__})
         flags.compute_CDFT_global_indices = True
         with contextlib.redirect_stdout(io.StringIO()):
-            compute.compute_reactivity(cd, self.validated, self.opt, self.models, flags, 0.3, nproc=DEFAULT_NPROC)
+            reactivity.compute_reactivity(cd, self.validated, self.opt, self.models, flags, 0.3, nproc=DEFAULT_NPROC)
         self.assertIsNotNone(cd.results.wavefunction.A)
         self.assertIsNotNone(cd.results.wavefunction.I)
 
     def test_fukui_cation_only_and_invalid_precomputed_density(self):
         cd = init_computed_data(3)
         with contextlib.redirect_stdout(io.StringIO()):
-            compute.compute_fukui_functions(cd, self.opt, None, self.cat, 0.3, nproc=DEFAULT_NPROC)
+            reactivity.compute_fukui_functions(cd, self.opt, None, self.cat, 0.3, nproc=DEFAULT_NPROC)
             f_plus, *_ = calc_orb.Fukui(self.opt, self.ani, precomputed_rho_opt=False, grid_step=0.3, nproc=2)
         f_minus = cd.derived.reactivity.fukui_functions.SP_minus.rho_voxels
         self.assertAlmostEqual(f_minus.sum() * 0.3**3, 1.0, delta=0.02)
@@ -104,8 +104,8 @@ class CorrectionsTest(unittest.TestCase):
         cd = init_computed_data(1)
         compute.extract_simple_data(models, models[validated.ref_log_file_idx], cd)
         with contextlib.redirect_stdout(io.StringIO()):
-            compute.compute_MO_diagrams(cd, None, 2, 0.3)
-            self.assertIsNone(compute.compute_MEP_maps(cd, None, 2, 0.3))
+            wavefunction.compute_MO_diagrams(cd, None, 2, 0.3)
+            self.assertIsNone(wavefunction.compute_MEP_maps(cd, None, 2, 0.3))
 
     def test_unreadable_log_gives_clear_error(self):
         from quchemreport.parser_engine.scanlog import ScanlogException

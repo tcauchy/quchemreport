@@ -24,7 +24,7 @@ from quchemreport.utility_services import geometry as geometry_tools
 from quchemreport.parser_engine.scanlog import (logfile_to_obj, split_logfile, nuclear_repulsion_energy,
                                                 _orca_functional)
 import quchemreport.quality_check_engine.conformity as conformity
-from quchemreport.data_enrichment import compute
+from quchemreport.data_enrichment import compute, excited_states, wavefunction
 from quchemreport.utility_services.naming import spin_letter
 from quchemreport.utility_services.computed_data import init_computed_data
 from quchemreport.visualization_engine.visu_mayavi import CalcCutOff
@@ -137,7 +137,7 @@ class MOLabelsTest(unittest.TestCase):
         he = read_steps(log("gaussian/small/He.log"))[0]
         config = config_for([(log("gaussian/small/He.log"), "opt")])
         with contextlib.redirect_stdout(io.StringIO()):
-            labels, indexes = compute.compute_MO_labels_and_indexes(he, config, "He.log")
+            labels, indexes = wavefunction.compute_MO_labels_and_indexes(he, config, "He.log")
         self.assertEqual(indexes, [[0, 1]])
         self.assertEqual(labels, [["homo", "lumo"]])
 
@@ -177,7 +177,7 @@ class OrcaFunctionalTest(unittest.TestCase):
 class EmissionOrbitalsTest(unittest.TestCase):
     def test_opt_es_log_has_its_orbitals(self):
         es = read_steps(log("gaussian/h2co/OPT_ES1.log"))[0]
-        self.assertTrue(compute._has_orbitals(es))
+        self.assertTrue(excited_states._has_orbitals(es))
 
 
 if __name__ == "__main__":

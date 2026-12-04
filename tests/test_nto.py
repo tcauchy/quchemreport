@@ -41,12 +41,12 @@ class SelectionTests(unittest.TestCase):
         return NS(results=NS(excited_states=es))
 
     def test_dominant_only_without_rotatory_strengths(self):
-        from quchemreport.data_enrichment.compute import select_excited_states_indices
+        from quchemreport.data_enrichment.excited_states import select_excited_states_indices
         data = self._data([1.0] * 8, [0.0] * 5 + [0.5, 0.01, 0.2], None)
         self.assertEqual(select_excited_states_indices(data, 0, "dominant_only"), [0, 1, 2, 3, 4, 5, 7])
 
     def test_dominant_only_with_rotatory_strengths(self):
-        from quchemreport.data_enrichment.compute import select_excited_states_indices
+        from quchemreport.data_enrichment.excited_states import select_excited_states_indices
         data = self._data([1.0] * 7, [0.0] * 7, [0.0] * 5 + [50.0, 1.0])
         self.assertEqual(select_excited_states_indices(data, 0, "dominant_only"), [0, 1, 2, 3, 4, 5])
 

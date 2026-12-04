@@ -1,0 +1,555 @@
+"""Computations of the report: vertical excited states (selection, absorption and CD spectra,
+transitions, density differences, NTO, rotatory strengths in the velocity gauge).
+
+Moved from compute.py, unchanged (step 7 of the review, 04/12/2026).
+"""
+
+import sys
+from typing import List
+import numpy as np
+from quchemreport.config.config import Config
+from quchemreport.data_enrichment import TD2UVvis, calc_orb
+from quchemreport.data_enrichment.nto import build_nto_pairs, X_NORM_COMPLETE_THRESHOLD
+from quchemreport.data_enrichment.compute_flags import ComputeFlags
+from quchemreport.utility_services.computed_data import ComputedData
+from quchemreport.utility_services.log_data import LogData
+from quchemreport.utility_services.settings import Settings
+from quchemreport.utility_services.parameters import (SPECTRUM_FWHM, SELECTION_BAND_SHARE,
+                                                       SELECTION_MAX_STATES, SAME_GEOMETRY_ATOL)
+from quchemreport.data_enrichment import state_selection
+from quchemreport.data_enrichment.chiroptics import (is_chiral, transition_dipole, rotatory_strengths_velocity,
+                                                     dissymmetry_factor)
+from quchemreport.utility_services.geometry import same_geometry
+
+
+def add_dissymmetry(tdm, et_rot, k):
+    """Dissymmetry factor g = 4 R(length) / D of state k (chiroptics.dissymmetry_factor), stored
+    in its transition dipole dict as "dissymmetry" when the molecule is chiral (magnetic dipole
+    drawn); None without a rotatory strength. Computed by the report until 30/11/2026 (review
+    step 4d: every number is computed in data_enrichment)."""
+    if tdm is None or tdm.get("magnetic") is None:
+        return
+    r_length = et_rot[k] if et_rot is not None and k < len(et_rot) else None
+    tdm["dissymmetry"] = dissymmetry_factor(r_length, tdm["dipole"])
+
+
+def compute_velocity_rotatory_strengths(computed_data: ComputedData):
+    """Rotatory strengths in the velocity gauge of every log (chiroptics.rotatory_strengths_velocity),
+    shown next to R(length) in the transitions tables and used for the sign warning of g.
+    Computed by the report until 30/11/2026 (review step 4d)."""
+    es = computed_data.results.excited_states
+    for log_idx in range(len(es.et_energies)):
+        computed_data.derived.excited_states.rotatory_strengths_velocity[log_idx] = rotatory_strengths_velocity(
+            es.et_energies[log_idx], es.et_veldips[log_idx], es.et_magdips[log_idx])
+
+
+def spectrum_fwhm(computed_data):
+    """FWHM of the Gaussian bands of the spectra (cm-1): output.spectrum_fwhm, or the default
+    of parameters.SPECTRUM_FWHM."""
+    return computed_data.metadata.spectrum_fwhm or SPECTRUM_FWHM
+
+
+def select_excited_states_indices(computed_data: ComputedData, log_idx, selection_mode="dominant_only", n=5, osc_threshold=0.1, rot_threshold=10, selection=None):
+    """Indexes (0-based) of the excited states shown in the report.
+
+    - ``"relevant"``: data_enrichment.state_selection, with the options of selection
+      (config ExcitedStatesSelection: band_share, max_selected_states, states); the reasons
+      are stored in derived.excited_states.selection_reasons;
+    - ``"all_states"``: all the states;
+    - ``"first_n"``: the first n states;
+    - ``"dominant_only"``: the first five states, then the states with an oscillator
+      strength above osc_threshold or a rotatory strength above rot_threshold (a missing
+      criterion, e.g. no rotatory strengths in the log, is ignored).
+
+    Parameters
+    ----------
+    computed_data : ComputedData
+    log_idx : int
+        Model index.
+    selection_mode : str, optional
+    n : int, optional
+    osc_threshold : float, optional
+    rot_threshold : float, optional
+        In 10^-40 erg.esu.cm.
+
+    Returns
+    -------
+    list of int
+
+    Raises
+    ------
+    ValueError
+        Unknown selection mode.
+    """
+    
+    et_energies = computed_data.results.excited_states.et_energies[log_idx]
+    oscs = computed_data.results.excited_states.et_oscs[log_idx]
+    rots = computed_data.results.excited_states.et_rot[log_idx]
+    
+    if et_energies == None:
+        return []
+    # A missing criterion (e.g. no rotatory strengths in the log) is ignored
+    # instead of discarding every state.
+    oscs = oscs if isinstance(oscs, (list, tuple)) else []
+    rots = rots if isinstance(rots, (list, tuple)) else []
+    
+    n_states = len(et_energies)
+
+    if selection_mode == "relevant":
+        options = dict(oscs=oscs if len(oscs) == n_states else None,
+                       rots=rots if len(rots) == n_states else None,
+                       soc=computed_data.results.excited_states.soc[log_idx],
+                       fwhm=spectrum_fwhm(computed_data),
+                       band_share=selection.band_share if selection else SELECTION_BAND_SHARE,
+                       forced=selection.states if selection else ())
+        cap = selection.max_selected_states if selection else SELECTION_MAX_STATES
+        symmetries = computed_data.results.excited_states.et_sym[log_idx] or [""] * n_states
+        reasons = state_selection.relevant_states(et_energies, symmetries, max_selected=cap, **options)
+        dropped = state_selection.dropped_by_cap(et_energies, symmetries, reasons, **options)
+        computed_data.derived.excited_states.selection_reasons[log_idx] = reasons
+        computed_data.derived.excited_states.selection_dropped[log_idx] = dropped
+        if dropped:
+            print(f"Warning: selection of the excited states capped at {cap} (selection.max_selected_states): "
+                  f"{len(dropped)} more state(s) left out.")
+        return sorted(reasons)
+
+    if selection_mode == "all_states":
+        return list(range(n_states))
+    
+    elif selection_mode == "first_n":
+        return list(range(min(n, n_states)))
+
+    elif selection_mode == "dominant_only":
+        selected = []
+
+        for i in range(n_states):
+            if i < 5:
+                selected.append(i)
+                continue
+
+            osc_i = oscs[i] if i < len(oscs) else None
+            try:
+                if osc_i is not None and float(osc_i) > osc_threshold:
+                    selected.append(i)
+                    continue
+            except (ValueError, TypeError):
+                pass
+
+            if i >= len(rots):
+                continue
+            rot_i = rots[i]
+            if rot_i == "N/A":
+                selected.append(i)
+                continue
+            try:
+                if abs(float(rot_i)) > rot_threshold:
+                    selected.append(i)
+            except (ValueError, TypeError):
+                pass
+
+        return sorted(set(selected))
+    
+    else:
+        raise ValueError(f"Unknown selection_mode: {selection_mode}")
+
+
+def compute_es_Abso_and_CD_spectrum(computed_data: ComputedData, log_idx: int, do_abso: bool, do_cd: bool,
+                                    range_cm: tuple[float, float] | None) -> None:
+    """Absorption and CD spectra of one TD model (Gaussian broadening, output.spectrum_fwhm in cm-1).
+
+    The range covers the transitions with 9000 cm-1 margins (5000 to 100000 cm-1). No
+    spectrum is computed when all oscillator (or rotatory) strengths are zero.
+
+    Parameters
+    ----------
+    computed_data : ComputedData
+    log_idx : int
+    do_abso, do_cd : bool
+    range_cm : (float, float) or None
+        output.spectrum_range in cm-1 (settings.SpectrumSettings.range_cm), None: automatic.
+    """
+    if do_abso and do_cd:
+        print("Calculating the UV absorption and CD spectrum.")
+    elif do_abso:
+        print("Calculating the UV absorption spectrum.")
+    elif do_cd:
+        print("Calculating the CD spectrum.")
+    else:
+        return
+
+    et_energies = computed_data.results.excited_states.et_energies[log_idx]
+    et_oscs = computed_data.results.excited_states.et_oscs[log_idx]
+    et_rotats = computed_data.results.excited_states.et_rot[log_idx]
+    
+    # Skip if no data
+    if (
+        et_energies is None
+        or et_oscs is None
+    ):
+        return 
+    
+    # If all oscillators are 0, skip everything
+    if et_oscs.count(0.0) == len(et_oscs):
+        print("The oscillators strengths are always 0.0. The absorption spectrum won't be plotted.")
+        return
+    
+    # If Rotational strength in calculation treat Circular Dichroism      
+    if et_rotats == None:
+        et_rotats = []
+
+    if len(et_energies) == 0:
+        return
+    td_start, td_end, numpts = TD2UVvis.spectrum_grid(et_energies, spectrum_fwhm(computed_data), range_cm)
+
+    # Calculating the Gaussian broadening based on wavenumbers
+    heights = [TD2UVvis.absorption_heights(et_oscs, spectrum_fwhm(computed_data))]
+    xvalues, abso_spectrum = TD2UVvis.GaussianSpectrum(td_start,td_end,numpts,et_energies,heights,spectrum_fwhm(computed_data))
+    computed_data.derived.excited_states.xvalues[log_idx] = xvalues
+    computed_data.derived.excited_states.abso_spectrum[log_idx] = abso_spectrum
+    
+    if (
+        len(et_rotats) == 0 
+        or et_rotats.count(0.0) == len(et_rotats)
+    ):
+        print("The rotational strengths are always 0.0. The circular dichroism spectrum won't be plotted.")
+        return
+    
+    heights = TD2UVvis.CDheights(et_energies, et_rotats, spectrum_fwhm(computed_data))
+    xvalues, CD_spectrum = TD2UVvis.GaussianSpectrum(td_start,td_end,numpts,et_energies,[heights], spectrum_fwhm(computed_data))
+    computed_data.derived.excited_states.xvalues[log_idx] = xvalues
+    computed_data.derived.excited_states.CD_spectrum[log_idx] = CD_spectrum
+
+
+def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogData, config: Config, log_idx, step, nproc, restart=False, verbose=False):
+    """Electron density differences, charge-transfer indices and transition dipoles of the
+    selected excited states of one TD model.
+
+    The orbitals of the excitation amplitudes are put on the grid (calc_orb.TD), which
+    gives for each selected state the density difference, the Tozer Lambda index, the
+    charge-transfer distance d_CT and charge q_CT, and the dipoles drawn in the pictures
+    (ground state, overlap, charge-transfer and electric transition dipoles). States
+    without excitation amplitudes in the log are skipped with a warning.
+
+    Parameters
+    ----------
+    computed_data : ComputedData
+    ref_data : LogData or None
+        Model whose orbitals are used (see _td_orbitals).
+    config : Config
+    log_idx : int
+    step : float
+    nproc : int
+    restart, verbose : bool, optional
+    """
+    et_energies = computed_data.results.excited_states.et_energies[log_idx]
+    et_oscs = computed_data.results.excited_states.et_oscs[log_idx]
+    et_rotats = computed_data.results.excited_states.et_rot[log_idx]
+    et_transitions = computed_data.results.excited_states.et_transitions[log_idx]
+    et_sym = computed_data.results.excited_states.et_sym[log_idx]
+    moments = computed_data.results.wavefunction.moments[log_idx]
+    et_magdips_raw = computed_data.results.excited_states.et_magdips[log_idx]
+    et_eldips_raw = computed_data.results.excited_states.et_eldips[log_idx]
+    
+    # Skip if missing data
+    if (
+        et_energies is None
+        or et_oscs is None
+        or et_sym is None
+    ):
+        return
+
+    # The selection needs only the energies and strengths: made before the grids, so that the
+    # table of full and si reports shows the selected states even without MO coefficients
+    # (review finding 1.3, 04/12/2026; it was made after calc_orb.TD before)
+    selection = config.output.include.excited_states.selection
+    selected_indices = select_excited_states_indices(computed_data, log_idx, selection_mode=selection.mode,
+                                                     n=selection.first_n, selection=selection)
+    computed_data.derived.excited_states.selected_indices[log_idx] = [int(k) for k in selected_indices]
+
+    if ref_data is None:
+        print("Warning: transitions and EDD skipped: no log file with MO coefficients for the reference.")
+        return
+
+    # The dipoles only give arrows of the (optional) dipole pictures: their absence
+    # (e.g. ORCA read by a cclib without our transition dipole change, README) must not stop the EDD.
+    if et_eldips_raw is None:
+        print("Note: no electric transition dipoles in the log (e.g. ORCA): no ELDIP arrow.")
+    if moments is None:
+        print("Note: no ground state dipole moment in the log: no GSDIP arrow.")
+    
+    print("Calculating the electronic density differences.")
+    
+    if et_rotats is None:
+        et_rotats = []
+    if et_transitions is None:
+        et_transitions = []
+
+    # TOOD : TO REMOVE : N/A replace by None
+    # computed_data.derived.excited_states.Tozer_lambda = ["N/A"] * len(et_energies)
+    # computed_data.derived.excited_states.d_ct = ["N/A"]* len(et_energies) 
+    # computed_data.derived.excited_states.q_ct = ["N/A"] * len(et_energies)
+    # TODO : TO CHECK : NOT USED FOR NOW
+    # computed_data.derived.excited_states.mu_ct = ["N/A"] * len(et_energies)
+    # computed_data.derived.excited_states.e_barycenter = ["N/A"] * len(et_energies)
+    # computed_data.derived.excited_states.hole_barycenter = ["N/A"] * len(et_energies)    
+    
+    
+    ## Discretization of all MO used in the transitions
+    TD_output = None
+    grid_X = None
+    grid_Y = None
+    grid_Z = None
+    missing = [k + 1 for k, t in enumerate(et_transitions) if len(t) == 0]
+    if missing:
+        print(f"Warning: no excitation amplitudes in the log for the state(s) {missing}: "
+              "no EDD, Lambda, d_CT and q_CT for them.")
+    # ORCA without TDA prints the weights of the excitations, not their coefficients: cclib
+    # gives NaN, and calc_orb.TD returns no density for these states. Said since 04/12/2026
+    # (review finding 1.3: the EDD were missing without a message).
+    weights_only = [k + 1 for k, t in enumerate(et_transitions) if len(t) and all(np.isnan(c) for _, _, c in t)]
+    if weights_only:
+        print(f"Warning: the log gives the weights of the excitations without their coefficients for the "
+              f"state(s) {weights_only} (ORCA without TDA): no EDD, Lambda, d_CT and q_CT for them.")
+    try:
+        TD_output, grid_X, grid_Y, grid_Z = calc_orb.TD(
+            ref_data, et_transitions, grid_step=step, nproc=nproc, verbose=verbose,
+            deexcitations=computed_data.results.excited_states.et_deexcitations[log_idx])
+    except MemoryError :
+        sys.stderr.write('\n\nERROR: Memory Exception during discretization of MO used in the transitions\n')
+        et_transitions = []
+    
+    computed_data.derived.excited_states.TD_output[log_idx] = TD_output
+    computed_data.derived.excited_states.grid_X[log_idx] = grid_X
+    computed_data.derived.excited_states.grid_Y[log_idx] = grid_Y
+    computed_data.derived.excited_states.grid_Z[log_idx] = grid_Z
+    
+    # Ground state dipole drawn from the origin of the moments: (end, start).
+    # cclib: moments[0] = origin (bohr; 0 for Gaussian, centre of mass for ORCA),
+    # moments[1] = dipole (Debye, drawn with 1 D = 1 bohr).
+    gs_eldip = None
+    if moments is not None and len(moments) > 1:
+        gs_eldip = (np.array(moments[0]) + np.array(moments[1]), np.array(moments[0]))
+    
+    if (len(et_transitions)> 0):
+    
+        computed_data.derived.excited_states.Tozer_lambda[log_idx] = [None] * len(et_transitions)
+        computed_data.derived.excited_states.d_ct[log_idx] = [None] * len(et_transitions)
+        computed_data.derived.excited_states.q_ct[log_idx] = [None] * len(et_transitions)
+        computed_data.derived.excited_states.all_data_dip[log_idx] = [None] * len(et_transitions)
+        computed_data.derived.excited_states.transition_dipoles[log_idx] = [None] * len(et_transitions)
+        
+        for k in selected_indices:
+            if TD_output is None or TD_output[k] is None:
+                continue
+            
+            # Transition density and dipole (charge density, phase of the log's dipole)
+            eldip = et_eldips_raw[k] if et_eldips_raw is not None and k < len(et_eldips_raw) else None
+            magdip = (et_magdips_raw[k] if et_magdips_raw is not None and k < len(et_magdips_raw)
+                      and is_chiral(et_rotats) else None)
+            tdm = transition_dipole(TD_output[k], eldip, et_sym[k], et_transitions[k], magdip)
+            add_dissymmetry(tdm, computed_data.results.excited_states.et_rot[log_idx], k)
+            computed_data.derived.excited_states.transition_dipoles[log_idx][k] = tdm
+
+            print("Generating transition dipole for selected transition:", k+1)
+            ct_dip = TD_output[k][2][3:]
+            data_dip = {"GSDIP" : gs_eldip, "CTDIP" : ct_dip}
+            if gs_eldip is None:
+                del data_dip["GSDIP"]
+            # Transition dipole drawn from the centre of the transition density (it does not
+            # depend on the origin; the origin of the program, e.g. the centre of nuclear charge
+            # of Gaussian, was near Br in HCFClBr, far from the transition)
+            if tdm is not None and tdm["dipole"] is not None:
+                data_dip["ELDIP"] = (tdm["centre"] + np.asarray(tdm["dipole"]), tdm["centre"])
+        
+            # The velocity-gauge transition dipoles are not drawn; they give R(velocity)
+            # (rotatory_strengths_velocity). The magnetic one is drawn through transition_dipole.
+            computed_data.derived.excited_states.all_data_dip[log_idx][k] = data_dip
+
+            
+            # Extract the calculated values of the tozer_lambda, d_CT, Q_CT
+            computed_data.derived.excited_states.Tozer_lambda[log_idx][k] = TD_output[k][1]
+            computed_data.derived.excited_states.d_ct[log_idx][k] = TD_output[k][2][0]
+            computed_data.derived.excited_states.q_ct[log_idx][k] = TD_output[k][2][1]
+            
+            # TODO : TO CHECK : NOT USED FOR NOW
+            # # Extract calculated values of Mu_CT and e- barycenter and hole barycenter
+            # computed_data.derived.excited_states.mu_ct[log_idx][k] = TD_output[k][2][2]
+            # computed_data.derived.excited_states.e_barycenter[log_idx][k] = TD_output[k][2][3].tolist()
+            # computed_data.derived.excited_states.hole_barycenter[log_idx][k] = TD_output[k][2][4].tolist()
+            
+    print("Computing Excited States Transitions and EDD done")
+
+
+def compute_nto_states(computed_data, log, ref_data, log_idx, config):
+    """Natural transition orbital pairs of the selected states of one TD model.
+
+    Only the NTO coefficients are built here (data_enrichment.nto); their grids are
+    computed one pair at a time when the pictures are drawn. The NTO are skipped, with a
+    warning, when the orbitals of ref_data are not those of the TD calculation (atoms,
+    charge, multiplicity, geometry, functional, basis set, HOMO and orbital energies must
+    match), since the amplitudes would then be applied to other orbitals.
+
+    Parameters
+    ----------
+    computed_data : ComputedData
+    log : LogData
+        TD model.
+    ref_data : LogData or None
+        Model whose orbitals are used.
+    log_idx : int
+    config : Config
+    """
+    name = log.metadata.log_file
+    if ref_data is None or not getattr(ref_data.metadata, "discretizable", False):
+        print(f"Warning: NTO skipped for {name}: reference orbital coefficients and basis are required.")
+        return
+    ref_wf, td_wf = ref_data.results.wavefunction, log.results.wavefunction
+    if not ref_wf.MO_coefs or not ref_wf.homo_indexes:
+        print(f"Warning: NTO skipped for {name}: reference MO coefficients are missing.")
+        return
+    # Rotation, atom order, method, spin and orbital energies must be compatible.
+    try:
+        ref_xyz = np.asarray(ref_data.results.geometry.elements_3D_coords, dtype=float)
+        td_xyz = np.asarray(log.results.geometry.elements_3D_coords, dtype=float)
+        compatible = (ref_data.molecule.atoms_Z == log.molecule.atoms_Z
+                      and ref_data.molecule.charge == log.molecule.charge
+                      and ref_data.molecule.multiplicity == log.molecule.multiplicity
+                      and ref_xyz.shape == td_xyz.shape and ref_xyz.size > 0
+                      and np.allclose(ref_xyz, td_xyz, atol=SAME_GEOMETRY_ATOL, rtol=0))
+        for attr in ("functional", "dispersion", "basis_set_md5"):
+            a, b = getattr(ref_data.comp_details.general, attr), getattr(log.comp_details.general, attr)
+            if a and b and a != b:
+                compatible = False
+        if td_wf.homo_indexes is not None and ref_wf.homo_indexes != td_wf.homo_indexes:
+            compatible = False
+        if ref_wf.MO_energies and td_wf.MO_energies:
+            if len(ref_wf.MO_energies) != len(td_wf.MO_energies):
+                compatible = False
+            else:
+                for a, b in zip(ref_wf.MO_energies, td_wf.MO_energies):
+                    count = min(len(a), len(b))
+                    if count and not np.allclose(a[:count], b[:count], atol=1e-3, rtol=0):
+                        compatible = False
+    except (TypeError, ValueError):
+        compatible = False
+    if not compatible:
+        print(f"Warning: NTO skipped for {name}: TD and reference orbitals/geometries are incompatible.")
+        return
+    print(f"NTO for {name}: assuming the TD calculation uses the reference canonical orbitals in the same order and phases.")
+    transitions = log.results.excited_states.et_transitions
+    if not transitions:
+        print(f"Warning: NTO skipped for {name}: no excitation amplitudes were parsed.")
+        return
+    # Same state selection as the transitions/EDD so that both sections cover the same states
+    selection = config.output.include.excited_states.selection
+    indices = [i for i in select_excited_states_indices(computed_data, log_idx,
+                                                        selection_mode=selection.mode,
+                                                        n=selection.first_n, selection=selection)
+               if i < len(transitions)]
+    options = config.output.include.excited_states.natural_transition_orbitals
+    states = []
+    for i in indices:
+        try:
+            pairs, norm = build_nto_pairs(transitions[i], ref_wf.MO_coefs, ref_wf.homo_indexes,
+                                          options.max_pairs, options.min_weight)
+            complete = norm >= X_NORM_COMPLETE_THRESHOLD
+            states.append({"state": i + 1, "pairs": pairs, "x_norm": norm,
+                           "n_amplitudes": len(transitions[i]), "complete": complete})
+            if not complete:
+                print(f"Warning: NTO for {name}, state {i + 1}: printed X amplitudes are incomplete "
+                      f"(sum X^2 = {norm:.3f} < {X_NORM_COMPLETE_THRESHOLD}); weights and shapes are approximate.")
+        except (ValueError, IndexError, TypeError) as exc:
+            print(f"Warning: NTO skipped for {name}, state {i + 1}: {exc}")
+    computed_data.derived.excited_states.nto_pairs[log_idx] = states
+    computed_data.derived.excited_states.nto_reference = ref_data
+
+
+def compute_excited_states(computed_data: ComputedData, list_data_models: List[LogData], ref_data: LogData,
+                           config: Config, compute_flags: ComputeFlags, step: float, settings: Settings) -> None:
+    
+    """Spectra, transitions, density differences and NTO of every TD model (type td).
+
+    Parameters
+    ----------
+    computed_data : ComputedData
+    list_data_models : list of LogData
+    ref_data : LogData or None
+    config : Config
+    compute_flags : ComputeFlags
+    step : float
+    settings : Settings
+        Settings of the report: nproc, spectrum range.
+    """
+    do_abso = compute_flags.compute_es_Abso_spectrum
+    do_CD = compute_flags.compute_es_CD_spectrum
+    do_transitions_and_EDD = compute_flags.compute_es_transitions_and_EDD
+    do_nto = compute_flags.compute_es_nto
+    
+    # Skip if no output enabled
+    if (
+        do_abso == False
+        and do_CD == False
+        and do_transitions_and_EDD == False
+        and do_nto == False
+    ):
+        return
+    
+    print("\n=================================================================")
+    print(" Compute : Computing Excited States")
+    print("=================================================================")
+    
+    for log_idx,log in enumerate(list_data_models):
+        log_file = log.metadata.log_file
+        jobs = log.comp_details.general.job_type
+        
+        if 'td' not in jobs:
+            continue
+
+        orbitals = _td_orbitals(log, ref_data) if (do_nto or do_transitions_and_EDD) else ref_data
+
+        if do_nto:
+            compute_nto_states(computed_data, log, orbitals, log_idx, config)
+        
+        if (do_abso or do_CD):
+            print("\n-----------------------------------------------------------------")
+            print(" Compute : Computing Excited States : Absorption and CD Spectrum")
+            print(f" (Source : {log_file})")
+            print("-----------------------------------------------------------------")
+            
+            compute_es_Abso_and_CD_spectrum(computed_data, log_idx, do_abso, do_CD, settings.spectra.range_cm)
+        
+        if (do_transitions_and_EDD):
+            print("\n-----------------------------------------------------------------")
+            print(" Compute : Computing Excited States : Transition and EDD")
+            print(f" (Source : {log_file})")
+            print("-----------------------------------------------------------------")
+            
+            compute_es_transitions_and_EDD(computed_data, orbitals, config, log_idx, step, settings.nproc)
+
+
+def _td_orbitals(log: LogData, ref_data: LogData):
+    """Orbitals used for the EDD and NTO of a TD model.
+
+    The excitation amplitudes refer to the orbitals of the TD calculation itself (ORCA
+    redoes the SCF: other phases and slightly other energies than the reference), so the TD
+    model is used when it has its orbitals at the geometry of the reference, orientation
+    included (the pictures are drawn with the atoms of the reference); otherwise the
+    reference.
+
+    Returns
+    -------
+    LogData or None
+    """
+    if (ref_data is not None and log is not ref_data and _has_orbitals(log)
+            and getattr(log.metadata, "discretizable", False) and same_geometry(ref_data, log)):
+        print(f"EDD and NTO from the orbitals of {log.metadata.log_file}.")
+        return log
+    return ref_data
+
+
+def _has_orbitals(model: LogData):
+    """Whether a model has what the grids need: MO coefficients, basis set and AO names."""
+    general = model.comp_details.general
+    mo_coefs = model.results.wavefunction.MO_coefs
+    return (mo_coefs is not None and len(mo_coefs) in (1, 2)
+            and general.basis_set is not None and general.ao_names is not None)

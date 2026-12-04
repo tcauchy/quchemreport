@@ -508,14 +508,14 @@ def test_orca_soc_reader():
 def test_phosphorescence_from_optimized_triplet(tmp_path):
     """Acetone T1 optimized with dosoc (ORCA 6.1): emission at about 531 nm, one bright sublevel,
     mean radiative rate about 95 s-1 (radiative lifetime about 10 ms); Jablonski-Perrin picture."""
-    from quchemreport.data_enrichment import compute
+    from quchemreport.data_enrichment import compute, optimized_excited_states
     from quchemreport.utility_services.computed_data import init_computed_data
     from quchemreport.visualization_engine import visu_plots
     model = read_steps("orca6/acetone_soc/OPT_ET1_SOC.out", "orca")[-1]
     computed = init_computed_data(1)
     with contextlib.redirect_stdout(io.StringIO()):
         compute.extract_simple_data([model], model, computed)
-        compute.compute_phosphorescence(computed, 0, 1, None)
+        optimized_excited_states.compute_phosphorescence(computed, 0, 1, None)
     phospho = computed.derived.optimized_excited_states.phosphorescence[0]
     assert phospho["state"] == "T1" and len(phospho["sublevels"]) == 3
     assert abs(1e7 / phospho["sublevels"][0]["energy"] - 531) < 2

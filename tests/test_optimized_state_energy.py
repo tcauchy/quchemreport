@@ -16,7 +16,7 @@ from types import SimpleNamespace
 import pytest
 from pylatex import Section
 
-from quchemreport.data_enrichment import compute
+from quchemreport.data_enrichment import compute, optimized_excited_states
 from quchemreport.report_generator import frequencies, wavefunction
 from quchemreport.utility_services.computed_data import init_computed_data
 from tests.datafiles import DATA
@@ -50,7 +50,7 @@ def test_energy_of_the_optimized_state_is_the_program_one(relpath):
     model = last_model(relpath)
     wavefunction = model.results.wavefunction
     et_energies = compute.normalize_et_energies_format(model.results.excited_states.et_energies)
-    energy, reason = compute.optimized_state_energy(wavefunction.total_molecular_energy,
+    energy, reason = optimized_excited_states.optimized_state_energy(wavefunction.total_molecular_energy,
                                                     wavefunction.total_energy_method, et_energies, 1)
     assert reason is None
     # Gaussian prints the excitation energies in eV with 4 decimals: 1.5e-6 hartree measured
@@ -60,10 +60,10 @@ def test_energy_of_the_optimized_state_is_the_program_one(relpath):
 
 
 def test_no_energy_without_an_scf_ground_state_or_the_state():
-    assert compute.optimized_state_energy(-76.3, "MP2", [30000.0], 1) == (
+    assert optimized_excited_states.optimized_state_energy(-76.3, "MP2", [30000.0], 1) == (
         None, "the ground-state energy is a MP2 energy, not an SCF energy")
-    assert compute.optimized_state_energy(-76.3, "SCF", [30000.0], 2) == (None, "the log has no excited state 2")
-    assert compute.optimized_state_energy(-76.3, "SCF", None, 1) == (None, "the log has no excited state 1")
+    assert optimized_excited_states.optimized_state_energy(-76.3, "SCF", [30000.0], 2) == (None, "the log has no excited state 2")
+    assert optimized_excited_states.optimized_state_energy(-76.3, "SCF", None, 1) == (None, "the log has no excited state 1")
 
 
 def thermo_text(cd, config):
@@ -89,7 +89,7 @@ def freq_es_computed_data(relpath):
     cd.metadata.ref_log_file_idx = 0
     with contextlib.redirect_stdout(io.StringIO()):
         compute.extract_simple_data(models, models[0], cd)
-        compute.compute_optimized_state_energies(cd, models, config)
+        optimized_excited_states.compute_optimized_state_energies(cd, models, config)
     return cd, config
 
 

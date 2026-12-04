@@ -15,7 +15,7 @@ import pytest
 import yaml
 
 from quchemreport.config.config import Config
-from quchemreport.data_enrichment import calc_orb, compute
+from quchemreport.data_enrichment import calc_orb, reactivity
 from quchemreport.parser_engine.scanlog import process_logfile_list
 from quchemreport.quality_check_engine import conformity
 from tests.helpers import report_config, run_report
@@ -121,7 +121,7 @@ def choose_cation(solver, names):
     found = models(solver, names)
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
-        cation = compute.ion_single_point(found, [m.molecule.charge for m in found], 1, found[0])
+        cation = reactivity.ion_single_point(found, [m.molecule.charge for m in found], 1, found[0])
     return cation, calc_orb.CDFT_Indices(found[0], None, cation)[1], out.getvalue()
 
 

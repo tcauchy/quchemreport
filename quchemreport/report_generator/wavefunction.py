@@ -301,7 +301,7 @@ def render_ref_MO_diagram(section: Container, output_dir: str, computed_data: Co
 def degenerate_note(computed_data: ComputedData, ref_id):
     """Sentence naming the shown orbitals that are degenerate (compute.degenerate_partners) and
     how their pairs are drawn (compute.show_degenerate_pairs); empty when there is none."""
-    from quchemreport.data_enrichment.compute import degenerate_partners
+    from quchemreport.data_enrichment.wavefunction import degenerate_partners
     energies = computed_data.results.wavefunction.MO_energies[ref_id]
     homo_ind = computed_data.results.wavefunction.homo_indexes[ref_id]
     indexes = computed_data.derived.wavefunction.MO_analysis.MO_indexes[ref_id]

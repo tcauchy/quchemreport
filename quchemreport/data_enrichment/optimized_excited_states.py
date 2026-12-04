@@ -1,0 +1,399 @@
+"""Computations of the report: optimized excited states (energies, vertical emission,
+emission and CPL spectra, phosphorescence, density differences).
+
+Moved from compute.py, unchanged (step 7 of the review, 04/12/2026).
+"""
+
+import sys
+from typing import List, Optional
+from quchemreport.config.config import Config
+from quchemreport.data_enrichment import TD2UVvis, calc_orb
+from quchemreport.data_enrichment.compute_flags import ComputeFlags
+from quchemreport.utility_services.computed_data import ComputedData
+from quchemreport.utility_services.log_data import LogData
+from quchemreport.utility_services.settings import Settings
+from quchemreport.data_enrichment.chiroptics import (is_chiral, transition_dipole)
+from quchemreport.utility_services.units import (NM_PER_CM, RADIATIVE_RATE_PER_F_CM1_SQUARED,
+                                                 hartree_from_cm1_cclib)
+from quchemreport.utility_services.naming import spin_letter, state_number
+from quchemreport.data_enrichment.excited_states import _has_orbitals, add_dissymmetry, spectrum_fwhm
+
+
+def compute_optimized_es_emi_and_CPL_spectrum(computed_data: ComputedData, log_idx: int, emi_state: int, do_emi: bool,
+                                              do_CPL: bool, range_cm: tuple[float, float] | None) -> None:
+    
+    """Emission and CPL spectra of one optimized excited state model.
+
+    The emitting state is ``excited_state_number`` of the YAML file; one Gaussian band is
+    drawn at its energy, from its oscillator (emission) and rotatory (CPL) strengths.
+
+    Parameters
+    ----------
+    computed_data : ComputedData
+    log_idx : int
+    emi_state : int
+        Emitting state (1-based).
+    do_emi, do_CPL : bool
+    range_cm : (float, float) or None
+        output.spectrum_range in cm-1 (settings.SpectrumSettings.range_cm), None: automatic.
+    """
+    et_transitions = computed_data.results.excited_states.et_transitions[log_idx]
+    
+    # Skip if data is missing
+    if (
+        et_transitions is None
+        or emi_state is None
+    ):
+        return
+    
+    emi_index = emi_state - 1
+    if (
+        emi_index < 0
+        or emi_index >= len(et_transitions)
+    ):
+        print("Incoherent excited state optimization detected. Problem with root number")
+        print(f"Emission state (user input) = {emi_state} ; expected to be within [1, {len(et_transitions)}]")
+        return
+    
+    emi_energy = computed_data.results.excited_states.et_energies[log_idx][emi_index]
+    emi_osc = computed_data.results.excited_states.et_oscs[log_idx][emi_index]
+    et_rot = computed_data.results.excited_states.et_rot[log_idx]
+    
+    if et_rot is not None:
+        emi_rotat = et_rot[emi_index]
+    else:
+        emi_rotat = 0.0
+
+    td_start, td_end, numpts = TD2UVvis.spectrum_grid([emi_energy], spectrum_fwhm(computed_data), range_cm)
+    
+    if emi_osc == 0.0 :
+        print("The oscillator strength is 0.0. The emission spectra won't be computed.")
+    else:
+        # Calculating the Gaussian broadening based on wavenumbers
+        heights = [TD2UVvis.absorption_heights([emi_osc], spectrum_fwhm(computed_data))]
+        xvalues, emi_spectrum = TD2UVvis.GaussianSpectrum(td_start,td_end,numpts,[emi_energy],heights,spectrum_fwhm(computed_data))
+        computed_data.derived.optimized_excited_states.xvalues[log_idx] = xvalues
+        computed_data.derived.optimized_excited_states.emi_spectrum[log_idx] = emi_spectrum
+        print("Computing Emission Spectrum done")
+    
+    # If no Rotational strength in calculation, skip the CPL Spectrum
+    if emi_rotat  == 0.0 :
+        print("The rotational strength is 0.0. The emission circular dichroism spectra won't be computed.")
+        return
+    else:
+        # Calculating the Gaussian broadening for the CPL Spectrum
+        heights = TD2UVvis.CDheights([emi_energy], [emi_rotat], spectrum_fwhm(computed_data))
+        xvalues, CPL_spectrum = TD2UVvis.GaussianSpectrum(td_start,td_end,numpts,[emi_energy],[heights], spectrum_fwhm(computed_data))
+        computed_data.derived.optimized_excited_states.CPL_spectrum[log_idx] = CPL_spectrum
+        computed_data.derived.optimized_excited_states.xvalues[log_idx] = xvalues
+        print("Computing CPL Spectrum done")
+
+
+def compute_phosphorescence(computed_data: ComputedData, log_idx: int, emi_state: int,
+                            range_cm: tuple[float, float] | None) -> None:
+    """Phosphorescence of an optimized triplet state from its spin-orbit coupled sublevels.
+
+    Needs an ORCA excited state optimization of a triplet with ``dosoc true`` (type opt_es):
+    at the optimized geometry, the three sublevels of the triplet (spin-orbit coupled states
+    whose main component is that triplet) carry small oscillator strengths towards the ground
+    state, which give the phosphorescence (vertical emission, one Gaussian band per sublevel).
+    The radiative rate of each sublevel follows Strickler-Berg
+    (units.RADIATIVE_RATE_PER_F_CM1_SQUARED); the sublevels,
+    a fraction of cm-1 apart, are assumed in thermal equilibrium (room temperature), so the
+    mean rate gives the radiative lifetime. Nothing is done when the emitting state is not a
+    triplet or the log has no SOC data.
+
+    Parameters
+    ----------
+    computed_data : ComputedData
+    log_idx : int
+        Model index (type opt_es).
+    emi_state : int
+        ``excited_state_number`` of the YAML file (1-based, among all the states of the log).
+    range_cm : (float, float) or None
+        output.spectrum_range in cm-1 (settings.SpectrumSettings.range_cm), None: automatic.
+    """
+    soc = computed_data.results.excited_states.soc[log_idx]
+    et_sym = computed_data.results.excited_states.et_sym[log_idx]
+    if soc is None or emi_state is None or not et_sym or not 0 < emi_state <= len(et_sym):
+        return
+    if spin_letter(et_sym[emi_state - 1]) != "T":
+        return
+    label = f"T{state_number(et_sym, emi_state - 1)}"
+    sublevels = [{"energy": s["energy"], "fosc": s["fosc"],
+                  "k_r": RADIATIVE_RATE_PER_F_CM1_SQUARED * s["fosc"] * s["energy"] ** 2}
+                 for s in soc["states"][1:] if s["components"] and s["components"][0][1] == label]
+    if not sublevels:
+        print(f"Warning: no spin-orbit coupled sublevel of {label} found: no phosphorescence.")
+        return
+    k_mean = sum(s["k_r"] for s in sublevels) / len(sublevels)
+    energies = [s["energy"] for s in sublevels]
+    td_start, td_end, numpts = TD2UVvis.spectrum_grid(energies, spectrum_fwhm(computed_data), range_cm)
+    heights = [TD2UVvis.absorption_heights([s["fosc"] for s in sublevels], spectrum_fwhm(computed_data))]
+    xvalues, spectrum = TD2UVvis.GaussianSpectrum(td_start, td_end, numpts, energies, heights, spectrum_fwhm(computed_data))
+    computed_data.derived.optimized_excited_states.phosphorescence[log_idx] = {
+        "state": label, "sublevels": sublevels, "k_r": k_mean,
+        "lifetime": 1.0 / k_mean if k_mean > 0 else None,
+        "xvalues": xvalues, "spectrum": spectrum}
+    print(f"Phosphorescence of {label}: {NM_PER_CM / min(energies):.0f} nm, mean k_r = {k_mean:.3g} s-1")
+
+
+def _emitting_state_label(computed_data, log_idx, emi_index):
+    """S1, T1... of the optimized state, as in the report (naming.state_label); the console wrote
+    "S<global rank>" until 28/11/2026, "S1" for the T1 optimization of H2CO (review finding 1.13)."""
+    from quchemreport.utility_services.naming import state_label
+    sym = computed_data.results.excited_states.et_sym[log_idx]
+    if sym and 0 <= emi_index < len(sym):
+        return state_label(sym, emi_index)
+    return f"state {emi_index + 1}"
+
+
+def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogData, emi_state, log_idx, report_type, step, nproc, restart=False, verbose=False):
+    """Density difference, charge-transfer indices and dipole of the emitting state of one
+    optimized excited state model (skipped for text reports).
+
+    Parameters
+    ----------
+    computed_data : ComputedData
+    ref_data : LogData or None
+        Model whose orbitals are used: the optimized excited state itself when it has them,
+        otherwise the ground-state reference (approximate, with a warning).
+    emi_state : int
+        Emitting state (1-based).
+    log_idx : int
+    report_type : str
+    step : float
+    nproc : int
+    restart, verbose : bool, optional
+    """
+    if report_type == 'text':
+        return
+    
+    et_transitions = computed_data.results.excited_states.et_transitions[log_idx]
+    
+    # Skip if data is missing
+    if (
+        et_transitions is None
+        or emi_state is None
+    ):
+        return
+    
+    emi_index = emi_state - 1
+    if (
+        emi_index < 0
+        or emi_index >= len(et_transitions)
+    ):
+        print("Incoherent excited state optimization detected. Problem with root number")
+        print(f"Emission state (user input) = {emi_state} ; expected to be within [1, {len(et_transitions)}]")
+        return
+
+    emi_transition = et_transitions[emi_index]
+    
+    if ref_data is None:
+        print("Warning: emission EDD skipped: no log file with MO coefficients for the reference.")
+        return
+    
+    # Calculating Electronic density difference discretization and transition property (Tozer lambda and charge tranfer)
+    print("Calculating the emission electronic density difference of optimized excited states.")
+    
+    computed_data.derived.optimized_excited_states.Tozer_lambda[log_idx] = [None] * len(et_transitions)
+    computed_data.derived.optimized_excited_states.d_ct[log_idx] = [None] * len(et_transitions)
+    computed_data.derived.optimized_excited_states.q_ct[log_idx] = [None] * len(et_transitions)
+    computed_data.derived.optimized_excited_states.all_data_dip[log_idx] = [None] * len(et_transitions)
+    
+    ## Discretization of all MO used in the transition
+    TD_output = None
+    grid_X = None
+    grid_Y = None
+    grid_Z = None
+    
+    try:
+        # Compute the TD_ouput with only the data for the emi_transition (only for the user-given state)
+        deexc = computed_data.results.excited_states.et_deexcitations[log_idx]
+        TD_output, grid_X, grid_Y, grid_Z = calc_orb.TD(
+            ref_data, [emi_transition], grid_step=step, nproc=nproc,
+            deexcitations=[deexc[emi_index]] if deexc and emi_index < len(deexc) else None)
+    except MemoryError :
+        sys.stderr.write('\n\nERROR: Memory Exception during discretization of MO used in the transitions\n')
+    
+    computed_data.derived.optimized_excited_states.TD_output[log_idx] = TD_output
+    computed_data.derived.optimized_excited_states.grid_X[log_idx] = grid_X
+    computed_data.derived.optimized_excited_states.grid_Y[log_idx] = grid_Y
+    computed_data.derived.optimized_excited_states.grid_Z[log_idx] = grid_Z
+    
+    print(f"\nComputing Optimized Excited State transition for {_emitting_state_label(computed_data, log_idx, emi_index)} done.")
+    
+    if TD_output is not None and TD_output[0] is None:
+        print("Warning: no excitation amplitudes for the emitting state: no emission EDD.")
+        TD_output = None
+
+    if TD_output is not None:
+        # Using TD_output[0] instead of the index of the transition as TD_output only contain the transition of index emi_index here
+        ct_dip = TD_output[0][2][3:]
+        data_dip = {"CTDIP" : ct_dip}
+        computed_data.derived.optimized_excited_states.all_data_dip[log_idx][emi_index] = data_dip
+        # Transition density and dipole of the emission (same transition, from the excited state)
+        eldips = computed_data.results.excited_states.et_eldips[log_idx]
+        magdips = computed_data.results.excited_states.et_magdips[log_idx]
+        et_sym = computed_data.results.excited_states.et_sym[log_idx]
+        magdip = (magdips[emi_index] if magdips is not None and emi_index < len(magdips)
+                  and is_chiral(computed_data.results.excited_states.et_rot[log_idx]) else None)
+        tdm = transition_dipole(TD_output[0], eldips[emi_index] if eldips is not None and emi_index < len(eldips) else None,
+                                et_sym[emi_index] if et_sym else None, emi_transition, magdip)
+        add_dissymmetry(tdm, computed_data.results.excited_states.et_rot[log_idx], emi_index)
+        computed_data.derived.optimized_excited_states.transition_dipoles[log_idx] = [None] * len(et_transitions)
+        computed_data.derived.optimized_excited_states.transition_dipoles[log_idx][emi_index] = tdm
+
+    if TD_output is None:
+        return
+
+    # Extract the calculated values of the tozer_lambda, d_CT, Q_CT
+    # Using TD_output[0] instead of the index of the transition as TD_output only contain the transition of index emi_index here
+    computed_data.derived.optimized_excited_states.Tozer_lambda[log_idx][emi_index] = TD_output[0][1]
+    computed_data.derived.optimized_excited_states.d_ct[log_idx][emi_index] = TD_output[0][2][0]
+    computed_data.derived.optimized_excited_states.q_ct[log_idx][emi_index] = TD_output[0][2][1]
+    
+    # TODO : TO CHECK : NOT USED FOR NOW
+    # # Extract calculated values of Mu_CT and e- barycenter and hole barycenter
+    # computed_data.derived.optimized_excited_states.mu_ct[emi_index] = TD_output[emi_index][2][2]
+    # computed_data.derived.optimized_excited_states.e-_barycenter[emi_index] = TD_output[emi_index][2][3].tolist()
+    # computed_data.derived.optimized_excited_states.hole_barycenter[emi_index] = TD_output[emi_index][2][4].tolist()
+    
+    print(f"Computing Optimized Excited State EDD for {_emitting_state_label(computed_data, log_idx, emi_index)} done")
+
+
+def optimized_state_energy(total_energy: Optional[float], total_energy_method: Optional[str],
+                           et_energies: Optional[List[float]], state: int) -> tuple[Optional[float], Optional[str]]:
+    """Energy E_Sn(R_Sn) of the optimized excited state ``state`` (1-based, excited_state_number)
+    of an opt_es / freq_es model: its SCF energy plus the excitation energy of that state.
+
+    Returns
+    -------
+    (float or None, str or None)
+        The energy in hartree, or None and the reason it is not computed.
+    """
+    if total_energy is None:
+        return None, "no total energy"
+    # The excitation energies of a TD-DFT/CIS log are relative to its SCF ground state. Not
+    # measured for an MP2, double-hybrid or coupled-cluster ground state (no such excited-state
+    # log in tests/data): left empty rather than guessed.
+    if total_energy_method != "SCF":
+        return None, f"the ground-state energy is a {total_energy_method} energy, not an SCF energy"
+    if not et_energies or state > len(et_energies):
+        return None, f"the log has no excited state {state}"
+    # et_energies: cclib's cm-1, converted back with cclib's own factor (as printed in the log)
+    return total_energy + hartree_from_cm1_cclib(et_energies[state - 1]), None
+
+
+def compute_optimized_state_energies(computed_data: ComputedData, list_data_models: List[LogData],
+                                     config: Config) -> None:
+    """Energy of the optimized excited state of every opt_es / freq_es model
+    (results.wavefunction.optimized_state_energy).
+
+    Why (review finding 1.2, maintainer's decision of 03/12/2026): the total energy of an
+    opt_es / freq_es log (cclib's last SCF energy) is the ground state at the excited-state
+    geometry, E_S0(R_Sn), not the optimized state: the acetone OPT_ES1 of the review gave
+    -192.89516 instead of E(TD) -192.78044 hartree. E_S0(R_Sn) is kept (vertical emission =
+    E_Sn(R_Sn) - E_S0(R_Sn)) and E_Sn(R_Sn) is added here.
+
+    E_Sn(R_Sn) = E_SCF + excitation energy of state n of the log (the last TD block, at the final
+    geometry). Measured on the 12 opt_es / freq_es logs of tests/data on 03/12/2026 (Gaussian 09
+    and ORCA 6.1; h2co S1 and T1, O2, acetone S1 and T1 with SOC; TDA): within 1.5e-6 hartree of
+    the program's own value, Gaussian "Total Energy, E(TD-HF/TD-KS)" (excitation energies printed
+    in eV with 4 decimals) and ORCA FINAL SINGLE POINT ENERGY. One formula for both programs.
+
+    Limit: n indexes the states of the log, as everywhere excited_state_number is used. All the
+    test logs give the optimized state; an ORCA job with singlets and triplets that optimizes an
+    upper state is not checked (state crossings: Jablonski point of the review, later).
+    """
+    wavefunction = computed_data.results.wavefunction
+    for i, log in enumerate(list_data_models):
+        jobs = log.comp_details.general.job_type or []
+        if not any("_es" in jb for jb in jobs):
+            continue
+        state = config.logfiles[log.metadata.config_idx].excited_state_number
+        energy, reason = optimized_state_energy(wavefunction.total_molecular_energy[i],
+                                                wavefunction.total_energy_method[i],
+                                                computed_data.results.excited_states.et_energies[i], state)
+        wavefunction.optimized_state_energy[i] = energy
+        if energy is None:
+            print(f"Warning: {log.metadata.log_file}: energy of the optimized excited state {state} not "
+                  f"computed ({reason}).")
+
+
+def compute_optimized_excited_states(computed_data: ComputedData, list_data_models: List[LogData],
+                                     ref_data: LogData, config: Config, report_type: str,
+                                     compute_flags: ComputeFlags, step: float, settings: Settings) -> None:
+    
+    """Spectra, transitions and density differences of every optimized excited state model
+    (types opt_es, freq_es).
+
+    Parameters
+    ----------
+    computed_data : ComputedData
+    list_data_models : list of LogData
+    ref_data : LogData or None
+    config : Config
+    report_type : str
+    compute_flags : ComputeFlags
+    step : float
+    settings : Settings
+        Settings of the report: nproc, spectrum range.
+    """
+    do_emi = compute_flags.compute_optimized_es_emi_spectrum
+    do_CPL = compute_flags.compute_optimized_es_CPL_spectrum
+    do_transitions_and_EDD = compute_flags.compute_optimized_es_transitions_and_EDD
+    
+    # Skip if no output enabled
+    if (
+        do_emi == False
+        and do_CPL == False
+        and do_transitions_and_EDD == False
+    ):
+        return
+    
+    print("\n=================================================================")
+    print(" Compute : Computing Optimized Excited States")
+    print("=================================================================")
+    
+    for log_idx,log in enumerate(list_data_models):
+        log_file = log.metadata.log_file
+        jobs = log.comp_details.general.job_type
+        
+        if not any("_es" in jb for jb in jobs):
+            continue
+        
+        emi_state = config.logfiles[log.metadata.config_idx].excited_state_number
+        
+        if (do_emi or do_CPL):
+            print("\n-----------------------------------------------------------------")
+            print(" Compute : Computing Optimized Excited States : Absorption and CPL Spectrum")
+            print(f" (Source : {log_file})")
+            print("-----------------------------------------------------------------")
+            
+            compute_optimized_es_emi_and_CPL_spectrum(computed_data, log_idx, emi_state, do_emi, do_CPL,
+                                                      settings.spectra.range_cm)
+            if do_emi:
+                compute_phosphorescence(computed_data, log_idx, emi_state, settings.spectra.range_cm)
+        
+        
+        if do_transitions_and_EDD:
+            print("\n-----------------------------------------------------------------")
+            print(" Compute : Computing Optimized Excited States : Transition and EDD")
+            print(f" (Source : {log_file})")
+            print("-----------------------------------------------------------------")
+
+            # The excitation amplitudes of this log refer to its own orbitals, at the optimized
+            # excited state geometry: use them when the log has them (pop=full gfprint).
+            orbitals = log if _has_orbitals(log) else ref_data
+            if orbitals is log:
+                print(f"Emission EDD from the orbitals and geometry of {log_file}.")
+            elif ref_data is not None:
+                print(f"Warning: {log_file} has no MO coefficients or basis set (add pop=full gfprint to the "
+                      "excited state optimization): the emission EDD, Lambda, d_CT and q_CT use the orbitals "
+                      f"and geometry of the ground-state reference {ref_data.metadata.log_file} (approximate).")
+            computed_data.derived.optimized_excited_states.orbitals_log_idx[log_idx] = next(
+                (i for i, model in enumerate(list_data_models) if model is orbitals), None)
+
+            compute_optimized_es_transitions_and_EDD(computed_data, orbitals, emi_state, log_idx, report_type, step,
+                                                     settings.nproc)

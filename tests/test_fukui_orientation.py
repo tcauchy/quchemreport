@@ -16,7 +16,7 @@ import io
 import numpy as np
 import pytest
 
-from quchemreport.data_enrichment import compute
+from quchemreport.data_enrichment import reactivity
 from quchemreport.utility_services.computed_data import init_computed_data
 from quchemreport.utility_services.parameters import DEFAULT_NPROC
 from tests.helpers import read_steps
@@ -34,7 +34,7 @@ def fukui(ref, sp_minus):
     cd = init_computed_data(2)
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
-        compute.compute_fukui_functions(cd, ref, None, sp_minus, 0.3, nproc=DEFAULT_NPROC)
+        reactivity.compute_fukui_functions(cd, ref, None, sp_minus, 0.3, nproc=DEFAULT_NPROC)
     return cd.derived.reactivity.fukui_functions, out.getvalue()
 
 
@@ -60,7 +60,7 @@ def test_orientation_does_not_matter_for_global_and_condensed_values(h2co):
     for sp in (cation, rotated):
         cd = init_computed_data(2)
         with contextlib.redirect_stdout(io.StringIO()):
-            compute.compute_CDFT_global_indices(cd, ref, None, sp)
+            reactivity.compute_CDFT_global_indices(cd, ref, None, sp)
         values.append((cd.results.wavefunction.I, np.array(cd.results.wavefunction.fminus_lambda_mulliken)))
     assert values[1][0] == pytest.approx(values[0][0], abs=1e-6)        # eV
     np.testing.assert_allclose(values[1][1], values[0][1], atol=1e-5)
@@ -71,6 +71,6 @@ def test_ion_of_the_same_geometry_preferred(h2co):
     ref, cation, rotated = h2co
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
-        chosen = compute.ion_single_point([ref, rotated, cation], [0, 1, 1], 1, ref)
+        chosen = reactivity.ion_single_point([ref, rotated, cation], [0, 1, 1], 1, ref)
     assert chosen is cation
     assert cation.metadata.log_file in out.getvalue()
