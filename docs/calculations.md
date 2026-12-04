@@ -76,6 +76,17 @@ calculations share it:
   `[opt, freq]`).
 - All the excitation amplitudes (exact transition densities with the default TDA, better
   NTO): `tprint 1e-6` in `%tddft`.
+- Keep the Tamm-Dancoff approximation (TDA), ORCA's default. With `tda false` (full TD-DFT),
+  ORCA 6.1 prints for each excitation its weight X² − Y² only, not its signed coefficient
+  (`(c= ...)`), whatever `tprint` or `printlevel` (checked on 04/12/2026 with `tprint 1e-4` and
+  `printlevel 5`); cclib then gives no amplitude. The report keeps the energies, oscillator and
+  rotatory strengths and the spectra, but has no main excitations, density differences, Λ,
+  d_CT, q_CT or NTO for these states: "N/A" in the table and a warning. `orca_2json` exports
+  the X+Y and X−Y vectors from the `.gbw` file, which quchemreport does not read (their
+  normalisation does not reproduce the printed weights, to be understood first). To be checked
+  again with ORCA 7. Cost of TDA, measured on formaldehyde (PBE0/def2-SVP, five singlets):
+  excitation energies 0.01 to 0.21 eV higher, oscillator strength of the bright state 0.184
+  instead of 0.166 (`tests/data/orca6/h2co/TD` and `TD_noTDA`).
 - Triplets: `triplets true` in `%tddft`; excited state optimization: `iroot 1` (and
   `irootmult triplet` for T1) with `Opt`.
 - Spin-orbit coupling (SOC): `dosoc true` in `%tddft` (it implies the triplets). In a TD
