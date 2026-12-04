@@ -79,8 +79,18 @@ the program with the values that differ.
 | `checks.charge` | `true`/`false` | Same charge, single points apart. |
 | `checks.multiplicity` | `true`/`false` | Same multiplicity, single points apart. |
 | `checks.ground_state_optimization` | `true`/`false` | At least one `opt` or `freq` calculation. |
+| `checks.solvent` | `true`/`false` | Same medium: same implicit solvent, solvation model and dielectric constant, or all in the gas phase. `false` accepts a mixture (for instance a gas-phase optimization with a TD-DFT in a solvent): the program goes on with a warning listing the medium of each log. |
 
 All checks default to `true`.
+
+Why `checks.solvent` stops by default: the conceptual DFT indices and Fukui functions combine
+the reference with its cation and anion. Measured on formaldehyde (PBE0, a gas-phase reference
+with ions in water, `tests/data/gaussian/h2co` and `orca6/h2co`): I and A move by the solvation
+energy of the neutral molecule (−0.05 eV with SMD, −0.15 eV with CPCM), the condensed f+ of
+the oxygen by up to 0.09 e, and the Fukui grids by 0.13 to 0.18 e, more than the solvent
+itself changes them (0.06 to 0.10 e). See `docs/decisions/2026-12-04-solvent-consistency.md`.
+The medium is the one cclib reads in the log (checked with Gaussian 09 and ORCA 6.1): a log
+whose solvent is not read counts as gas phase.
 
 ## `output` (required)
 

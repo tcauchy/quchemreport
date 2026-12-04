@@ -35,5 +35,8 @@ Literature, with DOI and verification status.
 
 ## Records
 
-*(none yet: the decisions already taken are described in the code comments; moving their long
-descriptions here is a step of the review plan)*
+- [2026-12-04-solvent-consistency.md](2026-12-04-solvent-consistency.md): log files computed in
+  different media (`quality_control.checks.solvent`).
+
+The decisions taken before 2026-12-04 are described in the code comments; moving their long
+descriptions here is a step of the review plan.

@@ -45,6 +45,9 @@ quality_control:
     charge: true
     multiplicity: true
     ground_state_optimization: true
+    # same solvent, solvation model and dielectric constant (or all gas phase); false accepts
+    # a mixture with a warning (see docs/configuration.md)
+    solvent: true
 
 output:
   output_path: "./output"

@@ -1,0 +1,109 @@
+"""Conformity check of the medium (quality_control.checks.solvent), review point "solvent",
+04/12/2026 (docs/decisions/2026-12-04-solvent-consistency.md).
+
+Real logs of formaldehyde at the ground-state optimized geometry: gas phase (OPT / OPT_FREQ,
+SPplus = cation, SPminus = anion) and water (Gaussian 09 SMD, ORCA 6.1 CPCM), commit 8d5250f.
+Before the check, a gas-phase reference with ions in water went through without a message.
+"""
+import contextlib
+import io
+import tempfile
+
+import pytest
+import yaml
+
+from quchemreport.config.config import Config
+from quchemreport.parser_engine.scanlog import process_logfile_list
+from quchemreport.quality_check_engine import conformity
+from tests.helpers import report_config, run_report
+
+# program -> (folder, extension, gas-phase reference, solvation suffix, medium of the water logs)
+CASES = {
+    "gaussian": ("gaussian/h2co", "log", "OPT", "SMD", "water (SMD-IEFPCM, dielectric constant 78.36)"),
+    "orca": ("orca6/h2co", "out", "OPT_FREQ", "CPCM", "water (CPCM, dielectric constant 80.15)"),
+}
+TYPES = {"OPT": ["opt"], "OPT_FREQ": ["opt", "freq"]}   # the others are single points
+
+
+def config(logfiles=None, solver="gaussian", **checks):
+    """Config of example.yaml with the given log files and quality_control.checks values."""
+    cfg = report_config(logfiles or [{"path": "gaussian/h2co/OPT.log", "type": ["opt"], "reference": True}],
+                        solver)
+    cfg["quality_control"]["checks"].update(checks)
+    return cfg
+
+
+def models(solver, names):
+    """Models of the logs of the formaldehyde folder of the program, read as a report reads
+    them (process_logfile_list: job types from the YAML file); the first one is the reference."""
+    folder, ext = CASES[solver][:2]
+    cfg = config([{"path": f"{folder}/{name}.{ext}", "type": TYPES.get(name, ["sp"]),
+                   **({"reference": True} if i == 0 else {})} for i, name in enumerate(names)], solver)
+    with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+        return process_logfile_list(Config(**yaml.safe_load(yaml.safe_dump(cfg))), log_storage_path=tmp)[1]
+
+
+def check(solver, names, enabled):
+    """Console output of check_solvent on the logs (the exception goes through)."""
+    data = conformity.extract_data_models(models(solver, names))
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        conformity.check_solvent(data, enabled)
+    return out.getvalue()
+
+
+@pytest.mark.parametrize("solver", CASES)
+def test_the_medium_of_each_log_is_read(solver):
+    ref, suffix, water = CASES[solver][2], CASES[solver][3], CASES[solver][4]
+    data = conformity.extract_data_models(models(solver, [ref, f"SPplus_{suffix}"]))
+    assert data.solvents == ["none (gas phase)", water]
+
+
+@pytest.mark.parametrize("solver", CASES)
+def test_gas_reference_with_ion_in_water_stops(solver):
+    ref, suffix = CASES[solver][2], CASES[solver][3]
+    with pytest.raises(conformity.ConformityError, match="checks: solvent: false"):
+        check(solver, [ref, f"SPplus_{suffix}", "SPminus"], enabled=True)
+
+
+@pytest.mark.parametrize("solver", CASES)
+def test_accepted_mixture_warns_with_the_medium_of_each_log(solver):
+    ref, suffix, water = CASES[solver][2], CASES[solver][3], CASES[solver][4]
+    out = check(solver, [ref, f"SPplus_{suffix}"], enabled=False)
+    assert "WARNING" in out
+    assert "none (gas phase)" in out and water in out
+    assert f"SPplus_{suffix}" in out
+
+
+@pytest.mark.parametrize("solver", CASES)
+@pytest.mark.parametrize("medium", ["gas", "water"])
+def test_one_medium_passes(solver, medium):
+    ref, suffix = CASES[solver][2], CASES[solver][3]
+    names = [ref, "SPplus", "SPminus"] if medium == "gas" else [f"SP_{suffix}", f"SPplus_{suffix}", f"SPminus_{suffix}"]
+    out = check(solver, names, enabled=True)
+    assert "Test OK" in out and "WARNING" not in out
+
+
+def test_the_check_is_on_by_default():
+    cfg = config()
+    del cfg["quality_control"]["checks"]["solvent"]
+    assert Config(**cfg).quality_control.checks.solvent is True
+
+
+def test_switched_off_check_still_warns():
+    # run_selected_tests runs the solvent check whatever its flag: off, it warns
+    data = conformity.extract_data_models(models("gaussian", ["OPT", "SPplus_SMD", "SPminus_SMD"]))
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        conformity.run_selected_tests(data, Config(**config(solvent=False)))
+    assert "WARNING: the log files were computed in different media" in out.getvalue()
+    with pytest.raises(conformity.ConformityError), contextlib.redirect_stdout(io.StringIO()):
+        conformity.run_selected_tests(data, Config(**config(solvent=True)))
+
+
+def test_command_line_stops_with_status_1():
+    report = run_report([{"path": "gaussian/h2co/OPT.log", "type": ["opt"], "reference": True},
+                         {"path": "gaussian/h2co/SPplus_SMD.log", "type": ["sp"]}])
+    assert report.returncode == 1
+    assert "different media" in report.output and "SPplus_SMD" in report.output
+    assert not [f for f in report.files if f.endswith(".pdf")]

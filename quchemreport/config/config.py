@@ -85,6 +85,11 @@ class QualityChecks(BaseModel):
     charge: bool = True
     multiplicity: bool = True
     ground_state_optimization: bool = True
+    # Same implicit solvent (or gas phase) for all the log files; false accepts a mixture with a
+    # warning (conformity.check_solvent). Added 04/12/2026, true by default (Thomas Cauchy):
+    # mixing changes the CDFT indices and Fukui functions more than the solvent itself does,
+    # see docs/decisions/2026-12-04-solvent-consistency.md.
+    solvent: bool = True
 
 class QualityControl(BaseModel):
     """``quality_control`` section: consistency level (strict or lax) and tests to run."""

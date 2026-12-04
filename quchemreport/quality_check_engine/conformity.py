@@ -4,10 +4,11 @@
 
 A report describes one molecule (one conformer) at one level of theory. The tests check that the
 log files given in the YAML file are consistent with this: same program, same formula, same
-functional (with its dispersion correction) and basis set, same geometry for the ground state
-calculations (nuclear repulsion energy), same charge and multiplicity apart from the single
-points of the cation and anion, and at least one optimization or frequency calculation of the
-ground state. A failed test prints the values that differ and stops the program.
+functional (with its dispersion correction) and basis set, same implicit solvent (or gas
+phase), same geometry for the ground state calculations (nuclear repulsion energy), same charge
+and multiplicity apart from the single points of the cation and anion, and at least one
+optimization or frequency calculation of the ground state. A failed test prints the values that
+differ and stops the program.
 
 The reference log (``reference: true`` in the YAML file) is then chosen, with the model used
 for the grid computations (MO, MEP, Fukui, EDD): it must have the basis set and the MO
@@ -26,6 +27,11 @@ from quchemreport.utility_services.log_data import LogData, functional_label
 from quchemreport.utility_services.geometry import same_geometry
 from quchemreport.utility_services.validated_data import ValidatedData
 
+class ConformityError(Exception):
+    """The log files do not form one report (raised by the checks written since 04/12/2026; the
+    older test_* functions print the error and call sys.exit)."""
+
+
 @dataclass
 class ExtractedData:
     """Values of all the parsed models gathered for the conformity tests.
@@ -34,7 +40,9 @@ class ExtractedData:
     name says which models they keep: ``nres_noES`` (no optimized excited state),
     ``charges_noSP`` / ``multiplicities_noSP`` (no single point), ``charges_SP``.
     ``formulas_nocharges`` are the formulas without the charge signs that
-    molecule_graph.formula appends (as Open Babel did).
+    molecule_graph.formula appends (as Open Babel did). ``solvents`` are the descriptions of
+    scanlog.solvent_description ("none (gas phase)", "water (SMD-IEFPCM, dielectric constant
+    78.36)").
     """
     nb_files: int
     packages: List[str]
@@ -42,6 +50,7 @@ class ExtractedData:
     formulas_nocharges: List[str]
     functionals: List[str]
     basis_sets: List[str]
+    solvents: List[str]
     ao_names: List[List[str]]
     MO_coeff: List[List[List[float]]]
     job_types: List[List[str]]
@@ -92,6 +101,7 @@ def extract_data_models(list_data_models: List[LogData], verbose=False):
     functionals = []
     ao_names = []
     basis_sets = []
+    solvents = []
     MO_coeff = []
     job_types = []
     nres = []
@@ -127,6 +137,8 @@ def extract_data_models(list_data_models: List[LogData], verbose=False):
         else:
             functionals.append("ERROR reading functionals")
             
+        solvents.append(data_model.comp_details.general.solvent)
+
         # basis sets, ao_names and MO coeffs are not mandatory but necessary for the discretization process
         if data_model.comp_details.general.basis_set != None:
             basis_sets.append(data_model.comp_details.general.basis_set)
@@ -176,6 +188,7 @@ def extract_data_models(list_data_models: List[LogData], verbose=False):
         formulas_nocharges=formulas_nocharges,
         functionals=functionals,
         basis_sets=basis_sets,
+        solvents=solvents,
         ao_names=ao_names,
         MO_coeff=MO_coeff,
         job_types=job_types,
@@ -264,6 +277,52 @@ def test_theory(data: ExtractedData):
         print("\tSame functional and basis set for all logfiles:  ...  Test OK")
         
     
+
+
+def check_solvent(data: ExtractedData, enabled: bool) -> None:
+    """Compare the implicit solvent (or gas phase) of the log files.
+
+    Two media differ when the solvent, the model or the dielectric constant (2 decimals) differ:
+    water with SMD and water with IEFPCM give different energies. With several media, the
+    program stops when ``enabled`` (quality_control.checks.solvent, true by default) and
+    prints a warning otherwise: the user accepts the mixture, which must still be visible
+    because the CDFT indices, Fukui functions and energies then combine several media.
+
+    Why it stops by default (04/12/2026, Thomas Cauchy; docs/decisions/2026-12-04-solvent-consistency.md):
+    on formaldehyde with a gas-phase reference and ions in water, I and A move by the
+    solvation energy of the neutral (-0.05 eV with SMD, -0.15 eV with CPCM), the condensed f+
+    of O by up to 0.09 e and the Fukui grids by 0.13 to 0.18 e (integral of |difference|):
+    more than the solvent effect itself (0.06 to 0.10 e between the gas and water grids).
+
+    A log whose solvent cclib does not read is taken as gas phase (scanlog.solvent_description):
+    checked with Gaussian 09 and ORCA 6.1 only, the other programs are to be confirmed.
+
+    Parameters
+    ----------
+    data : ExtractedData
+    enabled : bool
+        Stop the program when the media differ (otherwise a warning).
+
+    Raises
+    ------
+    ConformityError
+        Several media and ``enabled`` (cli.py prints the message and exits with status 1).
+    """
+    media = sorted(set(data.solvents))
+    if len(media) <= 1:
+        print("\tDetected solvent:                                ... ", media[0] if media else None)
+        print("\tSame solvent for all logfiles:                   ...  Test OK")
+        return
+    print("\tDetected solvents:                               ... ", len(media))
+    for model, medium in zip(data.list_data_models, data.solvents):
+        print(f"\t\t{model.metadata.log_file}: {medium}")
+    if enabled:
+        raise ConformityError(
+            "the log files were computed in different media (listed above). Provide log files computed "
+            "in the same medium (same solvent, solvation model and dielectric constant, or all in the gas "
+            "phase), or set quality_control: checks: solvent: false in the YAML file to accept the mixture.")
+    print("WARNING: the log files were computed in different media (quality_control.checks.solvent: false). "
+          "Energies, CDFT indices and Fukui functions combining logs of different media mix the media.")
 
 
 # Relative tolerance on the nuclear repulsion energy (NRE) of a same geometry. The NRE is
@@ -388,6 +447,8 @@ def test_ground_state_presence(data: ExtractedData):
 def run_selected_tests(data: ExtractedData, config: Config, verbose=False):
     """Run the program test, then the tests enabled in ``quality_control.checks``.
 
+    The solvent check always runs: disabled, it warns instead of stopping (check_solvent).
+
     Parameters
     ----------
     data : ExtractedData
@@ -396,7 +457,8 @@ def run_selected_tests(data: ExtractedData, config: Config, verbose=False):
         Print the disabled tests.
     """
     test_package(data, config)
-    
+    check_solvent(data, config.quality_control.checks.solvent)
+
     tests_map = {
         "formula": test_formula,
         "theory": test_theory,
