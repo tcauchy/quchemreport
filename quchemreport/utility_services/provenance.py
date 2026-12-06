@@ -102,3 +102,77 @@ def quchemreport_commit():
     except (OSError, subprocess.CalledProcessError):
         return None
     return commit + (" + uncommitted changes" if dirty else "")
+
+
+def renderer_version(povray_executable):
+    """"VTK <version>", or "POV-Ray <version>" for the POV-Ray renderer (``povray --version``)."""
+    if povray_executable is None:
+        try:
+            import vtk
+            return f"VTK {vtk.vtkVersion.GetVTKVersion()}"
+        except ImportError:
+            return "VTK (not importable)"
+    try:
+        out = subprocess.run([povray_executable, "--version"], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return f"POV-Ray ({povray_executable}, version not read)"
+    found = [line.strip() for line in (out.stdout + out.stderr).splitlines() if line.startswith("POV-Ray ")]
+    return found[0] if found else f"POV-Ray ({povray_executable}, version not read)"
+
+
+def run_provenance(log_paths, yaml_path, nproc, povray_executable):
+    """Provenance of a run: what the report and quchemreport.log give.
+
+    Parameters
+    ----------
+    log_paths : list of str
+        Log files of the YAML file, in its order.
+    yaml_path : str or None
+        YAML file of the run (None when the program is called without one, as by the tests).
+    nproc : int
+        resources.nproc (threads of the grids and of POV-Ray).
+    povray_executable : str or None
+        Settings.images.povray (None: VTK pictures).
+
+    Returns
+    -------
+    dict
+        quchemreport (commit), date, python, modules (versions), cclib and cclib_sources_sha256,
+        renderer, libraries (QMCkl / TREXIO hashes), blas, threads, logs (file, path, bytes, sha256)
+        and yaml (file, sha256) or None.
+    """
+    import datetime
+    env = environment()
+    return {
+        "quchemreport": quchemreport_commit() or "unknown (not a git checkout)",
+        "date": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "python": env["python"],
+        "modules": {name: env[name] for name in MODULES if name != "cclib"},
+        "cclib": env["cclib"],
+        "cclib_sources_sha256": env["cclib_sources_sha256"],
+        "renderer": renderer_version(povray_executable),
+        "libraries": {k: v for k, v in env.items() if k.startswith("lib") or k == "qmckl_libraries"},
+        "blas": env["blas"],
+        "threads": {"resources.nproc": nproc, **{v: env[v] for v in THREAD_VARIABLES}},
+        "logs": [{"file": os.path.basename(p), "path": p, "bytes": os.path.getsize(p), "sha256": file_sha256(p)}
+                 for p in log_paths],
+        "yaml": (None if yaml_path is None
+                 else {"file": os.path.basename(yaml_path), "sha256": file_sha256(yaml_path)}),
+    }
+
+
+SHORT_HASH = 12   # characters of a SHA-256 shown in the short provenance (the cclib sources)
+
+
+def as_text(prov):
+    """Provenance as lines of text, for quchemreport.log (everything)."""
+    lines = [f"QuChemReport {prov['quchemreport']}, run {prov['date']}",
+             f"Python {prov['python']}; cclib {prov['cclib']} (sources sha256 {prov['cclib_sources_sha256']}); "
+             + "; ".join(f"{k} {v}" for k, v in prov["modules"].items()),
+             f"renderer: {prov['renderer']}; BLAS: {prov['blas']}",
+             "libraries: " + "; ".join(f"{k} {v}" for k, v in prov["libraries"].items()),
+             "threads: " + "; ".join(f"{k} {v}" for k, v in prov["threads"].items())]
+    if prov["yaml"]:
+        lines.append(f"YAML file {prov['yaml']['file']}: sha256 {prov['yaml']['sha256']}")
+    lines += [f"log {log['path']}: {log['bytes']} bytes, sha256 {log['sha256']}" for log in prov["logs"]]
+    return "\n".join(lines)

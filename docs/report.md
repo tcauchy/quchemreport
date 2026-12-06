@@ -82,6 +82,11 @@ pictures are left out; with `verbosity: text` there are no orbital, MEP or densi
    geometries that differ from it (optimized ions or excited states); calculations at the same
    geometry share a table. All lengths of the report are in pm (coordinates, MEP extremum to
    nearest atom, d_CT).
+10. **Provenance** (every report): QuChemReport commit and date of the run, versions of the modules,
+   cclib with the first 12 characters of the SHA-256 of its sources (the patched cclib of the
+   laboratory keeps the version number of its base); a full report adds the complete hashes (cclib
+   sources, QMCkl and TREXIO libraries), the threads and the SHA-256 of every log file and of the
+   YAML file (copied beside the report).
 
 In the tables, the first column is aligned as before and the other columns are centred; the
 two-column lists (molecule identification, computational details) stay left-aligned.

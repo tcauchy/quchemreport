@@ -37,6 +37,7 @@ from quchemreport.report_generator.molecule import (
     fill_atomic_coordinates_section,
     fill_molecule_section)
 from quchemreport.report_generator.optimized_excited_states import fill_optimized_excited_states_section
+from quchemreport.report_generator.provenance import fill_provenance_section
 from quchemreport.report_generator.reactivity import fill_reactivity_section
 from quchemreport.report_generator.wavefunction import fill_wavefunction_section
 from quchemreport.utility_services import messages
@@ -231,6 +232,9 @@ def generate_report(computed_data: ComputedData, config: Config, *,
     # Optionally fill with a new section for the additional Atomic Coordinates
     if config_output.molecule.atomic_coordinates:
         fill_atomic_coordinates_section(doc, computed_data)
+
+    # Provenance of the run, last (audit point B1, 06/12/2026): short in every report, full in a full one
+    fill_provenance_section(doc, computed_data, report_type)
     
     # Generate Report Document (LaTeX for now)
     render_report_document(reportFile, output_dir, doc, mode)

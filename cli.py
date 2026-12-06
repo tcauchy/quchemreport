@@ -42,7 +42,7 @@ def main():
     try:
         config = load_yaml_config(args.config)
         messages.set_level(config.logging.level)
-        engine.run(config)
+        engine.run(config, yaml_path=args.config)
     except QuchemreportError as error:
         messages.error(str(error))
         messages.debug_traceback()      # with logging.level debug, and in quchemreport.log

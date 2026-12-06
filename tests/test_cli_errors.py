@@ -25,7 +25,7 @@ def run_cli(monkeypatch, capsys, tmp_path, failure, level="info"):
     path = tmp_path / "report.yaml"
     path.write_text(yaml.safe_dump(report_config(LOGS, **{"logging.level": level}), sort_keys=False))
 
-    def run(config):
+    def run(config, yaml_path=None):   # same signature as engine.run (yaml_path since 06/12/2026)
         print("progress line")
         raise failure
 

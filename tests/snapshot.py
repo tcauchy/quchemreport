@@ -166,7 +166,8 @@ def collect(name, run_dir):
                 files[rel] = _sha(os.path.join(d, f))
             if f.endswith(".tex"):
                 with open(os.path.join(d, f)) as fd:
-                    tex = fd.read()
+                    tex = without_provenance(fd.read())
+                files[rel] = hashlib.sha256(tex.encode()).hexdigest()
     scenes = os.path.join(run_dir, "pov_scenes")
     if os.path.isdir(scenes):
         for f in os.listdir(scenes):
@@ -174,8 +175,31 @@ def collect(name, run_dir):
     with open(os.path.join(run_dir, "env.json")) as fd:
         env = json.load(fd)
     with gzip.open(os.path.join(run_dir, "values.json.gz"), "rt") as fd:
-        values = json.load(fd)
+        values = drop_provenance(json.load(fd))
     return env, values, tex, dict(sorted(files.items()))
+
+
+# The provenance of a run (audit point B1, 06/12/2026: commit, date, hashes of the logs written in a
+# temporary folder) changes at every run: left out of the comparison like quchemreport.log, so that
+# the snapshots made before it still apply; tests/test_provenance.py checks its content.
+def without_provenance(tex):
+    """The LaTeX text without the provenance section (report_generator.provenance markers)."""
+    from quchemreport.report_generator.provenance import PROVENANCE_BEGIN, PROVENANCE_END
+    start, end = tex.find(PROVENANCE_BEGIN), tex.find(PROVENANCE_END)
+    if start < 0 or end < 0:
+        return tex
+    rest = tex[end + len(PROVENANCE_END):]
+    return tex[:start] + (rest[2:] if rest.startswith("%\n") else rest)   # pylatex ends each element with "%\n"
+
+
+def drop_provenance(values):
+    """The values without metadata.provenance of the computed data, at any depth."""
+    if isinstance(values, dict):
+        return {k: drop_provenance(v) for k, v in values.items()
+                if not (k == "provenance" and values.get("__class__") == "Metadata")}
+    if isinstance(values, list):
+        return [drop_provenance(v) for v in values]
+    return values
 
 
 def save_reference(name, run_dir):

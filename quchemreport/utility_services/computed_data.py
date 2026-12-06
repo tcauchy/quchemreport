@@ -26,6 +26,9 @@ class Metadata:
     config_indexes: List[Optional[int]]
     # FWHM of the Gaussian bands of the spectra (cm-1), output.spectrum_fwhm
     spectrum_fwhm: Optional[float]
+    # provenance of the run (utility_services.provenance.run_provenance, set by the engine; audit
+    # point B1, 06/12/2026): the report ends with it
+    provenance: Optional[Any]
 
 
 @dataclass

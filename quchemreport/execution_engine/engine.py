@@ -4,6 +4,8 @@ run() calls the stages in order (see docs/architecture.md): reading of the log f
 conformity tests, computations, pictures and report.
 """
 
+import os
+import shutil
 import tempfile
 
 from quchemreport.config.config import Config
@@ -21,6 +23,7 @@ from quchemreport.visualization_engine.generate_visualization import generate_vi
 from quchemreport.report_generator.generate_report import generate_report
 from quchemreport.execution_engine.output_folder import resolve_output_folder
 from quchemreport.utility_services import messages
+from quchemreport.utility_services.provenance import as_text as provenance_text, run_provenance
 
 
 def build_settings(config: Config) -> Settings:
@@ -58,7 +61,17 @@ def build_settings(config: Config) -> Settings:
                     spectra=SpectrumSettings(axis=axis, secondary=secondary, range_cm=range_cm))
 
 
-def run(config: Config) -> None:
+def copy_yaml(yaml_path: str, folder: str) -> str:
+    """Copy the YAML file into the report folder (replacing a former copy); nothing when it is
+    already there (a YAML file kept in the folder of its report). Returns the path of the copy. Not
+    an own file of output.if_exists (output_folder.OWN_FILES): a YAML file alone is not a report."""
+    target = os.path.join(folder, os.path.basename(yaml_path))
+    if not (os.path.exists(target) and os.path.samefile(yaml_path, target)):
+        shutil.copy2(yaml_path, target)
+    return target
+
+
+def run(config: Config, yaml_path: str | None = None) -> None:
     """Build the report described by a configuration.
 
     The log files are split into steps in a temporary folder; a stage that finds an
@@ -68,6 +81,8 @@ def run(config: Config) -> None:
     ----------
     config : Config
         Validated configuration (YAML_loader.load_yaml_config).
+    yaml_path : str, optional
+        The YAML file (cli.py): copied into the report folder and identified in the provenance.
 
     Raises
     ------
@@ -85,6 +100,15 @@ def run(config: Config) -> None:
     log_path = messages.start_log_file(config.output.report_folder())
     messages.info(f"All the messages of this run are written in {log_path}")
     settings = build_settings(config)
+    # Provenance of the run (audit point B1, the maintainer's decisions of 06/12/2026): at the
+    # start of quchemreport.log (debug: the terminal shows it only with logging.level debug), so
+    # that a run that stops still says what made it; in the report, at the end (generate_report).
+    # The YAML file is copied beside the report, so that the report can be made again.
+    provenance = run_provenance([str(entry.path.resolve()) for entry in config.logfiles], yaml_path,
+                                settings.nproc, settings.images.povray)
+    messages.debug("Provenance of this run:\n" + provenance_text(provenance))
+    if yaml_path is not None:
+        copy_yaml(yaml_path, config.output.report_folder())
     nto = config.output.include.excited_states.natural_transition_orbitals
     if nto.grid_step is not None or nto.nproc is not None:
         messages.note("natural_transition_orbitals.grid_step / nproc are ignored; the NTO images use "
@@ -113,6 +137,7 @@ def run(config: Config) -> None:
 
         # Compute all data needed for the visualization and the generation of the report 
         computed_data: ComputedData = compute_data(list_data_models, validated_data, config, compute_flags, settings)
+        computed_data.metadata.provenance = provenance
 
         # Generate the visualizations based on the computed data
         generate_visualization(computed_data, config, compute_flags, settings)

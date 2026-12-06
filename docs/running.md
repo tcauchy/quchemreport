@@ -50,7 +50,11 @@ The report and its pictures are written in `<output_path>/<molecule_designated_n
 - `quchemreport.log`: every message of the run (progress, notes, warnings, errors, the details of
   `logging.level: debug` and the messages of cclib), each with its time and level, whatever
   `logging.level` shows in the terminal. It is replaced at each run in the folder; it does not
-  count as a previous report for `output.if_exists`.
+  count as a previous report for `output.if_exists`. It starts with the provenance of the run
+  (QuChemReport commit, versions and hashes of the libraries, threads, SHA-256 of every log file and
+  of the YAML file);
+- a copy of the YAML file, so that the report can be made again (replaced at each run; it does not
+  count as a previous report either).
 
 The terminal shows the progress on the standard output: reading of the log files, conformity
 tests, computations, pictures, report. The warnings (`Warning:`, something is missing from the
