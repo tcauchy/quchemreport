@@ -1,0 +1,13 @@
+%Chk=SPplus_permuted
+%NProcShared=4
+%mem=2GB
+#p PBE1PBE/6-31G(d) pop=full gfprint
+
+SPplus at the OPT geometry, atoms in another order (O H C H; audit point A2)
+
+1 2
+O     0.000000     0.000000     0.675364
+H     0.000000     0.938033    -1.120014
+C     0.000000     0.000000    -0.527148
+H     0.000000    -0.938033    -1.120014
+

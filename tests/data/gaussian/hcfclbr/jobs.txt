@@ -5,3 +5,5 @@ TD OPT
 TD_T OPT
 SPplus OPT
 SPminus OPT
+TD_mirror
+TD_permuted

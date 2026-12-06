@@ -14,3 +14,4 @@ SPplus_SMD OPT
 SPminus_SMD OPT
 OPT_noMO
 TD_noMO OPT_noMO
+SPplus_permuted
