@@ -79,7 +79,7 @@ the program with the values that differ.
 |---|---|---|
 | `checks.formula` | `true`/`false` | Same molecule (formula without charge). |
 | `checks.theory` | `true`/`false` | Same functional, with its dispersion correction, and same basis set. |
-| `checks.nuclear_repulsion` | `true`/`false` | Same geometry for the ground state calculations (optimized excited states are left out). |
+| `checks.nuclear_repulsion` | `true`/`false` | Same conformer for the ground state calculations (optimized excited states are left out): same nuclear repulsion energy, then, after superposition by rotation, atoms less than 0.01 Å apart (root mean square). A mirror image (the other enantiomer, which has the same nuclear repulsion energy) stops too. |
 | `checks.charge` | `true`/`false` | Same charge, single points apart. |
 | `checks.multiplicity` | `true`/`false` | Same multiplicity, single points apart. |
 | `checks.ground_state_optimization` | `true`/`false` | At least one `opt` or `freq` calculation. |

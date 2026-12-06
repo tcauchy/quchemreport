@@ -44,3 +44,28 @@ def kabsch_rotation(source, target):
     u, _, vt = np.linalg.svd(p.T @ q)
     d = np.sign(np.linalg.det(vt.T @ u.T)) or 1.0
     return vt.T @ np.diag([1.0, 1.0, d]) @ u.T
+
+
+def superposition_rmsd(source, target, mirror=False):
+    """RMSD (Angstrom) of source on target after their best superposition, atoms in the same order.
+
+    The superposition is a translation and a proper rotation (kabsch_rotation, det +1): the
+    orientation does not count, but a mirror image is not superimposable on a chiral geometry.
+    With ``mirror``, the mirror image of source (z -> -z) is superimposed instead, which gives
+    the best improper superposition: a small value then means that source is the other
+    enantiomer of target (conformity.check_same_conformer).
+
+    Parameters
+    ----------
+    source, target : array_like, (n, 3)
+    mirror : bool, optional
+
+    Returns
+    -------
+    float
+    """
+    p = np.asarray(source, dtype=float).reshape(-1, 3) * ([1.0, 1.0, -1.0] if mirror else 1.0)
+    q = np.asarray(target, dtype=float).reshape(-1, 3)
+    rotation = kabsch_rotation(p, q)
+    p, q = p - p.mean(axis=0), q - q.mean(axis=0)
+    return float(np.sqrt(((p @ rotation.T - q) ** 2).sum(axis=1).mean()))

@@ -54,6 +54,17 @@ calculation are not mixed.
 differ. Start the frequencies, single points and TD from the optimized geometry (Gaussian
 `geom=check`, ORCA `* xyzfile`).
 
+**`The geometry of ... is the mirror image of that of ...`** This log was computed on the other
+enantiomer: same nuclear repulsion energy, but rotatory strengths, CD and CPL of opposite sign.
+Recompute it from the geometry of the reference.
+
+**`... have the same nuclear repulsion energy but are not the same conformer`** Two different
+conformers can have the same nuclear repulsion energy: after superposition, their atoms are more
+than 0.01 Å apart (root mean square). Recompute the log from the geometry of the reference.
+
+**`The atoms of ... are not in the same order`** The two logs have the same formula, but list the
+atoms in another order.
+
 **`The log files other than single points do not have the same charge`**, **`... the same spin
 multiplicity`** Declare the cation and anion as `type: sp`.
 

@@ -6,7 +6,7 @@ GRID_STEP is the step of the grids (bohr) and GRID_MARGIN their margin around th
 defaults of YAML options and the thresholds used by several modules are written here once
 (review step 3c, 29/11/2026; before, each was repeated in two to four modules): SPECTRUM_FWHM,
 SELECTION_BAND_SHARE, SELECTION_MAX_STATES, DEFAULT_NPROC, IMAGE_SIZE, ISC_WINDOW_EV,
-CHIRAL_ROTATORY_STRENGTH, SAME_GEOMETRY_ATOL. DEFAULT_SURFACE_COLORS the default colours of the
+CHIRAL_ROTATORY_STRENGTH, SAME_GEOMETRY_ATOL, SAME_CONFORMER_RMSD. DEFAULT_SURFACE_COLORS the default colours of the
 iso-surfaces (output.colors overrides them: settings.surface_colors), colors those of the dipole
 arrows, scale the scale factors of the arrows. The camera views are chosen from the
 geometry (utility_services/camera.py).
@@ -67,6 +67,14 @@ CHIRAL_ROTATORY_STRENGTH = 1.0e-3
 # a looser tolerance, generate_report.SAME_GEOMETRY_TOL (5e-4 A: they print 4 decimals), for
 # another purpose: not repeating a table that would print the same numbers.
 SAME_GEOMETRY_ATOL = 1e-4
+# Two ground-state logs are the same conformer when, after the best superposition by rotation,
+# their RMSD is below this (Angstrom, atoms in the same order; conformity.check_same_conformer).
+# Measured on 06/12/2026 (audit point A2, validation point_A2/calibrate_threshold.py): the 11 real
+# geometries of tests/data/geometries rotated and rounded to 4 to 6 decimals stay below 5.4e-5 A,
+# to 3 decimals below 5.4e-4 A; the closest pair of distinct conformers that the nuclear
+# repulsion energy does not separate (1,3-butanediol, MMFF, 1.5e-6 relative) is 0.35 A apart,
+# and the mirror image of HCFClBr 1.23 A. 0.01 A is 18 times above the first and 35 below the second.
+SAME_CONFORMER_RMSD = 0.01
 
 
 ## Mayavi parameters

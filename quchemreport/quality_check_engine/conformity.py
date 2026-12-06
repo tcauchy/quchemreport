@@ -25,7 +25,10 @@ from typing import List
 from quchemreport.config.config import Config
 from quchemreport.utility_services.log_data import LogData, functional_label
 from quchemreport.utility_services.errors import QuchemreportError
-from quchemreport.utility_services.geometry import same_geometry
+import numpy as np
+
+from quchemreport.utility_services.geometry import same_geometry, superposition_rmsd
+from quchemreport.utility_services.parameters import SAME_CONFORMER_RMSD
 from quchemreport.utility_services.validated_data import ValidatedData
 from quchemreport.utility_services import messages
 from quchemreport.utility_services.naming import emitting_state_index
@@ -385,7 +388,8 @@ def test_nuclear_repulsion(data: ExtractedData):
     """Stop the program if the ground state calculations are not at the same geometry.
 
     The geometry is compared through the nuclear repulsion energy, which does not depend on
-    the orientation; optimized excited states are left out.
+    the orientation, then by superposition (check_same_conformer); optimized excited states
+    are left out.
 
     Parameters
     ----------
@@ -405,9 +409,68 @@ def test_nuclear_repulsion(data: ExtractedData):
             "A report describes one conformer: compute the frequencies, single points and excited "
             "states at the optimized geometry of the ground state (Gaussian geom=check, ORCA "
             "* xyzfile). The optimized excited states have their own geometry and are not compared.")
-    else:
-        messages.info("\tSame conformer for all logfiles:                 ...  Test OK")
-    
+    check_same_conformer(data.list_data_models)
+    messages.info("\tSame conformer for all logfiles:                 ...  Test OK")
+
+
+EXCITED_STATE_TYPES = {"opt_es", "freq_es"}
+
+
+def check_same_conformer(models: List[LogData]) -> None:
+    """Stop the program if two ground-state logs are not the same conformer, by superposition.
+
+    Each log (optimized excited states left out) is superimposed on the first one by rotation
+    (geometry.superposition_rmsd, atoms in the same order): same conformer when the RMSD is below
+    parameters.SAME_CONFORMER_RMSD. Otherwise, a small RMSD after a reflection means the mirror
+    image (other enantiomer), else another conformer.
+
+    Why (06/12/2026, audit point A2, the maintainer's decision: stop in both cases): the nuclear
+    repulsion energy depends only on the interatomic distances, so a geometry and its mirror image
+    have the same one. A TD of HCFClBr on the mirror image (tests/data gaussian/hcfclbr/TD_mirror)
+    passed the check with rotatory strengths of opposite sign (0.641 -> -0.641...): the CD and CPL
+    of the other enantiomer next to the pictures of the reference. Among 1094 pairs of distinct
+    MMFF conformers of 13 flexible molecules, one (1,3-butanediol, 0.35 A apart) also has the same
+    nuclear repulsion energy within its tolerance (validation point_A2/FINDINGS.md).
+
+    Parameters
+    ----------
+    models : list of LogData
+
+    Raises
+    ------
+    ConformityError
+        Other atom order, mirror image or other conformer.
+    """
+    ground = [m for m in models if not EXCITED_STATE_TYPES & set(m.comp_details.general.job_type or [])
+              and m.results.geometry.elements_3D_coords is not None]
+    if len(ground) < 2:
+        return
+    first = ground[0]
+    target = np.asarray(first.results.geometry.elements_3D_coords, dtype=float).reshape(-1, 3)
+    for model in ground[1:]:
+        names = f"{model.metadata.log_file} and {first.metadata.log_file}"
+        if list(model.molecule.atoms_Z) != list(first.molecule.atoms_Z):
+            raise ConformityError(
+                f"The atoms of {names} are not in the same order (same formula). The calculations of a "
+                "report must list the atoms in the same order: compute them from the geometry of the "
+                "reference (Gaussian geom=check, ORCA * xyzfile).")
+        source = np.asarray(model.results.geometry.elements_3D_coords, dtype=float).reshape(-1, 3)
+        rmsd = superposition_rmsd(source, target)
+        if rmsd <= SAME_CONFORMER_RMSD:
+            continue
+        mirror = superposition_rmsd(source, target, mirror=True)
+        if mirror <= SAME_CONFORMER_RMSD:
+            raise ConformityError(
+                f"The geometry of {model.metadata.log_file} is the mirror image of that of "
+                f"{first.metadata.log_file} (the other enantiomer; RMSD {mirror:.4f} A after a reflection, "
+                f"{rmsd:.3f} A without): its rotatory strengths, CD and CPL have the opposite sign. "
+                "Compute it from the geometry of the reference (Gaussian geom=check, ORCA * xyzfile).")
+        raise ConformityError(
+            f"{names} have the same nuclear repulsion energy but are not the same conformer: RMSD "
+            f"{rmsd:.3f} A after superposition (same conformer below {SAME_CONFORMER_RMSD} A). A report "
+            "describes one conformer: compute every log from the geometry of the reference (Gaussian "
+            "geom=check, ORCA * xyzfile).")
+
 
 
 SINGLE_POINTS_ONLY = (

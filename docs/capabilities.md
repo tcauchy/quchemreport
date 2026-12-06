@@ -21,8 +21,9 @@ the content of each section of the report, [report.md](report.md); for what is p
 ## What it checks
 
 The log files must describe the same molecule at the same level of theory: same atoms and
-topology, same conformer (nuclear repulsion energy), consistent charges and multiplicities, same
-functional with the same dispersion correction, same basis set and solvent. The report stops with
+topology, same conformer (nuclear repulsion energy, then superposition: an enantiomer stops),
+consistent charges and multiplicities, same functional with the same dispersion correction, same
+basis set and solvent. The report stops with
 a message when they do not. It warns about optimizations that did not converge, imaginary
 frequencies, spin contamination, incomplete excitation amplitudes, and excited-state densities
 that are only approximate.
