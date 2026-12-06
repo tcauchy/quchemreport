@@ -318,8 +318,10 @@ def check_solvent(data: ExtractedData, enabled: bool) -> None:
     of O by up to 0.09 e and the Fukui grids by 0.13 to 0.18 e (integral of |difference|):
     more than the solvent effect itself (0.06 to 0.10 e between the gas and water grids).
 
-    A log whose solvent cclib does not read is taken as gas phase (scanlog.solvent_description):
-    checked with Gaussian 09 and ORCA 6.1 only, the other programs are to be confirmed.
+    A log whose input asks for a solvent that cclib does not read has an unknown medium
+    (scanlog.solvent_description): a warning names it, and the report shows "unknown" (audit point
+    A1, 06/12/2026). Unknown media are compared like the others, through their input keyword.
+    Checked with Gaussian 09 and ORCA 6.1 only, the other programs are to be confirmed.
 
     Parameters
     ----------
@@ -332,6 +334,12 @@ def check_solvent(data: ExtractedData, enabled: bool) -> None:
     ConformityError
         Several media and ``enabled`` (cli.py prints the message and exits with status 1).
     """
+    for model, medium in zip(data.list_data_models, data.solvents):
+        if model.comp_details.general.solvent_reaction_field == "unknown":
+            messages.warning(
+                f"the medium of {model.metadata.log_file} is {medium}: cclib does not read this solvent "
+                "model, and the report shows the medium as unknown. Check in the log which solvent model "
+                "was applied: a program can also ignore a keyword (ORCA 6.1 with DDCOSMO).")
     media = sorted(set(data.solvents))
     if len(media) <= 1:
         messages.info("\tDetected solvent:                                ... ", media[0] if media else None)

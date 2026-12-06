@@ -19,8 +19,9 @@ pictures are left out; with `verbosity: text` there are no orbital, MEP or densi
    frequencies: not a minimum).
 3. **Computational details**: program and versions, method, functional with its dispersion
    correction (e.g. `B3LYP + D3(BJ)`), basis set, implicit solvent (model, solvent and
-   dielectric constant, e.g. `water (SMD-IEFPCM, dielectric constant 78.36)`, or "none (gas
-   phase)"), convergence criteria (restricted or unrestricted: see the energy table of section
+   dielectric constant, e.g. `water (SMD-IEFPCM, dielectric constant 78.36)`, "none (gas
+   phase)" when the input asks for no solvent, or "unknown (the input asks for ..., model not
+   read)" when it asks for a solvent model that cclib does not read: check the log), convergence criteria (restricted or unrestricted: see the energy table of section
    4). A value that
    differs between calculations is given with the log files concerned. A second table gives
    what is specific to each log file: convergence of the optimization (with the thresholds

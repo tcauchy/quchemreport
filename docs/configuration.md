@@ -93,8 +93,12 @@ with ions in water, `tests/data/gaussian/h2co` and `orca6/h2co`): I and A move b
 energy of the neutral molecule (−0.05 eV with SMD, −0.15 eV with CPCM), the condensed f+ of
 the oxygen by up to 0.09 e, and the Fukui grids by 0.13 to 0.18 e, more than the solvent
 itself changes them (0.06 to 0.10 e). See `docs/decisions/2026-12-04-solvent-consistency.md`.
-The medium is the one cclib reads in the log (checked with Gaussian 09 and ORCA 6.1): a log
-whose solvent is not read counts as gas phase.
+The medium is the one cclib reads in the log (checked with Gaussian 09 and ORCA 6.1). When the
+input of a log asks for a solvent whose model cclib does not read (Gaussian Onsager model
+`scrf=dipole`, ORCA openCOSMO-RS `COSMORS`), its medium is **unknown**: a warning names the log,
+the report shows "unknown (the input asks for ..., model not read)", and unknown media are
+compared through their input keyword (the same keyword in every log passes; unknown with gas
+phase is a mixture). A log without solvation keyword is in the gas phase.
 
 ## `output` (required)
 

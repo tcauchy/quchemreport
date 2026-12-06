@@ -449,11 +449,68 @@ def split_deexcitations(excited_states):
     excited_states.et_deexcitations = deexcitations
 
 
+# Solvation requests in the input echo that cclib stores (metadata "keywords": the route sections of
+# Gaussian, the "!" keywords of ORCA; "input_file_contents" for the ORCA blocks). Gaussian: any SCRF
+# keyword (bare SCRF is PCM in water) except SCRF=Check, which Gaussian writes itself in the route of
+# a chained step (Opt then Freq) even in the gas phase (hcn_ts, NH3_plan, h2co OPT_FREQ_ES1 in tests/data).
+GAUSSIAN_SCRF = re.compile(r"\bscrf\b\s*=?\s*(\([^)]*\)|[^\s(]+)?", re.IGNORECASE)
+ORCA_SOLVATION_KEYWORDS = ("cpcm", "smd", "cosmo", "ddcosmo", "alpb")   # cpcmc, cosmors start with these
+ORCA_SOLVATION_BLOCK = re.compile(r"^\s*%\s*(cpcm|cosmors)\b", re.IGNORECASE | re.MULTILINE)
+
+
+def solvation_request(metadata):
+    """The solvation keyword of the input, as echoed in the log and stored by cclib, or None.
+
+    Parameters
+    ----------
+    metadata : dict
+        cclib metadata (package, keywords, input_file_contents).
+
+    Returns
+    -------
+    str or None
+        e.g. ``"scrf=(dipole,solvent=water,read)"`` (Gaussian), ``"COSMORS(water)"`` or ``"%cpcm
+        block"`` (ORCA); None when the input asks for no solvent (or SCRF=Check only).
+    """
+    keywords = metadata.get("keywords") or []
+    if metadata.get("package") == "Gaussian":
+        for route in keywords:
+            for match in GAUSSIAN_SCRF.finditer(route):
+                options = (match.group(1) or "").strip("()").lower().replace(" ", "").split(",")
+                if "check" not in options:
+                    return match.group(0).strip()
+        return None
+    if metadata.get("package") == "ORCA":
+        for keyword in keywords:
+            if keyword.lower().startswith(ORCA_SOLVATION_KEYWORDS):
+                return keyword
+        block = ORCA_SOLVATION_BLOCK.search(metadata.get("input_file_contents") or "")
+        if block:
+            return f"%{block.group(1).lower()} block"
+    return None
+
+
 def solvent_description(metadata):
-    """(description, model) of the implicit solvent read by cclib: ("water (SMD-IEFPCM,
-    dielectric constant 78.36)", "SMD-IEFPCM"), or ("none (gas phase)", None)."""
+    """(description, model) of the implicit solvent read by cclib.
+
+    ("water (SMD-IEFPCM, dielectric constant 78.36)", "SMD-IEFPCM") when cclib reads the model;
+    ("none (gas phase)", None) when the input asks for no solvent; ("unknown (the input asks for
+    scrf=(dipole,...), model not read)", "unknown") when the input asks for a solvent that cclib does
+    not read.
+
+    Why (06/12/2026, audit point A1, the maintainer's decision: unknown is shown, with a warning in
+    conformity.check_solvent, and does not stop by itself): before, a model that cclib does not read
+    was reported as gas phase. Measured with water single points (validation point_A1, job 61846):
+    the Onsager model of Gaussian (scrf=dipole) changes the energy by 4.3 kcal/mol and was shown as
+    gas phase, as was openCOSMO-RS of ORCA 6.1; ORCA 6.1 also accepts DDCOSMO(water) and ignores it
+    (same energy as in the gas phase), shown as unknown here: the log does not tell which is true.
+    The request is read from the input echo that cclib stores, so that no log is read directly.
+    """
     model = metadata.get("solvent_model")
     if not model:
+        request = solvation_request(metadata)
+        if request is not None:
+            return f"unknown (the input asks for {request}, model not read)", "unknown"
         return "none (gas phase)", None
     name = metadata.get("solvent_name")
     epsilon = (metadata.get("solvent_params") or {}).get("epsilon")

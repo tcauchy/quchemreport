@@ -71,9 +71,12 @@ includes the single points, and by `same_geometry` for the Fukui grids (review f
 ## When to reconsider
 
 - The medium is the one cclib reads (`scanlog.solvent_description`), checked with Gaussian 09
-  and ORCA 6.1 only. A program whose solvent cclib does not read is seen as gas phase: a
-  false stop, or a mixture not seen. To be confirmed for each other program before it is
-  supported.
+  and ORCA 6.1 only. Since 06/12/2026 (audit point A1) a log whose input asks for a solvent
+  that cclib does not read has an unknown medium (warning, "unknown" in the report) instead of
+  gas phase: measured with water, the Gaussian Onsager model (4.3 kcal/mol from the gas phase)
+  and ORCA openCOSMO-RS were reported as gas phase before
+  (`validation/revue_complete_20261128/point_A1/FINDINGS.md`). The maintainer chose a warning,
+  not a stop. To be confirmed for each other program before it is supported.
 - Explicit solvent molecules and other environments (QM/MM, periodic) are not seen by this
   check.
 - A solvent read with another name for the same medium (for example a user-defined solvent

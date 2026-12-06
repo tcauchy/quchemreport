@@ -109,7 +109,7 @@ class CompDetailsGeneral(CustomModel):
     is_closed_shell: bool = None
     integration_grid: str = None
     solvent: str = None
-    solvent_reaction_field: Optional[str] = None   # implicit solvent model (None: gas phase)
+    solvent_reaction_field: Optional[str] = None   # implicit solvent model (None: gas phase; "unknown": asked in the input, not read)
     scf_targets: List[List[float]] = None
     core_electrons_per_atoms: List[int] = None
     job_type: List[str] = None

@@ -121,6 +121,13 @@ together, in increasing energy ([The YAML configuration file](configuration.md))
 the same problem was printed up to five times, three of them as `Incoherent excited state
 optimization detected. Problem with root number`, and only after the grid computations.
 
+**`the medium of ... is unknown (the input asks for ..., model not read)`** The input asks for a
+solvent model that cclib does not read (Gaussian `scrf=dipole`, ORCA `COSMORS`): the report shows
+the medium as unknown, and the energies may include a solvent that the report does not name. Check
+the solvent model in the log; a program can also ignore a keyword (ORCA 6.1 accepts
+`DDCOSMO(water)` and computes in the gas phase). Prefer a model that cclib reads (Gaussian PCM,
+CPCM, SMD; ORCA CPCM, SMD).
+
 **`some labels are invalid for ...`** An orbital of `MO_list` does not exist (e.g. `homo+1`,
 `lumo-1`, or beyond the printed orbitals); the others are kept.
 
