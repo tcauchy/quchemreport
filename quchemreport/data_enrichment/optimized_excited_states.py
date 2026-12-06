@@ -47,9 +47,7 @@ def compute_optimized_es_emi_and_CPL_spectrum(computed_data: ComputedData, log_i
         return
     
     emi_index = emitting_state_index(emi_state, len(et_transitions))
-    if emi_index is None:
-        print("Incoherent excited state optimization detected. Problem with root number")
-        print(f"Emission state (user input) = {emi_state} ; expected to be within [1, {len(et_transitions)}]")
+    if emi_index is None:      # said once by conformity.check_emitting_states (step 11.3)
         return
     
     emi_energy = computed_data.results.excited_states.et_energies[log_idx][emi_index]
@@ -178,9 +176,7 @@ def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_da
         return
     
     emi_index = emitting_state_index(emi_state, len(et_transitions))
-    if emi_index is None:
-        print("Incoherent excited state optimization detected. Problem with root number")
-        print(f"Emission state (user input) = {emi_state} ; expected to be within [1, {len(et_transitions)}]")
+    if emi_index is None:      # said once by conformity.check_emitting_states (step 11.3)
         return
 
     emi_transition = et_transitions[emi_index]
@@ -314,7 +310,9 @@ def compute_optimized_state_energies(computed_data: ComputedData, list_data_mode
                                                 wavefunction.total_energy_method[i],
                                                 computed_data.results.excited_states.et_energies[i], state)
         wavefunction.optimized_state_energy[i] = energy
-        if energy is None:
+        n_states = len(computed_data.results.excited_states.et_energies[i] or [])
+        # a state that is not in the log was said once by conformity.check_emitting_states (step 11.3)
+        if energy is None and emitting_state_index(state, n_states) is not None:
             messages.warning(f"{log.metadata.log_file}: energy of the optimized excited state {state} not "
                   f"computed ({reason}).")
 

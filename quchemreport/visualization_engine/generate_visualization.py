@@ -525,9 +525,7 @@ def output_optimized_es_absorption_and_CD_spectrum(computed_data: ComputedData, 
             continue
 
         emi_index = emitting_state_index(emi_state, len(et_energy))
-        if emi_index is None:
-            print("Incoherent excited state optimization detected. Problem with root number")
-            print(f"Emission state (user input) = {emi_state} ; expected to be within [1, {len(et_energy)}]")
+        if emi_index is None:      # said once by conformity.check_emitting_states (step 11.3)
             continue
         
         emi_energy = et_energy[emi_index]

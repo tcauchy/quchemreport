@@ -28,6 +28,7 @@ from quchemreport.utility_services.errors import QuchemreportError
 from quchemreport.utility_services.geometry import same_geometry
 from quchemreport.utility_services.validated_data import ValidatedData
 from quchemreport.utility_services import messages
+from quchemreport.utility_services.naming import emitting_state_index
 
 class ConformityError(QuchemreportError):
     """The log files do not form one report (cli.py prints the message and exits with status 1).
@@ -512,6 +513,45 @@ def run_selected_tests(data: ExtractedData, config: Config, verbose=False):
                               "YAML file).")
 
 
+def check_emitting_states(list_data_models: List[LogData], config: Config) -> None:
+    """Warn once for each optimized excited state whose excited_state_number is not among the
+    excited states of its log; the report goes on without the emission part of that log.
+
+    excited_state_number is the rank of the optimized state among all the excited states of the
+    log, singlets and triplets together, in increasing energy, as cclib reads them (spin-orbit
+    sublevels not counted): 1 for T1 with the test logs (Gaussian td=(triplets,root=1); ORCA
+    triplets true, iroot 1, irootmult triplet), but 2 or more for S1 when the TD also computes the
+    triplets (naming.emitting_state_index).
+
+    Why here, once (review step 11.3, Thomas Cauchy's decision of 06/12/2026: a warning, not a
+    stop): until then the same problem was found in five places (emission spectra, emission EDD,
+    emission pictures, emission table, energy of the optimized state), three of them printing
+    "Incoherent excited state optimization detected. Problem with root number", and only after
+    the grid computations. Those places keep their test, without a message.
+
+    Parameters
+    ----------
+    list_data_models : list of LogData
+    config : Config
+    """
+    warned = set()
+    for model in list_data_models:
+        if not any("_es" in job for job in model.comp_details.general.job_type or []):
+            continue
+        idx = model.metadata.config_idx
+        entry = config.logfiles[idx]
+        n_states = len(model.results.excited_states.et_energies or [])
+        if idx in warned or emitting_state_index(entry.excited_state_number, n_states) is not None:
+            continue
+        warned.add(idx)
+        messages.warning(
+            f"logfiles entry {idx + 1} ({entry.path}): excited_state_number {entry.excited_state_number}, "
+            f"but this log has {n_states} excited states: no emission spectrum, emission EDD, emission "
+            "table nor energy of the optimized state for it. excited_state_number is the rank of the "
+            "optimized state among all the excited states of the log, singlets and triplets together, "
+            "in increasing energy.")
+
+
 def select_reference_log(data: ExtractedData, config: Config):
     """Index, in the YAML file, of the log file marked ``reference: true``.
 
@@ -761,6 +801,7 @@ def tests(list_data_models: List[LogData], config: Config):
     extracted: ExtractedData = extract_data_models(list_data_models, verbose=verbose)
 
     run_selected_tests(extracted, config, verbose=verbose)
+    check_emitting_states(list_data_models, config)
     
     # Test references (YAML index, then index among the parsed models)
     reference_id = reference_model_index(extracted, select_reference_log(extracted, config))

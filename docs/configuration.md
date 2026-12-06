@@ -33,7 +33,7 @@ List of the log files, one entry per file:
 | `path` | yes | Path of the log file (`.log` for Gaussian, `.out` for ORCA). |
 | `type` | yes | Type of calculation, or a list of types for a file with several steps (e.g. `[opt, freq]`). |
 | `reference` | exactly one entry | `true` for the reference calculation (see below). |
-| `excited_state_number` | for `opt_es`, `freq_es` | Number of the optimized excited state (1 for S1 or T1); forbidden for the other types. |
+| `excited_state_number` | for `opt_es`, `freq_es` | Rank of the optimized excited state among **all** the excited states of its log, singlets and triplets together, in increasing energy (spin-orbit sublevels not counted); forbidden for the other types. It is 1 when the TD of the optimization computes one multiplicity only (Gaussian `td=(nstates=10,root=1)` for S1, `td=(triplets,...,root=1)` for T1; ORCA without `triplets true`), and 1 for T1 with ORCA `triplets true`, `iroot 1`, `irootmult triplet`, where T1 is the lowest state. When the TD computes both multiplicities, S1 comes after T1 (and often T2): its rank is 2 or more, read in the log at the final geometry (not tested yet: no such log among the test cases). A number that is not among the states of the log gives one warning, and the report has no emission part for that log. |
 
 Types:
 

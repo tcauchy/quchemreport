@@ -88,7 +88,10 @@ calculations share it:
   excitation energies 0.01 to 0.21 eV higher, oscillator strength of the bright state 0.184
   instead of 0.166 (`tests/data/orca6/h2co/TD` and `TD_noTDA`).
 - Triplets: `triplets true` in `%tddft`; excited state optimization: `iroot 1` (and
-  `irootmult triplet` for T1) with `Opt`.
+  `irootmult triplet` for T1) with `Opt`. ORCA counts `iroot` within one multiplicity, but
+  `excited_state_number` counts all the states of the log in increasing energy: 1 for T1; for
+  S1 in a job with `triplets true`, its rank among singlets and triplets (2 or more)
+  ([The YAML configuration file](configuration.md)).
 - Spin-orbit coupling (SOC): `dosoc true` in `%tddft` (it implies the triplets). In a TD
   calculation, the report gives the SOC matrix elements between the singlets and the
   triplets and a Jablonski diagram. In the T1 optimization (`iroot 1`, `irootmult triplet`,

@@ -46,9 +46,10 @@ The report and its pictures are written in `<output_path>/<molecule_designated_n
   order (1 for the first); `_cam2` pictures are second points of view;
 - `log<k>-UV-*.txt`: the spectra as text (wavenumber, wavelength, epsilon).
 
-The terminal shows the progress: reading of the log files, conformity tests, computations,
-pictures, report. A test that fails stops the program with an explanation (see
-[Troubleshooting](troubleshooting.md)).
+The terminal shows the progress on the standard output: reading of the log files, conformity
+tests, computations, pictures, report. The warnings (`Warning:`, something is missing from the
+report), the notes (`Note:`) and the errors go to the standard error. A test that fails stops
+the program with an explanation (see [Troubleshooting](troubleshooting.md)).
 
 ## Installing elsewhere
 

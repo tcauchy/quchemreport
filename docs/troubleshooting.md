@@ -107,8 +107,13 @@ functional, basis set...). Run the TD from the checkpoint of the reference (Gaus
 **`printed X amplitudes are incomplete`** The NTO weights and shapes are approximate: with
 Gaussian, add `IOp(9/40=4)` to the TD route.
 
-**`excited_state_number ... is not among its states`** The `excited_state_number` of an `opt_es`
-entry does not match the states of the log.
+**`logfiles entry N (...): excited_state_number K, but this log has M excited states`** The
+`excited_state_number` of an `opt_es` or `freq_es` entry is not among the states of its log: the
+report has no emission spectrum, emission EDD, emission table nor energy of the optimized state for
+that log. The number is the rank among all the excited states of the log, singlets and triplets
+together, in increasing energy ([The YAML configuration file](configuration.md)). Until 06/12/2026
+the same problem was printed up to five times, three of them as `Incoherent excited state
+optimization detected. Problem with root number`, and only after the grid computations.
 
 **`some labels are invalid for ...`** An orbital of `MO_list` does not exist (e.g. `homo+1`,
 `lumo-1`, or beyond the printed orbitals); the others are kept.
