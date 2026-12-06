@@ -36,8 +36,6 @@ logfiles:
       #excited_state_number: 1
 
 quality_control:
-  # method_consistency: strict | lax (required, but not used yet: the checks below decide)
-  method_consistency: strict 
   checks:
     formula: true
     theory: true
@@ -52,9 +50,6 @@ quality_control:
 output:
   output_path: "./output"
   molecule_designated_name: "water"
-
-  # format: pdf (html and markdown are accepted but give a PDF for now)
-  format: pdf
 
   # verbosity : full | si | text
   verbosity: full 
@@ -112,12 +107,6 @@ output:
       # The image of the molecule topology that come from the reference logfile is display at the top in the Molecule Section
       # While the different topologies from the rest of the logfiles are displayed at the end of the report
       molecule_representation: true
-
-      # molecule_identification is a list of tags you want to display (e.g., directory name, formula, etc.)
-      # ⚠️ Warning : This feature is not fully implemented yet. 
-      # Currently, the application ignores the selected tags and simply displays all available ones in the data.
-      # However, the list must not be empty; if it is, no molecule information will be shown.
-      molecule_identification: ["formula"]
 
       # Tables of the atomic coordinates, in the last section of the report (the reference first)
       atomic_coordinates: true
@@ -209,9 +198,6 @@ output:
       electron_density_difference: false
 
 logging:
-  #⚠️ Warning : Logs in the console is mandatory for now.
-  # Disabling the logging in the console won't work.
-  console: true
   # debug also prints the details of the tests, the tracebacks and the pdflatex output, and keeps
   # the LaTeX auxiliary files (.aux, .log);
   # warning and error are accepted but act as info for now
@@ -223,6 +209,3 @@ logging:
 
 resources:
   nproc: 4 # threads for the grid computations (orbitals, MEP, densities); omitted = 20
-  memory: 8 # Not enforced yet
-  # Not used: the 3D pictures are always rendered off screen
-  mayavi_headless: true

@@ -69,6 +69,31 @@ def test_older_documented_keys_give_a_note_in_debug_only(tmp_path, level, note):
     assert ("Note: camera_view in" in out) is note
 
 
+# Options validated but never read, removed on 06/12/2026 (review step 12): the 410 user YAML files
+# scanned that day all had them, with these values
+REMOVED_OPTIONS = {
+    ("quality_control", "method_consistency"): "strict",
+    ("output", "format"): "pdf",
+    ("logging", "console"): True,
+    ("resources", "memory"): 8,
+    ("resources", "mayavi_headless"): True,
+}
+
+
+@pytest.mark.parametrize("level, note", [("info", False), ("debug", True)])
+def test_removed_options_of_older_files_are_accepted(tmp_path, level, note):
+    def change(cfg):
+        for (section, key), value in REMOVED_OPTIONS.items():
+            cfg.setdefault(section, {})[key] = value
+        cfg["output"]["include"]["molecule"]["molecule_identification"] = ["formula"]
+    _, out = load(tmp_path, change, level)
+    assert "Warning" not in out
+    assert out.count("Note: ") == (7 if note else 0)     # the six removed options and NMR
+    for section, key in REMOVED_OPTIONS:
+        assert (f"Note: {section}.{key} in" in out) is note
+    assert ("Note: output.include.molecule.molecule_identification in" in out) is note
+
+
 def test_colors_keys_are_still_refused(tmp_path):
     def change(cfg):
         cfg["output"]["colors"] = {"MO": {"postive": "red"}}

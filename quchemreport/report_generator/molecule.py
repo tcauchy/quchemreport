@@ -52,7 +52,7 @@ def topology_figure(doc, output_dir, nomPng, source):
 def render_molecule_identification(section, computed_data: ComputedData, designated_name, report_type):
     
     """Table identifying the molecule: name, formula, charge, multiplicity, mass, InChI...
-    (``molecule_identification`` tags).
+    (always shown since 06/12/2026).
 
 
     Returns
@@ -237,9 +237,10 @@ def fill_molecule_section(doc, output_dir, computed_data: ComputedData, designat
     if config_output.molecule.molecule_representation:
         added_ref_molecule = render_ref_molecule_representation(section, output_dir, computed_data)
     
-    # TODO : TO IMPLEMENT : The selection of which informations to display is not done. For now all data available are displayed.
-    if len(config_output.molecule.molecule_identification) != 0:
-        added_mol_identification = render_molecule_identification(section, computed_data, designated_name, report_type)
+    # Always shown since 06/12/2026 (review step 12): it depended on a non-empty
+    # molecule_identification list, whose tags were ignored (all of the 410 user YAML files
+    # scanned had a non-empty list, so no report changes)
+    added_mol_identification = render_molecule_identification(section, computed_data, designated_name, report_type)
         
     # All the coordinates are in the last section (fill_atomic_coordinates_section), the
     # reference first. Why (27/11/2026, Thomas Cauchy): the reference was in this section for

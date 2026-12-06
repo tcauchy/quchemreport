@@ -73,6 +73,15 @@ Last update: 27/11/2026.
 12. Cases still to cover: Gaussian triplet emission, ORCA emission end to end, range-separated
     and double-hybrid functionals with ORCA, Gaussian 16 outputs.
 
+## Options removed until they are implemented
+
+Removed from the YAML file on 06/12/2026 because they were validated but never read (older files
+keep them without a warning):
+
+13. **Strict or lax comparison of the methods** (`quality_control.method_consistency`).
+14. **Other report formats**: HTML or Markdown besides PDF (`output.format`).
+15. **Memory limit** of the grid computations (`resources.memory`).
+
 ## Done recently
 
 - 27/11/2026: transition densities and dipoles (electric and magnetic, to scale), rotatory

@@ -99,38 +99,21 @@ class QualityChecks(BaseModel):
     solvent: bool = True
 
 class QualityControl(BaseModel):
-    """``quality_control`` section: consistency level (strict or lax) and tests to run."""
-    method_consistency: str
+    """``quality_control`` section: the conformity tests to run. ``method_consistency`` (strict
+    or lax), validated but never read, was removed on 06/12/2026 (review step 12): an older file
+    that has it is accepted (YAML_loader.LEGACY_KEYS); a strict or lax comparison is planned
+    (docs/roadmap.md)."""
     checks: QualityChecks
-
-    @field_validator("method_consistency")
-    def method_consistency_must_be_valid(cls, v: str) -> str:
-        """Accept strict or lax."""
-        allowed = {"strict", "lax"}
-        if v not in allowed:
-            raise ValueError(f"method_consistency must be 'strict' or 'lax'. Not '{v}' .")
-        return v
 
 
 class MoleculeInclude(BaseModel):
-    """``output.include.molecule``: molecule picture, identification tags, atomic coordinates."""
+    """``output.include.molecule``: molecule picture and atomic coordinates. The identification
+    table (formula, charge, multiplicity, mass, InChI...) is always shown: the list of tags
+    ``molecule_identification`` chose nothing (every value was shown when it was not empty) and
+    was removed on 06/12/2026 (review step 12, Thomas Cauchy's decision: the table is short);
+    an older file that has it is accepted (YAML_loader.LEGACY_KEYS)."""
     molecule_representation: bool
-    molecule_identification: List[str]
     atomic_coordinates: bool
-
-    @field_validator("molecule_identification", mode="before")
-    def check_identification_values(cls, v):
-        """Accept only the known identification tags."""
-        allowed = {"directory name", "formula", "charge", "spin multiplicity", "monoisotopic mass", "inchi"}
-        if not isinstance(v, list):
-            # ValueError, not TypeError: only a ValueError is listed by pydantic with the other wrong
-            # options (a TypeError went through until 06/12/2026, review step 11)
-            raise ValueError("molecule_identification must be a list")
-        for item in v:
-            item_lower = item.lower()
-            if item_lower not in allowed:
-                raise ValueError(f"Invalid molecule_identification value: {item_lower}. Must be one of {allowed}")
-        return v
 
 
 class WavefunctionMOAnalysis(BaseModel):
@@ -397,7 +380,9 @@ class Output(BaseModel):
     # deleted first) or stop. See execution_engine/output_folder.py.
     if_exists: str = "ask"
     molecule_designated_name: str
-    format: str # html | markdown | pdf # TODO : Output formats are subject to changes
+    # output.format (html, markdown or pdf: always a PDF) was removed on 06/12/2026 (review step
+    # 12); an older file that has it is accepted (YAML_loader.LEGACY_KEYS); other formats are
+    # planned (docs/roadmap.md)
     verbosity: str # full | si | text
     include: OutputInclude
     # Side of the (square) 3D images in pixels: 1200 px = 360 dpi in an 8.5 cm column,
@@ -513,15 +498,6 @@ class Output(BaseModel):
                              "use none for no top axis.")
         return self
 
-    @field_validator("format")
-    def validate_format(cls, v: str) -> str:
-        """Accept html, markdown or pdf (only pdf is produced for now)."""
-        allowed = {"html", "markdown", "pdf"}
-        v_lower = v.lower()
-        if v_lower not in allowed:
-            raise ValueError(f"Output format must be one of {allowed}. Not '{v_lower}' .")
-        return v_lower
-
     @field_validator("verbosity")
     def validate_verbosity(cls, v: str) -> str:
         """Accept full, si or text."""
@@ -533,8 +509,10 @@ class Output(BaseModel):
 
 
 class LoggingSettings(BaseModel):
-    """``logging`` section: console output and level (debug prints details and tracebacks)."""
-    console: bool
+    """``logging`` section: level of the messages (debug prints details and tracebacks).
+    ``console`` (never read: the messages always go to the terminal) was removed on 06/12/2026
+    (review step 12, Thomas Cauchy's decision); an older file that has it is accepted
+    (YAML_loader.LEGACY_KEYS)."""
     level: str
 
     @field_validator("level")
@@ -549,11 +527,11 @@ class Resources(BaseModel):
     # Threads of the grid computations (QMCkl).
     # None keeps the former default of 20.
     """``resources`` section: number of threads for the grid computations (``nproc``, 20 when
-    omitted). ``memory`` and ``mayavi_headless`` are not used yet.
+    omitted). ``memory`` (a memory limit, planned) and ``mayavi_headless`` (the pictures are
+    always drawn off screen), never read, were removed on 06/12/2026 (review step 12); an older
+    file that has them is accepted (YAML_loader.LEGACY_KEYS).
     """
     nproc: Optional[int] = Field(default=None, ge=1)
-    memory: Optional[float] = None          # not used yet
-    mayavi_headless: bool = True            # not used yet (offscreen rendering is always on)
 
 
 class Config(BaseModel):

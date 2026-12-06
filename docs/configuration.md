@@ -75,7 +75,6 @@ the program with the values that differ.
 
 | Key | Values | Meaning |
 |---|---|---|
-| `method_consistency` | `strict`, `lax` | Required, but not used yet: the `checks` below decide which tests are run. |
 | `checks.formula` | `true`/`false` | Same molecule (formula without charge). |
 | `checks.theory` | `true`/`false` | Same functional, with its dispersion correction, and same basis set. |
 | `checks.nuclear_repulsion` | `true`/`false` | Same geometry for the ground state calculations (optimized excited states are left out). |
@@ -101,7 +100,6 @@ whose solvent is not read counts as gas phase.
 |---|---|---|
 | `output_path` | required | Folder of the reports; the report is written in `<output_path>/<molecule_designated_name>/`. |
 | `molecule_designated_name` | required | Name of the molecule (title of the report, name of the folder and of the file). |
-| `format` | required | `pdf` (`html` and `markdown` are accepted but give a PDF for now). |
 | `verbosity` | required | `full` (all tables and pictures), `si` (supporting information: plain layout, fewer pictures) or `text` (no orbital, MEP or density pictures). |
 | `image_size` | 1200 | Side of the square 3D pictures, in pixels (200 to 8000). 1200 px is 360 dpi in an 8.5 cm column; 2000 px is 600 dpi. |
 | `image_grid_reduction` | 2 | The orbital, MEP and NTO pictures are drawn on every k-th point of the computation grid (0.075 bohr): 1 = full grid, 2 = 0.15 bohr (2.5 to 3 times faster to draw). The numerical results always use the full grid. |
@@ -162,7 +160,6 @@ Every key below is required (write `false` to disable a part).
 | Key | Meaning |
 |---|---|
 | `molecule_representation` | Picture of the molecule with the atom numbers (and of the other topologies, if any). |
-| `molecule_identification` | List of tags among `formula`, `charge`, `spin multiplicity`, `monoisotopic mass`, `inchi`, `directory name`. The list must not be empty; for now all the available values are shown. |
 | `atomic_coordinates` | Tables of the atomic coordinates, in the last section of the report (the reference first). |
 
 **`computational_details`**: table of the program, method, functional (with its dispersion
@@ -212,7 +209,6 @@ more. Both need the single points of the cation and of the anion at the referenc
 
 | Key | Values | Meaning |
 |---|---|---|
-| `console` | `true` | Messages in the terminal (must be true for now). |
 | `level` | `debug`, `info`, `warning`, `error` | `debug` also prints the details of the tests, the tracebacks and the pdflatex output, and keeps the `.aux` and `.log` files of LaTeX (the `.tex` file is always kept). |
 
 ## `resources` (optional)
@@ -220,11 +216,19 @@ more. Both need the single points of the cation and of the anion at the referenc
 | Key | Default | Meaning |
 |---|---|---|
 | `nproc` | 20 | Threads for the grid computations (orbitals, MEP, densities). Use the number of cores you reserved. |
-| `memory`, `mayavi_headless` | | Not used yet. |
 
-## Ignored sections
+## Ignored keys of older files
 
-`camera_view` (still present in older YAML files) is ignored: the points of view of the
-pictures are chosen automatically from the geometry (see [The report](report.md)); only their number
-can be set, with `output.camera_views`. It gives no warning (a Note with `logging.level: debug`),
-nor does `output.include.NMR`.
+These keys, still present in older YAML files, are accepted and ignored. They give no warning,
+only a Note with `logging.level: debug`.
+
+- `camera_view`: the points of view of the pictures are chosen automatically from the geometry
+  (see [The report](report.md)); only their number can be set, with `output.camera_views`.
+- `output.include.NMR`: not shown in the report yet.
+- Removed on 06/12/2026 because they were never read (the planned ones are in the
+  [development plan](roadmap.md)): `quality_control.method_consistency` (a strict or lax
+  comparison of the methods is planned), `output.format` (the report is a PDF; other formats are
+  planned), `resources.memory` (a memory limit is planned), `resources.mayavi_headless` (the
+  pictures are always drawn off screen), `logging.console` (the messages always go to the
+  terminal), `output.include.molecule.molecule_identification` (the identification table of the
+  molecule is always shown).

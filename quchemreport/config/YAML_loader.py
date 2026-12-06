@@ -20,9 +20,20 @@ class ConfigError(QuchemreportError):
 # with logging.level debug only, not a warning: on 04/12/2026 the 404 quchemreport YAML files
 # found (example.yaml, the M2 models, /home/lumomat) all had output.include.NMR, and 360 had
 # camera_view (validation/revue_complete_20261128/point_yaml_keys; Thomas Cauchy's decision).
+#
+# The options removed on 06/12/2026 (review step 12, Thomas Cauchy's decision) because they were
+# validated but never read are accepted the same way: in the 410 user YAML files scanned that
+# day (validation/revue_complete_20261128/step_12/scan_unknown_keys.py), all had
+# method_consistency, format, console, memory, mayavi_headless and molecule_identification.
 LEGACY_KEYS = {
     "output.include.NMR": "accepted but not shown in the report yet",
     "camera_view": "ignored, the points of view are chosen from the geometry (output.camera_views)",
+    "quality_control.method_consistency": "not used (a strict or lax comparison of the methods is planned)",
+    "output.format": "not used, the report is a PDF (other formats are planned)",
+    "output.include.molecule.molecule_identification": "not used, the identification table is always shown",
+    "logging.console": "not used, the messages always go to the terminal",
+    "resources.memory": "not used (a memory limit is planned)",
+    "resources.mayavi_headless": "not used, the pictures are always drawn off screen",
 }
 
 
