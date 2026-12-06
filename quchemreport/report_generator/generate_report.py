@@ -198,7 +198,8 @@ def generate_report(computed_data: ComputedData, config: Config, *,
     
     # Molecule first, then the log files (Thomas Cauchy, 27/11/2026: the report opens on what
     # was computed; the charge and multiplicity of every log are in the table of the logs)
-    fill_molecule_section(doc, output_dir, computed_data, designated_name, report_type, config_output)
+    fill_molecule_section(doc, output_dir, computed_data, designated_name, report_type, config_output,
+                          config.output.dipole_convention)
     fill_logfiles_details_section(doc, computed_data, config)
     
     # Fill Computationals Details Section

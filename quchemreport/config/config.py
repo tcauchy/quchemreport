@@ -114,6 +114,10 @@ class MoleculeInclude(BaseModel):
     an older file that has it is accepted (YAML_loader.LEGACY_KEYS)."""
     molecule_representation: bool
     atomic_coordinates: bool
+    # Picture of the ground-state dipole moment of the reference beside the topology picture
+    # (Thomas Cauchy's decision of 06/12/2026: optional, off by default; drawn with the convention
+    # of output.dipole_convention). It replaces the ground-state arrow of the removed DIP pictures.
+    ground_state_dipole: bool = False
 
 
 class WavefunctionMOAnalysis(BaseModel):
@@ -398,6 +402,11 @@ class Output(BaseModel):
     # cm-1), energy (or eV), both linear in energy, or wavelength (or nm, as most experimental
     # spectra).
     spectrum_axis: str = "wavenumber"
+    # Direction of the dipole arrows of the pictures (output.include.molecule.ground_state_dipole):
+    # physics (default: from the negative to the positive end, the vector printed by the
+    # programs) or chemistry (from the positive to the negative end). Thomas Cauchy's decision of
+    # 06/12/2026; the caption says which one.
+    dipole_convention: str = "physics"
     # Full width at half maximum of the Gaussian bands of the spectra (cm-1): absorption, CD,
     # emission, CPL, phosphorescence, and the bands of the selection of the excited states
     # (selection.mode relevant), so that the bands selected are those seen.
@@ -497,6 +506,14 @@ class Output(BaseModel):
             raise ValueError(f"Output spectrum_secondary_axis must differ from spectrum_axis ({self.spectrum_axis}); "
                              "use none for no top axis.")
         return self
+
+    @field_validator("dipole_convention")
+    def validate_dipole_convention(cls, v: str) -> str:
+        """Accept physics or chemistry."""
+        v_lower = str(v).lower()
+        if v_lower not in {"physics", "chemistry"}:
+            raise ValueError(f"dipole_convention must be physics or chemistry. Not '{v}'.")
+        return v_lower
 
     @field_validator("verbosity")
     def validate_verbosity(cls, v: str) -> str:

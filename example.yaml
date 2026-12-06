@@ -71,6 +71,10 @@ output:
   if_exists: ask
   # Main axis of the spectra: wavenumber (cm-1) or energy (eV), linear in energy, or wavelength (nm).
   spectrum_axis: wavenumber
+
+  # Dipole arrows (include.molecule.ground_state_dipole): physics (default, from - to +, as the
+  # programs print the vector) or chemistry (from + to -)
+  dipole_convention: physics
   # Full width at half maximum of the bands of the spectra (cm-1), also used to find the bands
   # of the selection of the excited states (selection.mode relevant).
   spectrum_fwhm: 3000
@@ -110,6 +114,10 @@ output:
 
       # Tables of the atomic coordinates, in the last section of the report (the reference first)
       atomic_coordinates: true
+
+      # Picture of the ground-state dipole moment beside the topology (optional, false by default);
+      # direction of the arrow: output.dipole_convention
+      ground_state_dipole: false
 
     # Display all the computational details for each logfiles
     computational_details: true

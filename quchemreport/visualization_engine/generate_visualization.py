@@ -66,6 +66,24 @@ def generate_molecule_representation(
         )
         messages.info(f"Picture generated for one topology (Source: {sources})")
 
+def output_ground_state_dipole(computed_data: ComputedData, convention: str, images: ImageSettings) -> None:
+    """Picture of the ground-state dipole moment of the reference (molecule.viz_GSDIP), when its
+    log gives the moments (cclib moments: [origin (Angstrom), dipole (Debye), ...])."""
+    ref_id = computed_data.metadata.ref_log_file_idx
+    if ref_id is None:
+        return
+    moments = computed_data.results.wavefunction.moments[ref_id]
+    if not moments or len(moments) < 2 or moments[1] is None:
+        messages.warning("no ground-state dipole moment in the log of the reference: no dipole picture.")
+        return
+    molecule.viz_GSDIP(computed_data.results.geometry.elements_3D_coords[ref_id],
+                       computed_data.molecule.connectivity.atom_pairs[ref_id],
+                       computed_data.molecule.atoms_Z[ref_id], moments[1], moments[0], convention,
+                       file_name=computed_data.metadata.output_dir + naming.ground_state_dipole_picture(ref_id),
+                       images=images)
+    messages.info("Picture of the ground-state dipole moment generated.")
+
+
 def output_molecule_representations(computed_data: ComputedData, images: ImageSettings) -> None:
     """One topology picture per group of models with the same topology."""
     log_files = computed_data.metadata.log_files
@@ -739,6 +757,10 @@ def generate_visualization(computed_data: ComputedData, config: Config, compute_
     # Generate molecule representation
     if compute_flags.compute_molecule_representations:
         output_molecule_representations(computed_data, images)
+
+    # Ground-state dipole of the reference, beside its topology (option, 06/12/2026)
+    if config.output.include.molecule.ground_state_dipole:
+        output_ground_state_dipole(computed_data, config.output.dipole_convention, images)
     
     # Generate the outputs for the MO Diagrams
     if compute_flags.compute_MO_diagrams:

@@ -12,12 +12,15 @@ from cclib.parser.utils import PeriodicTable
 from quchemreport.config.config import OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.report_generator.layout import RAGGED, figure_grid, figure_one_col, reference_first
-from quchemreport.utility_services.naming import second_view, topology_picture
+from quchemreport.utility_services.naming import ground_state_dipole_picture, second_view, topology_picture
 from quchemreport.utility_services import messages
 
 
-def render_ref_molecule_representation(section, output_dir, computed_data: ComputedData):
-    """Topology picture of the reference, at the top of the molecule section.
+def render_ref_molecule_representation(section, output_dir, computed_data: ComputedData,
+                                       dipole_convention: str = "physics"):
+    """Topology picture of the reference, at the top of the molecule section, with the picture of
+    its ground-state dipole moment beside it when there is one (option
+    output.include.molecule.ground_state_dipole, drawn with dipole_convention).
 
     Returns
     -------
@@ -34,8 +37,52 @@ def render_ref_molecule_representation(section, output_dir, computed_data: Compu
                          f"{log_file}) in the report.")
         return False
     
-    topology_figure(section, output_dir, nomPng, f"(Source: {log_file})")
+    dipole_png = ground_state_dipole_picture(ref_id)
+    if os.path.isfile(output_dir + dipole_png):
+        topology_and_dipole_figure(section, output_dir, nomPng, dipole_png,
+                                   gsdip_caption(computed_data, ref_id, dipole_convention),
+                                   f"(Source: {log_file})")
+    else:
+        topology_figure(section, output_dir, nomPng, f"(Source: {log_file})")
     return True
+
+
+# Origin of the dipole moment of each program, for the caption of the dipole picture (the dipole
+# of an ion depends on it). Gaussian: the origin of its coordinates (cclib moments[0] = 0), the
+# centre of nuclear charges in the standard orientation; ORCA: the centre of mass by default, read
+# by cclib since 8cdeef63 (06/12/2026).
+DIPOLE_ORIGIN = ("the origin of the coordinates of the program (Gaussian: the centre of nuclear charges in "
+                 "its standard orientation; ORCA: the centre of mass)")
+
+
+def gsdip_caption(computed_data: ComputedData, ref_id: int, convention: str) -> str:
+    """Caption of the ground-state dipole picture: |mu|, the direction of the arrow (convention),
+    its origin and, for an ion, why the arrow depends on it (Thomas Cauchy's decision of
+    06/12/2026)."""
+    moments = computed_data.results.wavefunction.moments[ref_id]
+    norm = sum(x * x for x in moments[1]) ** 0.5
+    direction = ("from the negative to the positive end (physics convention, the vector printed by the program)"
+                 if convention == "physics" else
+                 "from the positive to the negative end (chemistry convention)")
+    text = (f"Ground-state dipole moment, {norm:.2f} D, drawn {direction}, 1 D = 1 bohr, centred on "
+            f"{DIPOLE_ORIGIN}.")
+    charges = computed_data.molecule.charges
+    charge = charges[ref_id] if charges is not None and ref_id < len(charges) else 0
+    if charge:
+        text += (" For an ion the dipole moment depends on this origin: the arrow is not a property of "
+                 "the molecule alone.")
+    return text
+
+
+def topology_and_dipole_figure(doc, output_dir, topology_png, dipole_png, dipole_caption, source):
+    """Topology picture and ground-state dipole picture side by side (their second views too)."""
+    cells = []
+    for png, label in ((topology_png, "Atom numbering"), (dipole_png, "Ground-state dipole")):
+        second = second_view(png)
+        cells.append(([png, second] if os.path.isfile(output_dir + second) else [png], label))
+    figure_grid(doc, cells, 2, max_width=0.8,
+                caption=f"Chemical structure diagram with atomic numbering (left). {dipole_caption} {source}",
+                output_dir=output_dir)
 
 
 def topology_figure(doc, output_dir, nomPng, source):
@@ -226,7 +273,8 @@ def render_coordinates_group(doc, computed_data, coords, members):
     )
 
 
-def fill_molecule_section(doc, output_dir, computed_data: ComputedData, designated_name, report_type, config_output: OutputInclude):
+def fill_molecule_section(doc, output_dir, computed_data: ComputedData, designated_name, report_type, config_output: OutputInclude,
+                          dipole_convention: str = "physics"):
     """Molecule section: topology picture, identification and coordinates of the reference."""
     section = Section('MOLECULE')
     
@@ -235,7 +283,8 @@ def fill_molecule_section(doc, output_dir, computed_data: ComputedData, designat
     added_atomic_oordinates = False
     
     if config_output.molecule.molecule_representation:
-        added_ref_molecule = render_ref_molecule_representation(section, output_dir, computed_data)
+        added_ref_molecule = render_ref_molecule_representation(section, output_dir, computed_data,
+                                                                dipole_convention)
     
     # Always shown since 06/12/2026 (review step 12): it depended on a non-empty
     # molecule_identification list, whose tags were ignored (all of the 410 user YAML files

@@ -66,3 +66,55 @@ def viz_topology(elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: 
                                       bonds=atom_pairs, bond_radius=BOND_RADIUS)
         write_labels(name, labels, avoid)
     mlab.close()
+
+
+def viz_GSDIP(elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequence[int],
+              dipole: Sequence[float], origin: Sequence[float], convention: str = "physics",
+              file_name: str | None = None, size: tuple[int, int] | None = None, *,
+              images: ImageSettings) -> None:
+    """Picture of the ground-state dipole moment (naming.ground_state_dipole_picture): one arrow,
+    1 D = 1 bohr (excited_states.BOHR_PER_DEBYE), centred on the origin used by the program to
+    compute it, on a thin skeleton; |mu| in the upper left corner.
+
+    Thomas Cauchy's decisions of 06/12/2026: an option off by default
+    (output.include.molecule.ground_state_dipole), beside the topology; the arrow centred on the
+    origin of the program (which defines the dipole of an ion); output.dipole_convention physics
+    (default: from the negative to the positive end, the vector printed by the programs) or
+    chemistry (reversed). It replaces the ground-state arrow of the DIP pictures removed the same
+    day, which started at the origin read by cclib, [0, 0, 0] for ORCA until cclib 8cdeef63.
+
+    Parameters
+    ----------
+    elements_3D_coords, atom_pairs, atoms_Z :
+        Geometry (Angstrom), bonds and atomic numbers (see _init_scene).
+    dipole : list of float
+        Dipole moment (Debye), as printed by the program (physics convention).
+    origin : list of float
+        Origin of the dipole (Angstrom; cclib moments[0]).
+    convention : str, optional
+        physics or chemistry.
+    file_name : str, optional
+        Path of the picture; the second view adds "_cam2".
+    size : tuple of int, optional
+    images : ImageSettings
+    """
+    from quchemreport.utility_services.parameters import colors
+    from quchemreport.visualization_engine.excited_states import (
+        AWAY_FROM_VIEWER, BOHR_PER_DEBYE, TOWARDS_VIEWER, _arrow, along_line_of_sight, dipole_views,
+        write_legend)
+    vector = np.asarray(dipole, dtype=float) * BOHR_PER_DEBYE
+    if convention == "chemistry":
+        vector = -vector
+    centre = np.asarray(origin, dtype=float) / units.ANGSTROM_PER_BOHR
+    figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, thin=True, images=images)
+    _arrow(figure, centre - vector / 2, vector, colors["GSDIP"])
+    if file_name is not None:
+        views = dipole_views(views_of(elements_3D_coords, atom_pairs, atoms_Z, images), [vector])
+        for k, view in enumerate(views[:2]):
+            name = file_name if k == 0 else second_view(file_name)
+            fit_camera(figure, view)
+            _savefig(figure, name, size, images=images)
+            side = along_line_of_sight(vector, view)
+            mark = {1: " " + TOWARDS_VIEWER, -1: " " + AWAY_FROM_VIEWER}.get(side, "")
+            write_legend(name, [(f"\u03bc = {np.linalg.norm(dipole):.2f} D" + mark, colors["GSDIP"])])
+    mlab.close(figure)

@@ -107,6 +107,7 @@ whose solvent is not read counts as gas phase.
 | `image_grid_reduction` | 2 | The orbital, MEP and NTO pictures are drawn on every k-th point of the computation grid (0.075 bohr): 1 = full grid, 2 = 0.15 bohr (2.5 to 3 times faster to draw). The numerical results always use the full grid. |
 | `image_grid_reduction_sensitive` | 1 | Same, for the density differences (EDD, Fukui functions), which are more sensitive. |
 | `if_exists` | `ask` | When `<output_path>/<molecule_designated_name>` already holds a report: `ask` (in a terminal, choose a new folder, to overwrite or to stop; without a terminal, e.g. a Slurm job, quchemreport stops at once with a message), `new` (a new folder `<name>_2`, `<name>_3`...), `overwrite` (the files made by quchemreport are deleted first; the other files of the folder are kept) or `stop`. |
+| `dipole_convention` | `physics` | Direction of the dipole arrow of `include.molecule.ground_state_dipole`: `physics`, from the negative to the positive end (the vector printed by the programs), or `chemistry`, from the positive to the negative end. The caption says which. |
 | `spectrum_axis` | `wavenumber` | Main axis of the UV-visible, CD, emission, CPL and phosphorescence spectra: `wavenumber` (or `cm-1`) and `energy` (or `eV`), linear in energy and decreasing to the right, or `wavelength` (or `nm`, as most experimental spectra). |
 | `spectrum_fwhm` | 3000 | Full width at half maximum of the Gaussian bands of the spectra, in cm⁻¹ (absorption, CD, emission, CPL, phosphorescence); the selection of the excited states (`relevant`) finds its bands with the same width, so that the bands selected are those of the spectra. |
 | `spectrum_secondary_axis` | `auto` | Unit of the top axis of the spectra: `auto` (nm, or cm⁻¹ when the main axis is in nm), `wavenumber`/`cm-1`, `energy`/`eV`, `wavelength`/`nm` (different from the main axis), or `none` (no top axis). |
@@ -163,6 +164,7 @@ Every key below is required (write `false` to disable a part).
 |---|---|
 | `molecule_representation` | Picture of the molecule with the atom numbers (and of the other topologies, if any). |
 | `atomic_coordinates` | Tables of the atomic coordinates, in the last section of the report (the reference first). |
+| `ground_state_dipole` | Optional, `false` by default. Picture of the ground-state dipole moment of the reference beside its topology picture: one arrow, 1 D = 1 bohr, centred on the origin used by the program (Gaussian: the centre of nuclear charges in its standard orientation; ORCA: the centre of mass), drawn as `output.dipole_convention` says. For an ion the caption says that the arrow depends on this origin. |
 
 **`computational_details`**: table of the program, method, functional (with its dispersion
 correction), basis set, solvent and convergence criteria of each log file.

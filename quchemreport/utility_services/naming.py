@@ -156,6 +156,11 @@ def topology_picture(log_idx):
     return f"{log_prefix(log_idx)}-TOPOLOGY.png"
 
 
+def ground_state_dipole_picture(log_idx):
+    """Ground-state dipole moment (output.include.molecule.ground_state_dipole)."""
+    return f"{log_prefix(log_idx)}-GSDIP.png"
+
+
 def mo_picture(log_idx, label):
     """Molecular orbital; label as in MO_labels ('HOMO', 'LUMO+1', 'HOMO_alpha'...)."""
     return f"{log_prefix(log_idx)}-MO-{label}.png"
