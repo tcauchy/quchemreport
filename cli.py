@@ -28,6 +28,7 @@ warnings.filterwarnings("ignore", message="pkg_resources is deprecated as an API
 import quchemreport.execution_engine.engine as engine  # noqa: E402 (after the warning filter)
 from quchemreport.config.YAML_loader import load_yaml_config
 from quchemreport.utility_services.errors import QuchemreportError
+from quchemreport.utility_services import messages
 
 
 def main():
@@ -39,18 +40,16 @@ def main():
     config = None
     try:
         config = load_yaml_config(args.config)
+        messages.set_level(config.logging.level)
         engine.run(config)
     except QuchemreportError as error:
-        sys.stdout.flush()
-        print(f"Error: {error}", file=sys.stderr)
+        messages.error(str(error))
         if config is not None and config.logging.level == "debug":
             traceback.print_exc()
         sys.exit(1)
     except Exception:
-        sys.stdout.flush()
-        print("Unexpected error: this is a bug of QuChemReport. Please send the lines below, the YAML "
-              "file and the log files to the developers.", file=sys.stderr)
-        traceback.print_exc()
+        messages.bug("Unexpected error: this is a bug of QuChemReport. Please send the lines below, the "
+                     "YAML file and the log files to the developers.")
         sys.exit(1)
 
 

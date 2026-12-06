@@ -12,6 +12,8 @@ import io
 import sys
 import types
 
+import pytest
+
 from quchemreport.data_enrichment import electron_count, wavefunction
 from quchemreport.utility_services import messages
 
@@ -80,3 +82,39 @@ def test_mep_bug_skips_the_mep_with_its_traceback(monkeypatch, capsys):
     err = capsys.readouterr().err
     assert "Warning: the MEP map is skipped because of an unexpected error: this is a bug" in err
     assert "IndexError: index 3 is out of bounds" in err and "Traceback" in err
+
+
+@pytest.fixture
+def level():
+    """Set logging.level for one test, info again afterwards."""
+    yield messages.set_level
+    messages.set_level("info")
+
+
+@pytest.mark.parametrize("name, shown", [
+    ("debug", {"debug", "info", "note", "warning", "error"}),
+    ("info", {"info", "note", "warning", "error"}),
+    ("warning", {"warning", "error"}),
+    ("error", {"error"}),
+])
+def test_logging_level_filters_the_terminal(capsys, level, name, shown):
+    """logging.level works since 06/12/2026 (review step 12.3): until then warning and error were
+    accepted but acted as info."""
+    level(name)
+    for kind in ("debug", "info", "note", "warning", "error"):
+        getattr(messages, kind)(f"a {kind} message")
+    out, err = capsys.readouterr()
+    printed = {kind for kind in ("debug", "info", "note", "warning", "error") if f"a {kind} message" in out + err}
+    assert printed == shown
+    assert "a info message" not in err and "a warning message" not in out     # stdout / stderr
+    if "debug" in shown:
+        assert "a debug message\n" in out
+
+
+def test_bug_has_no_prefix_and_its_traceback(capsys):
+    try:
+        raise ZeroDivisionError("division by zero")
+    except ZeroDivisionError:
+        messages.bug("Unexpected error: this is a bug of QuChemReport.")
+    err = capsys.readouterr().err
+    assert err.startswith("Unexpected error: this is a bug of QuChemReport.\nTraceback")

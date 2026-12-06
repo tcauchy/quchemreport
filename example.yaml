@@ -198,9 +198,9 @@ output:
       electron_density_difference: false
 
 logging:
-  # debug also prints the details of the tests, the tracebacks and the pdflatex output, and keeps
-  # the LaTeX auxiliary files (.aux, .log);
-  # warning and error are accepted but act as info for now
+  # Messages shown in the terminal: info = progress, notes, warnings and errors; warning = only
+  # the warnings and errors; error = only the errors; debug also prints the details of the tests,
+  # the tracebacks and the pdflatex output, and keeps the LaTeX auxiliary files (.aux, .log).
   level: info # debug | info | warning | error
 
 # The points of view of the 3D pictures are chosen automatically from the geometry
