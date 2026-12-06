@@ -1,6 +1,6 @@
 {
  "acetone_orca/acetone_orca_full_report.txt.pdf": "pdf, not compared (date of the run)",
- "acetone_orca/acetone_orca_full_report.txt.tex": "a45f39b6a03265e4474951b6b19a5a515276c4fda7ca2136ea25c0b57e173fdb",
+ "acetone_orca/acetone_orca_full_report.txt.tex": "52de2982c8ed0e4d708e49bf5851b3fe33a1de41451fa0136a650253fc3c3175",
  "acetone_orca/img-log1-MEP.png": "5636910efcdeee5d71962d6ab79c03f05d6ce0d7d64e2a8c781b0cedde35e650",
  "acetone_orca/img-log1-MEP_colorbar.png": "b38c5437933c0630c45f5c177755796d01127e7fecc138987edf86c82d9f58da",
  "acetone_orca/img-log1-MO-homo-1.png": "6e7ff12dde12b79e72f07f121fb0ba8ca4a9dbfd318a5d161037d0835e934469",
@@ -8,13 +8,12 @@
  "acetone_orca/img-log1-MO-lumo+1.png": "7cd6d3b5ae86aed7e6ef1f48d1bc4bdc5b2d008d8e885519f960269b4a42e2fa",
  "acetone_orca/img-log1-MO-lumo.png": "d3448328f5cc073b590b31ecc29c6a38aa37e5f9c913cd4f7bbd07cd8cd0a3f2",
  "acetone_orca/img-log1-TOPOLOGY.png": "a2a5b258f8363c6f2f955147b62c6ee1c9ec64d58211bc8bdf07e5b4f5c6ba60",
- "acetone_orca/img-log2-UV-CD-Emi-Spectrum.png": "57715719a779fed19b807533e2c1c2767f25d95c888b3848fda22aacc34d8457",
  "acetone_orca/img-log2-UV-Emi-Spectrum.png": "7f934c397d6a30d3c84157a82f523b9cdf657ae068d135d1b30c47852240bbf1",
  "acetone_orca/img-log2-emi-EDD-S1.png": "7ae303ab822230e5d2d38b6fa07df774081163545e60201776b00abcdcbcfb98",
  "acetone_orca/img-log2-emi-TDEN-S1.png": "8d37a41ddb95285d9d3016e2ff9b8674b8bf7d8ed78ff7ecdf051ee08811fb67",
- "acetone_orca/img-log2-emi-TDIP-S1.png": "140a9c5a22a4dbde3875dc1791bb479ccbcf794d054e1e098d557264f98d74e5",
+ "acetone_orca/img-log2-emi-TDIP-S1.png": "1e574c7d43637ad9304b90b8a7dae20e910d751bc4fae73ed42ae58b0db504fe",
  "acetone_orca/img-log3-Jablonski.png": "2238f964b7c073412ce343b091b1261149f68784151391b54635ca321cc3fa99",
  "acetone_orca/img-log3-Phospho-Spectrum.png": "331b942cb1d952d95bbd1179c0c85c7544bbf5f4a1d6ea04922cb05fc3329843",
  "acetone_orca/img-log3-emi-EDD-T1.png": "d8cc2683f03de50f4547c8a154d124a115af7ae46f03276c7c2a6594dba1cfa3",
- "acetone_orca/log2-UV-Abso-CD-Emi-Spectrum.txt": "a13cf84f797d4daa03db98c04362f855876f36d0ea00de9256073832a4baecbf"
+ "acetone_orca/log2-UV-Emi-Spectrum.txt": "562d8914ab0b587c7ed5ecb3b977547944312e5c3897dca87a4fcaaf63121446"
 }
