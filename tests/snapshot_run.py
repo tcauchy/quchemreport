@@ -25,7 +25,6 @@ import math
 import os
 import re
 import shutil
-import subprocess
 import sys
 
 config_path = os.path.abspath(sys.argv[1])
@@ -109,54 +108,10 @@ def plain(obj, seen=frozenset()):
 
 
 def environment():
-    """Versions the results depend on. cclib is identified by a hash of its source files,
-    since the lab installs patched versions (see docs/roadmap.md) under the same version
-    number."""
-    import importlib
-    import importlib.metadata
-    import platform
-    env = {"python": platform.python_version()}
-    for name in ("numpy", "scipy", "qmckl", "vtk", "mayavi", "rdkit", "matplotlib",
-                 "PIL", "pylatex", "pydantic", "cclib"):
-        try:
-            mod = importlib.import_module(name)
-            version = getattr(mod, "__version__", getattr(mod, "VERSION", None))
-            env[name] = str(version or importlib.metadata.version(name))
-        except Exception as error:  # an optional module missing is part of the environment
-            env[name] = f"not importable ({type(error).__name__})"
-    # The QMCkl and TREXIO C libraries are built by hand in /applis (no version in the Python
-    # module): identified by the sha256 of the files the qmckl extension loads.
-    try:
-        import qmckl
-        so = [os.path.join(os.path.dirname(qmckl.__file__), f) for f in os.listdir(os.path.dirname(qmckl.__file__))
-              if f.startswith("_qmckl") and f.endswith(".so")][0]
-        ldd = subprocess.run(["ldd", so], capture_output=True, text=True).stdout
-        for line in ldd.splitlines():
-            if "libqmckl" in line or "libtrexio" in line:
-                lib = os.path.realpath(line.split("=>")[1].split("(")[0].strip())
-                with open(lib, "rb") as fd:
-                    env[os.path.basename(lib).split(".")[0] + "_sha256"] = hashlib.sha256(fd.read()).hexdigest()
-    except Exception as error:
-        env["qmckl_libraries"] = f"not identified ({type(error).__name__})"
-    import cclib
-    digest = hashlib.sha256()
-    base = os.path.dirname(cclib.__file__)
-    for d, _, files in sorted(os.walk(base)):
-        for f in sorted(files):
-            if f.endswith(".py"):
-                digest.update(os.path.relpath(os.path.join(d, f), base).encode())
-                with open(os.path.join(d, f), "rb") as fd:
-                    digest.update(fd.read())
-    env["cclib_sources_sha256"] = digest.hexdigest()
-    try:
-        env["blas"] = [lib["name"] + " " + lib.get("version", "")
-                       for lib in np.show_config(mode="dicts")["Build Dependencies"].values()
-                       if isinstance(lib, dict) and "name" in lib]
-    except Exception:
-        env["blas"] = "unknown"
-    for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
-        env[var] = os.environ.get(var)
-    return env
+    """Versions the results depend on: utility_services.provenance.environment (moved there on
+    06/12/2026, audit point B1, so that the reports give them too)."""
+    from quchemreport.utility_services.provenance import environment as collect
+    return collect()
 
 
 import quchemreport.execution_engine.engine as engine  # noqa: E402
