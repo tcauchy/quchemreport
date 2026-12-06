@@ -198,8 +198,16 @@ def save(figure: "Scene", png_path: str, size: tuple[int, int], executable: str 
         render(pov, out, size, executable, threads, alpha)
         os.replace(out, png_path)
         return True
-    except Exception as error:  # the VTK picture is a valid fallback
+    # Expected failures of POV-Ray (export and render raise RuntimeError; a missing executable or
+    # file, OSError): one warning. Any other exception is a bug: a warning with its traceback
+    # (review step 11, Thomas Cauchy's decision of 06/12/2026). The VTK picture is kept in both
+    # cases.
+    except (RuntimeError, OSError) as error:
         _warn_once(f"{os.path.basename(png_path)}: {error}.")
+        return False
+    except Exception:
+        messages.bug_warning(f"the POV-Ray picture {os.path.basename(png_path)} (the VTK picture is "
+                             "kept)")
         return False
     finally:
         for f in (pov, out):

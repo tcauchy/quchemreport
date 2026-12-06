@@ -122,7 +122,9 @@ def symmetry_classes(atoms_Z: Optional[Sequence[int]], coords: np.ndarray) -> Li
         from rdkit import Chem
         mol = connectivity_molecule(atoms_Z, coords * units.ANGSTROM_PER_BOHR)
         return [int(c) for c in Chem.CanonicalRankAtoms(mol, breakTies=False, includeChirality=False)]
-    except Exception:
+    # the exceptions of RDKit (as for the bond orders below); any other one is a bug and stops
+    # with its traceback (review step 11, 06/12/2026; "except Exception" until then)
+    except (ValueError, RuntimeError, IndexError):
         return list(range(len(coords)))
 
 
@@ -248,6 +250,9 @@ def identifiers(atoms_Z: Sequence[int], coords: np.ndarray, charge: int = 0) -> 
         rdDetermineBonds.DetermineBondOrders(mol, charge=charge, maxIterations=MAX_BOND_ORDER_ITERATIONS)
         inchi = MolToInchi(mol) or None
         smiles = Chem.MolToSmiles(Chem.RemoveHs(mol))
-    except Exception as error:  # RDKit raises ValueError, IndexError or RuntimeError
+    # RDKit raises ValueError, IndexError or RuntimeError when it cannot perceive the bond orders
+    # (a legitimate molecule can fail); any other exception is a bug and stops with its traceback
+    # (review step 11, Thomas Cauchy's decision of 06/12/2026; "except Exception" until then)
+    except (ValueError, IndexError, RuntimeError) as error:
         return Identifiers(None, None, mass, _failure_reason(error))
     return Identifiers(inchi, smiles, mass)

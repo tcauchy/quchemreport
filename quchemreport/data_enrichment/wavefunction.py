@@ -365,8 +365,11 @@ def compute_MEP_maps(computed_data, ref_data, nproc, step):
                                                   atoms_Z=list(ref_data.molecule.atoms_Z or []) or None)
         computed_data.derived.wavefunction.MEP_maps.surface_extrema = mep_surface.merge_rings(
             extrema, coords, _view_and_centre(ref_data)[2])
-    except Exception as e:
-        messages.warning(f"MEP surface extrema skipped: {e}")
+    # No failure is expected here (an empty surface gives no extrema): an exception is a bug,
+    # which skips the extrema only, with its traceback (review step 11, Thomas Cauchy's decision
+    # of 06/12/2026, as for the MEP; until then one line without the traceback).
+    except Exception:
+        messages.bug_warning("the MEP surface extrema")
 
     # Raw (non-renormalized) reference density, reused by the Fukui functions
     return precomputed_rho_opt
