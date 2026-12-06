@@ -99,6 +99,21 @@ def report_unknown_keys(config_dict, path: str) -> None:
         print(f"Warning: unknown key {where} in {path}, ignored"
               + (f" (did you mean {close}?)" if close else "") + ".")
 
+def option_path(loc: tuple) -> str:
+    """Name of an option from the location of a pydantic error, for the user: ("output",
+    "verbosity") gives "output.verbosity", ("logfiles", 2, "type") gives "logfiles entry 3, type"
+    (the entries counted from 1, as a chemist counts the log files of the YAML file, not from 0
+    as pydantic does)."""
+    text, previous = "", None
+    for part in loc:
+        if isinstance(part, int):
+            text += f" entry {part + 1}"
+        else:
+            text += str(part) if previous is None else (f", {part}" if isinstance(previous, int) else f".{part}")
+        previous = part
+    return text
+
+
 def load_yaml_config(path: str) -> Config:
     """Read the YAML configuration file and validate it.
 
@@ -123,14 +138,22 @@ def load_yaml_config(path: str) -> Config:
         with open(path, "r") as f:
             config_dict = yaml.safe_load(f)
     except FileNotFoundError:
-        raise ConfigError(f"Configuration file not found: {path}")
+        raise ConfigError(f"The YAML file {path} does not exist (a relative path starts from the folder "
+                          "where the command is run).") from None
     except yaml.YAMLError as e:
-        raise ConfigError(f"Error parsing the YAML file {path}: {e}")
+        raise ConfigError(f"The file {path} is not valid YAML (check the indentation and the colons "
+                          f"near the line given): {e}") from None
+    # An empty file gave "argument after ** must be a mapping, not NoneType" until 06/12/2026
+    if not isinstance(config_dict, dict):
+        raise ConfigError(f"The YAML file {path} is empty or is not a list of options (key: value).")
 
     report_unknown_keys(config_dict, path)
     try:
         return Config(**config_dict)
     except ValidationError as e:
-        errors = e.errors()
-        messages = "; ".join([f"{err['loc']}: {err['msg']}" for err in errors])
-        raise ConfigError(f"Validation Error | {messages}")
+        # One line per wrong option, as a dotted path (output.include.MEP_maps, logfiles[2].type);
+        # until 06/12/2026 a single line "Validation Error | ('output', 'verbosity'): Value error, ..."
+        lines = [f"  {option_path(err['loc'])}: {err['msg'].removeprefix('Value error, ')}"
+                 for err in e.errors()]
+        raise ConfigError(f"The YAML file {path} has wrong options:\n" + "\n".join(lines) + "\n"
+                          "The options and their allowed values are described in docs/configuration.md.") from None

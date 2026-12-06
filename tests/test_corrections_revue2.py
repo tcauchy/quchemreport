@@ -95,7 +95,8 @@ class BasisTest(unittest.TestCase):
 class ConformityExitTest(unittest.TestCase):
     def test_raises_conformity_error(self):
         # sys.exit(1) until 06/12/2026 (review step 11): cli.py now turns the error into status 1
-        data = SimpleNamespace(nb_files=2, formulas_nocharges=["H2O", "NH3"])
+        models = [SimpleNamespace(metadata=SimpleNamespace(log_file=name)) for name in ("a.log", "b.log")]
+        data = SimpleNamespace(nb_files=2, formulas_nocharges=["H2O", "NH3"], list_data_models=models)
         with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(conformity.ConformityError):
             conformity.test_formula(data)
 

@@ -42,7 +42,11 @@ class LogFile(BaseModel):
     def check_file_exists(cls, v: Path) -> Path:
         """Refuse a log file that does not exist."""
         if not v.is_file():
-            raise FileNotFoundError(f"Log file does not exist: {v}")
+            # ValueError, not FileNotFoundError: pydantic turns only ValueError and AssertionError into
+            # a validation error listed with the other wrong options; the FileNotFoundError went through
+            # (review step 11, 06/12/2026)
+            raise ValueError(f"the log file {v} does not exist (a relative path starts from the folder "
+                             "where the command is run)")
         return v
 
     @field_validator("type", mode="before")
@@ -51,7 +55,9 @@ class LogFile(BaseModel):
         if isinstance(v, str):
             v = [v]
         elif not isinstance(v, list):
-            raise TypeError(f"type must be a str or list of str, got {type(v)}")
+            # ValueError, not TypeError: only a ValueError is listed by pydantic with the other wrong
+            # options (a TypeError went through until 06/12/2026, review step 11)
+            raise ValueError(f"type must be a type or a list of types, not {v!r}")
         
         if not v:
             raise ValueError("type must not be empty")
@@ -116,7 +122,9 @@ class MoleculeInclude(BaseModel):
         """Accept only the known identification tags."""
         allowed = {"directory name", "formula", "charge", "spin multiplicity", "monoisotopic mass", "inchi"}
         if not isinstance(v, list):
-            raise TypeError("molecule_identification must be a list")
+            # ValueError, not TypeError: only a ValueError is listed by pydantic with the other wrong
+            # options (a TypeError went through until 06/12/2026, review step 11)
+            raise ValueError("molecule_identification must be a list")
         for item in v:
             item_lower = item.lower()
             if item_lower not in allowed:

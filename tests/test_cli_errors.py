@@ -13,6 +13,7 @@ import pytest
 import yaml
 
 import cli
+from quchemreport.config.YAML_loader import ConfigError, load_yaml_config, option_path
 from quchemreport.utility_services.errors import QuchemreportError
 from tests.helpers import ROOT, report_config
 
@@ -64,5 +65,44 @@ def test_missing_yaml_file():
                           env={**os.environ, "PYTHONPATH": ROOT + os.pathsep + os.environ.get("PYTHONPATH", "")})
     assert proc.returncode == 1
     assert proc.stdout == ""
-    assert proc.stderr.endswith("\nError: Configuration file not found: no_such_file.yaml\n")
+    assert proc.stderr.endswith("\nError: The YAML file no_such_file.yaml does not exist (a relative path "
+                                "starts from the folder where the command is run).\n")
     assert "Traceback" not in proc.stderr
+
+
+# ------------------------------------------------------------- messages of the YAML file
+
+def load_error(tmp_path, text):
+    """Message of the ConfigError raised by load_yaml_config on a YAML file of this text."""
+    path = tmp_path / "report.yaml"
+    path.write_text(text)
+    with pytest.raises(ConfigError) as error:
+        load_yaml_config(str(path))
+    return str(error.value)
+
+
+def test_empty_yaml_file(tmp_path):
+    # TypeError "argument after ** must be a mapping, not NoneType" until 06/12/2026
+    assert "is empty or is not a list of options" in load_error(tmp_path, "")
+
+
+def test_invalid_yaml(tmp_path):
+    assert "is not valid YAML" in load_error(tmp_path, "output: [\n")
+
+
+def test_wrong_options_one_per_line(tmp_path, capsys):
+    cfg = report_config(LOGS, **{"output.verbosity": "short"})
+    cfg["logfiles"].append({"path": "missing.log", "type": "optt"})
+    text = load_error(tmp_path, yaml.safe_dump(cfg, sort_keys=False))
+    lines = text.splitlines()
+    # the missing log was a FileNotFoundError that pydantic let through, shown as a bug
+    assert "  logfiles entry 2, path: the log file missing.log does not exist" in text
+    assert any(line.startswith("  logfiles entry 2, type: ") and "optt" in line for line in lines)
+    assert any(line.startswith("  output.verbosity: Output verbosity must be one of") for line in lines)
+
+
+@pytest.mark.parametrize("loc, name", [(("output", "verbosity"), "output.verbosity"),
+                                       (("logfiles", 0, "path"), "logfiles entry 1, path"),
+                                       (("logfiles", 2, "type", 0), "logfiles entry 3, type entry 1")])
+def test_option_path(loc, name):
+    assert option_path(loc) == name

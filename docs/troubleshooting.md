@@ -1,16 +1,23 @@
 # Troubleshooting
 
-QuChemReport stops with an `ERROR` when the set of log files cannot give a consistent report,
-and goes on with a `Warning` when only one output cannot be produced. The messages below are
-those printed in the terminal.
+QuChemReport stops with `Error: ...` when the set of log files or the YAML file cannot give a
+consistent report, and goes on with a `Warning` when only one output cannot be produced. The
+messages below are those printed in the terminal; the errors are printed on the standard error,
+after the progress messages (a Slurm output file holds both), and the exit status is 1. A
+message that starts with `Unexpected error: this is a bug of QuChemReport` is followed by a
+Python traceback: send it, with the YAML file and the log files, to the developers.
+(Until 06/12/2026 the conformity errors started with `ERROR:` and ended with `Program will
+exit.`, and the other errors with `engine error:`.)
 
 ## The program stops
 
-**`Validation Error | ('output', ...): ...`** A value of the YAML file is wrong: the message gives
-the option and the allowed values ([The YAML configuration file](configuration.md)).
+**`The YAML file ... has wrong options:`** One line per wrong option, with the allowed values
+([The YAML configuration file](configuration.md)). The entries of `logfiles` are counted from 1:
+`logfiles entry 2, path: the log file ... does not exist` is a wrong `path` (paths are relative to
+the folder where you run the command).
 
-**`Log file does not exist: ...`** Wrong `path` in `logfiles` (paths are relative to the folder
-where you run the command).
+**`The YAML file ... does not exist`**, **`... is not valid YAML`**, **`... is empty or is not a
+list of options`** The file given with `-c` cannot be read.
 
 **`No completed gaussian calculation found in '...': the termination marker 'Normal termination'
 is missing`** (ORCA: `Timings for individual modules:`). The calculation did not finish: look at
@@ -20,28 +27,32 @@ the end of the log. An interrupted last step of a multi-step log only gives the 
 **`Reading of '...' (step k/n) failed in cclib`** The log could not be read. Check
 that it is a complete output of the program declared in `common_solver`.
 
-**`Too many different formulas`** The log files are not all of the same molecule.
+The conformity errors below list the value of each log file (a multi-step log appears once per
+step).
 
-**`... with the same level of theory`** The functionals or the basis sets differ. The functional
-includes the dispersion correction: a B3LYP and a B3LYP-D3(BJ) calculation are not mixed. The
-detected values are printed above the message.
+**`The log files come from different programs`** Keep the log files of one program.
 
-**`... unique conformer without counting the optimized excited states`** The ground state
-calculations are not at the same geometry. Start the frequencies, single points and TD from
-the optimized geometry (Gaussian `geom=check`, ORCA `* xyzfile`).
+**`The log files are not all of the same molecule`** The formulas (without the charge) differ.
 
-**`... same charge without counting the single points`**, **`... same electronic state`**
-Calculations other than the `sp` ones have different charges or multiplicities. Declare the
-cation and anion as `type: sp`.
+**`The log files were not computed at the same level of theory`** The functionals or the basis
+sets differ. The functional includes the dispersion correction: a B3LYP and a B3LYP-D3(BJ)
+calculation are not mixed.
 
-**`all the log files are single points (type sp)`** The report needs the ground state
+**`The ground state log files are not at the same geometry`** The nuclear repulsion energies
+differ. Start the frequencies, single points and TD from the optimized geometry (Gaussian
+`geom=check`, ORCA `* xyzfile`).
+
+**`The log files other than single points do not have the same charge`**, **`... the same spin
+multiplicity`** Declare the cation and anion as `type: sp`.
+
+**`All the log files are single points (type sp)`** The report needs the ground state
 optimization as reference.
 
-**`one OPT or FREQ of a Ground State should be provided`** Add the optimization or the
-frequency calculation.
+**`None of the log files is an optimization or a frequency calculation of the ground state`**
+Add the optimization or the frequency calculation.
 
-**`No reference log file found`** / **`Multiple reference log files found`** Mark exactly one
-entry with `reference: true`.
+**`No log file is marked as reference`** / **`Several log files are marked as reference`** Mark
+exactly one entry with `reference: true`.
 
 **`Fatal Python error: Illegal instruction`** (or the job ends at once with `Illegal instruction
 (core dumped)`, return code 132 or -4) when the first picture is drawn: the job ran on a node

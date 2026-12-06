@@ -245,10 +245,12 @@ def split_logfile(logfile, solver, log_storage_path="", verbose=False):
 
     except ScanlogException as err:
         raise err
-    except Exception:
+    except Exception as err:
         if verbose:
             traceback.print_exc()
-        raise ScanlogException("File splitting failed.")
+        raise ScanlogException(f"'{logfile}' could not be split into its calculation steps "
+                               f"({type(err).__name__}: {err}). Check that it is a complete output of "
+                               f"{solver} (common_solver in the YAML file).") from err
 
 
 def nuclear_repulsion_energy(data, slice_id=-1):

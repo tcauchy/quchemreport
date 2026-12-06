@@ -8,7 +8,8 @@ functional (with its dispersion correction) and basis set, same implicit solvent
 phase), same geometry for the ground state calculations (nuclear repulsion energy), same charge
 and multiplicity apart from the single points of the cation and anion, and at least one
 optimization or frequency calculation of the ground state. A failed test prints the values that
-differ and stops the program.
+differ, log file by log file, and what to change, and stops the program (ConformityError, printed
+by cli.py).
 
 The reference log (``reference: true`` in the YAML file) is then chosen, with the model used
 for the grid computations (MO, MEP, Fukui, EDD): it must have the basis set and the MO
@@ -30,6 +31,19 @@ from quchemreport.utility_services.validated_data import ValidatedData
 class ConformityError(QuchemreportError):
     """The log files do not form one report (cli.py prints the message and exits with status 1).
     The tests printed "ERROR: ..." and called sys.exit(1) until 06/12/2026 (review step 11)."""
+
+
+# Messages of the failed tests (review step 11, Thomas Cauchy's decision of 06/12/2026): written
+# for chemists, they give the value of each log file and what to change in the YAML file or the
+# calculations; the values were printed as bare Python lists before, above a generic sentence
+# ("You need to provide a set of logfiles for a unique conformer : Too many different formulas").
+REPORT_THE_BUG = "This is unexpected: please send the YAML file and the log files to the developers."
+
+
+def _per_log(data: "ExtractedData", values: list) -> str:
+    """One line per parsed model: its log file (with the step of a multi-step log) and its value."""
+    return "\n".join(f"  {model.metadata.log_file}: {value}"
+                     for model, value in zip(data.list_data_models, values))
 
 
 @dataclass
@@ -215,12 +229,13 @@ def test_package(data: ExtractedData, config: Config):
     """
     packages = data.packages
 
-    if (
-        not packages
-        or any(pk != packages[0] for pk in packages[1:])
-    ):
-        print(packages)
-        raise ConformityError("You need to provide a set of logfiles for a unique conformer : Too many different packages")
+    if not packages:
+        raise ConformityError("No calculation could be read from the log files of the YAML file.")
+    if any(pk != packages[0] for pk in packages[1:]):
+        raise ConformityError(
+            "The log files come from different programs:\n" + _per_log(data, packages) + "\n"
+            "A report combines the calculations of one program: remove the log files of the other "
+            "programs from the YAML file.")
 
     if packages[0] != config.common_solver:
         print("WARNING: You need to provide a set of logfiles for a unique conformer : Packages are different from the specified common solver ")
@@ -240,13 +255,16 @@ def test_formula(data: ExtractedData):
     
     # Test on cleaned formulas. There should be only one value
     if (len(set(data.formulas_nocharges))) > 1:
-        print(data.formulas_nocharges)
-        raise ConformityError("You need to provide a set of logfiles for a unique conformer : Too many different formulas")
+        raise ConformityError(
+            "The log files are not all of the same molecule (formula without the charge):\n"
+            + _per_log(data, data.formulas_nocharges) + "\n"
+            "A report describes one molecule: remove the log files of the other molecules from the "
+            "YAML file.")
     elif (len(set(data.formulas_nocharges))) == 1: 
         print("\tDetected formula:                                ... ", set(data.formulas_nocharges))
         print("\tSame formula for all logfiles:                   ...  Test OK")
     elif (len(set(data.formulas_nocharges))) == 0:
-        raise ConformityError("There is no correct formulas in the list. Contact admin")
+        raise ConformityError("No molecular formula could be read from the log files. " + REPORT_THE_BUG)
 
 
 def test_theory(data: ExtractedData):
@@ -259,11 +277,22 @@ def test_theory(data: ExtractedData):
     ----------
     data : ExtractedData
     """
-    if (len(set(data.functionals)) > 1) or (len(set(data.basis_sets)) > 1): 
-        print("\tDetected number of basis sets:                   ... ", len(set(data.basis_sets)))
-        print("\tDetected functionals:                            ... ", data.functionals)
-        raise ConformityError("You need to provide a set of logfiles with the same level of theory\n"
-                              "That means a unique functional and basis set.")
+    if (len(set(data.functionals)) > 1) or (len(set(data.basis_sets)) > 1):
+        # The basis sets are compared as cclib gives them (exponents and coefficients); their
+        # name and number of functions are shown, the name being missing in some logs.
+        levels = []
+        for model, functional in zip(data.list_data_models, data.functionals):
+            general = model.comp_details.general
+            if functional == "ERROR reading functionals":
+                functional = "functional not found in the log"
+            name = general.basis_set_name or "basis set name not found in the log"
+            size = f" ({general.basis_set_size} basis functions)" if general.basis_set_size else ""
+            levels.append(f"{functional} / {name}{size}")
+        raise ConformityError(
+            "The log files were not computed at the same level of theory (functional, with its "
+            "dispersion correction, and basis set):\n" + _per_log(data, levels) + "\n"
+            "A report compares calculations at one level of theory: recompute the log files that "
+            "differ with the functional, dispersion correction and basis set of the others.")
     else:
         print("\tDetected number of basis sets:                   ... ", len(set(data.basis_sets)))
         print("\tDetected functionals:                            ... ", data.functionals)
@@ -311,7 +340,7 @@ def check_solvent(data: ExtractedData, enabled: bool) -> None:
         print(f"\t\t{model.metadata.log_file}: {medium}")
     if enabled:
         raise ConformityError(
-            "the log files were computed in different media (listed above). Provide log files computed "
+            "The log files were computed in different media (listed above). Provide log files computed "
             "in the same medium (same solvent, solvation model and dielectric constant, or all in the gas "
             "phase), or set quality_control: checks: solvent: false in the YAML file to accept the mixture.")
     print("WARNING: the log files were computed in different media (quality_control.checks.solvent: false). "
@@ -354,9 +383,18 @@ def test_nuclear_repulsion(data: ExtractedData):
     """
     nres = [nre for nre in data.nres_noES if nre is not None]
     if nres and not same_nre(min(nres), max(nres)):
-        print("\tSame geometries (no optimized excited state):    ... ", len(set(data.nres_noES)))
-        print("\tDetected NRE (with optimized excited state):     ... ",data.nres)
-        raise ConformityError("You need to provide a set of logfiles for a unique conformer without counting the optimized excited states.")
+        values = []
+        for model, nre in zip(data.list_data_models, data.nres):
+            value = "not read" if nre is None else f"{nre:.6f}"
+            if {"opt_es", "freq_es"} & set(model.comp_details.general.job_type):
+                value += " (optimized excited state, not compared)"
+            values.append(value)
+        raise ConformityError(
+            "The ground state log files are not at the same geometry (nuclear repulsion energy, in "
+            "hartree):\n" + _per_log(data, values) + "\n"
+            "A report describes one conformer: compute the frequencies, single points and excited "
+            "states at the optimized geometry of the ground state (Gaussian geom=check, ORCA "
+            "* xyzfile). The optimized excited states have their own geometry and are not compared.")
     else:
         print("\tSame conformer for all logfiles:                 ...  Test OK")
     
@@ -379,9 +417,13 @@ def test_charge(data: ExtractedData):
     data : ExtractedData
     """
     if (len(set(data.charges_noSP))) > 1:
-        print("\tDetected charges (No single points):             ... ", len(set(data.charges_noSP)))
-        print("\tDetected charges (with single points):           ... ",data.charges)
-        raise ConformityError("You need to provide a set of logfiles with the same charge without counting the single points.")
+        values = [f"charge {charge}, type {', '.join(jt)}" for charge, jt in zip(data.charges, data.job_types)]
+        raise ConformityError(
+            "The log files other than single points do not have the same charge:\n"
+            + _per_log(data, values) + "\n"
+            "Only the single points (type sp) of the cation and anion, used for the Fukui functions "
+            "and CDFT indices, may have another charge: declare them as type: sp in the YAML file, "
+            "or remove the log files of another charge.")
     elif  (len (set(data.charges_noSP))) == 0 :
         raise ConformityError(SINGLE_POINTS_ONLY)
     else:
@@ -398,9 +440,14 @@ def test_multiplicity(data: ExtractedData):
     data : ExtractedData
     """
     if (len(set(data.multiplicities_noSP))) > 1:
-        print("\tDetected multiplicities (No single points):      ... ", len(set(data.multiplicities_noSP)))
-        print("\tDetected multiplicities (with single points):    ... ",data.multiplicities)
-        raise ConformityError("You need to provide a set of logfiles with the same electronic state.")
+        values = [f"multiplicity {mult}, type {', '.join(jt)}"
+                  for mult, jt in zip(data.multiplicities, data.job_types)]
+        raise ConformityError(
+            "The log files other than single points do not have the same spin multiplicity:\n"
+            + _per_log(data, values) + "\n"
+            "A report describes one electronic state of the molecule: its optimization, frequencies "
+            "and excited states must have the same multiplicity. Only the single points (type sp) of "
+            "the cation and anion may have another one.")
     elif  (len(set(data.multiplicities_noSP))) == 0 :
         raise ConformityError(SINGLE_POINTS_ONLY)
     else:
@@ -421,7 +468,10 @@ def test_ground_state_presence(data: ExtractedData):
     )
 
     if not has_ground_state:
-        raise ConformityError("In a list of logfiles, one OPT or FREQ of a Ground State should be provided.")
+        raise ConformityError(
+            "None of the log files is an optimization or a frequency calculation of the ground state "
+            "(type opt or freq in the YAML file). The report needs the ground state optimization as "
+            "reference: add its log file, with reference: true.")
     else:
         print("\tGround State:                                    ...  Test OK")
 
@@ -482,11 +532,16 @@ def select_reference_log(data: ExtractedData, config: Config):
 
     # Check if there is at least one reference log file
     if (len(ref_idx) == 0):
-        raise ConformityError("No reference log file found. You need to specify a reference log file in the config file.")
+        raise ConformityError(
+            "No log file is marked as reference. Add reference: true to one entry of logfiles in "
+            "the YAML file, the ground state optimization.")
     
     # Check if multiple reference log files are specified
     if (len(ref_idx) > 1):
-        raise ConformityError("Multiple reference log files found. You need to specify a single reference log file in the config file.")
+        paths = ", ".join(str(config.logfiles[idx].path) for idx in ref_idx)
+        raise ConformityError(
+            f"Several log files are marked as reference ({paths}). Keep reference: true on one "
+            "entry of logfiles only, the ground state optimization.")
     
     print("\tReference:                                       ...  Test OK")
     return ref_idx[0]
@@ -512,7 +567,9 @@ def reference_model_index(data: ExtractedData, config_reference_idx):
     steps = [i for i, model in enumerate(data.list_data_models)
              if model.metadata.config_idx == config_reference_idx]
     if not steps:
-        raise ConformityError("the reference log file gave no usable data.")
+        raise ConformityError(
+            f"The reference log file (entry {config_reference_idx + 1} of logfiles in the YAML file) "
+            "gave no calculation that could be read: check this log file.")
     with_mo = [i for i in steps if len(data.MO_coeff[i]) in (1, 2)]
     return with_mo[0] if with_mo else steps[0]
 
@@ -664,7 +721,11 @@ def test_basis_and_mo_coeff(reference_data: ReferenceData, verbose: bool = False
             if verbose:
                 print("Spherical basis set detected")
         else :
-            raise ConformityError("The basis set is neither cartesian nor spherical nor mixed. Contact admin.")
+            model = reference_data.data_for_discretization
+            where = f" of {model.metadata.log_file}" if model is not None else ""
+            raise ConformityError(
+                f"The basis set{where} could not be recognized as Cartesian, spherical or mixed (names "
+                "of the atomic orbitals), so that the orbitals cannot be put on a grid. " + REPORT_THE_BUG)
         if discret_proc is True :
             print("All discretization tests OK.")
 

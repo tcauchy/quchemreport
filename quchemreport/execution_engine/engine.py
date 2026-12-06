@@ -95,7 +95,7 @@ def run(config: Config) -> None:
         list_logs_files, list_data_models  = process_logfile_list(config, log_storage_path=tmpdirname)
 
         if (len(list_data_models)) == 0:
-            raise QuchemreportError("No valid data detected in the provided log files.")
+            raise QuchemreportError("No calculation could be read from the log files of the YAML file.")
         print(len(list_data_models), "valid files detected.")
 
         # Check the quality of the data
