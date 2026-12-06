@@ -9,6 +9,7 @@ none), a lack of memory was printed as "ERROR: Memory Exception..." although the
 and a bug of the MEP as one line "Error during MEP computation: ..." without the traceback.
 """
 import io
+import logging.handlers
 import sys
 import types
 
@@ -118,3 +119,38 @@ def test_bug_has_no_prefix_and_its_traceback(capsys):
         messages.bug("Unexpected error: this is a bug of QuChemReport.")
     err = capsys.readouterr().err
     assert err.startswith("Unexpected error: this is a bug of QuChemReport.\nTraceback")
+
+
+def test_log_file_has_every_message_with_its_time(tmp_path, capsys):
+    """quchemreport.log in the report folder (review step 12.3, Thomas Cauchy's decision of
+    06/12/2026): the messages kept since the start of the run, debug included, then the new ones,
+    whatever logging.level shows on the terminal."""
+    messages.start_buffer()
+    try:
+        messages.debug("detail before the folder is known")
+        messages.note("a note before the folder is known")
+        path = messages.start_log_file(str(tmp_path / "report"))
+        messages.warning("a warning after")
+        messages.cclib_stream.write("[Gaussian OPT.log WARNING] something of cclib\n")
+    finally:
+        messages.stop_log_file()
+    lines = open(path, encoding="utf-8").read().splitlines()
+    assert path == str(tmp_path / "report" / "quchemreport.log")
+    assert [line[20:] for line in lines] == [
+        "DEBUG   detail before the folder is known",
+        "NOTE    a note before the folder is known",
+        "WARNING a warning after",
+        "DEBUG   cclib: [Gaussian OPT.log WARNING] something of cclib",
+    ]
+    assert all(line[4] == "-" and line[13] == ":" for line in lines)       # 2026-12-06 14:54:03
+    err = capsys.readouterr().err                                          # terminal: info level
+    assert "something of cclib" not in err and "detail before" not in err
+    assert "Note: a note before the folder is known" in err
+
+
+def test_without_log_file_nothing_is_kept():
+    messages.start_buffer()
+    messages.info("a message of a run that stops before its folder is known")
+    messages.stop_log_file()
+    assert messages._buffer is None and messages._file is None
+    assert not [h for h in messages.LOGGER.handlers if isinstance(h, logging.handlers.MemoryHandler)]

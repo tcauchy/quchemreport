@@ -211,7 +211,7 @@ more. Both need the single points of the cation and of the anion at the referenc
 
 | Key | Values | Meaning |
 |---|---|---|
-| `level` | `debug`, `info`, `warning`, `error` | Messages shown in the terminal. `info`: the progress (standard output), the notes, warnings and errors (standard error). `warning`: only the warnings and errors; `error`: only the errors. `debug`: also the details of the tests, the tracebacks and the pdflatex output, and the `.aux` and `.log` files of LaTeX are kept (the `.tex` file is always kept). Until 06/12/2026 `warning` and `error` acted as `info`. |
+| `level` | `debug`, `info`, `warning`, `error` | Messages shown in the terminal. `info`: the progress (standard output), the notes, warnings and errors (standard error). `warning`: only the warnings and errors; `error`: only the errors. `debug`: also the details of the tests, the tracebacks and the pdflatex output, and the `.aux` and `.log` files of LaTeX are kept (the `.tex` file is always kept). Until 06/12/2026 `warning` and `error` acted as `info`. Whatever the level, every message is written in `quchemreport.log`, in the folder of the report. |
 
 ## `resources` (optional)
 

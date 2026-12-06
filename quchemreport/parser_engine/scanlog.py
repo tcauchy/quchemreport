@@ -11,9 +11,9 @@ A few values are read directly in the log, because cclib does not give them: the
 electronic and thermal energies, and the functional of ORCA calculations.
 """
 
+import logging
 import os
 import re
-import traceback
 import json
 import pickle
 import hashlib
@@ -238,8 +238,8 @@ def split_logfile(logfile, solver, log_storage_path="", verbose=False):
     except ScanlogException as err:
         raise err
     except Exception as err:
-        if verbose:
-            traceback.print_exc()
+        # traceback: cli.py prints it with logging.level debug (and to quchemreport.log), chained
+        # to this ScanlogException ("from err"); it was printed here too until 06/12/2026
         raise ScanlogException(f"'{logfile}' could not be split into its calculation steps "
                                f"({type(err).__name__}: {err}). Check that it is a complete output of "
                                f"{solver} (common_solver in the YAML file).") from err
@@ -925,7 +925,9 @@ def logfile_to_obj(logfile, verbose=False):
     -------
     LogData
     """
-    data = cclib.parser.ccopen(logfile).parse()
+    # The warnings of cclib go to quchemreport.log only (messages.cclib_stream; Thomas Cauchy's
+    # decision of 06/12/2026); until then its default level (errors) printed them on stderr.
+    data = cclib.parser.ccopen(logfile, loglevel=logging.WARNING, logstream=messages.cclib_stream).parse()
     data.quchemreport_logfile = os.path.basename(logfile)  # for messages only
     data_json = json.loads(data.writejson())
     # construct raw data object 
@@ -1072,8 +1074,7 @@ def process_logfile(config: Config, logfile, logfile_idx, log_storage_path="", v
         except ScanlogException:
             raise
         except Exception as err:
-            if verbose:
-                traceback.print_exc()
+            # traceback: cli.py, as above
             raise ScanlogException(
                 f"Reading of '{logfile}' (step {step + 1}/{len(log_files)}) failed in cclib: "
                 f"{type(err).__name__}: {err}. Check this log file (or remove it from the YAML file)."

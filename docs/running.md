@@ -46,7 +46,11 @@ The report and its pictures are written in `<output_path>/<molecule_designated_n
 - `<name>_<verbosity>_report.txt.pdf`: the report (and its `.tex` source);
 - `img-log<k>-*.png`: the pictures, `k` being the number of the calculation in the YAML file
   order (1 for the first); `_cam2` pictures are second points of view;
-- `log<k>-UV-*.txt`: the spectra as text (wavenumber, wavelength, epsilon).
+- `log<k>-UV-*.txt`: the spectra as text (wavenumber, wavelength, epsilon);
+- `quchemreport.log`: every message of the run (progress, notes, warnings, errors, the details of
+  `logging.level: debug` and the messages of cclib), each with its time and level, whatever
+  `logging.level` shows in the terminal. It is replaced at each run in the folder; it does not
+  count as a previous report for `output.if_exists`.
 
 The terminal shows the progress on the standard output: reading of the log files, conformity
 tests, computations, pictures, report. The warnings (`Warning:`, something is missing from the
@@ -55,7 +59,9 @@ the program with an explanation (see [Troubleshooting](troubleshooting.md)).
 
 **In a Slurm job, read the `.err` file** after each report: with `--output` and `--error` as in
 the script above, the progress is in `report-<job>.out` and the errors, warnings and notes in
-`report-<job>.err`. An empty `.err` file means no problem. A report can be written although
+`report-<job>.err`. An empty `.err` file means no problem. The same messages are in
+`quchemreport.log`, beside the report, with all the details; an error in the YAML file, found
+before the folder of the report is known, is only in the `.err` file. A report can be written although
 something is missing from it (a `Warning:` says what and why), and a job that stops at once
 gives its reason there (`Error: ...`). Without `--error`, Slurm writes both in the `.out` file.
 

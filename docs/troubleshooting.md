@@ -3,7 +3,8 @@
 QuChemReport stops with `Error: ...` when the set of log files or the YAML file cannot give a
 consistent report, and goes on with a `Warning:` when only one output cannot be produced (a
 `Note:` is information, nothing is missing). The messages below are those printed in the
-terminal. The progress of the computation goes to the standard output; the errors, warnings and
+terminal; all of them, with the details of `logging.level: debug`, are also in the file
+`quchemreport.log` of the report folder. The progress of the computation goes to the standard output; the errors, warnings and
 notes go to the standard error, so with `python cli.py -c report.yaml > progress.txt` they still
 appear in the terminal, and in a Slurm job they are in the `.err` file when the script sets `--error`
 (otherwise Slurm writes both streams in one file, in the order they were printed). After an

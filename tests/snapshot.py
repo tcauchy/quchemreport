@@ -153,6 +153,11 @@ def collect(name, run_dir):
     for d, _, names in os.walk(out):
         for f in names:
             rel = os.path.relpath(os.path.join(d, f), out)
+            # quchemreport.log (since 06/12/2026, review step 12.3): every message with its time,
+            # different at each run; left out, so that the snapshots made before it still apply
+            # (tests/test_messages.py checks its content)
+            if f == "quchemreport.log":
+                continue
             if f.endswith(".pdf"):
                 files[rel] = "pdf, not compared (date of the run)"
             elif f.endswith(".png") and pov and os.path.exists(os.path.join(run_dir, "pov_scenes", f[:-4] + ".pov")):

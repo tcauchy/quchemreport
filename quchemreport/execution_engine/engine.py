@@ -79,6 +79,11 @@ def run(config: Config) -> None:
     config.output.set_report_folder(resolve_output_folder(config.output.output_path,
                                                           config.output.molecule_designated_name,
                                                           config.output.if_exists))
+    # All the messages, from the start of the run (messages.start_buffer in cli.py), with their
+    # time and level, debug included, in quchemreport.log beside the report (Thomas Cauchy's
+    # decision of 06/12/2026, review step 12.3): the students read it with the PDF.
+    log_path = messages.start_log_file(config.output.report_folder())
+    messages.info(f"All the messages of this run are written in {log_path}")
     settings = build_settings(config)
     nto = config.output.include.excited_states.natural_transition_orbitals
     if nto.grid_step is not None or nto.nproc is not None:

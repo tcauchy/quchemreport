@@ -20,6 +20,13 @@ level shown on the terminal (``info`` by default; ``warning`` hides the progress
 error, so that, when both go to one file (``2>&1``, Slurm without --error), a warning comes after
 the progress lines that led to it.
 
+Every message also goes, with all the details (debug) and its time, to the file quchemreport.log
+of the report folder (Thomas Cauchy's decision of 06/12/2026): cli.py keeps the messages from the
+start (start_buffer) and the engine writes them to the file once the folder is known
+(start_log_file), then every new one. An error of the YAML file, before that, is on the terminal
+only. The messages of cclib go to the file only (decision of 06/12/2026): they are details of the
+reading of the logs (cclib_stream), shown on the terminal with logging.level debug.
+
 Why the logging module (Thomas Cauchy's question of 06/12/2026): it gives the levels that make
 logging.level work (until then only debug differed from info: warning and error were accepted
 without effect) and can send one message to several places. It does not replace the
@@ -31,6 +38,8 @@ prefix at all, some on the standard output and some on the standard error.
 """
 
 import logging
+import logging.handlers
+import os
 import sys
 
 NOTE = 25
@@ -40,6 +49,7 @@ LOGGER = logging.getLogger("quchemreport")
 LOGGER.setLevel(logging.DEBUG)   # the handlers choose what they show
 LOGGER.propagate = False         # not again through a handler of the root logger
 
+LOG_FILE_NAME = "quchemreport.log"
 LEVELS = {"debug": logging.DEBUG, "info": logging.INFO, "warning": logging.WARNING,
           "error": logging.ERROR}
 PREFIXES = {NOTE: "Note: ", logging.WARNING: "Warning: ", logging.ERROR: "Error: "}
@@ -52,7 +62,7 @@ class _Terminal(logging.StreamHandler):
     def __init__(self, name, test):
         super().__init__()
         self.name = name
-        self.addFilter(lambda record: test(record.levelno))
+        self.addFilter(lambda record: test(record.levelno, getattr(record, "stderr", False)))
 
     @property
     def stream(self):
@@ -80,12 +90,92 @@ class _Prefixed(logging.Formatter):
         return text
 
 
-_STDOUT = _Terminal("stdout", lambda level: level < NOTE)
-_STDERR = _Terminal("stderr", lambda level: level >= NOTE)
+_STDOUT = _Terminal("stdout", lambda level, stderr: level < NOTE and not stderr)
+_STDERR = _Terminal("stderr", lambda level, stderr: level >= NOTE or stderr)
 for _handler in (_STDOUT, _STDERR):
     _handler.setFormatter(_Prefixed("%(message)s"))
     _handler.setLevel(logging.INFO)
     LOGGER.addHandler(_handler)
+_buffer = None   # messages kept until the file is opened (start_buffer)
+_file = None     # handler of quchemreport.log (start_log_file)
+
+
+def start_buffer() -> None:
+    """Keep every message (debug included) from now on, for the file quchemreport.log opened
+    later (start_log_file). Called by cli.py only: a program that does not open the file does not
+    keep them."""
+    global _buffer
+    if _buffer is None:
+        _buffer = logging.handlers.MemoryHandler(capacity=1_000_000, flushLevel=logging.CRITICAL + 1)
+        _buffer.setLevel(logging.DEBUG)
+        LOGGER.addHandler(_buffer)
+
+
+def start_log_file(folder: str) -> str:
+    """Write every message, with its time and level, to <folder>/quchemreport.log (replaced if it
+    exists), the messages kept since start_buffer first.
+
+    The file is not one of the files of a report that output.if_exists looks for: a run that
+    stopped early (a wrong option) leaves it alone in the folder, and the next run must not take
+    it for a report.
+
+    Parameters
+    ----------
+    folder : str
+        Folder of the report (created if needed).
+
+    Returns
+    -------
+    str
+        Path of the file.
+    """
+    global _buffer, _file
+    if _file is not None:        # a file already open (another report in the same process)
+        LOGGER.removeHandler(_file)
+        _file.close()
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, LOG_FILE_NAME)
+    _file = logging.FileHandler(path, mode="w", encoding="utf-8")
+    _file.setLevel(logging.DEBUG)
+    _file.setFormatter(logging.Formatter("%(asctime)s %(levelname)-7s %(message)s", "%Y-%m-%d %H:%M:%S"))
+    if _buffer is not None:
+        _buffer.setTarget(_file)
+        _buffer.flush()
+        LOGGER.removeHandler(_buffer)
+        _buffer.close()
+        _buffer = None
+    LOGGER.addHandler(_file)
+    return path
+
+
+def stop_log_file() -> None:
+    """Close quchemreport.log, or drop the messages kept for it when it was never opened (a run
+    stopped before its folder was known, e.g. by a wrong option of the YAML file)."""
+    global _file, _buffer
+    if _file is not None:
+        LOGGER.removeHandler(_file)
+        _file.close()
+        _file = None
+    if _buffer is not None:
+        LOGGER.removeHandler(_buffer)
+        _buffer.close()
+        _buffer = None
+
+
+class _CclibStream:
+    """Stream given to cclib (ccopen logstream): each line its logger writes becomes a debug
+    message, in the file and, with logging.level debug, on the terminal."""
+
+    def write(self, text):
+        text = text.rstrip("\n")
+        if text:
+            LOGGER.debug(f"cclib: {text}")
+
+    def flush(self):
+        pass
+
+
+cclib_stream = _CclibStream()
 
 
 def set_level(level: str) -> None:
@@ -147,6 +237,12 @@ def warning(text: str) -> None:
 def error(text: str) -> None:
     """Why the report stops (cli.py, for an input error: utility_services.errors)."""
     LOGGER.error(text)
+
+
+def debug_traceback() -> None:
+    """Traceback of the exception being handled, at the debug level but on the standard error
+    (cli.py: the traceback of an input error, shown with logging.level debug)."""
+    LOGGER.debug("Traceback of this error:", exc_info=True, extra={"stderr": True})
 
 
 def bug(text: str) -> None:

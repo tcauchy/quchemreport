@@ -15,7 +15,6 @@ both in the same file, and the buffered standard output would otherwise come aft
 """
 
 import argparse
-import traceback
 import sys
 import warnings
 
@@ -37,6 +36,8 @@ def main():
     parser.add_argument("-c", "--config", required=True, help="Path to the YAML configuration file.")
     args = parser.parse_args()
 
+    # every message is kept for quchemreport.log, written in the report folder once it is known
+    messages.start_buffer()
     config = None
     try:
         config = load_yaml_config(args.config)
@@ -44,13 +45,14 @@ def main():
         engine.run(config)
     except QuchemreportError as error:
         messages.error(str(error))
-        if config is not None and config.logging.level == "debug":
-            traceback.print_exc()
+        messages.debug_traceback()      # with logging.level debug, and in quchemreport.log
         sys.exit(1)
     except Exception:
         messages.bug("Unexpected error: this is a bug of QuChemReport. Please send the lines below, the "
                      "YAML file and the log files to the developers.")
         sys.exit(1)
+    finally:
+        messages.stop_log_file()
 
 
 if __name__ == "__main__":
