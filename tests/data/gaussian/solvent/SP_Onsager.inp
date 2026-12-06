@@ -1,0 +1,13 @@
+%NProcShared=1
+%mem=1GB
+#p PBE1PBE/6-31G(d) scrf=(dipole,solvent=water,read)
+
+H2O in water, Onsager model (cavity radius a0 = 2.0 Angstrom): solvent model that cclib does not read
+
+0 1
+O   0.000000   0.000000   0.117300
+H   0.000000   0.757200  -0.469200
+H   0.000000  -0.757200  -0.469200
+
+2.0
+

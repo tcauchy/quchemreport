@@ -1,0 +1,7 @@
+# H2O in water, openCOSMO-RS: solvent model that cclib does not read
+! PBE0 def2-SVP COSMORS(water)
+* xyz 0 1
+O   0.000000   0.000000   0.117300
+H   0.000000   0.757200  -0.469200
+H   0.000000  -0.757200  -0.469200
+*
