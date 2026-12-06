@@ -151,8 +151,8 @@ def test_structure_warnings(path, solver, text):
     ("gaussian/dispersion/B3LYP_GD3BJ.log", "gaussian", "d3bj"),
     ("gaussian/dispersion/wB97XD.log", "gaussian", "d2"),      # built into the functional
     ("gaussian/dispersion/B97D3.log", "gaussian", "d3bj"),     # built into the functional
-    # Petersson-Frisch, built into APFD: energy read, model not named by cclib 8cdeef63 (audit A1)
-    ("gaussian/dispersion/APFD.log", "gaussian", "unidentified"),
+    # Petersson-Frisch, built into APFD: named "pfd" since cclib 1f762ac7 ("unidentified" before, audit A1)
+    ("gaussian/dispersion/APFD.log", "gaussian", "pfd"),
     ("orca6/functionals/SP_PBE0.out", "orca", None),
     ("orca6/functionals/SP_B3LYP_D3BJ.out", "orca", "d3bj"),
     ("orca6/functionals/SP_B3LYP_D4.out", "orca", "d4"),
@@ -162,6 +162,17 @@ def test_structure_warnings(path, solver, text):
 def test_dispersion_model(path, solver, dispersion):
     """Defect 9: the dispersion correction comes from cclib (metadata["dispersion"], cclib#1973)."""
     assert read_steps(path, solver)[0].comp_details.general.dispersion == dispersion
+
+
+def test_dispersion_energy_without_a_named_model(tmp_path):
+    """A dispersion energy whose model cclib does not name stays in the level of theory (audit A1):
+    the APFD log with its label replaced by one that cclib does not know."""
+    from tests.datafiles import log
+    text = open(log("gaussian/dispersion/APFD.log")).read()
+    assert text.count("Petersson-Frisch Dispersion energy=") == 1
+    path = tmp_path / "APFD_unknown_label.log"
+    path.write_text(text.replace("Petersson-Frisch Dispersion energy=", "Unknown-Model Dispersion energy="))
+    assert read_steps(str(path))[0].comp_details.general.dispersion == "unidentified"
 
 
 def test_functional_label():
