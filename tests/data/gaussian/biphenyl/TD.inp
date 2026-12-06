@@ -1,0 +1,9 @@
+%Chk=TD
+%NProcShared=4
+%mem=4GB
+#p PBE1PBE/6-31G(d) td=(nstates=10) geom=check guess=read
+
+biphenyl TD at the twisted minimum
+
+0 1
+

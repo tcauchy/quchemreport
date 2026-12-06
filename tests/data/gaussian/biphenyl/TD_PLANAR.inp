@@ -1,0 +1,9 @@
+%Chk=TD_PLANAR
+%NProcShared=4
+%mem=4GB
+#p PBE1PBE/6-31G(d) td=(nstates=10) geom=check guess=read
+
+biphenyl TD, planar (achiral): noise of R
+
+0 1
+
