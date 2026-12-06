@@ -6,6 +6,7 @@ Moved from compute.py, unchanged (step 7 of the review, 04/12/2026).
 from collections import defaultdict
 import json
 from quchemreport.utility_services.computed_data import ComputedData
+from quchemreport.utility_services import messages
 
 
 def serialize_topology(atom_pairs, atoms_Z):
@@ -24,9 +25,9 @@ def compute_molecule_representations(computed_data: ComputedData):
     The first model of each group (the reference for its own group) gets the list of the
     group in ``derived.molecule.topology_groups``: one topology picture is drawn per group.
     """
-    print("\n=================================================================")
-    print(" Compute : Computing Molecule Representations")
-    print("=================================================================")
+    messages.info("\n=================================================================")
+    messages.info(" Compute : Computing Molecule Representations")
+    messages.info("=================================================================")
     
     
     log_files = computed_data.metadata.log_files
@@ -61,4 +62,4 @@ def compute_molecule_representations(computed_data: ComputedData):
         computed_data.derived.molecule.topology_groups[base_log_idx] = group
         
         sources = ", ".join([log_files[i] for i in group])
-        print(f"Same molecule topology for : {sources}")
+        messages.info(f"Same molecule topology for : {sources}")

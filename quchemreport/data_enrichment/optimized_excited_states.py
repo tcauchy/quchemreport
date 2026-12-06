@@ -69,7 +69,7 @@ def compute_optimized_es_emi_and_CPL_spectrum(computed_data: ComputedData, log_i
         xvalues, emi_spectrum = TD2UVvis.GaussianSpectrum(td_start,td_end,numpts,[emi_energy],heights,spectrum_fwhm(computed_data))
         computed_data.derived.optimized_excited_states.xvalues[log_idx] = xvalues
         computed_data.derived.optimized_excited_states.emi_spectrum[log_idx] = emi_spectrum
-        print("Computing Emission Spectrum done")
+        messages.info("Computing Emission Spectrum done")
     
     # If no Rotational strength in calculation, skip the CPL Spectrum
     if emi_rotat  == 0.0 :
@@ -82,7 +82,7 @@ def compute_optimized_es_emi_and_CPL_spectrum(computed_data: ComputedData, log_i
         xvalues, CPL_spectrum = TD2UVvis.GaussianSpectrum(td_start,td_end,numpts,[emi_energy],[heights], spectrum_fwhm(computed_data))
         computed_data.derived.optimized_excited_states.CPL_spectrum[log_idx] = CPL_spectrum
         computed_data.derived.optimized_excited_states.xvalues[log_idx] = xvalues
-        print("Computing CPL Spectrum done")
+        messages.info("Computing CPL Spectrum done")
 
 
 def compute_phosphorescence(computed_data: ComputedData, log_idx: int, emi_state: int,
@@ -132,7 +132,7 @@ def compute_phosphorescence(computed_data: ComputedData, log_idx: int, emi_state
         "state": label, "sublevels": sublevels, "k_r": k_mean,
         "lifetime": 1.0 / k_mean if k_mean > 0 else None,
         "xvalues": xvalues, "spectrum": spectrum}
-    print(f"Phosphorescence of {label}: {NM_PER_CM / min(energies):.0f} nm, mean k_r = {k_mean:.3g} s-1")
+    messages.info(f"Phosphorescence of {label}: {NM_PER_CM / min(energies):.0f} nm, mean k_r = {k_mean:.3g} s-1")
 
 
 def _emitting_state_label(computed_data, log_idx, emi_index):
@@ -186,7 +186,7 @@ def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_da
         return
     
     # Calculating Electronic density difference discretization and transition property (Tozer lambda and charge tranfer)
-    print("Calculating the emission electronic density difference of optimized excited states.")
+    messages.info("Calculating the emission electronic density difference of optimized excited states.")
     
     computed_data.derived.optimized_excited_states.Tozer_lambda[log_idx] = [None] * len(et_transitions)
     computed_data.derived.optimized_excited_states.d_ct[log_idx] = [None] * len(et_transitions)
@@ -214,7 +214,7 @@ def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_da
     computed_data.derived.optimized_excited_states.grid_Y[log_idx] = grid_Y
     computed_data.derived.optimized_excited_states.grid_Z[log_idx] = grid_Z
     
-    print(f"\nComputing Optimized Excited State transition for {_emitting_state_label(computed_data, log_idx, emi_index)} done.")
+    messages.info(f"\nComputing Optimized Excited State transition for {_emitting_state_label(computed_data, log_idx, emi_index)} done.")
     
     if TD_output is not None and TD_output[0] is None:
         messages.warning("no excitation amplitudes for the emitting state: no emission EDD.")
@@ -248,7 +248,7 @@ def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_da
     # computed_data.derived.optimized_excited_states.e-_barycenter[emi_index] = TD_output[emi_index][2][3].tolist()
     # computed_data.derived.optimized_excited_states.hole_barycenter[emi_index] = TD_output[emi_index][2][4].tolist()
     
-    print(f"Computing Optimized Excited State EDD for {_emitting_state_label(computed_data, log_idx, emi_index)} done")
+    messages.info(f"Computing Optimized Excited State EDD for {_emitting_state_label(computed_data, log_idx, emi_index)} done")
 
 
 def optimized_state_energy(total_energy: Optional[float], total_energy_method: Optional[str],
@@ -343,9 +343,9 @@ def compute_optimized_excited_states(computed_data: ComputedData, list_data_mode
     ):
         return
     
-    print("\n=================================================================")
-    print(" Compute : Computing Optimized Excited States")
-    print("=================================================================")
+    messages.info("\n=================================================================")
+    messages.info(" Compute : Computing Optimized Excited States")
+    messages.info("=================================================================")
     
     for log_idx,log in enumerate(list_data_models):
         log_file = log.metadata.log_file
@@ -357,10 +357,10 @@ def compute_optimized_excited_states(computed_data: ComputedData, list_data_mode
         emi_state = config.logfiles[log.metadata.config_idx].excited_state_number
         
         if (do_emi or do_CPL):
-            print("\n-----------------------------------------------------------------")
-            print(" Compute : Computing Optimized Excited States : Absorption and CPL Spectrum")
-            print(f" (Source : {log_file})")
-            print("-----------------------------------------------------------------")
+            messages.info("\n-----------------------------------------------------------------")
+            messages.info(" Compute : Computing Optimized Excited States : Absorption and CPL Spectrum")
+            messages.info(f" (Source : {log_file})")
+            messages.info("-----------------------------------------------------------------")
             
             compute_optimized_es_emi_and_CPL_spectrum(computed_data, log_idx, emi_state, do_emi, do_CPL,
                                                       settings.spectra.range_cm)
@@ -369,16 +369,16 @@ def compute_optimized_excited_states(computed_data: ComputedData, list_data_mode
         
         
         if do_transitions_and_EDD:
-            print("\n-----------------------------------------------------------------")
-            print(" Compute : Computing Optimized Excited States : Transition and EDD")
-            print(f" (Source : {log_file})")
-            print("-----------------------------------------------------------------")
+            messages.info("\n-----------------------------------------------------------------")
+            messages.info(" Compute : Computing Optimized Excited States : Transition and EDD")
+            messages.info(f" (Source : {log_file})")
+            messages.info("-----------------------------------------------------------------")
 
             # The excitation amplitudes of this log refer to its own orbitals, at the optimized
             # excited state geometry: use them when the log has them (pop=full gfprint).
             orbitals = log if _has_orbitals(log) else ref_data
             if orbitals is log:
-                print(f"Emission EDD from the orbitals and geometry of {log_file}.")
+                messages.info(f"Emission EDD from the orbitals and geometry of {log_file}.")
             elif ref_data is not None:
                 messages.warning(f"{log_file} has no MO coefficients or basis set (add pop=full gfprint to the "
                       "excited state optimization): the emission EDD, Lambda, d_CT and q_CT use the orbitals "

@@ -35,9 +35,9 @@ def compute_CDFT_global_indices(computed_data: ComputedData, ref_data: LogData, 
     log_SP_minus : LogData or None
         Single point with one electron less (N-1).
     """
-    print("\n=================================================================")
-    print(" Compute : Computing CDFT Global Indices")
-    print("=================================================================")
+    messages.info("\n=================================================================")
+    messages.info(" Compute : Computing CDFT Global Indices")
+    messages.info("=================================================================")
 
     # Compute the CDFT Indices for SP Plus, Minus and Dual if the data is available 
     # Corresponding values are set to None if the necessary data are
@@ -84,9 +84,9 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
     nproc : int
         Threads of the grid computations (settings.Settings.nproc).
     """
-    print("\n=================================================================")
-    print(" Compute : Computing Fukui Functions")
-    print("=================================================================")
+    messages.info("\n=================================================================")
+    messages.info(" Compute : Computing Fukui Functions")
+    messages.info("=================================================================")
     
     if ref_data is None:
         messages.warning("Fukui functions skipped: no log file with MO coefficients for the reference.")
@@ -117,9 +117,9 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
     
     # Fukui dicretization for SP Plus if available
     if log_SP_plus is not None:
-        print("\n-----------------------------------------------------------------")
-        print(" Compute : Computing Fukui Functions : SP Plus")
-        print("-----------------------------------------------------------------")
+        messages.info("\n-----------------------------------------------------------------")
+        messages.info(" Compute : Computing Fukui Functions : SP Plus")
+        messages.info("-----------------------------------------------------------------")
         
         rho_voxels_SPp, grid_X_spp, grid_Y_spp, grid_Z_spp, precomp_rho_opt = conceptual_dft.Fukui(
             ref_data,
@@ -138,9 +138,9 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
     
     # Fukui dicretization for SP Minus if available
     if log_SP_minus is not None:
-        print("\n-----------------------------------------------------------------")
-        print(" Compute : Computing Fukui Functions : SP Minus")
-        print("-----------------------------------------------------------------")
+        messages.info("\n-----------------------------------------------------------------")
+        messages.info(" Compute : Computing Fukui Functions : SP Minus")
+        messages.info("-----------------------------------------------------------------")
         
         rho_voxels_SPm, grid_X_spm, grid_Y_spm, grid_Z_spm, precomp_rho_opt = conceptual_dft.Fukui(
             ref_data,
@@ -162,9 +162,9 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
         log_SP_plus is not None
         and log_SP_minus is not None
     ):
-        print("\n-----------------------------------------------------------------")
-        print(" Compute : Computing Fukui Functions : Dual")
-        print("-----------------------------------------------------------------")
+        messages.info("\n-----------------------------------------------------------------")
+        messages.info(" Compute : Computing Fukui Functions : Dual")
+        messages.info("-----------------------------------------------------------------")
         
         rho_voxels_dual, grid_X_dual, grid_Y_dual, grid_Z_dual = conceptual_dft.Fdual(ref_data,  rho_voxels_SPp, rho_voxels_SPm, grid_step=step)
         computed_data.derived.reactivity.fukui_functions.dual = FukuiData(

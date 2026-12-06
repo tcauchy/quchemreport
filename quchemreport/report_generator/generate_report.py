@@ -39,6 +39,7 @@ from quchemreport.report_generator.molecule import (
 from quchemreport.report_generator.optimized_excited_states import fill_optimized_excited_states_section
 from quchemreport.report_generator.reactivity import fill_reactivity_section
 from quchemreport.report_generator.wavefunction import fill_wavefunction_section
+from quchemreport.utility_services import messages
 
 
 # TODO : NEED TO THINK ABOUT THE MAX VALUE
@@ -117,7 +118,7 @@ def render_report_document(reportFile: str, output_dir: str, doc: Document, mode
     #          os.remove(reportFile+'.tex')
     
     # Ending message
-    print('Report file is ' + reportFile + ".pdf")
+    messages.info('Report file is ' + reportFile + ".pdf")
 
 
 def latex_failure_message(reportFile: str, status: int) -> str:
@@ -166,9 +167,9 @@ def generate_report(computed_data: ComputedData, config: Config, *,
     mode : str, optional
         Compilation mode; forced to ``"clean"`` unless ``logging.level`` is debug.
     """
-    print("\n=================================================================")
-    print(" Report Generation")
-    print("=================================================================")
+    messages.info("\n=================================================================")
+    messages.info(" Report Generation")
+    messages.info("=================================================================")
     
     # 3 report types are considered. 
     # Full report have an original layout. Pretty but inappropiate for pdf2word conversion.

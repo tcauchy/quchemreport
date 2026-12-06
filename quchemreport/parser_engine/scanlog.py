@@ -65,8 +65,7 @@ def split_logfile_gaussian(logfile, log_storage_path, verbose):
     log_pat = os.path.join(log_storage_path, "%s_step_%s.log" % (base_fname, "%d"))
     cur_log = log_pat % file_cnt
     
-    if verbose:
-        print(">>> Processing", cur_log, "...")
+    messages.debug(">>> Processing", cur_log, "...")
         
     # FLAG to add copyright at the beginning of each step.
     cur_log_fd = open(cur_log, "w")
@@ -85,15 +84,13 @@ def split_logfile_gaussian(logfile, log_storage_path, verbose):
         if line.find(TERM) > -1 :
             file_start = True
             trailing_job = False
-            if verbose:
-                print("=> ",line)
+            messages.debug("=> ",line)
             log_files.append(cur_log)
             cur_log_fd.close()
             file_cnt += 1
             if nbl > (cur_l + 1) :
                 cur_log = log_pat % file_cnt
-                if verbose:
-                    print(">>> Processing", cur_log, "...")
+                messages.debug(">>> Processing", cur_log, "...")
                 cur_log_fd = open(cur_log, "w")
                 
     if not cur_log_fd.closed :
@@ -115,8 +112,7 @@ def split_logfile_gamess(logfile, log_storage_path, verbose):
         
     for line in lines:
         if line.find(TERM) > -1 :
-            if verbose:
-                print("=> ",line)
+            messages.debug("=> ",line)
             log_files.append(logfile)
             
     return log_files
@@ -154,8 +150,7 @@ def split_logfile_orca(logfile, log_storage_path, verbose):
     log_pat = os.path.join(log_storage_path, "%s_step_%s.log" % (base_fname, "%d"))
     cur_log = log_pat % file_cnt
     
-    if verbose:
-        print(">>> Processing", cur_log, "...")
+    messages.debug(">>> Processing", cur_log, "...")
         
     # FLAG to add software name and version at the beginning of each step.
     cur_log_fd = open(cur_log, "w")
@@ -178,15 +173,13 @@ def split_logfile_orca(logfile, log_storage_path, verbose):
         if line.find(TERM) > -1 :
             file_start = True
             trailing_job = False
-            if verbose:
-                print("=> ",line)
+            messages.debug("=> ",line)
             log_files.append(cur_log)
             cur_log_fd.close()
             file_cnt += 1
             if nbl > (cur_l + 1) :
                 cur_log = log_pat % file_cnt
-                if verbose:
-                    print(">>> Processing", cur_log, "...")
+                messages.debug(">>> Processing", cur_log, "...")
                 cur_log_fd = open(cur_log, "w")
                 
     if not cur_log_fd.closed :
@@ -219,8 +212,7 @@ def split_logfile(logfile, solver, log_storage_path="", verbose=False):
         Unsupported program, or the file could not be split.
     """
     try:
-        if verbose:
-            print(">>> SOLVER:", solver)
+        messages.debug(">>> SOLVER:", solver)
 
         def unsupported_solver(*args, **kwargs):
             raise ScanlogException(f"Unsupported solver : {solver}.")
@@ -239,8 +231,7 @@ def split_logfile(logfile, solver, log_storage_path="", verbose=False):
         handler = dispatch.get(solver, unsupported_solver)
         log_files = handler(logfile, log_storage_path, verbose)
 
-        if verbose:
-            print(">>> Steps :", log_files, "\n")
+        messages.debug(">>> Steps :", log_files, "\n")
 
         return log_files
 
@@ -1013,13 +1004,12 @@ def quality_check_lvl2(data_model: LogData, solver, verbose=False):
     data_model.metadata.archivable = qual
     data_model.metadata.archivable_for_new_entry = qual2
     
-    if verbose:
-        print(">>> START QC lvl2 <<<")
-        print("File:", data_model.metadata.log_file)
-        print("Job type:", data_model.comp_details.general.job_type)
-        print("Archivable:", data_model.metadata.archivable)
-        print("Archivable for new entry:", data_model.metadata.archivable_for_new_entry)
-        print(">>> END QC lvl2 <<<\n")
+    messages.debug(">>> START QC lvl2 <<<")
+    messages.debug("File:", data_model.metadata.log_file)
+    messages.debug("Job type:", data_model.comp_details.general.job_type)
+    messages.debug("Archivable:", data_model.metadata.archivable)
+    messages.debug("Archivable for new entry:", data_model.metadata.archivable_for_new_entry)
+    messages.debug(">>> END QC lvl2 <<<\n")
 
 
 def process_logfile(config: Config, logfile, logfile_idx, log_storage_path="", verbose=False):

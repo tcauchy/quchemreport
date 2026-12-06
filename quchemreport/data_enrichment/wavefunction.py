@@ -117,9 +117,9 @@ def compute_MO_labels_and_indexes(log_data: LogData, config: Config, log_file):
 
 def compute_all_MO_labels_and_indexes(computed_data: ComputedData, list_data_models: List[LogData], config: Config):
     """Labels and indexes of the requested orbitals for every model."""
-    print("\n=================================================================")
-    print(" Compute : Computing MO Labels and Indexes")
-    print("=================================================================")
+    messages.info("\n=================================================================")
+    messages.info(" Compute : Computing MO Labels and Indexes")
+    messages.info("=================================================================")
     
     for i,log in enumerate(list_data_models):
         log_file = log.metadata.log_file
@@ -135,7 +135,7 @@ def compute_all_MO_labels_and_indexes(computed_data: ComputedData, list_data_mod
             MO_labels is not None
             and MO_indexes is not None
         ):
-            print(f"MO Labels and MO Indexes done for {log_file}")
+            messages.info(f"MO Labels and MO Indexes done for {log_file}")
 
 
 # Orbitals closer than this in energy (eV) are degenerate (the programs print 5 decimals in
@@ -228,12 +228,12 @@ def compute_MO_diagrams(computed_data: ComputedData, ref_data: LogData, nproc, s
     ):
         return
     
-    print("\n=================================================================")
-    print(" Compute : Computing MO Diagrams")
-    print("=================================================================")
+    messages.info("\n=================================================================")
+    messages.info(" Compute : Computing MO Diagrams")
+    messages.info("=================================================================")
 
     if len(HO_ind) == 2:
-        print("Unrestricted calculation detected")
+        messages.info("Unrestricted calculation detected")
         
         for i in range(2):
             spin = ['alpha', 'beta'][i]
@@ -312,9 +312,9 @@ def compute_MEP_maps(computed_data, ref_data, nproc, step):
     precomputed_rho_opt : numpy.ndarray or None
         Raw density of the reference on the grid, reused by the Fukui functions.
     """
-    print("\n=================================================================")
-    print(" Compute : Computing MEP Maps")
-    print("=================================================================")
+    messages.info("\n=================================================================")
+    messages.info(" Compute : Computing MEP Maps")
+    messages.info("=================================================================")
     
     if ref_data is None:
         messages.warning("MEP map skipped: no log file with MO coefficients for the reference.")

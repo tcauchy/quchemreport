@@ -105,14 +105,21 @@ def is_debug() -> bool:
     return _STDOUT.level == logging.DEBUG
 
 
-def debug(text: str) -> None:
-    """Detail for the developers or a careful user (logging.level: debug)."""
-    LOGGER.debug(text)
+def _joined(parts, sep):
+    """The parts as print writes them (str of each, joined by sep)."""
+    return sep.join(str(part) for part in parts)
 
 
-def info(text: str) -> None:
-    """Progress of the computation."""
-    LOGGER.info(text)
+def debug(*parts, sep: str = " ") -> None:
+    """Detail for the developers or a careful user (logging.level: debug); the arguments as for
+    print (the "if verbose: print(...)" of the code were converted to it on 06/12/2026)."""
+    LOGGER.debug(_joined(parts, sep))
+
+
+def info(*parts, sep: str = " ") -> None:
+    """Progress of the computation; the arguments as for print (the progress prints were
+    converted to it on 06/12/2026)."""
+    LOGGER.info(_joined(parts, sep))
 
 
 def note(text: str) -> None:

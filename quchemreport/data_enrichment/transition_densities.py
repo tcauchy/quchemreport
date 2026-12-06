@@ -292,7 +292,7 @@ def TD(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4, verbose=F
     
     dx, dy, dz = (X[10,0,0] - X[9,0,0]), (Y[0,10,0] - Y[0,9,0]), (Z[0,0,10] - Z[0,0,9])
     d3r = dx*dy*dz
-    print("Element of volume :", d3r)
+    messages.info("Element of volume :", d3r)
 
     ## 2. Combine MOs according to info in `et_transitions`
     out = []
@@ -301,7 +301,7 @@ def TD(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4, verbose=F
             out.append(None)
             continue
         if i == 0:
-            print("Calculating transitions...")
+            messages.info("Calculating transitions...")
         # Density difference: exact unrelaxed formula from all the printed amplitudes
         vox_data = difference_density(data_model, all_transitions[i], deexcitations[i], X, grid_step, nproc)
         if vox_data is None:

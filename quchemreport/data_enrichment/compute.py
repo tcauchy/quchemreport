@@ -46,6 +46,7 @@ from quchemreport.data_enrichment.wavefunction import (
     compute_MO_diagrams,
     compute_all_MO_labels_and_indexes,
     compute_population_analysis_indices)
+from quchemreport.utility_services import messages
 
 
 # The number of threads of the grid computations is given to the functions (nproc, from
@@ -215,7 +216,7 @@ def compute_data(list_data_models: List[LogData], validated_data: ValidatedData,
     ComputedData
     """
     nproc = settings.nproc
-    print(f"Grid computations with nproc = {nproc}" + (" (resources.nproc)" if config.resources.nproc else " (default)"))
+    messages.info(f"Grid computations with nproc = {nproc}" + (" (resources.nproc)" if config.resources.nproc else " (default)"))
     
     # Init the ComputedData object
     len_logfiles = len(list_data_models)

@@ -169,11 +169,11 @@ def compute_es_Abso_and_CD_spectrum(computed_data: ComputedData, log_idx: int, d
         output.spectrum_range in cm-1 (settings.SpectrumSettings.range_cm), None: automatic.
     """
     if do_abso and do_cd:
-        print("Calculating the UV absorption and CD spectrum.")
+        messages.info("Calculating the UV absorption and CD spectrum.")
     elif do_abso:
-        print("Calculating the UV absorption spectrum.")
+        messages.info("Calculating the UV absorption spectrum.")
     elif do_cd:
-        print("Calculating the CD spectrum.")
+        messages.info("Calculating the CD spectrum.")
     else:
         return
 
@@ -276,7 +276,7 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
     if et_eldips_raw is None:
         messages.note("no electric transition dipoles in the log (e.g. ORCA): no ELDIP arrow.")
     
-    print("Calculating the electronic density differences.")
+    messages.info("Calculating the electronic density differences.")
     
     if et_rotats is None:
         et_rotats = []
@@ -362,7 +362,7 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
             # computed_data.derived.excited_states.e_barycenter[log_idx][k] = TD_output[k][2][3].tolist()
             # computed_data.derived.excited_states.hole_barycenter[log_idx][k] = TD_output[k][2][4].tolist()
             
-    print("Computing Excited States Transitions and EDD done")
+    messages.info("Computing Excited States Transitions and EDD done")
 
 
 def compute_nto_states(computed_data, log, ref_data, log_idx, config):
@@ -480,9 +480,9 @@ def compute_excited_states(computed_data: ComputedData, list_data_models: List[L
     ):
         return
     
-    print("\n=================================================================")
-    print(" Compute : Computing Excited States")
-    print("=================================================================")
+    messages.info("\n=================================================================")
+    messages.info(" Compute : Computing Excited States")
+    messages.info("=================================================================")
     
     for log_idx,log in enumerate(list_data_models):
         log_file = log.metadata.log_file
@@ -497,18 +497,18 @@ def compute_excited_states(computed_data: ComputedData, list_data_models: List[L
             compute_nto_states(computed_data, log, orbitals, log_idx, config)
         
         if (do_abso or do_CD):
-            print("\n-----------------------------------------------------------------")
-            print(" Compute : Computing Excited States : Absorption and CD Spectrum")
-            print(f" (Source : {log_file})")
-            print("-----------------------------------------------------------------")
+            messages.info("\n-----------------------------------------------------------------")
+            messages.info(" Compute : Computing Excited States : Absorption and CD Spectrum")
+            messages.info(f" (Source : {log_file})")
+            messages.info("-----------------------------------------------------------------")
             
             compute_es_Abso_and_CD_spectrum(computed_data, log_idx, do_abso, do_CD, settings.spectra.range_cm)
         
         if (do_transitions_and_EDD):
-            print("\n-----------------------------------------------------------------")
-            print(" Compute : Computing Excited States : Transition and EDD")
-            print(f" (Source : {log_file})")
-            print("-----------------------------------------------------------------")
+            messages.info("\n-----------------------------------------------------------------")
+            messages.info(" Compute : Computing Excited States : Transition and EDD")
+            messages.info(f" (Source : {log_file})")
+            messages.info("-----------------------------------------------------------------")
             
             compute_es_transitions_and_EDD(computed_data, orbitals, config, log_idx, step, settings.nproc)
 
@@ -528,7 +528,7 @@ def _td_orbitals(log: LogData, ref_data: LogData):
     """
     if (ref_data is not None and log is not ref_data and _has_orbitals(log)
             and getattr(log.metadata, "discretizable", False) and same_geometry(ref_data, log)):
-        print(f"EDD and NTO from the orbitals of {log.metadata.log_file}.")
+        messages.info(f"EDD and NTO from the orbitals of {log.metadata.log_file}.")
         return log
     return ref_data
 

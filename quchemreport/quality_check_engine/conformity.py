@@ -263,8 +263,8 @@ def test_formula(data: ExtractedData):
             "A report describes one molecule: remove the log files of the other molecules from the "
             "YAML file.")
     elif (len(set(data.formulas_nocharges))) == 1: 
-        print("\tDetected formula:                                ... ", set(data.formulas_nocharges))
-        print("\tSame formula for all logfiles:                   ...  Test OK")
+        messages.info("\tDetected formula:                                ... ", set(data.formulas_nocharges))
+        messages.info("\tSame formula for all logfiles:                   ...  Test OK")
     elif (len(set(data.formulas_nocharges))) == 0:
         raise ConformityError("No molecular formula could be read from the log files. " + REPORT_THE_BUG)
 
@@ -296,9 +296,9 @@ def test_theory(data: ExtractedData):
             "A report compares calculations at one level of theory: recompute the log files that "
             "differ with the functional, dispersion correction and basis set of the others.")
     else:
-        print("\tDetected number of basis sets:                   ... ", len(set(data.basis_sets)))
-        print("\tDetected functionals:                            ... ", data.functionals)
-        print("\tSame functional and basis set for all logfiles:  ...  Test OK")
+        messages.info("\tDetected number of basis sets:                   ... ", len(set(data.basis_sets)))
+        messages.info("\tDetected functionals:                            ... ", data.functionals)
+        messages.info("\tSame functional and basis set for all logfiles:  ...  Test OK")
         
     
 
@@ -334,12 +334,12 @@ def check_solvent(data: ExtractedData, enabled: bool) -> None:
     """
     media = sorted(set(data.solvents))
     if len(media) <= 1:
-        print("\tDetected solvent:                                ... ", media[0] if media else None)
-        print("\tSame solvent for all logfiles:                   ...  Test OK")
+        messages.info("\tDetected solvent:                                ... ", media[0] if media else None)
+        messages.info("\tSame solvent for all logfiles:                   ...  Test OK")
         return
-    print("\tDetected solvents:                               ... ", len(media))
+    messages.info("\tDetected solvents:                               ... ", len(media))
     for model, medium in zip(data.list_data_models, data.solvents):
-        print(f"\t\t{model.metadata.log_file}: {medium}")
+        messages.info(f"\t\t{model.metadata.log_file}: {medium}")
     if enabled:
         raise ConformityError(
             "The log files were computed in different media (listed above). Provide log files computed "
@@ -398,7 +398,7 @@ def test_nuclear_repulsion(data: ExtractedData):
             "states at the optimized geometry of the ground state (Gaussian geom=check, ORCA "
             "* xyzfile). The optimized excited states have their own geometry and are not compared.")
     else:
-        print("\tSame conformer for all logfiles:                 ...  Test OK")
+        messages.info("\tSame conformer for all logfiles:                 ...  Test OK")
     
 
 
@@ -429,7 +429,7 @@ def test_charge(data: ExtractedData):
     elif  (len (set(data.charges_noSP))) == 0 :
         raise ConformityError(SINGLE_POINTS_ONLY)
     else:
-        print("\tSame charge for all logfiles:                    ...  Test OK")
+        messages.info("\tSame charge for all logfiles:                    ...  Test OK")
     
 
 
@@ -453,7 +453,7 @@ def test_multiplicity(data: ExtractedData):
     elif  (len(set(data.multiplicities_noSP))) == 0 :
         raise ConformityError(SINGLE_POINTS_ONLY)
     else:
-        print("\tSame multiplicity:                               ...  Test OK")
+        messages.info("\tSame multiplicity:                               ...  Test OK")
     
 
 
@@ -475,7 +475,7 @@ def test_ground_state_presence(data: ExtractedData):
             "(type opt or freq in the YAML file). The report needs the ground state optimization as "
             "reference: add its log file, with reference: true.")
     else:
-        print("\tGround State:                                    ...  Test OK")
+        messages.info("\tGround State:                                    ...  Test OK")
 
 
 def run_selected_tests(data: ExtractedData, config: Config, verbose=False):
@@ -585,7 +585,7 @@ def select_reference_log(data: ExtractedData, config: Config):
             f"Several log files are marked as reference ({paths}). Keep reference: true on one "
             "entry of logfiles only, the ground state optimization.")
     
-    print("\tReference:                                       ...  Test OK")
+    messages.info("\tReference:                                       ...  Test OK")
     return ref_idx[0]
 
 
@@ -666,7 +666,7 @@ def select_reference_data(data: ExtractedData, reference_id, verbose: bool = Fal
                 messages.note(f"the reference log has no MO coefficients or basis set; the grids use "
                       f"{models[i].metadata.log_file} (same charge, multiplicity, geometry, orientation and solvent).")
             elif verbose:
-                print("A reference data has been selected for the discretization process:", models[i].metadata.log_file)
+                messages.info("A reference data has been selected for the discretization process:", models[i].metadata.log_file)
             break
     if data_for_discretization is None:
         messages.warning("no log file with MO coefficients and basis set matches the reference "
@@ -717,8 +717,7 @@ def test_basis_and_mo_coeff(reference_data: ReferenceData, verbose: bool = False
                          "pictures.")
         discret_proc = False
     elif (len(set(reference_data.basis_sets_ref))) != 0 and (len(reference_data.MO_coeff_ref)) != 0:
-        if verbose:
-            print("MO coefficients and basis sets detected. MO and EDD pictures can be generated." )
+        messages.debug("MO coefficients and basis sets detected. MO and EDD pictures can be generated." )
         # Basis set names for D and F orbitals
         ao = []
         for i, orbitals in enumerate(reference_data.ao_names_ref) :
@@ -748,22 +747,18 @@ def test_basis_and_mo_coeff(reference_data: ReferenceData, verbose: bool = False
             # functions are then the same
             if not cartesian and all(name.rstrip().endswith("S") for name in ao):
                 cartesian = True
-                if verbose:
-                    print("Basis set with s functions only")
+                messages.debug("Basis set with s functions only")
         if (cartesian is True) and (spherical is True) :
             # Mixed basis sets (Gaussian 6-31G(2df): Cartesian d, spherical f; 5D 10F) are
             # handled shell by shell by qmckl_backend.
             discret_proc = True
-            if verbose:
-                print("Mixed Cartesian/spherical basis set detected")
+            messages.debug("Mixed Cartesian/spherical basis set detected")
         elif (cartesian is True) and (spherical is False) :
             discret_proc = True
-            if verbose:
-                print("Cartesian basis set detected")
+            messages.debug("Cartesian basis set detected")
         elif (cartesian is False) and (spherical is True) :
             discret_proc = True
-            if verbose:
-                print("Spherical basis set detected")
+            messages.debug("Spherical basis set detected")
         else :
             model = reference_data.data_for_discretization
             where = f" of {model.metadata.log_file}" if model is not None else ""
@@ -771,7 +766,7 @@ def test_basis_and_mo_coeff(reference_data: ReferenceData, verbose: bool = False
                 f"The basis set{where} could not be recognized as Cartesian, spherical or mixed (names "
                 "of the atomic orbitals), so that the orbitals cannot be put on a grid. " + REPORT_THE_BUG)
         if discret_proc is True :
-            print("All discretization tests OK.")
+            messages.info("All discretization tests OK.")
 
     return discret_proc, mo_viz_done
 
@@ -809,11 +804,11 @@ def tests(list_data_models: List[LogData], config: Config):
     # End of uniformity / conformity tests. 
     # At this point : we have a set of log files of a unique conformer
     # Or related excited state or related Single point
-    print("All conformity tests OK.")
+    messages.info("All conformity tests OK.")
 
     # PARENTING AND INFORMATION TESTS
     ### DISCRETIZATION TESTS
-    print("\nStarting discretization tests.")
+    messages.info("\nStarting discretization tests.")
     reference_data: ReferenceData = select_reference_data(extracted, reference_id, verbose=verbose) # TODO : pass reference_id
     discret_proc, mo_viz_done = test_basis_and_mo_coeff(reference_data, verbose=verbose)
     

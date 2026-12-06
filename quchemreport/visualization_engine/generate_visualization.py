@@ -24,6 +24,7 @@ from quchemreport.utility_services.settings import ImageSettings, Settings, Spec
 from quchemreport.utility_services import naming
 from quchemreport.utility_services.naming import emitting_state_index, state_label
 from quchemreport.data_enrichment.mep_surface import MEP_SURFACE_ISOVALUE
+from quchemreport.utility_services import messages
 
 
 def generate_molecule_representation(
@@ -63,7 +64,7 @@ def generate_molecule_representation(
             atoms_Z,
             file_name=output_dir + naming.topology_picture(log_idx), images=images
         )
-        print(f"Picture generated for one topology (Source: {sources})")
+        messages.info(f"Picture generated for one topology (Source: {sources})")
 
 def output_molecule_representations(computed_data: ComputedData, images: ImageSettings) -> None:
     """One topology picture per group of models with the same topology."""
@@ -119,7 +120,7 @@ def output_MO_diagrams_clean(computed_data: ComputedData, images: ImageSettings)
         or MO_data.beta is not None
         or MO_data.restricted is not None
     ):
-        print("\nGenerating MO Diagrams ...")
+        messages.info("\nGenerating MO Diagrams ...")
     
     # Generate visualization of the MO Diagrams for unrestricted calculation
     if MO_data.alpha is not None:
@@ -134,7 +135,7 @@ def output_MO_diagrams_clean(computed_data: ComputedData, images: ImageSettings)
                 file_names=[output_dir + naming.mo_picture(ref_id, label) for label in MO_data.alpha.labels],
                 images=images
             )
-            print("Generation of the image for Alpha MO Diagram done")
+            messages.info("Generation of the image for Alpha MO Diagram done")
             
     if MO_data.beta is not None:
         wavefunction.viz_MO(
@@ -148,7 +149,7 @@ def output_MO_diagrams_clean(computed_data: ComputedData, images: ImageSettings)
             file_names=[output_dir + naming.mo_picture(ref_id, label) for label in MO_data.beta.labels],
             images=images
         )
-        print("Generation of the image for Beta MO Diagram done")
+        messages.info("Generation of the image for Beta MO Diagram done")
     
     # Generate visualization of the MO Diagram for restricted calculation
     if MO_data.restricted is not None:
@@ -163,7 +164,7 @@ def output_MO_diagrams_clean(computed_data: ComputedData, images: ImageSettings)
             file_names=[output_dir + naming.mo_picture(ref_id, label) for label in MO_data.restricted.labels],
             images=images
         )
-        print("Generation of the image for restricted MO Diagram done")
+        messages.info("Generation of the image for restricted MO Diagram done")
 
 
 def output_MEP_maps(computed_data: ComputedData, images: ImageSettings) -> None:
@@ -197,7 +198,7 @@ def output_MEP_maps(computed_data: ComputedData, images: ImageSettings) -> None:
         and grid_Y is not None
         and grid_Z is not None
     ):
-        print("\nGenerating MEP Map ...")
+        messages.info("\nGenerating MEP Map ...")
         wavefunction.viz_Potential(
             rho,
             MEP,
@@ -213,7 +214,7 @@ def output_MEP_maps(computed_data: ComputedData, images: ImageSettings) -> None:
             extrema=computed_data.derived.wavefunction.MEP_maps.surface_extrema,
             color_range=computed_data.derived.wavefunction.MEP_maps.color_range, images=images
         )
-        print("Generation of the MEP Map image done")
+        messages.info("Generation of the MEP Map image done")
 
 
 def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -> None:
@@ -234,7 +235,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
     ):
         return
     
-    print("")
+    messages.info("")
     
     # Generate the output of the fukui functions for the SP Plus if the data is available
     f_plus  = computed_data.derived.reactivity.fukui_functions.SP_plus
@@ -251,7 +252,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
             and grid_Y_SPp is not None
             and grid_Z_SPp is not None
         ):
-            print("Generating the image for Fukui SP Plus ...")
+            messages.info("Generating the image for Fukui SP Plus ...")
             reactivity.viz_Fukui(
                 delta_rho_SPp,
                 grid_X_SPp,
@@ -262,7 +263,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
                 atoms_Z,
                 file_name=output_dir + naming.fukui_picture("SP_plus"), images=images
             )
-            print("Generation of the image for Fukui SP Plus done")
+            messages.info("Generation of the image for Fukui SP Plus done")
     
     # Generate the output of the fukui functions for the SP Minus if the data is available
     f_minus = computed_data.derived.reactivity.fukui_functions.SP_minus
@@ -279,7 +280,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
             and grid_Y_SPm is not None
             and grid_Z_SPm is not None
         ):
-            print("Generating the image for Fukui SP Minus ...")
+            messages.info("Generating the image for Fukui SP Minus ...")
             reactivity.viz_Fukui(
                 delta_rho_SPm,
                 grid_X_SPm,
@@ -290,7 +291,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
                 atoms_Z,
                 file_name=output_dir + naming.fukui_picture("SP_minus"), images=images
             )
-            print("Generation of the image for Fukui SP Minus done")
+            messages.info("Generation of the image for Fukui SP Minus done")
     
     # Generate the output of the fukui functions for the Dual if the data is available
     f_dual = computed_data.derived.reactivity.fukui_functions.dual
@@ -307,7 +308,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
             and grid_Y_dual is not None
             and grid_Z_dual is not None
         ):
-            print("Generating the image for Fukui Dual ...")
+            messages.info("Generating the image for Fukui Dual ...")
             reactivity.viz_Fdual(
                 delta_rho_dual,
                 grid_X_dual,
@@ -318,7 +319,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
                 atoms_Z,
                 file_name=output_dir + naming.dual_descriptor_picture(), images=images
             )
-            print("Generation of the image for Fukui Dual done")
+            messages.info("Generation of the image for Fukui Dual done")
 
 
 def output_es_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: bool, do_abso: bool,
@@ -334,7 +335,7 @@ def output_es_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: boo
     output_dir = computed_data.metadata.output_dir
     log_files = computed_data.metadata.log_files
     
-    print("")
+    messages.info("")
     
     for log_idx, log_file in enumerate(log_files):
     
@@ -362,20 +363,20 @@ def output_es_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: boo
         draw_cd = (do_cd and CD_spectrum is not None and len(CD_spectrum) != 0
                    and et_rotats is not None and is_chiral(et_rotats))
         if draw_cd:
-            print(f"Generating Circular dichroism spectrum done for {log_file} ...")
+            messages.info(f"Generating Circular dichroism spectrum done for {log_file} ...")
             # Write both Absorption and Circular dichroism spectra in text file to compare with experimental data
             visu_txt.textfile_CD(xvalues, abso_spectrum, CD_spectrum, file_name=output_dir+f"log{log_idx + 1}-",)                        
             # IF CD plot CD spectrum 
             visu_plots.absoCD(et_energies, et_rotats, xvalues, CD_spectrum,
                               file_name=output_dir + naming.cd_spectrum_picture(log_idx), spectra=spectra)
-            print(f"Circular dichroism spectrum done for {log_file}.")
+            messages.info(f"Circular dichroism spectrum done for {log_file}.")
         
         # Output calculated Absorption spectra in text files and figures
         if (
             do_abso
             and et_oscs is not None
         ):
-            print(f"Generating Absorption spectrum done for {log_file}.")
+            messages.info(f"Generating Absorption spectrum done for {log_file}.")
             # If no CD write only Absorption spectrum in text file to compare with experimental data
             # (no CD spectrum: none asked, none computed, or an achiral molecule)
             if not draw_cd:
@@ -384,7 +385,7 @@ def output_es_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: boo
             # Plotting UV spectrum 
             visu_plots.absoUV(et_energies, et_oscs, xvalues, abso_spectrum,
                               file_name=output_dir + naming.absorption_spectrum_picture(log_idx), spectra=spectra)
-            print(f"Absorption spectrum done for {log_file}.")
+            messages.info(f"Absorption spectrum done for {log_file}.")
 
 
 def output_es_EDD_OIF_DIP(computed_data: ComputedData, images: ImageSettings) -> None:
@@ -432,7 +433,7 @@ def output_es_EDD_OIF_DIP(computed_data: ComputedData, images: ImageSettings) ->
         if (len(et_transitions) == 0):
             continue
         
-        print("")
+        messages.info("")
         
         for k, _ in enumerate(et_transitions):
             
@@ -443,7 +444,7 @@ def output_es_EDD_OIF_DIP(computed_data: ComputedData, images: ImageSettings) ->
             ):
                 continue
             
-            print("Excited State EDD visualization in progress for the transition:", k+1)
+            messages.info("Excited State EDD visualization in progress for the transition:", k+1)
             discretized_EDD_voxels = [TD_output[k][0]]
             excited_states.viz_EDD(
                 discretized_EDD_voxels,
@@ -461,7 +462,7 @@ def output_es_EDD_OIF_DIP(computed_data: ComputedData, images: ImageSettings) ->
             tdms = computed_data.derived.excited_states.transition_dipoles[log_idx]
             tdm = tdms[k] if tdms is not None else None
             if tdm is not None:
-                print("Transition density visualization in progress for the transition:", k+1)
+                messages.info("Transition density visualization in progress for the transition:", k+1)
                 excited_states.viz_TDEN([TD_output[k][3]], grid_X, grid_Y, grid_Z,
                                      elements_3D_coords, atom_pairs, atoms_Z,
                                      file_names=[output_dir + naming.transition_density_picture(
@@ -552,13 +553,13 @@ def output_optimized_es_absorption_and_CD_spectrum(computed_data: ComputedData, 
             # Plotting emiUV spectrum 
             visu_plots.emiUV([emi_energy], [emi_osc], xvalues, emi_spectrum,
                              file_name=output_dir + naming.emission_spectrum_picture(log_idx), spectra=spectra)
-            print(f"Generating Emission spectrum done for {log_file}.")            
+            messages.info(f"Generating Emission spectrum done for {log_file}.")            
         
         if draw_cpl:
             # plot CPL spectrum 
             visu_plots.emiCD([emi_energy], [emi_rotat], xvalues, CPL_spectrum,
                              file_name=output_dir + naming.cpl_spectrum_picture(log_idx), spectra=spectra)
-            print(f"CPL spectrum done for {log_file}.") 
+            messages.info(f"CPL spectrum done for {log_file}.") 
 
 
 def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config, images: ImageSettings) -> None:
@@ -569,7 +570,7 @@ def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config, ima
     log_files = computed_data.metadata.log_files
     job_types = computed_data.comp_details.general.job_type
     
-    print("")
+    messages.info("")
     
     for log_idx,log_file in enumerate(log_files):
         
@@ -631,7 +632,7 @@ def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config, ima
         discretized_EDD_voxels = [-TD_output[0][0]]
         
         # file img-log<i+1>-emi-EDD-S<n>.png (T<n> for a triplet, <n> for other states), as in the report
-        print(f"Optimized Excited State EDD visualization in progress for the state {emi_state}")
+        messages.info(f"Optimized Excited State EDD visualization in progress for the state {emi_state}")
         excited_states.viz_EDD(
             discretized_EDD_voxels,
             grid_X,
@@ -678,7 +679,7 @@ def output_nto_images(computed_data: ComputedData, config: Config, settings: Set
             for pair_idx, pair in enumerate(state["pairs"], 1):
                 names = [computed_data.metadata.output_dir + naming.nto_picture(log_idx, label, pair_idx, part)
                          for part in ("hole", "electron")]
-                print(f"Generating NTO images: log {log_idx+1}, state {state['state']}, pair {pair_idx}")
+                messages.info(f"Generating NTO images: log {log_idx+1}, state {state['state']}, pair {pair_idx}")
                 # Common grid, every k-th point (smooth images, like the MOs), evaluated directly
                 data, x, y, z = calc_orb.nto_pair(ref, pair["hole"], pair["electron"],
                                                   grid_step=GRID_STEP,
@@ -720,9 +721,9 @@ def generate_visualization(computed_data: ComputedData, config: Config, compute_
     settings : Settings
         Settings of the report (execution_engine.engine.build_settings): pictures and spectra.
     """
-    print("\n=================================================================")
-    print(" Visualization")
-    print("=================================================================")
+    messages.info("\n=================================================================")
+    messages.info(" Visualization")
+    messages.info("=================================================================")
 
     # Every geometry of the molecule is seen from the side chosen for the reference
     ref_id = computed_data.metadata.ref_log_file_idx

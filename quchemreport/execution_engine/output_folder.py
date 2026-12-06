@@ -86,7 +86,7 @@ def resolve_output_folder(output_path, name, if_exists="ask", interactive=None, 
         if not interactive:
             raise OutputFolderExists(_stop_message(folder, reason) + " (No terminal to ask the user: "
                                      "output.if_exists is ask.)")
-        print(f"{folder} already holds a report ({reason}).")
+        messages.info(f"{folder} already holds a report ({reason}).")
         choice = None
         while choice is None:
             answer = ask(f"[n] new folder {os.path.basename(_new_folder(folder))}, [o] overwrite, [s] stop? ")

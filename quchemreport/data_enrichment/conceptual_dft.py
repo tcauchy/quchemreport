@@ -80,10 +80,10 @@ def Fukui(data_model_opt: LogData, data_model_sp: LogData, precomputed_rho_opt=N
     else:
         raise ValueError("Fukui function requested for two calculations with the same charge")
 
-    print("Rho : ", np.sum(rho_opt)*d3r, "(", np.min(rho_opt)," ... ", np.max(rho_opt),")")
-    print("d : ", dx, dy, dz)
-    print("P0 : ", X[0,0,0], Y[0,0,0], Z[0,0,0])
-    print("P1 : ", X[-1,0,0], Y[0,-1,0], Z[0,0,-1])
+    messages.info("Rho : ", np.sum(rho_opt)*d3r, "(", np.min(rho_opt)," ... ", np.max(rho_opt),")")
+    messages.info("d : ", dx, dy, dz)
+    messages.info("P0 : ", X[0,0,0], Y[0,0,0], Z[0,0,0])
+    messages.info("P1 : ", X[-1,0,0], Y[0,-1,0], Z[0,0,-1])
 
     return delta_rho, X, Y, Z, rho_opt
 
