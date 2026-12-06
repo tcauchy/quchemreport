@@ -40,7 +40,8 @@ that are only approximate.
 - **Reactivity**: conceptual DFT indices, condensed and 3D Fukui functions, dual descriptor.
 - **Excited states**: table of the selected states (energies, oscillator and rotatory strengths in
   the length and velocity gauges, charge-transfer indices Lambda, d_CT, q_CT, main excitations);
-  absorption and CD spectra (CD only for a chiral molecule); exact electron density differences
+  absorption and CD spectra (CD only for a chiral geometry: decided from the geometry, not from
+  the rotatory strengths, which are noisy for achiral molecules with ORCA); exact electron density differences
   (attachment - detachment); natural transition orbitals; transition densities with the electric
   and magnetic transition dipoles drawn to scale, and the dissymmetry factor g.
 - **Optimized excited states**: emission and CPL spectra, density difference of the emission.

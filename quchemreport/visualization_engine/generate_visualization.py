@@ -14,7 +14,6 @@ from numpy.typing import ArrayLike
 
 from quchemreport.config.config import Config
 from quchemreport.data_enrichment.compute_flags import ComputeFlags
-from quchemreport.data_enrichment.chiroptics import is_chiral
 from quchemreport.utility_services.computed_data import ComputedData, config_logfile
 from quchemreport.visualization_engine import (excited_states, molecule, reactivity, visu_mayavi, visu_plots,
                                                 visu_txt, wavefunction)
@@ -375,11 +374,11 @@ def output_es_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: boo
             continue
     
         
-        # Output calculated CD spectra in text files and figures, for a chiral molecule only: the
-        # rotatory strengths of an achiral one are numerical noise (acetone: 4e-4), drawn as a
-        # meaningless CD spectrum (27/11/2026, Thomas Cauchy; the report says why it is missing)
+        # Output calculated CD spectra in text files and figures, for a chiral geometry with a
+        # rotatory strength above the noise only (chiroptics.compute_chirality, audit point A3,
+        # 06/12/2026; the report says why it is missing)
         draw_cd = (do_cd and CD_spectrum is not None and len(CD_spectrum) != 0
-                   and et_rotats is not None and is_chiral(et_rotats))
+                   and et_rotats is not None and computed_data.derived.excited_states.chiroptical[log_idx])
         if draw_cd:
             messages.info(f"Generating Circular dichroism spectrum done for {log_file} ...")
             # Write both Absorption and Circular dichroism spectra in text file to compare with experimental data
@@ -557,7 +556,7 @@ def output_optimized_es_absorption_and_CD_spectrum(computed_data: ComputedData, 
         
         # CPL for a chiral molecule only, as the CD spectra
         draw_cpl = (do_CPL and CPL_spectrum is not None and len(CPL_spectrum) != 0
-                    and et_rot is not None and is_chiral(et_rot))
+                    and et_rot is not None and computed_data.derived.excited_states.chiroptical[log_idx])
         if (
             do_emi
         ):

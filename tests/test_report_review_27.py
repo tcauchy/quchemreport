@@ -292,10 +292,17 @@ def test_dark_states_note():
 
 
 def test_no_cd_spectrum_for_an_achiral_molecule():
-    """The rotatory strengths of an achiral molecule are numerical noise (acetone: 4e-4): no CD or
-    CPL spectrum, a sentence instead (Thomas Cauchy, 27/11/2026)."""
+    """No CD or CPL spectrum for an achiral molecule, a sentence instead (Thomas Cauchy,
+    27/11/2026); chirality from the geometry since 06/12/2026 (tests/test_chirality.py)."""
+    from types import SimpleNamespace
     from quchemreport.report_generator import excited_states
-    note = excited_states.achiral_note([0.0001, -0.0004], "circular dichroism", "TD.log")
-    assert note.startswith("No circular dichroism spectrum") and "TD.log" in note and "4.0e-04" in note
-    assert excited_states.achiral_note([0.0, -13.56], "circular dichroism", "TD.log") == ""
-    assert excited_states.achiral_note(None, "circular dichroism", "TD.log") == ""
+    def data(distance, chiroptical, rot):
+        return SimpleNamespace(
+            derived=SimpleNamespace(excited_states=SimpleNamespace(mirror_distance=[distance], chiroptical=[chiroptical])),
+            results=SimpleNamespace(excited_states=SimpleNamespace(et_rot=[rot])))
+    note = excited_states.chiroptical_note(data(3e-4, False, [0.0001, -0.0004]), 0, "circular dichroism", "TD.log")
+    assert note.startswith("No circular dichroism spectrum") and "TD.log" in note and "superimposable" in note
+    assert "numerical noise" not in note                       # every |R| below 1e-3: nothing to explain
+    assert "up to 4.2" in excited_states.chiroptical_note(data(3e-4, False, [4.19]), 0, "circular dichroism", "TD.log")
+    assert excited_states.chiroptical_note(data(1.2, True, [0.0, -13.56]), 0, "circular dichroism", "TD.log") == ""
+    assert excited_states.chiroptical_note(data(None, None, None), 0, "circular dichroism", "TD.log") == ""

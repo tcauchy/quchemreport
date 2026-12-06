@@ -88,17 +88,26 @@ def velocity_rotatory_strengths(computed_data: ComputedData, log_idx):
     return computed_data.derived.excited_states.rotatory_strengths_velocity[log_idx]
 
 
-def achiral_note(rotatory_strengths, spectrum, source):
-    """Sentence replacing a CD or CPL spectrum asked for an achiral molecule (chiroptics.is_chiral),
-    or "" when the molecule is chiral or has no rotatory strengths."""
-    from quchemreport.data_enrichment.chiroptics import is_chiral
-    from quchemreport.utility_services.parameters import CHIRAL_ROTATORY_STRENGTH
-    values = [abs(r) for r in (rotatory_strengths or []) if r is not None]
-    if not values or is_chiral(values):
+def chiroptical_note(computed_data, log_idx, spectrum, source):
+    """Sentence replacing a CD or CPL spectrum that is not drawn (chiroptics.compute_chirality):
+    achiral geometry, or chiral geometry with a flat spectrum; "" when it is drawn or when the log
+    has no rotatory strengths."""
+    from quchemreport.data_enrichment.chiroptics import largest_rotatory_strength
+    from quchemreport.utility_services.parameters import CHIRAL_MIRROR_RMSD, CHIRAL_ROTATORY_STRENGTH
+    excited = computed_data.derived.excited_states
+    distance = excited.mirror_distance[log_idx]
+    largest = largest_rotatory_strength(computed_data.results.excited_states.et_rot[log_idx])
+    if distance is None or largest is None or excited.chiroptical[log_idx]:
         return ""
-    return (f"No {spectrum} spectrum: every rotatory strength of {source} is below {CHIRAL_ROTATORY_STRENGTH:g} "
-            f"(1e-40 erg.esu.cm/G; largest {max(values):.1e}), so the molecule is not chiral and these values are "
-            "numerical noise.\n")
+    if distance <= CHIRAL_MIRROR_RMSD:
+        noise = (f"; its rotatory strengths, up to {largest:.2g} (1e-40 erg.esu.cm/G), are numerical noise"
+                 if largest > CHIRAL_ROTATORY_STRENGTH else "")
+        return (f"No {spectrum} spectrum: the geometry of {source} is superimposable on its mirror image "
+                f"(within {100 * distance:.2g} pm once superimposed, below {100 * CHIRAL_MIRROR_RMSD:g} pm), so the molecule is "
+                f"achiral in this geometry{noise}.\n")
+    return (f"No {spectrum} spectrum: the geometry of {source} is chiral, but every rotatory strength is below "
+            f"{CHIRAL_ROTATORY_STRENGTH:g} (1e-40 erg.esu.cm/G; largest {largest:.1e}): the spectrum would be flat. "
+            "The rotatory strengths are in the table of the states.\n")
 
 
 def dark_states_note(heights):
@@ -413,7 +422,7 @@ def render_es_absorption_and_CD_spectrum(section, output_dir, computed_data: Com
             , output_dir=output_dir)
             content_added = True
         elif computed_data.derived.excited_states.CD_spectrum[log_idx] is not None:
-            note = achiral_note(computed_data.results.excited_states.et_rot[log_idx], "circular dichroism", log_file)
+            note = chiroptical_note(computed_data, log_idx, "circular dichroism", log_file)
             if note:
                 section.append(note)
                 content_added = True

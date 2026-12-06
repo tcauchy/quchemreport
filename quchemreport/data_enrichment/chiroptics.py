@@ -1,7 +1,6 @@
 """Transition dipoles and chiroptical quantities of the excited states.
 
-Moved from data_enrichment.compute on 29/11/2026 (review step 4d), unchanged: is_chiral,
-rotatory_strengths_velocity, dissymmetry_factor, dipole_angle, transition_dipole and their
+Moved from data_enrichment.compute on 29/11/2026 (review step 4d): rotatory_strengths_velocity, dissymmetry_factor, dipole_angle, transition_dipole and their
 thresholds. They were used by compute, by visualization_engine.generate_visualization and by
 report_generator.generate_report, which imported them from compute (the biggest module of the
 computation layer) for a few functions.
@@ -11,7 +10,9 @@ import numpy as np
 
 from quchemreport.data_enrichment import transition_densities
 from quchemreport.utility_services.naming import spin_letter
-from quchemreport.utility_services.parameters import CHIRAL_ROTATORY_STRENGTH
+from quchemreport.utility_services import messages
+from quchemreport.utility_services.atom_order import best_match
+from quchemreport.utility_services.parameters import CHIRAL_MIRROR_RMSD, CHIRAL_ROTATORY_STRENGTH
 from quchemreport.utility_services.units import (hartree_from_cm1_cclib, ROTATORY_STRENGTH_PER_EBOHR_BOHR_MAGNETON,
                                                   DIPOLE_STRENGTH_PER_EBOHR2)
 
@@ -26,11 +27,52 @@ TRANSITION_DIPOLE_TOLERANCE = 0.35
 FORBIDDEN_DIPOLE = 1.0e-3
 
 
-def is_chiral(rotatory_strengths):
-    """Whether the rotatory strengths of a log show a chiral molecule
-    (parameters.CHIRAL_ROTATORY_STRENGTH, known error 1.14)."""
+def mirror_distance(atoms_Z, coords):
+    """RMSD (Angstrom) between a geometry and its mirror image once superimposed, the atoms
+    renumbered among equivalent ones (atom_order.best_match); inf when no numbering keeps the bonds
+    (chiral). Below parameters.CHIRAL_MIRROR_RMSD the geometry is achiral."""
+    coords = np.asarray(coords, dtype=float).reshape(-1, 3)
+    return best_match(list(atoms_Z), coords, list(atoms_Z), coords * [1.0, 1.0, -1.0], tol=CHIRAL_MIRROR_RMSD)[1]
+
+
+def largest_rotatory_strength(rotatory_strengths):
+    """max |R| of a log (10^-40 cgs), or None without rotatory strengths."""
     values = [abs(r) for r in (rotatory_strengths or []) if r is not None and np.isfinite(r)]
-    return bool(values) and max(values) > CHIRAL_ROTATORY_STRENGTH
+    return max(values) if values else None
+
+
+def compute_chirality(computed_data):
+    """Chirality of every log with rotatory strengths, from its own geometry.
+
+    ``derived.excited_states.mirror_distance[i]`` (mirror_distance) and ``chiroptical[i]``: the
+    geometry is chiral (above parameters.CHIRAL_MIRROR_RMSD) and one |R| is above
+    parameters.CHIRAL_ROTATORY_STRENGTH. ``chiroptical`` decides the CD and CPL spectra and the
+    magnetic transition dipoles and dissymmetry factors; the report says why a spectrum is missing
+    (report_generator.excited_states.chiroptical_note).
+
+    Why (06/12/2026, audit point A3, the maintainer's decisions): chirality is a property of the
+    geometry. Deciding it from the rotatory strengths let numerical noise through: acetone with
+    ORCA 6.1, achiral within 3e-4 A, has R up to 4.2 (known error 1.14); planar biphenyl, achiral
+    within 8.4e-4 A, R up to 0.17 with Gaussian (tests/data gaussian/biphenyl). A chiral geometry
+    whose every |R| is below the threshold gives a flat spectrum, which is not drawn either (the R
+    are in the table). An achiral compound in a chiral conformation (twisted biphenyl) keeps its
+    spectra: whether such conformations interconvert is for the chemist to judge.
+    """
+    excited = computed_data.derived.excited_states
+    for i, rotatory_strengths in enumerate(computed_data.results.excited_states.et_rot):
+        coords = computed_data.results.geometry.elements_3D_coords[i]
+        atoms_Z = computed_data.molecule.atoms_Z[i]
+        if rotatory_strengths is None or coords is None or atoms_Z is None:
+            continue
+        excited.mirror_distance[i] = mirror_distance(atoms_Z, coords)
+        largest = largest_rotatory_strength(rotatory_strengths)
+        chiral = excited.mirror_distance[i] > CHIRAL_MIRROR_RMSD
+        excited.chiroptical[i] = bool(chiral and largest is not None and largest > CHIRAL_ROTATORY_STRENGTH)
+        if not chiral and largest is not None and largest > CHIRAL_ROTATORY_STRENGTH:
+            messages.note(f"the rotatory strengths of {computed_data.metadata.log_files[i]} reach {largest:.2g} "
+                          f"(10^-40 cgs) although its geometry is superimposable on its mirror image "
+                          f"({excited.mirror_distance[i]:.1e} A): numerical noise of the program, no CD or CPL "
+                          "spectrum.")
 
 
 

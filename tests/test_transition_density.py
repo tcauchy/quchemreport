@@ -159,10 +159,10 @@ def test_exact_difference_density():
 
 
 def test_magnetic_dipole_for_chiral_molecules_only():
-    """-m (Gaussian sign) is returned with the dipole of the log; is_chiral on the rotatory strengths."""
+    """-m (Gaussian sign) is returned with the dipole of the log (chirality: tests/test_chirality.py)."""
     from quchemreport.data_enrichment import chiroptics
-    assert not chiroptics.is_chiral([0.0, 0.0]) and not chiroptics.is_chiral(None)
-    assert chiroptics.is_chiral([0.0, -13.56])
+    assert chiroptics.largest_rotatory_strength(None) is None
+    assert chiroptics.largest_rotatory_strength([0.0, -13.56]) == 13.56
     m = model("gaussian/h2co/TD.log")
     es = m.results.excited_states
     k = int(np.argmax(es.et_oscs))

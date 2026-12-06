@@ -6,7 +6,7 @@ GRID_STEP is the step of the grids (bohr) and GRID_MARGIN their margin around th
 defaults of YAML options and the thresholds used by several modules are written here once
 (review step 3c, 29/11/2026; before, each was repeated in two to four modules): SPECTRUM_FWHM,
 SELECTION_BAND_SHARE, SELECTION_MAX_STATES, DEFAULT_NPROC, IMAGE_SIZE, ISC_WINDOW_EV,
-CHIRAL_ROTATORY_STRENGTH, SAME_GEOMETRY_ATOL, SAME_CONFORMER_RMSD. DEFAULT_SURFACE_COLORS the default colours of the
+CHIRAL_ROTATORY_STRENGTH, CHIRAL_MIRROR_RMSD, SAME_GEOMETRY_ATOL, SAME_CONFORMER_RMSD. DEFAULT_SURFACE_COLORS the default colours of the
 iso-surfaces (output.colors overrides them: settings.surface_colors), colors those of the dipole
 arrows, scale the scale factors of the arrows. The camera views are chosen from the
 geometry (utility_services/camera.py).
@@ -53,13 +53,21 @@ IMAGE_SIZE = 1200
 # calibrated: 0.3 eV is about the usual energy window of El-Sayed's rules. Formerly
 # state_selection.SOC_WINDOW_EV and visu_plots.ISC_WINDOW.
 ISC_WINDOW_EV = 0.3
-# A molecule is taken as chiral (CD and CPL spectra, magnetic transition dipoles) when one of
-# its states has a rotatory strength above this (10^-40 cgs; Gaussian prints about 4e-4 for
-# achiral molecules); below it, the rotatory strengths are numerical noise and the selection
-# of the states ignores them. Known error 1.14 (docs/known_errors.md): the noise of ORCA exceeds
-# it (up to 5 for acetone), to be fixed by a geometric test. Formerly
-# compute.CHIRAL_ROTATORY_STRENGTH and state_selection.ROT_NOISE.
+# Rotatory strengths below this (10^-40 cgs) are taken as zero: a CD or CPL spectrum whose every
+# |R| is below it is flat and is not drawn, and the selection of the states ignores them
+# (Gaussian prints about 4e-4 for achiral molecules). Whether the molecule is chiral is decided
+# by its geometry since 06/12/2026 (CHIRAL_MIRROR_RMSD, audit point A3): the R threshold let
+# ORCA's noise through (up to 4.2 for acetone, achiral within 3e-4 A, known error 1.14) and
+# planar biphenyl (0.17, achiral within 8.4e-4 A). Formerly compute.CHIRAL_ROTATORY_STRENGTH and
+# state_selection.ROT_NOISE.
 CHIRAL_ROTATORY_STRENGTH = 1.0e-3
+# A geometry is achiral when, once superimposed (rotation and renumbering of equivalent atoms,
+# atom_order.best_match), its mirror image is within this RMSD (Angstrom): data_enrichment.chiroptics.
+# Measured on 06/12/2026 (audit point A3, validation point_A3/FINDINGS.md): achiral geometries
+# optimized without symmetry up to 5.6e-3 A (acetone, ORCA 6.1), weakest chiral case 3.5e-2 A (a
+# twisted dye, R up to 7.1 with Gaussian), chiral molecules 1 to 12 A. The maintainer chose
+# 0.015 A (2.7 times the largest noise, 2.3 times below the weakest chiral case).
+CHIRAL_MIRROR_RMSD = 0.015
 # Two models have the same geometry for the grids (the grids of one are drawn with the atoms of
 # the other, and a TD log is used with the orbitals of the reference) when no coordinate differs
 # by more than this (Angstrom, same orientation): utility_services.geometry.same_geometry

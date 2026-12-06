@@ -302,6 +302,12 @@ class ExcitedStatesDerivedData:
     # and magnetic transition dipoles, vertical and optimized excited states alike
     # (data_enrichment.excited_states.compute_velocity_rotatory_strengths); None without them
     rotatory_strengths_velocity: List[Optional[List[Any]]]
+    # chirality of each log with rotatory strengths, from its geometry (chiroptics.compute_chirality,
+    # audit point A3, 06/12/2026): RMSD (A) to its mirror image once superimposed (inf: chiral, no
+    # bond-keeping numbering), and whether the CD / CPL spectra, magnetic transition dipoles and
+    # dissymmetry factors are given (chiral geometry and one |R| above CHIRAL_ROTATORY_STRENGTH)
+    mirror_distance: List[Optional[float]]
+    chiroptical: List[Optional[bool]]
     abso_spectrum: List[Optional[Any]]
     CD_spectrum: List[Optional[Any]]
     xvalues: List[Optional[Any]]

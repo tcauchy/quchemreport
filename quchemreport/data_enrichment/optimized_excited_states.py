@@ -11,7 +11,7 @@ from quchemreport.data_enrichment.compute_flags import ComputeFlags
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services.settings import Settings
-from quchemreport.data_enrichment.chiroptics import (is_chiral, transition_dipole)
+from quchemreport.data_enrichment.chiroptics import transition_dipole
 from quchemreport.utility_services.units import (NM_PER_CM, RADIATIVE_RATE_PER_F_CM1_SQUARED,
                                                  hartree_from_cm1_cclib)
 from quchemreport.utility_services.naming import emitting_state_index, spin_letter, state_number
@@ -226,7 +226,7 @@ def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_da
         magdips = computed_data.results.excited_states.et_magdips[log_idx]
         et_sym = computed_data.results.excited_states.et_sym[log_idx]
         magdip = (magdips[emi_index] if magdips is not None and emi_index < len(magdips)
-                  and is_chiral(computed_data.results.excited_states.et_rot[log_idx]) else None)
+                  and computed_data.derived.excited_states.chiroptical[log_idx] else None)
         tdm = transition_dipole(TD_output[0], eldips[emi_index] if eldips is not None and emi_index < len(eldips) else None,
                                 et_sym[emi_index] if et_sym else None, emi_transition, magdip)
         add_dissymmetry(tdm, computed_data.results.excited_states.et_rot[log_idx], emi_index)

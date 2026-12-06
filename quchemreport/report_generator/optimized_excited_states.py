@@ -17,7 +17,7 @@ from quchemreport.utility_services.naming import (cpl_spectrum_picture, edd_pict
                                                   phosphorescence_spectrum_picture, second_view,
                                                   state_caption, state_name)
 from quchemreport.report_generator.excited_states import (
-    achiral_note,
+    chiroptical_note,
     fwhm_text,
     incomplete_amplitudes_warning,
     render_excited_state_transitions_table,
@@ -192,8 +192,8 @@ def render_optimized_es_CPL_spectrum(section, output_dir, computed_data: Compute
         imgNamePng = cpl_spectrum_picture(log_idx)
         if (not os.path.isfile(output_dir + imgNamePng)) :
             if computed_data.derived.optimized_excited_states.CPL_spectrum[log_idx] is not None:
-                note = achiral_note(computed_data.results.excited_states.et_rot[log_idx],
-                                    "circularly polarized luminescence", log_files[log_idx])
+                note = chiroptical_note(computed_data, log_idx, "circularly polarized luminescence",
+                                        log_files[log_idx])
                 if note:
                     section.append(note)
                     isContentAdded = True

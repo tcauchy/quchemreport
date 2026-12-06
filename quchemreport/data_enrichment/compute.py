@@ -36,6 +36,7 @@ from quchemreport.utility_services.parameters import (GRID_STEP)
 from quchemreport.data_enrichment.excited_states import (
     compute_excited_states,
     compute_velocity_rotatory_strengths)
+from quchemreport.data_enrichment.chiroptics import compute_chirality
 from quchemreport.data_enrichment.molecule import compute_molecule_representations
 from quchemreport.data_enrichment.optimized_excited_states import (
     compute_optimized_excited_states,
@@ -270,6 +271,8 @@ def compute_data(list_data_models: List[LogData], validated_data: ValidatedData,
     
     # Rotatory strengths in the velocity gauge (every log with velocity and magnetic dipoles)
     compute_velocity_rotatory_strengths(computed_data)
+    # Chirality of each log from its geometry (CD / CPL, magnetic dipoles), before the excited states
+    compute_chirality(computed_data)
 
     # Compute Excited States
     compute_excited_states(computed_data, list_data_models, ref_data, config, compute_flags, step, settings)

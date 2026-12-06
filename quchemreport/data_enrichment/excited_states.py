@@ -16,7 +16,7 @@ from quchemreport.utility_services.settings import Settings
 from quchemreport.utility_services.parameters import (SPECTRUM_FWHM, SELECTION_BAND_SHARE,
                                                        SELECTION_MAX_STATES, SAME_GEOMETRY_ATOL)
 from quchemreport.data_enrichment import state_selection
-from quchemreport.data_enrichment.chiroptics import (is_chiral, transition_dipole, rotatory_strengths_velocity,
+from quchemreport.data_enrichment.chiroptics import (transition_dipole, rotatory_strengths_velocity,
                                                      dissymmetry_factor)
 from quchemreport.utility_services.geometry import same_geometry
 from quchemreport.utility_services import messages
@@ -338,7 +338,7 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
             # Transition density and dipole (charge density, phase of the log's dipole)
             eldip = et_eldips_raw[k] if et_eldips_raw is not None and k < len(et_eldips_raw) else None
             magdip = (et_magdips_raw[k] if et_magdips_raw is not None and k < len(et_magdips_raw)
-                      and is_chiral(et_rotats) else None)
+                      and computed_data.derived.excited_states.chiroptical[log_idx] else None)
             tdm = transition_dipole(TD_output[k], eldip, et_sym[k], et_transitions[k], magdip)
             add_dissymmetry(tdm, computed_data.results.excited_states.et_rot[log_idx], k)
             computed_data.derived.excited_states.transition_dipoles[log_idx][k] = tdm
