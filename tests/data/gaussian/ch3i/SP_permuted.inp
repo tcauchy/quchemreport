@@ -1,0 +1,14 @@
+%Chk=SP_permuted
+%NProcShared=4
+%mem=2GB
+#p PBE1PBE/LANL2DZ pop=full gfprint
+
+CH3I single point at the OPT geometry, atoms in another order (H I C H H; LANL2DZ effective core potential of I; audit point A2)
+
+0 1
+H    -1.037550    -2.172374     0.000000
+I     0.000005     0.331452     0.000000
+C     0.000005    -1.841592     0.000000
+H     0.518624    -2.172505     0.898649
+H     0.518624    -2.172505    -0.898649
+

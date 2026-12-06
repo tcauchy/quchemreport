@@ -7,3 +7,4 @@ SPplus OPT
 SPminus OPT
 TD_mirror
 TD_permuted
+FREQ_permuted

@@ -1,0 +1,14 @@
+%Chk=FREQ_permuted
+%NProcShared=4
+%mem=2GB
+#p PBE1PBE/6-31G(d) pop=full gfprint freq
+
+FREQ HCFClBr at the OPT geometry, atoms in another order (Br Cl F H C; audit point A2)
+
+0 1
+Br   -1.200906    -0.185464    -0.028229
+Cl    1.823971    -0.682887    -0.067276
+F     0.776140     1.635581    -0.203483
+H     0.608717     0.591565     1.492078
+C     0.571707     0.464752     0.411832
+
