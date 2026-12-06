@@ -162,3 +162,23 @@ def test_mirror_image_is_not_reordered_and_stops():
                       {"path": "gaussian/hcfclbr/TD_mirror.log", "type": ["td"]}])
     with pytest.raises(conformity.ConformityError, match="mirror image"):
         conformity.check_same_conformer(data)
+
+
+# ---------------------------------------------------------------- matching of large molecules
+
+@pytest.mark.parametrize("name", ["mol03", "mol10"])
+def test_renumbered_large_geometry_is_matched_quickly(name):
+    # 85 and 408 atoms: the enumeration of the graph automorphisms (0dda859) reached its cap of
+    # 100000 numberings in 17 and 30 s (validation point_A3/measure_chirality.txt)
+    import time
+    from rdkit import Chem
+    with open(os.path.join(os.path.dirname(__file__), "data", "geometries", f"{name}.xyz")) as fd:
+        lines = fd.read().split("\n")
+    rows = [line.split() for line in lines[2:2 + int(lines[0])]]
+    z = [Chem.GetPeriodicTable().GetAtomicNumber(r[0]) for r in rows]
+    x = np.array([[float(v) for v in r[1:4]] for r in rows])
+    order = np.random.default_rng(6).permutation(len(z))
+    start = time.time()
+    perm = atom_permutation(z, x, [z[i] for i in order], x[order] @ np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1]]).T)
+    assert time.time() - start < 5
+    assert perm is not None and [z[order[p]] for p in perm] == z
