@@ -12,7 +12,7 @@ import io
 import pytest
 import yaml
 
-from quchemreport.config.YAML_loader import load_yaml_config, unknown_keys
+from quchemreport.config.YAML_loader import ConfigError, load_yaml_config, unknown_keys
 from tests.helpers import report_config, run_report
 
 LOGS = [{"path": "gaussian/h2co/OPT.log", "type": ["opt"], "reference": True},
@@ -72,7 +72,7 @@ def test_older_documented_keys_give_a_note_in_debug_only(tmp_path, level, note):
 def test_colors_keys_are_still_refused(tmp_path):
     def change(cfg):
         cfg["output"]["colors"] = {"MO": {"postive": "red"}}
-    with pytest.raises(ValueError, match="postive"):
+    with pytest.raises(ConfigError, match="postive"):
         load(tmp_path, change)
 
 

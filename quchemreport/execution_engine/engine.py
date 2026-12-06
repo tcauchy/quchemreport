@@ -14,6 +14,7 @@ from quchemreport.data_enrichment.compute_flags import resolve_compute_flags
 from quchemreport.parser_engine.scanlog import process_logfile_list
 import quchemreport.quality_check_engine.conformity as conformity
 from quchemreport.utility_services.computed_data import ComputedData
+from quchemreport.utility_services.errors import QuchemreportError
 from quchemreport.data_enrichment.compute import compute_data
 from quchemreport.visualization_engine import visu_mayavi, visu_plots
 from quchemreport.visualization_engine.generate_visualization import generate_visualization
@@ -94,8 +95,7 @@ def run(config: Config) -> None:
         list_logs_files, list_data_models  = process_logfile_list(config, log_storage_path=tmpdirname)
 
         if (len(list_data_models)) == 0:
-            print("There is no valid data. Program will exit.")
-            raise ValueError("No valid data detected in the provided log files.")
+            raise QuchemreportError("No valid data detected in the provided log files.")
         print(len(list_data_models), "valid files detected.")
 
         # Check the quality of the data

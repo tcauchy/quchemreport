@@ -19,6 +19,8 @@ import os
 import re
 import sys
 
+from quchemreport.utility_services.errors import QuchemreportError
+
 # Files written by quchemreport in the folder of a report: pictures, spectra as text, the report
 # itself and the files left by pdflatex
 OWN_FILES = re.compile(r"^(img-.+\.(png|pov|ini)"
@@ -27,9 +29,9 @@ OWN_FILES = re.compile(r"^(img-.+\.(png|pov|ini)"
 CHOICES = {"n": "new", "o": "overwrite", "s": "stop"}
 
 
-class OutputFolderExists(SystemExit):
-    """The folder holds a previous report and quchemreport stops: the message is printed on the
-    standard error and the exit status is 1 (SystemExit with a message)."""
+class OutputFolderExists(QuchemreportError):
+    """The folder holds a previous report and quchemreport stops (cli.py prints the message on the
+    standard error and exits with status 1; a SystemExit with the message until 06/12/2026)."""
 
 
 def own_files(folder):
@@ -40,7 +42,7 @@ def own_files(folder):
 
 
 def _stop_message(folder, reason):
-    return (f"Error: {folder} already holds a report ({reason}). quchemreport stops so as not to overwrite it. "
+    return (f"{folder} already holds a report ({reason}). quchemreport stops so as not to overwrite it. "
             "Choose another output.molecule_designated_name or output.output_path, or set output.if_exists "
             "to new (a new folder <name>_2...) or overwrite.")
 

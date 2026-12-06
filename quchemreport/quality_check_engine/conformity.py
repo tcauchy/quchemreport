@@ -19,17 +19,17 @@ geometry test; single points (type sp) are left out of the charge and multiplici
 """
 
 from dataclasses import dataclass
-import sys
 from typing import List
 
 from quchemreport.config.config import Config
 from quchemreport.utility_services.log_data import LogData, functional_label
+from quchemreport.utility_services.errors import QuchemreportError
 from quchemreport.utility_services.geometry import same_geometry
 from quchemreport.utility_services.validated_data import ValidatedData
 
-class ConformityError(Exception):
-    """The log files do not form one report (raised by the checks written since 04/12/2026; the
-    older test_* functions print the error and call sys.exit)."""
+class ConformityError(QuchemreportError):
+    """The log files do not form one report (cli.py prints the message and exits with status 1).
+    The tests printed "ERROR: ..." and called sys.exit(1) until 06/12/2026 (review step 11)."""
 
 
 @dataclass
@@ -219,10 +219,8 @@ def test_package(data: ExtractedData, config: Config):
         not packages
         or any(pk != packages[0] for pk in packages[1:])
     ):
-        print("ERROR: You need to provide a set of logfiles for a unique conformer : Too many different packages")
         print(packages)
-        print("Program will exit.")
-        sys.exit(1)
+        raise ConformityError("You need to provide a set of logfiles for a unique conformer : Too many different packages")
 
     if packages[0] != config.common_solver:
         print("WARNING: You need to provide a set of logfiles for a unique conformer : Packages are different from the specified common solver ")
@@ -242,16 +240,13 @@ def test_formula(data: ExtractedData):
     
     # Test on cleaned formulas. There should be only one value
     if (len(set(data.formulas_nocharges))) > 1:
-        print("ERROR: You need to provide a set of logfiles for a unique conformer : Too many different formulas")
         print(data.formulas_nocharges)
-        print("Program will exit.")
-        sys.exit(1)
+        raise ConformityError("You need to provide a set of logfiles for a unique conformer : Too many different formulas")
     elif (len(set(data.formulas_nocharges))) == 1: 
         print("\tDetected formula:                                ... ", set(data.formulas_nocharges))
         print("\tSame formula for all logfiles:                   ...  Test OK")
     elif (len(set(data.formulas_nocharges))) == 0:
-        print("ERROR: There is no correct formulas in the list. Program will exit. Contact admin")
-        sys.exit(1)
+        raise ConformityError("There is no correct formulas in the list. Contact admin")
 
 
 def test_theory(data: ExtractedData):
@@ -267,10 +262,8 @@ def test_theory(data: ExtractedData):
     if (len(set(data.functionals)) > 1) or (len(set(data.basis_sets)) > 1): 
         print("\tDetected number of basis sets:                   ... ", len(set(data.basis_sets)))
         print("\tDetected functionals:                            ... ", data.functionals)
-        print("ERROR: You need to provide a set of logfiles with the same level of theory")
-        print("That means a unique functional and basis set.")
-        print("Program will exit.")
-        sys.exit(1)
+        raise ConformityError("You need to provide a set of logfiles with the same level of theory\n"
+                              "That means a unique functional and basis set.")
     else:
         print("\tDetected number of basis sets:                   ... ", len(set(data.basis_sets)))
         print("\tDetected functionals:                            ... ", data.functionals)
@@ -363,19 +356,16 @@ def test_nuclear_repulsion(data: ExtractedData):
     if nres and not same_nre(min(nres), max(nres)):
         print("\tSame geometries (no optimized excited state):    ... ", len(set(data.nres_noES)))
         print("\tDetected NRE (with optimized excited state):     ... ",data.nres)
-        print("ERROR: You need to provide a set of logfiles for a unique conformer without counting the optimized excited states.")
-        print("Program will exit.")
-        sys.exit(1)
+        raise ConformityError("You need to provide a set of logfiles for a unique conformer without counting the optimized excited states.")
     else:
         print("\tSame conformer for all logfiles:                 ...  Test OK")
     
 
 
 SINGLE_POINTS_ONLY = (
-    "ERROR: all the log files are single points (type sp). The report needs the optimization "
+    "All the log files are single points (type sp). The report needs the optimization "
     "(type opt, or [opt, freq]) of the ground state as reference; single points of the cation "
-    "and anion (Fukui functions, CDFT indices) must be computed at this optimized geometry. "
-    "Program will exit.")
+    "and anion (Fukui functions, CDFT indices) must be computed at this optimized geometry.")
 
 
 def test_charge(data: ExtractedData):
@@ -391,12 +381,9 @@ def test_charge(data: ExtractedData):
     if (len(set(data.charges_noSP))) > 1:
         print("\tDetected charges (No single points):             ... ", len(set(data.charges_noSP)))
         print("\tDetected charges (with single points):           ... ",data.charges)
-        print("ERROR: You need to provide a set of logfiles with the same charge without counting the single points.")
-        print("Program will exit.")
-        sys.exit(1)
+        raise ConformityError("You need to provide a set of logfiles with the same charge without counting the single points.")
     elif  (len (set(data.charges_noSP))) == 0 :
-        print(SINGLE_POINTS_ONLY)
-        sys.exit(1)
+        raise ConformityError(SINGLE_POINTS_ONLY)
     else:
         print("\tSame charge for all logfiles:                    ...  Test OK")
     
@@ -413,13 +400,9 @@ def test_multiplicity(data: ExtractedData):
     if (len(set(data.multiplicities_noSP))) > 1:
         print("\tDetected multiplicities (No single points):      ... ", len(set(data.multiplicities_noSP)))
         print("\tDetected multiplicities (with single points):    ... ",data.multiplicities)
-
-        print("ERROR: You need to provide a set of logfiles with the same electronic state.")
-        print("Program will exit.")
-        sys.exit(1)
+        raise ConformityError("You need to provide a set of logfiles with the same electronic state.")
     elif  (len(set(data.multiplicities_noSP))) == 0 :
-        print(SINGLE_POINTS_ONLY)
-        sys.exit(1)
+        raise ConformityError(SINGLE_POINTS_ONLY)
     else:
         print("\tSame multiplicity:                               ...  Test OK")
     
@@ -438,8 +421,7 @@ def test_ground_state_presence(data: ExtractedData):
     )
 
     if not has_ground_state:
-        print("ERROR: In a list of logfiles, one OPT or FREQ of a Ground State should be provided. Program will exit.")
-        sys.exit(1)
+        raise ConformityError("In a list of logfiles, one OPT or FREQ of a Ground State should be provided.")
     else:
         print("\tGround State:                                    ...  Test OK")
 
@@ -500,15 +482,11 @@ def select_reference_log(data: ExtractedData, config: Config):
 
     # Check if there is at least one reference log file
     if (len(ref_idx) == 0):
-        print("\nNo reference log file found. You need to specify a reference log file in the config file.")
-        print("Program will exit.")
-        sys.exit(1)
+        raise ConformityError("No reference log file found. You need to specify a reference log file in the config file.")
     
     # Check if multiple reference log files are specified
     if (len(ref_idx) > 1):
-        print("\nMultiple reference log files found. You need to specify a single reference log file in the config file.")
-        print("Program will exit.")
-        sys.exit(1)
+        raise ConformityError("Multiple reference log files found. You need to specify a single reference log file in the config file.")
     
     print("\tReference:                                       ...  Test OK")
     return ref_idx[0]
@@ -534,8 +512,7 @@ def reference_model_index(data: ExtractedData, config_reference_idx):
     steps = [i for i, model in enumerate(data.list_data_models)
              if model.metadata.config_idx == config_reference_idx]
     if not steps:
-        print("ERROR: the reference log file gave no usable data. Program will exit.")
-        sys.exit(1)
+        raise ConformityError("the reference log file gave no usable data.")
     with_mo = [i for i in steps if len(data.MO_coeff[i]) in (1, 2)]
     return with_mo[0] if with_mo else steps[0]
 
@@ -687,8 +664,7 @@ def test_basis_and_mo_coeff(reference_data: ReferenceData, verbose: bool = False
             if verbose:
                 print("Spherical basis set detected")
         else :
-            print("ERROR: The basis set is neither cartesian nor spherical nor mixed. Contact admin.")
-            sys.exit(1)
+            raise ConformityError("The basis set is neither cartesian nor spherical nor mixed. Contact admin.")
         if discret_proc is True :
             print("All discretization tests OK.")
 

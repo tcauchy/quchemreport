@@ -7,6 +7,12 @@ import yaml
 from pydantic import BaseModel, ValidationError
 
 from quchemreport.config.config import Config
+from quchemreport.utility_services.errors import QuchemreportError
+
+
+class ConfigError(QuchemreportError):
+    """The YAML file cannot be read or has a wrong option (a FileNotFoundError or a ValueError
+    until 06/12/2026, review step 11)."""
 
 # Keys of older YAML files that docs/configuration.md describes as ignored. They give a Note
 # with logging.level debug only, not a warning: on 04/12/2026 the 404 quchemreport YAML files
@@ -107,10 +113,9 @@ def load_yaml_config(path: str) -> Config:
 
     Raises
     ------
-    FileNotFoundError
-        The file does not exist.
-    ValueError
-        The file is not valid YAML, or an option is wrong (the message lists the options).
+    ConfigError
+        The file does not exist, is not valid YAML, or an option is wrong (the message lists
+        the options).
 
     An unknown key is ignored with a warning (report_unknown_keys).
     """
@@ -118,9 +123,9 @@ def load_yaml_config(path: str) -> Config:
         with open(path, "r") as f:
             config_dict = yaml.safe_load(f)
     except FileNotFoundError:
-        raise FileNotFoundError(f"Configuration file not found: {path}")
+        raise ConfigError(f"Configuration file not found: {path}")
     except yaml.YAMLError as e:
-        raise ValueError(f"Error parsing the YAML file {path}: {e}")
+        raise ConfigError(f"Error parsing the YAML file {path}: {e}")
 
     report_unknown_keys(config_dict, path)
     try:
@@ -128,4 +133,4 @@ def load_yaml_config(path: str) -> Config:
     except ValidationError as e:
         errors = e.errors()
         messages = "; ".join([f"{err['loc']}: {err['msg']}" for err in errors])
-        raise ValueError(f"Validation Error | {messages}")
+        raise ConfigError(f"Validation Error | {messages}")

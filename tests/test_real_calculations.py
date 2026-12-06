@@ -101,12 +101,12 @@ def test_single_points_only_explain_that_an_optimization_is_needed(tmp_path):
                          {"path": "gaussian/h2co/SPminus.log", "type": "sp"}])
     config = Config(**yaml.safe_load(yaml.safe_dump(cfg)))
     out = io.StringIO()
-    with contextlib.redirect_stdout(out), pytest.raises(SystemExit) as stop:
+    with contextlib.redirect_stdout(out), pytest.raises(conformity.ConformityError) as stop:
         _, models = process_logfile_list(config, log_storage_path=str(tmp_path))
         conformity.tests(models, config)
-    assert stop.value.code == 1
-    assert "Contact admin" not in out.getvalue()
-    assert "all the log files are single points" in out.getvalue() and "type opt" in out.getvalue()
+    message = str(stop.value)
+    assert "Contact admin" not in message
+    assert "All the log files are single points" in message and "type opt" in message
 
 
 # ------------------------------------------------------- state labels (defects 7 and 8)
@@ -185,8 +185,8 @@ def _theory_check(paths, tmp_path):
         _, models = process_logfile_list(config, log_storage_path=str(tmp_path))
         try:
             conformity.test_theory(conformity.extract_data_models(models))
-        except SystemExit:
-            return out.getvalue(), True
+        except conformity.ConformityError as error:
+            return out.getvalue() + str(error), True
     return out.getvalue(), False
 
 

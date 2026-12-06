@@ -49,14 +49,14 @@ without AVX2 (cn05 to cn08). The OpenGL library of these nodes (Mesa 20.3, llvmp
 generates instructions their processors do not have (measured on cn08, 29/11/2026). Add
 `#SBATCH --constraint=avx2` to the job script ([Running QuChemReport](running.md)).
 
-**`engine error: pdflatex failed (exit status N): ...`** The LaTeX compilation failed; the
+**`Error: pdflatex failed (exit status N): ...`** The LaTeX compilation failed; the
 program exits with status 1, so a Slurm job or a script sees the failure. The message says
 whether a PDF was written (it may then be incomplete), gives the path of the LaTeX log (kept,
 with the `.tex` file) and its first errors (lines starting with `!`, with the line number
 `l.NNN` of the `.tex` file). Run again with `logging.level: debug` to see the whole output of
 pdflatex. **`pdflatex could not be started`**: no LaTeX distribution in the `PATH`.
 (Before 04/12/2026 a failed compilation printed `Probably a LateX error.`, removed the log and
-exited with status 0.)
+exited with status 0; until 06/12/2026 the message started with `engine error:`.)
 
 ## An output is missing
 

@@ -25,6 +25,7 @@ import subprocess
 from pylatex import Document
 from quchemreport.config.config import Config, OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData
+from quchemreport.utility_services.errors import QuchemreportError
 from quchemreport.utility_services.settings import SurfaceColors
 from quchemreport.report_generator.computational_details import fill_computational_details_section
 from quchemreport.report_generator.excited_states import fill_excited_states_section
@@ -46,7 +47,7 @@ from quchemreport.report_generator.wavefunction import fill_wavefunction_section
 LATEX_ERRORS_SHOWN = 5
 
 
-class ReportError(Exception):
+class ReportError(QuchemreportError):
     """The PDF report could not be compiled (cli.py prints the message and exits with status 1)."""
 
 

@@ -24,12 +24,12 @@ from quchemreport.config.config import Config
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services import molecule_graph, units
 from quchemreport.parser_engine.orca_soc import read_orca_soc
+from quchemreport.utility_services.errors import QuchemreportError
 
 scanlog_version = "1.0.2"
 
-class ScanlogException(Exception):
+class ScanlogException(QuchemreportError):
     """Error while reading a log file (message for the user)."""
-    pass
 
 
 def split_logfile_gaussian(logfile, log_storage_path, verbose):
