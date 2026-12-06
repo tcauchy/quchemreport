@@ -18,7 +18,8 @@ pictures are left out; with `verbosity: text` there are no orbital, MEP or densi
    marked. Then **warnings** on the structures (optimization not converged, imaginary
    frequencies: not a minimum).
 3. **Computational details**: program and versions, method, functional with its dispersion
-   correction (e.g. `B3LYP + D3(BJ)`), basis set, implicit solvent (model, solvent and
+   correction (e.g. `B3LYP + D3(BJ)`; `+ dispersion (model not identified)` when the log prints a
+   dispersion energy whose model cclib does not name), basis set, implicit solvent (model, solvent and
    dielectric constant, e.g. `water (SMD-IEFPCM, dielectric constant 78.36)`, "none (gas
    phase)" when the input asks for no solvent, or "unknown (the input asks for ..., model not
    read)" when it asks for a solvent model that cclib does not read: check the log), convergence criteria (restricted or unrestricted: see the energy table of section

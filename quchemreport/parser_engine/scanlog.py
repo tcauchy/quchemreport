@@ -386,6 +386,11 @@ def general_param_subsection(data_model: LogData, data_json, data):
     try_update_value(data_model, "comp_details.general.list_theory", theo_array)
     try_update_value(data_model, "comp_details.general.functional", data.metadata, ['functional'])
     try_update_value(data_model, "comp_details.general.dispersion", data.metadata, ['dispersion'])
+    # A dispersion energy without a model that cclib names (06/12/2026, audit point A1: Gaussian
+    # "Petersson-Frisch Dispersion energy=" of APFD with cclib 8cdeef63) is still a correction:
+    # "unidentified" keeps it in the level of theory, so that it is not compared as no dispersion.
+    if data_model.comp_details.general.dispersion is None and getattr(data, "dispersionenergies", None) is not None:
+        data_model.comp_details.general.dispersion = "unidentified"
     try_update_value(data_model, "comp_details.general.basis_set_name", data.metadata, ['basis_set'])
     
     # basis set Pickle version

@@ -13,7 +13,10 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 
 from pydantic import BaseModel
 
-DISPERSION_LABELS = {"d2": "D2", "d3zero": "D3(0)", "d3bj": "D3(BJ)", "d4": "D4", "vv10": "VV10"}
+# cclib models (metadata dispersion; pfd: Petersson-Frisch, built into APFD, read by cclib with the
+# change of 06/12/2026); "unidentified": a dispersion energy without a model that cclib names (scanlog).
+DISPERSION_LABELS = {"d2": "D2", "d3zero": "D3(0)", "d3bj": "D3(BJ)", "d4": "D4", "vv10": "VV10",
+                     "pfd": "PFD", "unidentified": "dispersion (model not identified)"}
 
 
 def functional_label(functional, dispersion=None):
@@ -27,7 +30,8 @@ def functional_label(functional, dispersion=None):
     ----------
     functional : str
     dispersion : str, optional
-        cclib dispersion model (d2, d3zero, d3bj, d4, vv10), see DISPERSION_LABELS.
+        cclib dispersion model (d2, d3zero, d3bj, d4, vv10, pfd), or "unidentified", see
+        DISPERSION_LABELS.
 
     Returns
     -------

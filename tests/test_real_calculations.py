@@ -151,6 +151,8 @@ def test_structure_warnings(path, solver, text):
     ("gaussian/dispersion/B3LYP_GD3BJ.log", "gaussian", "d3bj"),
     ("gaussian/dispersion/wB97XD.log", "gaussian", "d2"),      # built into the functional
     ("gaussian/dispersion/B97D3.log", "gaussian", "d3bj"),     # built into the functional
+    # Petersson-Frisch, built into APFD: energy read, model not named by cclib 8cdeef63 (audit A1)
+    ("gaussian/dispersion/APFD.log", "gaussian", "unidentified"),
     ("orca6/functionals/SP_PBE0.out", "orca", None),
     ("orca6/functionals/SP_B3LYP_D3BJ.out", "orca", "d3bj"),
     ("orca6/functionals/SP_B3LYP_D4.out", "orca", "d4"),
@@ -168,6 +170,8 @@ def test_functional_label():
     assert functional_label("B3LYP", "d3bj") == "B3LYP + D3(BJ)"
     assert functional_label("wB97XD", "d2") == "wB97XD + D2"
     assert functional_label("B3LYP", "d5") == "B3LYP + d5"       # unknown model kept as is
+    assert functional_label("APFD", "pfd") == "APFD + PFD"
+    assert functional_label("APFD", "unidentified") == "APFD + dispersion (model not identified)"
 
 
 def _theory_check(paths, tmp_path):
