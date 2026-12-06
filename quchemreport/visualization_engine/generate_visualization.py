@@ -408,7 +408,6 @@ def output_es_EDD_OIF_DIP(computed_data: ComputedData, images: ImageSettings) ->
         grid_X = computed_data.derived.excited_states.grid_X[log_idx]
         grid_Y = computed_data.derived.excited_states.grid_Y[log_idx]
         grid_Z = computed_data.derived.excited_states.grid_Z[log_idx]
-        all_data_dip = computed_data.derived.excited_states.all_data_dip[log_idx]
         Tozer_lambda = computed_data.derived.excited_states.Tozer_lambda[log_idx]
         
         # Skip if data is missing. Not the rotatory strengths, which these pictures do not use:
@@ -425,7 +424,6 @@ def output_es_EDD_OIF_DIP(computed_data: ComputedData, images: ImageSettings) ->
             or grid_X is None
             or grid_Y is None
             or grid_Z is None
-            or all_data_dip is None
             or Tozer_lambda is None
         ):
             continue
@@ -474,16 +472,6 @@ def output_es_EDD_OIF_DIP(computed_data: ComputedData, images: ImageSettings) ->
                                      file_name=output_dir + naming.transition_dipole_picture(
                                          log_idx, state_label(et_sym, k)),
                                      images=images)
-            data_dip = all_data_dip[k]
-            if data_dip is not None:
-                print("Generating transition dipole images for selected transition:", k+1)
-                excited_states.viz_dip(
-                    data_dip,
-                    elements_3D_coords,
-                    atom_pairs,
-                    atoms_Z,
-                    file_name=output_dir + naming.dipole_picture(log_idx, state_label(et_sym, k)), images=images
-                )
 
 
 def output_optimized_es_absorption_and_CD_spectrum(computed_data: ComputedData, config: Config, do_emi: bool,
@@ -613,14 +601,11 @@ def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config, ima
             continue
     
         et_sym = computed_data.results.excited_states.et_sym[log_idx]
-        et_rot = computed_data.results.excited_states.et_rot[log_idx]
-        
     
         TD_output = computed_data.derived.optimized_excited_states.TD_output[log_idx]
         grid_X = computed_data.derived.optimized_excited_states.grid_X[log_idx]
         grid_Y = computed_data.derived.optimized_excited_states.grid_Y[log_idx]
         grid_Z = computed_data.derived.optimized_excited_states.grid_Z[log_idx]
-        all_data_dip = computed_data.derived.optimized_excited_states.all_data_dip[log_idx]
         
         # Skip if data is missing
         if (
@@ -632,16 +617,10 @@ def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config, ima
             or grid_X is None
             or grid_Y is None
             or grid_Z is None
-            or all_data_dip is None
         ):
             continue
         
-        
-        if et_rot is not None:
-            emi_rotat=et_rot[emi_index]
-        else:
-            emi_rotat = 0.0
-        
+
         # Using TD_output[0] instead of the index of the transition as TD_output only contain the transition of index emi_index here.
         # Emission goes from the excited state to the ground state: the electron moves back from
         # the arrival region of the absorption (rho_excited - rho_ground > 0) to its departure
@@ -681,21 +660,6 @@ def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config, ima
                                      log_idx, state_label(et_sym, emi_index), emission=True),
                                  images=images)
 
-        if (emi_rotat != 0.0):
-            data_dip = all_data_dip[emi_index]
-            if data_dip is not None:
-                # charge-transfer arrow reversed as the density difference (emission)
-                data_dip = {k: ((v[1], v[0]) if k == "CTDIP" else v) for k, v in data_dip.items()}
-                excited_states.viz_dip(
-                    data_dip,
-                    elements_3D_coords,
-                    atom_pairs,
-                    atoms_Z,
-                    file_name=output_dir + naming.dipole_picture(log_idx, state_label(et_sym, emi_index),
-                                                                 emission=True),
-                    images=images
-                )
-                print(f"Generating transition dipole images for selected transition: {emi_state}")
 
 
 def output_nto_images(computed_data: ComputedData, config: Config, settings: Settings) -> None:

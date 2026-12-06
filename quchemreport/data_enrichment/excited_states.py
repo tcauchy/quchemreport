@@ -247,7 +247,6 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
     et_rotats = computed_data.results.excited_states.et_rot[log_idx]
     et_transitions = computed_data.results.excited_states.et_transitions[log_idx]
     et_sym = computed_data.results.excited_states.et_sym[log_idx]
-    moments = computed_data.results.wavefunction.moments[log_idx]
     et_magdips_raw = computed_data.results.excited_states.et_magdips[log_idx]
     et_eldips_raw = computed_data.results.excited_states.et_eldips[log_idx]
     
@@ -276,8 +275,6 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
     # (e.g. ORCA read by a cclib without our transition dipole change, README) must not stop the EDD.
     if et_eldips_raw is None:
         messages.note("no electric transition dipoles in the log (e.g. ORCA): no ELDIP arrow.")
-    if moments is None:
-        messages.note("no ground state dipole moment in the log: no GSDIP arrow.")
     
     print("Calculating the electronic density differences.")
     
@@ -327,19 +324,11 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
     computed_data.derived.excited_states.grid_Y[log_idx] = grid_Y
     computed_data.derived.excited_states.grid_Z[log_idx] = grid_Z
     
-    # Ground state dipole drawn from the origin of the moments: (end, start).
-    # cclib: moments[0] = origin (bohr; 0 for Gaussian, centre of mass for ORCA),
-    # moments[1] = dipole (Debye, drawn with 1 D = 1 bohr).
-    gs_eldip = None
-    if moments is not None and len(moments) > 1:
-        gs_eldip = (np.array(moments[0]) + np.array(moments[1]), np.array(moments[0]))
-    
     if (len(et_transitions)> 0):
     
         computed_data.derived.excited_states.Tozer_lambda[log_idx] = [None] * len(et_transitions)
         computed_data.derived.excited_states.d_ct[log_idx] = [None] * len(et_transitions)
         computed_data.derived.excited_states.q_ct[log_idx] = [None] * len(et_transitions)
-        computed_data.derived.excited_states.all_data_dip[log_idx] = [None] * len(et_transitions)
         computed_data.derived.excited_states.transition_dipoles[log_idx] = [None] * len(et_transitions)
         
         for k in selected_indices:
@@ -354,20 +343,12 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
             add_dissymmetry(tdm, computed_data.results.excited_states.et_rot[log_idx], k)
             computed_data.derived.excited_states.transition_dipoles[log_idx][k] = tdm
 
-            print("Generating transition dipole for selected transition:", k+1)
-            ct_dip = TD_output[k][2][3:]
-            data_dip = {"GSDIP" : gs_eldip, "CTDIP" : ct_dip}
-            if gs_eldip is None:
-                del data_dip["GSDIP"]
-            # Transition dipole drawn from the centre of the transition density (it does not
-            # depend on the origin; the origin of the program, e.g. the centre of nuclear charge
-            # of Gaussian, was near Br in HCFClBr, far from the transition)
-            if tdm is not None and tdm["dipole"] is not None:
-                data_dip["ELDIP"] = (tdm["centre"] + np.asarray(tdm["dipole"]), tdm["centre"])
-        
+            # The picture of the dipole arrows of each state (img-log<k>-DIP-<state>, ground state dipole,
+            # transition dipole and charge-transfer arrow) was removed on 06/12/2026 (Thomas Cauchy's
+            # decision, review finding of step 9): no report showed it, the transition dipole is in the
+            # TDIP picture, and the charge transfer is given by d_CT and q_CT in the table.
             # The velocity-gauge transition dipoles are not drawn; they give R(velocity)
             # (rotatory_strengths_velocity). The magnetic one is drawn through transition_dipole.
-            computed_data.derived.excited_states.all_data_dip[log_idx][k] = data_dip
 
             
             # Extract the calculated values of the tozer_lambda, d_CT, Q_CT

@@ -191,7 +191,6 @@ def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_da
     computed_data.derived.optimized_excited_states.Tozer_lambda[log_idx] = [None] * len(et_transitions)
     computed_data.derived.optimized_excited_states.d_ct[log_idx] = [None] * len(et_transitions)
     computed_data.derived.optimized_excited_states.q_ct[log_idx] = [None] * len(et_transitions)
-    computed_data.derived.optimized_excited_states.all_data_dip[log_idx] = [None] * len(et_transitions)
     
     ## Discretization of all MO used in the transition
     TD_output = None
@@ -222,10 +221,6 @@ def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_da
         TD_output = None
 
     if TD_output is not None:
-        # Using TD_output[0] instead of the index of the transition as TD_output only contain the transition of index emi_index here
-        ct_dip = TD_output[0][2][3:]
-        data_dip = {"CTDIP" : ct_dip}
-        computed_data.derived.optimized_excited_states.all_data_dip[log_idx][emi_index] = data_dip
         # Transition density and dipole of the emission (same transition, from the excited state)
         eldips = computed_data.results.excited_states.et_eldips[log_idx]
         magdips = computed_data.results.excited_states.et_magdips[log_idx]

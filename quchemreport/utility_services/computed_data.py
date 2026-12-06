@@ -295,7 +295,6 @@ class ExcitedStatesDerivedData:
     grid_X: List[Optional[Any]]
     grid_Y: List[Optional[Any]]
     grid_Z: List[Optional[Any]]
-    all_data_dip: List[Optional[List[Any]]]
     # transition density and dipole of each selected state (chiroptics.transition_dipole); for
     # a chiral molecule, "dissymmetry" is the factor g = 4 R / D of the state (compute)
     transition_dipoles: List[Optional[List[Any]]]
@@ -321,7 +320,6 @@ class OptimizedExcitedStatesDerivedData:
     grid_X: List[Optional[Any]]
     grid_Y: List[Optional[Any]]
     grid_Z: List[Optional[Any]]
-    all_data_dip: List[Optional[List[Any]]]
     # transition density and dipole of the emitting state (chiroptics.transition_dipole), with
     # "dissymmetry" (g) for a chiral molecule
     transition_dipoles: List[Optional[List[Any]]]
