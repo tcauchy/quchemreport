@@ -341,7 +341,10 @@ def try_update_value(
     except AttributeError as e:
         raise AttributeError(f"Fatal: Invalid attribute path '{e}' in 'MODEL_OBJECT.{attr_path}'")
 
-    except Exception as e:
+    # A value refused by the model (pydantic: ValidationError, a ValueError), a None or a list
+    # where a dict is expected (TypeError), a list too short (IndexError). Until 06/12/2026
+    # "except Exception": a bug of the program was then a missing value (review step 11).
+    except (ValueError, TypeError, IndexError) as e:
         if not nullable:
             raise ValueError(f"Fatal: Failed to assign value to 'MODEL_OBJECT.{attr_path}': {e}")
 
@@ -362,7 +365,9 @@ def general_param_subsection(data_model: LogData, data_json, data):
             theo_array = theo_array[theo_indices]
         else:
             theo_array = all_unique_theory
-    except:
+    # no list of methods in the cclib metadata (KeyError), or methods that cannot be sorted
+    # together (TypeError). Bare except until 06/12/2026 (review step 11).
+    except (KeyError, AttributeError, TypeError):
         theo_array = 'N/A'
         
     if theo_array.__class__ != str :
@@ -393,13 +398,14 @@ def general_param_subsection(data_model: LogData, data_json, data):
     try_update_value(data_model, "comp_details.general.basis_set_name", data.metadata, ['basis_set'])
     
     # basis set Pickle version
-    try:
-        basis_str = pickle.dumps(data.gbasis, protocol=0)
+    # gbasis is absent when the log does not print the basis set (Gaussian without gfprint).
+    # Bare except around the whole block until 06/12/2026 (review step 11).
+    gbasis = getattr(data, "gbasis", None)
+    if gbasis is not None:
+        basis_str = pickle.dumps(gbasis, protocol=0)
         basis_hash = hashlib.md5(basis_str).hexdigest()
         try_update_value(data_model, "comp_details.general.basis_set", basis_str.decode()) # "%s"  % basis_str[2:-1])
         try_update_value(data_model, "comp_details.general.basis_set_md5", basis_hash)
-    except:
-        pass
     
     try_update_value(data_model, "comp_details.general.basis_set_size", data_json, ['properties', 'orbitals', 'basis number'])
     try_update_value(data_model, "comp_details.general.ao_names", data_json, ['atoms', 'orbitals', 'names'])
@@ -409,7 +415,9 @@ def general_param_subsection(data_model: LogData, data_json, data):
         data_model.comp_details.general.is_closed_shell = repr(data.mult == 1
                                                             and (len(data.moenergies) == 1
                                                                  or np.allclose(*data.moenergies, atol=1e-6)))
-    except:
+    # no multiplicity or MO energies in the log (AttributeError); alpha and beta MO energies of
+    # different lengths (ValueError). Bare except until 06/12/2026 (review step 11).
+    except (AttributeError, ValueError, TypeError):
         pass
     
     # TODO : 'integration grid' not found in data by cclib (is it because of version differences or just not present in all formats?)
@@ -550,12 +558,20 @@ def wavefunction_results_subsection(data_model: LogData, data_json, data):
     
     try: 
         data_model.results.wavefunction.moments = data.moments 
-    except:
-        pass # Dipolar moments not present depending on the verbosity of log. 
+    # Dipolar moments not present depending on the verbosity of log (AttributeError), or refused
+    # by the model (ValueError). Bare except until 06/12/2026 (review step 11).
+    except (AttributeError, ValueError):
+        pass
     
     try:
         data_model.results.wavefunction.SCF_values = data_json['optimization']['scf']['values'][-1][-1] 
-    except:
+    # no SCF values in the log (KeyError, IndexError, TypeError), or a value refused by the model
+    # (pydantic ValidationError, a ValueError): the last value is the energy change of the last
+    # SCF cycle, None (NaN in cclib) when the SCF converged in one cycle, as in the Gaussian FREQ
+    # and TD logs of tests/data that restart from the converged optimization (guess=read: Gaussian
+    # prints RMSDP and MaxDP but no DE on the first cycle; h2co/FREQ.log, checked 06/12/2026).
+    # The value is then left unset, as before. Bare except until 06/12/2026 (review step 11).
+    except (KeyError, IndexError, TypeError, ValueError):
         pass
     
     try_update_value(data_model, "results.wavefunction.virial_ratio", data_json, ['optimization', 'scf', 'virialratio'])
@@ -563,7 +579,9 @@ def wavefunction_results_subsection(data_model: LogData, data_json, data):
     # TODO: # data_model.results.wavefunction.Hirshfeld_partial_charges  = 'N/A' # see scanlog
     try:
         data_model.results.wavefunction.Hirshfeld_partial_charges = data.atomcharges["hirshfeld"].tolist()
-    except:
+    # no charges (AttributeError) or no Hirshfeld charges (KeyError), as CM5 below, or values
+    # refused by the model (ValueError). Bare except until 06/12/2026 (review step 11).
+    except (AttributeError, KeyError, ValueError):
         pass
     # CM5 charges (Gaussian pop=hirshfeld prints them with the Hirshfeld ones; ORCA has none).
     # Not read before 27/11/2026, although the report has a CM5 column.
@@ -686,7 +704,9 @@ def freq_results_subsection(data_model: LogData, data_json, data):
     try_update_value(data_model, "results.freq.entropy", data_json, ['properties', 'entropy'])
     try:
         try_update_value(data_model, "results.freq.entropy", float("%.9f" % data_json['properties']['entropy']))
-    except:
+    # no entropy in the log (KeyError) or None (TypeError). Bare except until 06/12/2026
+    # (review step 11).
+    except (KeyError, TypeError):
         pass
     
     try_update_value(data_model, "results.freq.enthalpy", data_json, ['properties', 'enthalpy'])
@@ -701,7 +721,9 @@ def freq_results_subsection(data_model: LogData, data_json, data):
     # here NWChem
     try:
         data_model.results.freq.polarizabilities = data.polarizabilities[0].tolist()
-    except:
+    # no polarizabilities in the log (AttributeError), an empty list (IndexError), or values
+    # refused by the model (ValueError). Bare except until 06/12/2026 (review step 11).
+    except (AttributeError, IndexError, ValueError):
         pass
     
     try_update_value(data_model, "results.freq.vibrational_sym", data_json, ['vibrations', 'vibration symmetry'])
