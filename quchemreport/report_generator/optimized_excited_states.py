@@ -24,6 +24,7 @@ from quchemreport.report_generator.excited_states import (
     render_soc_couplings,
     render_transition_densities)
 from quchemreport.report_generator.layout import CENTERED, color_of, figure_grid, figure_one_col
+from quchemreport.utility_services import messages
 
 
 def render_phosphorescence(section, output_dir, computed_data: ComputedData, report_type):
@@ -92,7 +93,7 @@ def render_optimized_es_transitions(section, computed_data: ComputedData, report
         et_energies = computed_data.results.excited_states.et_energies[i]
         indices = emitting_state_index(emi_state, len(et_energies)) if et_energies is not None else None
         if indices is None:
-            print(f"Warning: excited_state_number {emi_state} of {log_files[i]} is not among its "
+            messages.warning(f"excited_state_number {emi_state} of {log_files[i]} is not among its "
                   f"{0 if et_energies is None else len(et_energies)} excited states: no emission table.")
             continue
         

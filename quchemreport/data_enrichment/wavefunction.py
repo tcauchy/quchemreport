@@ -12,6 +12,7 @@ from quchemreport.utility_services.computed_data import ComputedData, MODiagrams
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services.units import (ANGSTROM_PER_BOHR)
 from quchemreport.utility_services.naming import orbital_index, orbital_label, parse_orbital_label
+from quchemreport.utility_services import messages
 
 
 def compute_MO_labels_and_indexes(log_data: LogData, config: Config, log_file):
@@ -80,7 +81,7 @@ def compute_MO_labels_and_indexes(log_data: LogData, config: Config, log_file):
             valid_labels.append((acronym,offset))
     
     if warning:
-        print(f"Warning: some labels are invalid for {log_file}. Labels kept: {valid_labels}")
+        messages.warning(f"some labels are invalid for {log_file}. Labels kept: {valid_labels}")
         
     MO_labels = []
     MO_indexes = []
@@ -212,7 +213,7 @@ def compute_MO_diagrams(computed_data: ComputedData, ref_data: LogData, nproc, s
         Grid step (bohr).
     """
     if ref_data is None:
-        print("Warning: MO diagrams skipped: no log file with MO coefficients for the reference.")
+        messages.warning("MO diagrams skipped: no log file with MO coefficients for the reference.")
         return
     ref_id = computed_data.metadata.ref_log_file_idx
     HO_ind = ref_data.results.wavefunction.homo_indexes
@@ -316,11 +317,11 @@ def compute_MEP_maps(computed_data, ref_data, nproc, step):
     print("=================================================================")
     
     if ref_data is None:
-        print("Warning: MEP map skipped: no log file with MO coefficients for the reference.")
+        messages.warning("MEP map skipped: no log file with MO coefficients for the reference.")
         return None
     problem = electron_count.electron_count_error(ref_data)
     if problem:
-        print(f"Warning: MEP map skipped: {problem}.")
+        messages.warning(f"MEP map skipped: {problem}.")
         return None
     
     
@@ -331,14 +332,19 @@ def compute_MEP_maps(computed_data, ref_data, nproc, step):
     # of stopping the whole report. It was removed (review point 2.2) because it was never run
     # or tested and it read the result queue twice, so it would have lost the result. If
     # memory kills come back, rewrite that idea and test it on a case that really runs out.
+    # Any other exception is a bug: it skips the MEP only, with its traceback (Thomas Cauchy's
+    # decision of 06/12/2026, review step 11.2: a bug of the MEP must not cost the rest of the
+    # report; until then it printed one line "Error during MEP computation: ..." without the
+    # traceback, so the bug could not be found).
     try:
         result = compute_MEP_worker_direct(ref_data, nproc, step)
         if result is None:
-            print("MemoryError (direct mode)")
+            messages.warning(f"not enough memory for the MEP map (grid step {step} bohr): no MEP in the "
+                             "report. Run the report on a node with more memory.")
             return None
         rho, MEP, grid_X, grid_Y, grid_Z, precomputed_rho_opt = result
-    except Exception as e:
-        print(f"Error during MEP computation: {e}")
+    except Exception:
+        messages.bug_warning("the MEP map")
         return None
 
     # Assign results
@@ -360,7 +366,7 @@ def compute_MEP_maps(computed_data, ref_data, nproc, step):
         computed_data.derived.wavefunction.MEP_maps.surface_extrema = mep_surface.merge_rings(
             extrema, coords, _view_and_centre(ref_data)[2])
     except Exception as e:
-        print(f"Warning: MEP surface extrema skipped: {e}")
+        messages.warning(f"MEP surface extrema skipped: {e}")
 
     # Raw (non-renormalized) reference density, reused by the Fukui functions
     return precomputed_rho_opt

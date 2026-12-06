@@ -14,6 +14,7 @@ from quchemreport.report_generator.layout import (
     imaginary_frequencies,
     optimized_state_name)
 from quchemreport.report_generator.molecule import geometry_groups
+from quchemreport.utility_services import messages
 
 
 def quality_warnings(computed_data):
@@ -129,7 +130,7 @@ def fill_logfiles_details_section(doc, computed_data, config: Config):
         # Non-converged optimizations and imaginary frequencies
         warnings = quality_warnings(computed_data)
         for warning in warnings:
-            print("WARNING: " + warning)
+            messages.warning(warning)
         if warnings:
             with doc.create(LongTable("p{0.2\\textwidth} " + RAGGED + "{0.76\\textwidth}")) as log_table:
                 log_table.add_row([bold('Warnings'), bold("\n".join(warnings))])

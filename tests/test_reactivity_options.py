@@ -41,7 +41,7 @@ def test_fukui_functions_switch_cdft_indices_on(tmp_path, cdft, fukui, expected,
     path = tmp_path / "report.yaml"
     path.write_text(yaml.safe_dump(report_config(LOGS, **options(cdft, fukui)), sort_keys=False))
     out = io.StringIO()
-    with contextlib.redirect_stdout(out):
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):   # warnings: stderr (step 11.2)
         config = load_yaml_config(str(path))
     assert config.output.include.reactivity.CDFT_indices is expected
     assert config.output.include.reactivity.fukui_functions is fukui

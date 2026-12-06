@@ -13,6 +13,7 @@ from quchemreport.config.config import OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.report_generator.layout import RAGGED, figure_grid, figure_one_col, reference_first
 from quchemreport.utility_services.naming import second_view, topology_picture
+from quchemreport.utility_services import messages
 
 
 def render_ref_molecule_representation(section, output_dir, computed_data: ComputedData):
@@ -29,7 +30,8 @@ def render_ref_molecule_representation(section, output_dir, computed_data: Compu
     nomPng = topology_picture(ref_id)
     
     if ( not os.path.isfile(output_dir + nomPng) ):
-        print(f"{nomPng} not found. Molecule representation for the reference can not be added to the report.\n")
+        messages.warning(f"picture {nomPng} not found in {output_dir}: no picture of the molecule (reference "
+                         f"{log_file}) in the report.")
         return False
     
     topology_figure(section, output_dir, nomPng, f"(Source: {log_file})")
@@ -284,7 +286,8 @@ def fill_additional_molecule_representations_section(doc, computed_data: Compute
             nomPng = topology_picture(log_idx)
             
             if ( not os.path.isfile(output_dir + nomPng) ):
-                print(f"{nomPng} not found. Molecule representation for the reference can not be added to the report.\n")
+                messages.warning(f"picture {nomPng} not found in {output_dir}: no picture of the molecule "
+                                 "for this geometry in the report.")
                 return
             
             sources = ', '.join([log_files[i] for i in group])

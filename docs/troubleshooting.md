@@ -1,13 +1,19 @@
 # Troubleshooting
 
 QuChemReport stops with `Error: ...` when the set of log files or the YAML file cannot give a
-consistent report, and goes on with a `Warning` when only one output cannot be produced. The
-messages below are those printed in the terminal; the errors are printed on the standard error,
-after the progress messages (a Slurm output file holds both), and the exit status is 1. A
-message that starts with `Unexpected error: this is a bug of QuChemReport` is followed by a
-Python traceback: send it, with the YAML file and the log files, to the developers.
+consistent report, and goes on with a `Warning:` when only one output cannot be produced (a
+`Note:` is information, nothing is missing). The messages below are those printed in the
+terminal. The progress of the computation goes to the standard output; the errors, warnings and
+notes go to the standard error, so with `python cli.py -c report.yaml > progress.txt` they still
+appear in the terminal, and in a Slurm job they are in the `.err` file when the script sets `--error`
+(otherwise Slurm writes both streams in one file, in the order they were printed). After an
+error the exit status is 1. A message that starts with `Unexpected error: this is a bug of
+QuChemReport` (the program stops) or `... is skipped because of an unexpected error: this is a
+bug of QuChemReport` (only that part is missing) is followed by a Python traceback: send it, with
+the YAML file and the log files, to the developers.
 (Until 06/12/2026 the conformity errors started with `ERROR:` and ended with `Program will
-exit.`, and the other errors with `engine error:`.)
+exit.`, the other errors with `engine error:`, and most warnings went to the standard output,
+some with `WARNING:` or no prefix.)
 
 ## The program stops
 
@@ -81,9 +87,11 @@ orientation.
 skipped.
 
 **`MEP map skipped: ...`** The reason follows: no orbitals, or an electron count inconsistent
-with the effective core potentials. **`This might be caused by the MEP Map computation exceeding
-available memory`**: the MEP of large molecules needs a lot of memory; run the report on a
-node with more memory, or disable `MEP_maps`.
+with the effective core potentials. **`not enough memory for the MEP map`** (or **`for the electron
+density differences`**): the grids of large molecules need a lot of memory; run the report on a
+node with more memory (Slurm `--mem`), or disable `MEP_maps`. Until
+06/12/2026 a lack of memory for the EDD printed `ERROR: Memory Exception during discretization of
+MO used in the transitions`, although the report went on.
 
 **`Fukui functions skipped`** The single points are missing, or have no orbitals, or have an
 electron count problem (given in the message).

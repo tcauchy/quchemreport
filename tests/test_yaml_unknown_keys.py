@@ -27,7 +27,7 @@ def load(tmp_path, change=None, level="info"):
     path = tmp_path / "report.yaml"
     path.write_text(yaml.safe_dump(cfg, sort_keys=False))
     out = io.StringIO()
-    with contextlib.redirect_stdout(out):
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):   # warnings: stderr (step 11.2)
         config = load_yaml_config(str(path))
     return config, out.getvalue()
 
@@ -54,7 +54,7 @@ def test_nested_and_logfile_keys(tmp_path):
     _, out = load(tmp_path, change)
     assert ("output.include.excited_states.selection.max_selected_state" in out
             and "did you mean max_selected_states?" in out)
-    assert "logfiles[1].refrence" in out and "did you mean reference?" in out
+    assert "logfiles entry 2, refrence" in out and "did you mean reference?" in out
     assert "Warning: unknown key unknown_section in" in out
     assert "unknown_section.a" not in out                        # not looked into
 

@@ -20,6 +20,7 @@ import re
 import sys
 
 from quchemreport.utility_services.errors import QuchemreportError
+from quchemreport.utility_services import messages
 
 # Files written by quchemreport in the folder of a report: pictures, spectra as text, the report
 # itself and the files left by pdflatex
@@ -94,10 +95,10 @@ def resolve_output_folder(output_path, name, if_exists="ask", interactive=None, 
         raise OutputFolderExists(_stop_message(folder, reason))
     if choice == "new":
         new = _new_folder(folder)
-        print(f"Note: {folder} already holds a report; this report is written in {new}.")
+        messages.note(f"{folder} already holds a report; this report is written in {new}.")
         return new
     for file_name in existing:
         os.remove(os.path.join(folder, file_name))
-    print(f"Note: the {len(existing)} files of the previous report in {folder} were deleted (output.if_exists: "
+    messages.note(f"the {len(existing)} files of the previous report in {folder} were deleted (output.if_exists: "
           "overwrite); the other files of the folder are kept.")
     return folder

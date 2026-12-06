@@ -25,6 +25,7 @@ from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services import molecule_graph, units
 from quchemreport.parser_engine.orca_soc import read_orca_soc
 from quchemreport.utility_services.errors import QuchemreportError
+from quchemreport.utility_services import messages
 
 scanlog_version = "1.0.2"
 
@@ -98,7 +99,7 @@ def split_logfile_gaussian(logfile, log_storage_path, verbose):
     if not cur_log_fd.closed :
         cur_log_fd.close()
     if trailing_job and log_files:
-        print(f"Warning: the last step of '{logfile}' has no '{TERM}' (interrupted job?); it is ignored.")
+        messages.warning(f"the last step of '{logfile}' has no '{TERM}' (interrupted job?); it is ignored.")
         
     return log_files
 
@@ -191,7 +192,7 @@ def split_logfile_orca(logfile, log_storage_path, verbose):
     if not cur_log_fd.closed :
         cur_log_fd.close()
     if trailing_job and log_files:
-        print(f"Warning: the last step of '{logfile}' has no '{TERM}' (interrupted job?); it is ignored.")
+        messages.warning(f"the last step of '{logfile}' has no '{TERM}' (interrupted job?); it is ignored.")
         
     return log_files
 
@@ -535,7 +536,7 @@ def wavefunction_results_subsection(data_model: LogData, data_json, data):
         data_model.results.wavefunction.MO_coefs = mo_coefs
     except Exception as e:
         # partial MO data: no orbital pictures can be made from this log
-        print(f"Warning: MO data of {getattr(data, 'quchemreport_logfile', '?')} could not be read "
+        messages.warning(f"MO data of {getattr(data, 'quchemreport_logfile', '?')} could not be read "
               f"({type(e).__name__}: {e}); no orbital grids from this log.")
     
     # Total energy of the method (coupled cluster, MP2, double hybrid or SCF), in hartree; left
@@ -1051,7 +1052,7 @@ def process_logfile(config: Config, logfile, logfile_idx, log_storage_path="", v
     data_list = []
     
     if len(log_files) > 1:
-        print(f"Note: '{logfile}' contains {len(log_files)} steps; each one is read as a separate log "
+        messages.note(f"'{logfile}' contains {len(log_files)} steps; each one is read as a separate log "
               f"with the type {config.logfiles[logfile_idx].type} given in the YAML file.")
     for step, log in enumerate(log_files):
         try:

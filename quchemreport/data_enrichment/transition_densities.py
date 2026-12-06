@@ -10,6 +10,7 @@ from quchemreport.utility_services.parameters import GRID_STEP
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.data_enrichment import qmckl_backend
 from quchemreport.data_enrichment.calc_orb import MO
+from quchemreport.utility_services import messages
 
 
 def _density_difference_MOs(et_transitions):
@@ -49,7 +50,8 @@ def _density_difference_MOs(et_transitions):
             elif subtrans[0][1] == 1:
                 MOs_beta.append(subtrans[0][0])
             else :
-                print("Unrecognised spin in TD transition")
+                messages.warning(f"excited state {n_t + 1}: unknown spin {subtrans[0][1]!r} for an orbital "
+                                 "of an excitation (expected 0 = alpha or 1 = beta); taken as alpha.")
                 # treat by default as alpha orbital
                 MOs_alpha.append(subtrans[0][0])
             # Ending orbitals
@@ -58,7 +60,8 @@ def _density_difference_MOs(et_transitions):
             elif subtrans[1][1] == 1:
                 MOs_beta.append(subtrans[1][0])
             else :
-                print("Unrecognised spin in TD transition")
+                messages.warning(f"excited state {n_t + 1}: unknown spin {subtrans[1][1]!r} for an orbital "
+                                 "of an excitation (expected 0 = alpha or 1 = beta); taken as alpha.")
                 # treat by default as alpha orbital
                 MOs_alpha.append(subtrans[1][0])
 

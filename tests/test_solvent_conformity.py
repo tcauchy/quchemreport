@@ -53,7 +53,7 @@ def check(solver, names, enabled):
     """Console output of check_solvent on the logs (the exception goes through)."""
     data = conformity.extract_data_models(models(solver, names))
     out = io.StringIO()
-    with contextlib.redirect_stdout(out):
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):   # warnings: stderr (step 11.2)
         conformity.check_solvent(data, enabled)
     return out.getvalue()
 
@@ -76,7 +76,7 @@ def test_gas_reference_with_ion_in_water_stops(solver):
 def test_accepted_mixture_warns_with_the_medium_of_each_log(solver):
     ref, suffix, water = CASES[solver][2], CASES[solver][3], CASES[solver][4]
     out = check(solver, [ref, f"SPplus_{suffix}"], enabled=False)
-    assert "WARNING" in out
+    assert "Warning: the log files were computed in different media" in out
     assert "none (gas phase)" in out and water in out
     assert f"SPplus_{suffix}" in out
 
@@ -87,7 +87,7 @@ def test_one_medium_passes(solver, medium):
     ref, suffix = CASES[solver][2], CASES[solver][3]
     names = [ref, "SPplus", "SPminus"] if medium == "gas" else [f"SP_{suffix}", f"SPplus_{suffix}", f"SPminus_{suffix}"]
     out = check(solver, names, enabled=True)
-    assert "Test OK" in out and "WARNING" not in out
+    assert "Test OK" in out and "Warning:" not in out
 
 
 def test_the_check_is_on_by_default():
@@ -100,9 +100,9 @@ def test_switched_off_check_still_warns():
     # run_selected_tests runs the solvent check whatever its flag: off, it warns
     data = conformity.extract_data_models(models("gaussian", ["OPT", "SPplus_SMD", "SPminus_SMD"]))
     out = io.StringIO()
-    with contextlib.redirect_stdout(out):
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):   # warnings: stderr (step 11.2)
         conformity.run_selected_tests(data, Config(**config(solvent=False)))
-    assert "WARNING: the log files were computed in different media" in out.getvalue()
+    assert "Warning: the log files were computed in different media" in out.getvalue()
     with pytest.raises(conformity.ConformityError), contextlib.redirect_stdout(io.StringIO()):
         conformity.run_selected_tests(data, Config(**config(solvent=True)))
 
@@ -120,7 +120,7 @@ def choose_cation(solver, names):
     its ionization energy (eV) and the console output."""
     found = models(solver, names)
     out = io.StringIO()
-    with contextlib.redirect_stdout(out):
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):   # warnings: stderr (step 11.2)
         cation = reactivity.ion_single_point(found, [m.molecule.charge for m in found], 1, found[0])
     return cation, conceptual_dft.CDFT_Indices(found[0], None, cation)[1], out.getvalue()
 

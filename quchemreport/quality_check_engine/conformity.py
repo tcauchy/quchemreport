@@ -27,6 +27,7 @@ from quchemreport.utility_services.log_data import LogData, functional_label
 from quchemreport.utility_services.errors import QuchemreportError
 from quchemreport.utility_services.geometry import same_geometry
 from quchemreport.utility_services.validated_data import ValidatedData
+from quchemreport.utility_services import messages
 
 class ConformityError(QuchemreportError):
     """The log files do not form one report (cli.py prints the message and exits with status 1).
@@ -238,8 +239,8 @@ def test_package(data: ExtractedData, config: Config):
             "programs from the YAML file.")
 
     if packages[0] != config.common_solver:
-        print("WARNING: You need to provide a set of logfiles for a unique conformer : Packages are different from the specified common solver ")
-        print(f"packages: {packages} ; common_solver: {config.common_solver}")
+        messages.warning(f"the log files were computed with {packages[0]}, but the YAML file says "
+                         f"common_solver: {config.common_solver}. Set common_solver: {packages[0]}.")
         
 
 def test_formula(data: ExtractedData):
@@ -343,7 +344,7 @@ def check_solvent(data: ExtractedData, enabled: bool) -> None:
             "The log files were computed in different media (listed above). Provide log files computed "
             "in the same medium (same solvent, solvation model and dielectric constant, or all in the gas "
             "phase), or set quality_control: checks: solvent: false in the YAML file to accept the mixture.")
-    print("WARNING: the log files were computed in different media (quality_control.checks.solvent: false). "
+    messages.warning("the log files were computed in different media (quality_control.checks.solvent: false). "
           "Energies, CDFT indices and Fukui functions combining logs of different media mix the media.")
 
 
@@ -507,7 +508,8 @@ def run_selected_tests(data: ExtractedData, config: Config, verbose=False):
             test_func(data)
         else:
             if verbose:
-                print(f"Skipping test: {attr} (disabled)")
+                messages.note(f"check {attr} not done (quality_control: checks: {attr}: false in the "
+                              "YAML file).")
 
 
 def select_reference_log(data: ExtractedData, config: Config):
@@ -621,13 +623,13 @@ def select_reference_data(data: ExtractedData, reference_id, verbose: bool = Fal
             basis_sets_ref = models[i].comp_details.general.basis_set
             ao_names_ref = models[i].comp_details.general.ao_names
             if i != reference_id:
-                print(f"Note: the reference log has no MO coefficients or basis set; the grids use "
+                messages.note(f"the reference log has no MO coefficients or basis set; the grids use "
                       f"{models[i].metadata.log_file} (same charge, multiplicity, geometry, orientation and solvent).")
             elif verbose:
                 print("A reference data has been selected for the discretization process:", models[i].metadata.log_file)
             break
     if data_for_discretization is None:
-        print("Warning: no log file with MO coefficients and basis set matches the reference "
+        messages.warning("no log file with MO coefficients and basis set matches the reference "
               "(same charge, multiplicity, solvent and cartesian coordinates, orientation included; "
               "add pop=full and gfprint to the reference calculation): no MO, MEP, Fukui or EDD pictures.")
 
@@ -670,7 +672,9 @@ def test_basis_and_mo_coeff(reference_data: ReferenceData, verbose: bool = False
     # Test on Basis set and MO coefficients to ensure that the discretization process is doable
     # Than tests if basis set is cartesian or spherical or mixed
     if (len(set(reference_data.basis_sets_ref))) == 0 or (len(reference_data.MO_coeff_ref)) == 0 :
-        print("There is no basis set or MO coefficients in your logfiles. MO and EDD pictures cannot be generated.")
+        messages.warning("no log file has its basis set and MO coefficients (pop=full gfprint with "
+                         "Gaussian; Print[ P_Basis ] 2 and Print[ P_MOs ] 1 with ORCA): no MO and EDD "
+                         "pictures.")
         discret_proc = False
     elif (len(set(reference_data.basis_sets_ref))) != 0 and (len(reference_data.MO_coeff_ref)) != 0:
         if verbose:

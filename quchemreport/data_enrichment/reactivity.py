@@ -12,6 +12,7 @@ from quchemreport.utility_services.computed_data import ComputedData, FukuiData
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services.validated_data import ValidatedData
 from quchemreport.utility_services.geometry import same_geometry
+from quchemreport.utility_services import messages
 
 
 def compute_CDFT_global_indices(computed_data: ComputedData, ref_data: LogData, log_SP_plus: LogData, log_SP_minus: LogData):
@@ -88,12 +89,12 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
     print("=================================================================")
     
     if ref_data is None:
-        print("Warning: Fukui functions skipped: no log file with MO coefficients for the reference.")
+        messages.warning("Fukui functions skipped: no log file with MO coefficients for the reference.")
         return
     for model in (ref_data, log_SP_plus, log_SP_minus):
         problem = electron_count.electron_count_error(model) if model is not None else None
         if problem:
-            print(f"Warning: Fukui functions skipped ({model.metadata.log_file}): {problem}.")
+            messages.warning(f"Fukui functions skipped ({model.metadata.log_file}): {problem}.")
             return
 
     # The density of an ion is computed at its own coordinates on the grid of the reference:
@@ -104,11 +105,11 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
     # 28/11/2026, tests/test_fukui_orientation.py). Energies and atomic charges do not depend
     # on the orientation: the CDFT indices and condensed Fukui functions are kept.
     if log_SP_plus is not None and not same_geometry(ref_data, log_SP_plus):
-        print(f"Warning: Fukui function f+ skipped: {log_SP_plus.metadata.log_file} is not at the geometry "
+        messages.warning(f"Fukui function f+ skipped: {log_SP_plus.metadata.log_file} is not at the geometry "
               "and orientation of the reference.")
         log_SP_plus = None
     if log_SP_minus is not None and not same_geometry(ref_data, log_SP_minus):
-        print(f"Warning: Fukui function f- skipped: {log_SP_minus.metadata.log_file} is not at the geometry "
+        messages.warning(f"Fukui function f- skipped: {log_SP_minus.metadata.log_file} is not at the geometry "
               "and orientation of the reference.")
         log_SP_minus = None
 
@@ -225,11 +226,11 @@ def ion_single_point(list_data_models: List[LogData], charges: List[int], charge
     other_geometry, other_medium = rank(best)
     chosen_medium = chosen.comp_details.general.solvent
     if len(candidates) > 1:
-        print(f"Note: {len(candidates)} logs have the charge {charge}; {chosen.metadata.log_file} "
+        messages.note(f"{len(candidates)} logs have the charge {charge}; {chosen.metadata.log_file} "
               f"({chosen_medium}) is used for the CDFT indices and Fukui functions"
               + (" (none at the geometry of the reference)." if other_geometry else " (at the geometry of the reference)."))
     if other_medium:
-        print(f"Warning: the ion of charge {charge}, {chosen.metadata.log_file}, is in another medium "
+        messages.warning(f"the ion of charge {charge}, {chosen.metadata.log_file}, is in another medium "
               f"({chosen_medium}) than the reference ({medium}): the CDFT indices and Fukui functions mix "
               "the two media (quality_control.checks.solvent: false).")
     return chosen

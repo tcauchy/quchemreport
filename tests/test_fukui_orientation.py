@@ -33,7 +33,7 @@ def h2co():
 def fukui(ref, sp_minus):
     cd = init_computed_data(2)
     out = io.StringIO()
-    with contextlib.redirect_stdout(out):
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):   # warnings: stderr (step 11.2)
         reactivity.compute_fukui_functions(cd, ref, None, sp_minus, 0.3, nproc=DEFAULT_NPROC)
     return cd.derived.reactivity.fukui_functions, out.getvalue()
 
@@ -70,7 +70,7 @@ def test_ion_of_the_same_geometry_preferred(h2co):
     """Two logs of the charge wanted: the one at the reference geometry is taken, and said."""
     ref, cation, rotated = h2co
     out = io.StringIO()
-    with contextlib.redirect_stdout(out):
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):   # warnings: stderr (step 11.2)
         chosen = reactivity.ion_single_point([ref, rotated, cation], [0, 1, 1], 1, ref)
     assert chosen is cation
     assert cation.metadata.log_file in out.getvalue()

@@ -55,6 +55,7 @@ from quchemreport.utility_services.settings import ImageSettings
 from quchemreport.utility_services import camera
 from quchemreport.utility_services.geometry import kabsch_rotation
 from quchemreport.utility_services.naming import second_view
+from quchemreport.utility_services import messages
 
 # Bonds of a geometry: index pairs, both directions (LogData connectivity)
 AtomPairs = Sequence[tuple[int, int]]
@@ -106,7 +107,7 @@ def renderer_executable(renderer: str = "vtk", executable: str | None = None) ->
         return None
     found = povray.find_executable(executable)
     if found is None:
-        print("Warning: output.renderer is povray but no POV-Ray executable was found "
+        messages.warning("output.renderer is povray but no POV-Ray executable was found "
               f"({executable or 'povray in the PATH or the conda environment'}); the pictures are rendered by VTK.")
     return found
 

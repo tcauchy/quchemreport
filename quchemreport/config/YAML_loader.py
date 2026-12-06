@@ -1,6 +1,7 @@
 """Reading of the YAML configuration file."""
 
 import difflib
+import re
 import typing
 
 import yaml
@@ -8,6 +9,7 @@ from pydantic import BaseModel, ValidationError
 
 from quchemreport.config.config import Config
 from quchemreport.utility_services.errors import QuchemreportError
+from quchemreport.utility_services import messages
 
 
 class ConfigError(QuchemreportError):
@@ -50,7 +52,9 @@ def unknown_keys(data, model: type[BaseModel] = Config, path: str = "") -> list[
     model : pydantic model class, optional
         Model of ``data``, Config by default.
     path : str, optional
-        Dotted path of ``data`` (``logfiles[2]`` for an entry of a list).
+        Path of ``data``, written as option_path writes it (``logfiles entry 3`` for the third
+        entry of a list: counted from 1, as in the messages of the validation errors; until
+        06/12/2026, review step 11.2, it was ``logfiles[2]``, counted from 0).
 
     Returns
     -------
@@ -62,7 +66,7 @@ def unknown_keys(data, model: type[BaseModel] = Config, path: str = "") -> list[
     fields = {(field.alias or name): field for name, field in model.model_fields.items()}
     found = []
     for key, value in data.items():
-        where = f"{path}.{key}" if path else str(key)
+        where = (f"{path}, {key}" if re.search(r" entry \d+$", path) else f"{path}.{key}") if path else str(key)
         if key not in fields:
             close = difflib.get_close_matches(str(key), list(fields), n=1)
             found.append((where, close[0] if close else None))
@@ -72,7 +76,7 @@ def unknown_keys(data, model: type[BaseModel] = Config, path: str = "") -> list[
             continue
         if isinstance(value, list):
             for i, item in enumerate(value):
-                found += unknown_keys(item, sub, f"{where}[{i}]")
+                found += unknown_keys(item, sub, f"{where} entry {i + 1}")
         else:
             found += unknown_keys(value, sub, where)
     return found
@@ -94,9 +98,9 @@ def report_unknown_keys(config_dict, path: str) -> None:
     for where, close in unknown_keys(config_dict):
         if where in LEGACY_KEYS:
             if debug:
-                print(f"Note: {where} in {path}: {LEGACY_KEYS[where]}.")
+                messages.note(f"{where} in {path}: {LEGACY_KEYS[where]}.")
             continue
-        print(f"Warning: unknown key {where} in {path}, ignored"
+        messages.warning(f"unknown key {where} in {path}, ignored"
               + (f" (did you mean {close}?)" if close else "") + ".")
 
 def option_path(loc: tuple) -> str:

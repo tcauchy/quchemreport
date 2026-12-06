@@ -41,6 +41,7 @@ import sys
 from typing import TYPE_CHECKING
 
 import numpy as np
+from quchemreport.utility_services import messages
 
 if TYPE_CHECKING:   # annotation only: Mayavi is imported by visu_mayavi, not here
     from mayavi.core.scene import Scene
@@ -74,7 +75,7 @@ def find_executable(path=None):
 def _warn_once(message):
     if message not in _warned:
         _warned.add(message)
-        print("Warning (POV-Ray): " + message + " The VTK pictures are kept.")
+        messages.warning("POV-Ray: " + message + " The VTK pictures are kept.")
 
 
 def _vec(v):

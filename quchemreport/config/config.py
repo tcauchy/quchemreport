@@ -16,6 +16,7 @@ import os
 
 from quchemreport.utility_services import parameters
 from quchemreport.utility_services.spectrum_units import unit_name
+from quchemreport.utility_services import messages
 
 SUPPORTED_SOLVERS = {
     "adf", "dalton", "firefly", "gamess", "gamess-uk", "gaussian",
@@ -187,7 +188,7 @@ class ReactivityInclude(BaseModel):
         the computation (compute_flags) and the report read the same value.
         """
         if self.fukui_functions and not self.CDFT_indices:
-            print("Note: output.include.reactivity.CDFT_indices set to true because "
+            messages.note("output.include.reactivity.CDFT_indices set to true because "
                   "fukui_functions is true (same single points, no grid: global indices and "
                   "condensed Fukui functions).")
             self.CDFT_indices = True

@@ -9,6 +9,7 @@ from quchemreport.utility_services.units import EV_PER_HARTREE
 from quchemreport.utility_services.parameters import GRID_STEP
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.data_enrichment import qmckl_backend
+from quchemreport.utility_services import messages
 
 
 def Fukui(data_model_opt: LogData, data_model_sp: LogData, precomputed_rho_opt=None, label=None, grid_step=GRID_STEP, nproc=4):
@@ -60,7 +61,7 @@ def Fukui(data_model_opt: LogData, data_model_sp: LogData, precomputed_rho_opt=N
       rho_opt = precomputed_rho_opt
     else:
       if precomputed_rho_opt is not None:
-        print("Warning: precomputed reference density ignored (not an array on the Fukui grid)")
+        messages.warning("precomputed reference density ignored (not an array on the Fukui grid)")
       rho_opt = wf_opt.density(X, Y, Z)
     
     rho_sp = wf_sp.density(X, Y, Z)

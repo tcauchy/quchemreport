@@ -47,7 +47,9 @@ def test_input_error_message_without_traceback(monkeypatch, capsys, tmp_path):
 def test_input_error_traceback_in_debug(monkeypatch, capsys, tmp_path):
     status, _, err = run_cli(monkeypatch, capsys, tmp_path, QuchemreportError("the logs differ"), level="debug")
     assert status == 1
-    assert err.startswith("Error: the logs differ\n") and "Traceback" in err
+    # in debug the Note on a documented old key of the YAML file (output.include.NMR) comes first,
+    # on the standard error too since step 11.2
+    assert "\nError: the logs differ\n" in err and "Traceback" in err.split("Error: the logs differ")[1]
 
 
 def test_bug_always_prints_the_traceback(monkeypatch, capsys, tmp_path):

@@ -20,6 +20,7 @@ from quchemreport.visualization_engine import visu_mayavi, visu_plots
 from quchemreport.visualization_engine.generate_visualization import generate_visualization
 from quchemreport.report_generator.generate_report import generate_report
 from quchemreport.execution_engine.output_folder import resolve_output_folder
+from quchemreport.utility_services import messages
 
 
 def build_settings(config: Config) -> Settings:
@@ -81,7 +82,7 @@ def run(config: Config) -> None:
     settings = build_settings(config)
     nto = config.output.include.excited_states.natural_transition_orbitals
     if nto.grid_step is not None or nto.nproc is not None:
-        print("Note: natural_transition_orbitals.grid_step / nproc are ignored; the NTO images use "
+        messages.note("natural_transition_orbitals.grid_step / nproc are ignored; the NTO images use "
               "the common grid with output.image_grid_reduction and resources.nproc.")
 
     # The log files are split into steps (<name>_step_<k>.log) in a temporary folder, read only

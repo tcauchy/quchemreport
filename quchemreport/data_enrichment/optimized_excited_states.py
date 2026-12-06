@@ -4,7 +4,6 @@ emission and CPL spectra, phosphorescence, density differences).
 Moved from compute.py, unchanged (step 7 of the review, 04/12/2026).
 """
 
-import sys
 from typing import List, Optional
 from quchemreport.config.config import Config
 from quchemreport.data_enrichment import TD2UVvis, transition_densities
@@ -17,6 +16,7 @@ from quchemreport.utility_services.units import (NM_PER_CM, RADIATIVE_RATE_PER_F
                                                  hartree_from_cm1_cclib)
 from quchemreport.utility_services.naming import emitting_state_index, spin_letter, state_number
 from quchemreport.data_enrichment.excited_states import _has_orbitals, add_dissymmetry, spectrum_fwhm
+from quchemreport.utility_services import messages
 
 
 def compute_optimized_es_emi_and_CPL_spectrum(computed_data: ComputedData, log_idx: int, emi_state: int, do_emi: bool,
@@ -64,7 +64,7 @@ def compute_optimized_es_emi_and_CPL_spectrum(computed_data: ComputedData, log_i
     td_start, td_end, numpts = TD2UVvis.spectrum_grid([emi_energy], spectrum_fwhm(computed_data), range_cm)
     
     if emi_osc == 0.0 :
-        print("The oscillator strength is 0.0. The emission spectra won't be computed.")
+        messages.note("the oscillator strength of the emitting state is zero: no emission spectrum.")
     else:
         # Calculating the Gaussian broadening based on wavenumbers
         heights = [TD2UVvis.absorption_heights([emi_osc], spectrum_fwhm(computed_data))]
@@ -75,7 +75,8 @@ def compute_optimized_es_emi_and_CPL_spectrum(computed_data: ComputedData, log_i
     
     # If no Rotational strength in calculation, skip the CPL Spectrum
     if emi_rotat  == 0.0 :
-        print("The rotational strength is 0.0. The emission circular dichroism spectra won't be computed.")
+        messages.note("the rotatory strength of the emitting state is zero or absent: no circularly "
+                      "polarized luminescence (CPL) spectrum.")
         return
     else:
         # Calculating the Gaussian broadening for the CPL Spectrum
@@ -122,7 +123,7 @@ def compute_phosphorescence(computed_data: ComputedData, log_idx: int, emi_state
                   "k_r": RADIATIVE_RATE_PER_F_CM1_SQUARED * s["fosc"] * s["energy"] ** 2}
                  for s in soc["states"][1:] if s["components"] and s["components"][0][1] == label]
     if not sublevels:
-        print(f"Warning: no spin-orbit coupled sublevel of {label} found: no phosphorescence.")
+        messages.warning(f"no spin-orbit coupled sublevel of {label} found: no phosphorescence.")
         return
     k_mean = sum(s["k_r"] for s in sublevels) / len(sublevels)
     energies = [s["energy"] for s in sublevels]
@@ -185,7 +186,7 @@ def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_da
     emi_transition = et_transitions[emi_index]
     
     if ref_data is None:
-        print("Warning: emission EDD skipped: no log file with MO coefficients for the reference.")
+        messages.warning("emission EDD skipped: no log file with MO coefficients for the reference.")
         return
     
     # Calculating Electronic density difference discretization and transition property (Tozer lambda and charge tranfer)
@@ -209,7 +210,9 @@ def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_da
             ref_data, [emi_transition], grid_step=step, nproc=nproc,
             deexcitations=[deexc[emi_index]] if deexc and emi_index < len(deexc) else None)
     except MemoryError :
-        sys.stderr.write('\n\nERROR: Memory Exception during discretization of MO used in the transitions\n')
+        messages.warning(f"not enough memory for the emission electron density difference (grid step {step} "
+                         "bohr): no emission EDD, Lambda, d_CT and q_CT. Run the report on a node with more "
+                         "memory.")
     
     computed_data.derived.optimized_excited_states.TD_output[log_idx] = TD_output
     computed_data.derived.optimized_excited_states.grid_X[log_idx] = grid_X
@@ -219,7 +222,7 @@ def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_da
     print(f"\nComputing Optimized Excited State transition for {_emitting_state_label(computed_data, log_idx, emi_index)} done.")
     
     if TD_output is not None and TD_output[0] is None:
-        print("Warning: no excitation amplitudes for the emitting state: no emission EDD.")
+        messages.warning("no excitation amplitudes for the emitting state: no emission EDD.")
         TD_output = None
 
     if TD_output is not None:
@@ -312,7 +315,7 @@ def compute_optimized_state_energies(computed_data: ComputedData, list_data_mode
                                                 computed_data.results.excited_states.et_energies[i], state)
         wavefunction.optimized_state_energy[i] = energy
         if energy is None:
-            print(f"Warning: {log.metadata.log_file}: energy of the optimized excited state {state} not "
+            messages.warning(f"{log.metadata.log_file}: energy of the optimized excited state {state} not "
                   f"computed ({reason}).")
 
 
@@ -384,7 +387,7 @@ def compute_optimized_excited_states(computed_data: ComputedData, list_data_mode
             if orbitals is log:
                 print(f"Emission EDD from the orbitals and geometry of {log_file}.")
             elif ref_data is not None:
-                print(f"Warning: {log_file} has no MO coefficients or basis set (add pop=full gfprint to the "
+                messages.warning(f"{log_file} has no MO coefficients or basis set (add pop=full gfprint to the "
                       "excited state optimization): the emission EDD, Lambda, d_CT and q_CT use the orbitals "
                       f"and geometry of the ground-state reference {ref_data.metadata.log_file} (approximate).")
             computed_data.derived.optimized_excited_states.orbitals_log_idx[log_idx] = next(
