@@ -22,7 +22,7 @@ import numpy as np
 
 from quchemreport.config.config import Config
 from quchemreport.utility_services.log_data import LogData
-from quchemreport.utility_services import molecule_graph, units
+from quchemreport.utility_services import atom_order, molecule_graph, units
 from quchemreport.parser_engine.orca_soc import read_orca_soc
 from quchemreport.utility_services.errors import QuchemreportError
 from quchemreport.utility_services import messages
@@ -1189,4 +1189,32 @@ def process_logfile_list(config: Config, log_storage_path="", verbose=False):
             model.metadata.log_file = os.path.join(os.path.basename(os.path.dirname(logfile)),
                                                    model.metadata.log_file)
 
+    align_atom_order(data_list, config)
     return (log_files, data_list)
+
+
+def align_atom_order(data_list, config: Config) -> None:
+    """Put the atoms of every ground-state log in the order of the reference (atom_order), in place.
+
+    Only logs with the same atoms in another order and the same conformer are reordered
+    (atom_order.atom_permutation); the others are left as read, and the conformity checks judge
+    them. Optimized excited states have their own geometry and are left out (the maintainer set
+    them aside on 06/12/2026, audit point A2).
+    """
+    excited = {"opt_es", "freq_es"}
+    ground = [m for m in data_list if not excited & set(m.comp_details.general.job_type or [])
+              and m.results.geometry.elements_3D_coords is not None]
+    reference_idx = next((i for i, entry in enumerate(config.logfiles) if entry.reference), None)
+    reference = next((m for m in ground if m.metadata.config_idx == reference_idx), ground[0] if ground else None)
+    if reference is None:
+        return
+    for model in ground:
+        if model is reference or list(model.molecule.atoms_Z) == list(reference.molecule.atoms_Z):
+            continue
+        perm = atom_order.atom_permutation(reference.molecule.atoms_Z, reference.results.geometry.elements_3D_coords,
+                                           model.molecule.atoms_Z, model.results.geometry.elements_3D_coords)
+        if perm is not None:
+            atom_order.reorder_atoms(model, perm)
+            messages.note(f"the atoms of {model.metadata.log_file} are listed in another order than in "
+                          f"{reference.metadata.log_file}: they are put in the order of "
+                          f"{reference.metadata.log_file} (same conformer).")

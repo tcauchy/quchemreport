@@ -62,8 +62,11 @@ Recompute it from the geometry of the reference.
 conformers can have the same nuclear repulsion energy: after superposition, their atoms are more
 than 0.01 Å apart (root mean square). Recompute the log from the geometry of the reference.
 
-**`The atoms of ... are not in the same order`** The two logs have the same formula, but list the
-atoms in another order.
+**`The atoms of ... are not in the same order (same formula), and they could not be matched`** The
+two logs list the atoms in another order and are not the same conformer (other bonds, other
+geometry or mirror image). A log of the same conformer whose atoms are only listed in another order
+is accepted: its atoms are put in the order of the reference, with the note `the atoms of ... are
+listed in another order than in ...`.
 
 **`The log files other than single points do not have the same charge`**, **`... the same spin
 multiplicity`** Declare the cation and anion as `type: sp`.

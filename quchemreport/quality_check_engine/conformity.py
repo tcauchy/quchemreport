@@ -422,7 +422,9 @@ def check_same_conformer(models: List[LogData]) -> None:
     Each log (optimized excited states left out) is superimposed on the first one by rotation
     (geometry.superposition_rmsd, atoms in the same order): same conformer when the RMSD is below
     parameters.SAME_CONFORMER_RMSD. Otherwise, a small RMSD after a reflection means the mirror
-    image (other enantiomer), else another conformer.
+    image (other enantiomer), else another conformer. Logs of the same conformer whose atoms
+    are listed in another order were put in the order of the reference when they were read
+    (scanlog.align_atom_order).
 
     Why (06/12/2026, audit point A2, the maintainer's decision: stop in both cases): the nuclear
     repulsion energy depends only on the interatomic distances, so a geometry and its mirror image
@@ -450,10 +452,12 @@ def check_same_conformer(models: List[LogData]) -> None:
     for model in ground[1:]:
         names = f"{model.metadata.log_file} and {first.metadata.log_file}"
         if list(model.molecule.atoms_Z) != list(first.molecule.atoms_Z):
+            # scanlog.align_atom_order has put the atoms of the same conformer in the order of the
+            # reference: these could not be matched (other bonds, other conformer or mirror image)
             raise ConformityError(
-                f"The atoms of {names} are not in the same order (same formula). The calculations of a "
-                "report must list the atoms in the same order: compute them from the geometry of the "
-                "reference (Gaussian geom=check, ORCA * xyzfile).")
+                f"The atoms of {names} are not in the same order (same formula), and they could not be "
+                "matched: the bonds or the geometry differ (other conformer, mirror image). Compute the "
+                "log from the geometry of the reference (Gaussian geom=check, ORCA * xyzfile).")
         source = np.asarray(model.results.geometry.elements_3D_coords, dtype=float).reshape(-1, 3)
         rmsd = superposition_rmsd(source, target)
         if rmsd <= SAME_CONFORMER_RMSD:
