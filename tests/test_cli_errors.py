@@ -60,15 +60,15 @@ def test_bug_always_prints_the_traceback(monkeypatch, capsys, tmp_path):
 
 
 def test_missing_yaml_file():
-    """Real command: status 1, the message as last line of the standard error (the import of Mayavi
-    may write a deprecation warning before it), nothing on the standard output."""
+    """Real command: status 1, the message alone on the standard error (the deprecation warning of
+    Mayavi that came before it is filtered since 06/12/2026), nothing on the standard output."""
     proc = subprocess.run([sys.executable, os.path.join(ROOT, "cli.py"), "-c", "no_such_file.yaml"],
                           capture_output=True, text=True, check=False,
                           env={**os.environ, "PYTHONPATH": ROOT + os.pathsep + os.environ.get("PYTHONPATH", "")})
     assert proc.returncode == 1
     assert proc.stdout == ""
-    assert proc.stderr.endswith("\nError: The YAML file no_such_file.yaml does not exist (a relative path "
-                                "starts from the folder where the command is run).\n")
+    assert proc.stderr == ("Error: The YAML file no_such_file.yaml does not exist (a relative path "
+                           "starts from the folder where the command is run).\n")
     assert "Traceback" not in proc.stderr
 
 
@@ -108,3 +108,12 @@ def test_wrong_options_one_per_line(tmp_path, capsys):
                                        (("logfiles", 2, "type", 0), "logfiles entry 3, type entry 1")])
 def test_option_path(loc, name):
     assert option_path(loc) == name
+
+
+def test_importing_the_program_writes_nothing_on_stderr():
+    """The pkg_resources deprecation warning of Mayavi is filtered (review step 12.1, 06/12/2026):
+    the users read the .err file of their Slurm jobs, where an empty file must mean no problem."""
+    result = subprocess.run([sys.executable, "-c", "import cli"], cwd=ROOT, capture_output=True, text=True,
+                            env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+    assert result.returncode == 0, result.stderr
+    assert result.stderr == ""

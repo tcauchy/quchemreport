@@ -37,13 +37,20 @@ def test_example_yaml_gives_no_warning(tmp_path):
     assert "Warning" not in out and "Note" not in out
 
 
+def stop_message(tmp_path, change):
+    """Message of the ConfigError raised by an unknown key (review step 12.1, 06/12/2026: a stop;
+    a warning from 04/12/2026, nothing before)."""
+    with pytest.raises(ConfigError) as error:
+        load(tmp_path, change)
+    return str(error.value)
+
+
 def test_misspelt_option_is_named_with_the_close_key(tmp_path):
     def change(cfg):
         cfg["output"]["spectrum_axes"] = "nm"
-    config, out = load(tmp_path, change)
-    assert "Warning: unknown key output.spectrum_axes in" in out
-    assert "(did you mean spectrum_axis?)" in out
-    assert config.output.spectrum_axis == "wavenumber"          # still ignored, as before
+    text = stop_message(tmp_path, change)
+    assert "has unknown keys" in text
+    assert "  output.spectrum_axes (did you mean spectrum_axis?)" in text
 
 
 def test_nested_and_logfile_keys(tmp_path):
@@ -51,11 +58,11 @@ def test_nested_and_logfile_keys(tmp_path):
         cfg["output"]["include"]["excited_states"]["selection"]["max_selected_state"] = 30
         cfg["logfiles"][1]["refrence"] = True
         cfg["unknown_section"] = {"a": 1}
-    _, out = load(tmp_path, change)
+    out = stop_message(tmp_path, change)                          # all listed in one message
     assert ("output.include.excited_states.selection.max_selected_state" in out
             and "did you mean max_selected_states?" in out)
-    assert "logfiles entry 2, refrence" in out and "did you mean reference?" in out
-    assert "Warning: unknown key unknown_section in" in out
+    assert "logfiles entry 2, refrence (did you mean reference?)" in out
+    assert "\n  unknown_section\n" in out
     assert "unknown_section.a" not in out                        # not looked into
 
 
@@ -107,7 +114,7 @@ def test_unknown_keys_of_a_valid_config_are_none():
     assert unknown_keys(cfg) == []
 
 
-def test_command_line_prints_the_warning():
+def test_command_line_stops_on_an_unknown_key():
     report = run_report(LOGS[:1], **{"output.verbosity": "text", "output.spectrum_axes": "nm"})
-    assert report.returncode == 0, report.output[-2000:]
-    assert "Warning: unknown key output.spectrum_axes" in report.output
+    assert report.returncode == 1, report.output[-2000:]
+    assert "Error: The YAML file" in report.output and "output.spectrum_axes (did you mean" in report.output

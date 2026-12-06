@@ -94,8 +94,13 @@ def unknown_keys(data, model: type[BaseModel] = Config, path: str = "") -> list[
 
 
 def report_unknown_keys(config_dict, path: str) -> None:
-    """Print a warning for each unknown key of the YAML file (a Note, in debug only, for the
-    documented keys of older files, LEGACY_KEYS). Nothing stops: the keys are ignored as before.
+    """Stop on the unknown keys of the YAML file, all listed with the closest known key; the
+    documented keys of older files (LEGACY_KEYS) are accepted, with a Note in debug only.
+
+    Why a stop (review step 12.1, Thomas Cauchy's decision of 06/12/2026): a misspelt option
+    (``spectrum_axes: nm``) silently kept its default until 04/12/2026, then gave a warning
+    (49c89b7), which a student running a Slurm job does not see in the .err file. The 410 user
+    YAML files scanned that day have no unknown key other than the legacy ones: none stops.
 
     Parameters
     ----------
@@ -103,16 +108,25 @@ def report_unknown_keys(config_dict, path: str) -> None:
         The YAML content.
     path : str
         Path of the YAML file, for the messages.
+
+    Raises
+    ------
+    ConfigError
+        At least one key is unknown.
     """
     logging = config_dict.get("logging") if isinstance(config_dict, dict) else None
     debug = isinstance(logging, dict) and logging.get("level") == "debug"
+    unknown = []
     for where, close in unknown_keys(config_dict):
         if where in LEGACY_KEYS:
             if debug:
                 messages.note(f"{where} in {path}: {LEGACY_KEYS[where]}.")
             continue
-        messages.warning(f"unknown key {where} in {path}, ignored"
-              + (f" (did you mean {close}?)" if close else "") + ".")
+        unknown.append(f"  {where}" + (f" (did you mean {close}?)" if close else ""))
+    if unknown:
+        raise ConfigError(f"The YAML file {path} has unknown keys (misspelt, or misplaced in the "
+                          "sections):\n" + "\n".join(unknown) + "\n"
+                          "The options and their places are described in docs/configuration.md.")
 
 def option_path(loc: tuple) -> str:
     """Name of an option from the location of a pydantic error, for the user: ("output",
@@ -147,7 +161,7 @@ def load_yaml_config(path: str) -> Config:
         The file does not exist, is not valid YAML, or an option is wrong (the message lists
         the options).
 
-    An unknown key is ignored with a warning (report_unknown_keys).
+    An unknown key stops too (report_unknown_keys), except the keys of older files.
     """
     try:
         with open(path, "r") as f:

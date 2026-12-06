@@ -17,8 +17,15 @@ both in the same file, and the buffered standard output would otherwise come aft
 import argparse
 import traceback
 import sys
+import warnings
 
-import quchemreport.execution_engine.engine as engine
+# Mayavi imports pkg_resources, whose deprecation warning (a UserWarning of setuptools) was the only
+# line of the standard error of a report without any problem (06/12/2026, setuptools of the
+# environment): the users are told to read the .err file of their Slurm jobs, where an empty file
+# must mean no problem (review step 12.1). Only this message is filtered, before Mayavi is imported.
+warnings.filterwarnings("ignore", message="pkg_resources is deprecated as an API", category=UserWarning)
+
+import quchemreport.execution_engine.engine as engine  # noqa: E402 (after the warning filter)
 from quchemreport.config.YAML_loader import load_yaml_config
 from quchemreport.utility_services.errors import QuchemreportError
 

@@ -30,6 +30,8 @@ batch job and set `resources.nproc` to the number of cores you reserve:
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=32G
 #SBATCH --constraint=avx2
+#SBATCH --output=%x-%j.out
+#SBATCH --error=%x-%j.err
 source /etc/profile.d/chemistry.sh
 xvfb-run -a /applis/conda_envs/quchemreport/bin/python /applis/quchemreport/cli.py -c report.yaml
 ```
@@ -50,6 +52,12 @@ The terminal shows the progress on the standard output: reading of the log files
 tests, computations, pictures, report. The warnings (`Warning:`, something is missing from the
 report), the notes (`Note:`) and the errors go to the standard error. A test that fails stops
 the program with an explanation (see [Troubleshooting](troubleshooting.md)).
+
+**In a Slurm job, read the `.err` file** after each report: with `--output` and `--error` as in
+the script above, the progress is in `report-<job>.out` and the errors, warnings and notes in
+`report-<job>.err`. An empty `.err` file means no problem. A report can be written although
+something is missing from it (a `Warning:` says what and why), and a job that stops at once
+gives its reason there (`Error: ...`). Without `--error`, Slurm writes both in the `.out` file.
 
 ## Installing elsewhere
 

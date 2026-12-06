@@ -22,6 +22,11 @@ some with `WARNING:` or no prefix.)
 `logfiles entry 2, path: the log file ... does not exist` is a wrong `path` (paths are relative to
 the folder where you run the command).
 
+**`The YAML file ... has unknown keys`** One line per key that QuChemReport does not know, with
+the closest known key (`output.spectrum_axes (did you mean spectrum_axis?)`): a misspelt option,
+or an option in the wrong section. Until 06/12/2026 an unknown key was ignored with a warning
+(from 04/12/2026), and the option kept its default value.
+
 **`The YAML file ... does not exist`**, **`... is not valid YAML`**, **`... is empty or is not a
 list of options`** The file given with `-c` cannot be read.
 

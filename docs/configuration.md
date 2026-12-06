@@ -10,9 +10,11 @@ General rules:
 - options marked *required* must be present, even when their part of the report is disabled;
 - a wrong value stops QuChemReport before any log file is read, with a message naming the
   option (for instance `('output', 'verbosity'): Output verbosity must be one of ...`);
-- an unknown key is ignored with a warning naming it and the closest known key, for instance
-  `Warning: unknown key output.spectrum_axes in report.yaml, ignored (did you mean spectrum_axis?).`:
-  a misspelt option keeps its default value (keys of `output.colors` are refused instead);
+- an unknown key stops QuChemReport too, with all the unknown keys and the closest known key of
+  each, for instance `output.spectrum_axes (did you mean spectrum_axis?)`: a misspelt or misplaced
+  option would otherwise keep its default value without anyone noticing. The keys of older files
+  listed at the end of this page are accepted. (From 04/12/2026 an unknown key gave a warning,
+  before that nothing.)
 - an output whose data are missing in the log files is simply left out of the report.
 
 ## `common_solver` (required)
