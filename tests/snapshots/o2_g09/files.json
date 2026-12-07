@@ -1,7 +1,7 @@
 {
- "o2_g09/img-Fdual.png": "67f8f1665445e06c7174094f74b618fc3b82076c3b5096b7382d30759b3a9e27",
- "o2_g09/img-fukui-SP_minus.png": "6b0a75dd41e82a3db07ce187b77a59f4d91cb8d638c91f53db9d4bfa9d9635f5",
- "o2_g09/img-fukui-SP_plus.png": "cce2f56455f17ce2ef0c7bb40b002c97d47d89c10c2d5b9a098218caf933a94a",
+ "o2_g09/img-dual_descriptor.png": "67f8f1665445e06c7174094f74b618fc3b82076c3b5096b7382d30759b3a9e27",
+ "o2_g09/img-fukui-f_minus.png": "6b0a75dd41e82a3db07ce187b77a59f4d91cb8d638c91f53db9d4bfa9d9635f5",
+ "o2_g09/img-fukui-f_plus.png": "cce2f56455f17ce2ef0c7bb40b002c97d47d89c10c2d5b9a098218caf933a94a",
  "o2_g09/img-log1-MEP.png": "f99e98bbbecde8598438656f5a5d414f9c1229abe2b30a2cfc60550f6962736f",
  "o2_g09/img-log1-MEP_colorbar.png": "b38c5437933c0630c45f5c177755796d01127e7fecc138987edf86c82d9f58da",
  "o2_g09/img-log1-MO-homo-1_alpha.png": "d73938179751f07ab5a4ad4b96aef9e3632943b83c55b3842c611795a0121750",
@@ -30,6 +30,6 @@
  "o2_g09/img-log6-emi-TDEN-T1.png": "a0f1f0c58bc85f4792f920c17e52032177223d30d05a434fd0b3c5027b94c23a",
  "o2_g09/img-log6-emi-TDIP-T1.png": "600206f6a71d510084bc948238fd62d05233ba57a8b30db0058825245f5f993a",
  "o2_g09/log3-UV-Abso-Spectrum.txt": "3fbaad45bbab77d1a61a43183c0a130aa55987317e82a194fdab85d813cc943d",
- "o2_g09/o2_g09_full_report.txt.pdf": "pdf, not compared (date of the run)",
- "o2_g09/o2_g09_full_report.txt.tex": "8d8dfe7249bff5896121e34be59d98ac61d4be36e5e0310dc5c1ff4659a1a38a"
+ "o2_g09/o2_g09_full_report.pdf": "pdf, not compared (date of the run)",
+ "o2_g09/o2_g09_full_report.tex": "24217db3d92b0b8b50a21c36ed379eaba3780593150a7289d7031cc7043b1b67"
 }
