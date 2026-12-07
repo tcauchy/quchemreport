@@ -1,7 +1,7 @@
 """Geometric tools shared by several layers.
 
 Moved here on 29/11/2026 (review step 4c): same_geometry was in quality_check_engine.conformity
-and kabsch_rotation in visualization_engine.visu_mayavi, but data_enrichment.compute also needs
+and kabsch_rotation in visualization_engine.scene_3d, but data_enrichment.compute also needs
 to know whether two logs share a geometry (single points of the Fukui functions, TD logs read
 with the orbitals of the reference); geometric tools belong to utility_services, which every
 layer may use. The functions are unchanged.

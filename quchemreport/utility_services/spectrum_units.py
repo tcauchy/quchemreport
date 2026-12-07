@@ -1,9 +1,9 @@
 """Names of the units of the spectrum axes (output.spectrum_axis, output.spectrum_secondary_axis).
 
-Moved from visualization_engine.visu_plots on 29/11/2026 (review step 4a): config validates the
-YAML with unit_name, and importing it from visu_plots loaded matplotlib (and the visualization
+Moved from visualization_engine.spectrum_plots on 29/11/2026 (review step 4a): config validates the
+YAML with unit_name, and importing it from spectrum_plots loaded matplotlib (and the visualization
 layer) only to read a YAML file. The drawing part of the units (labels, conversions of the
-axes, tick spacings) stays in visu_plots.UNITS.
+axes, tick spacings) stays in spectrum_plots.UNITS.
 """
 
 # Names accepted in the YAML file for each unit
@@ -25,7 +25,7 @@ def spectrum_axes(axis: str, secondary: str | None = "auto") -> tuple[str, str |
     output.spectrum_axis and output.spectrum_secondary_axis: secondary "auto" (nm, or cm-1 when
     the main axis is in nm), a unit, or None / "none" (top = None, no top axis).
 
-    Formerly visu_plots.set_spectrum_axis, which stored them in global variables of visu_plots
+    Formerly spectrum_plots.set_spectrum_axis, which stored them in global variables of spectrum_plots
     (review step 5, 02/12/2026: utility_services.settings.SpectrumSettings now holds them).
     """
     main = unit_name(axis)

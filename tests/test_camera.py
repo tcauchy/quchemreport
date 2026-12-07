@@ -147,10 +147,10 @@ def test_tiny_molecules(n):
 # ----------------------------------------------------------------- pictures (Mayavi, xvfb)
 
 def _scene(name):
-    from quchemreport.visualization_engine import visu_mayavi
+    from quchemreport.visualization_engine import scene_3d
     Z, xyz, pairs = load(name)
     pairs = pairs + [(j, i) for i, j in pairs]
-    return visu_mayavi, xyz.ravel().tolist(), pairs, Z
+    return scene_3d, xyz.ravel().tolist(), pairs, Z
 
 
 def _drawn_box(path):

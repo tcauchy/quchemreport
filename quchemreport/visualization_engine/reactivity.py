@@ -1,6 +1,6 @@
 """3D pictures of the Fukui functions and of the dual descriptor.
 
-Moved from visu_mayavi.py, unchanged (step 8 of the review, 04/12/2026).
+Moved from scene_3d.py, unchanged (step 8 of the review, 04/12/2026).
 """
 
 from collections.abc import Sequence
@@ -8,7 +8,7 @@ from mayavi import mlab
 import numpy as np
 from numpy.typing import ArrayLike
 from quchemreport.utility_services.settings import ImageSettings
-from quchemreport.visualization_engine.visu_mayavi import (
+from quchemreport.visualization_engine.scene_3d import (
     AtomPairs,
     iso_values,
     _init_scene,

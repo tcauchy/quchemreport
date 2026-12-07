@@ -1,4 +1,4 @@
-"""Unknown keys of the YAML file are ignored with a warning (YAML_loader.report_unknown_keys).
+"""Unknown keys of the YAML file are ignored with a warning (yaml_loader.report_unknown_keys).
 
 Review finding 1.6 (validation/revue_complete_20261128/JOURNAL.md) and point 3b of the analysis by
 Codex (02/12/2026): pydantic ignored them silently, so "spectrum_axes: nm" left the axis in
@@ -12,7 +12,7 @@ import io
 import pytest
 import yaml
 
-from quchemreport.config.YAML_loader import ConfigError, load_yaml_config, unknown_keys
+from quchemreport.config.yaml_loader import ConfigError, load_yaml_config, unknown_keys
 from tests.helpers import report_config, run_report
 
 LOGS = [{"path": "gaussian/h2co/OPT.log", "type": ["opt"], "reference": True},

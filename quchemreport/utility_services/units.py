@@ -64,7 +64,7 @@ def wnb2nm(x):
 ## Energies
 
 ## eV in one hartree (CODATA 2022), for the electron affinity and the ionization potential of
-## the conceptual DFT indices (calc_orb), differences of total energies recovered in hartree.
+## the conceptual DFT indices (orbitals_on_grid), differences of total energies recovered in hartree.
 ## Formerly Eh_to_eV; until step 3b 27.21138505 (CODATA 2010, also cclib's factor).
 EV_PER_HARTREE = 27.211386245981
 
@@ -78,7 +78,7 @@ KCAL_MOL_PER_HARTREE = 627.5094740629
 ## cm-1 in one eV (CODATA 2022), for energies that cclib did not convert: the states of the ORCA
 ## spin-orbit reader (parser_engine.orca_soc reads the cm-1 printed by ORCA), shown in eV in the
 ## Jablonski-Perrin diagram and the spin-orbit tables of the report. Until step 3b: 8065.544 there
-## (formerly visu_plots.CM_TO_EV), 8065.543937 for the energy axis of the spectra and 8065.54 for
+## (formerly spectrum_plots.CM_TO_EV), 8065.543937 for the energy axis of the spectra and 8065.54 for
 ## the intersystem-crossing window of the selection of states, which now use the factors of cclib
 ## (ev_from_cm1_cclib, cm1_from_ev_cclib). cm-1 in one hartree: not used outside cclib's
 ## conversions (units.Eh_to_cm_1 and scanlog.CstHartree2cm1, unused, removed in step 3a;
@@ -89,12 +89,12 @@ EV_PER_CM1 = 1.0 / CM1_PER_EV
 ## Dipoles
 
 ## e.bohr in one Debye (CODATA 2022; 1 D = 1e-21 / c C m exactly): a dipole in e.bohr divided by
-## EBOHR_PER_DEBYE is in Debye. Formerly ea0_to_D, a reversed name (calc_orb divided by it,
-## visu_mayavi took its inverse); until step 3b 0.393430307. The unused eA_to_D (0.2081943, also
+## EBOHR_PER_DEBYE is in Debye. Formerly ea0_to_D, a reversed name (orbitals_on_grid divided by it,
+## scene_3d took its inverse); until step 3b 0.393430307. The unused eA_to_D (0.2081943, also
 ## reversed: e.A in one Debye) was removed (29/11/2026).
 EBOHR_PER_DEBYE = 0.3934302697863
 ## Debye in one e.bohr, for the length of the transition dipole arrows (formerly
-## visu_mayavi.EBOHR_TO_DEBYE)
+## scene_3d.EBOHR_TO_DEBYE)
 DEBYE_PER_EBOHR = 1.0 / EBOHR_PER_DEBYE
 
 ## Rotatory and dipole strengths (cgs, as printed by Gaussian and ORCA: 10^-40 erg.esu.cm/G and
@@ -168,7 +168,7 @@ def hartree_from_cm1_cclib(x):
 def ev_from_cm1_cclib(x):
     """Excitation energies of cclib (cm-1) in eV, as printed in the log: Gaussian and ORCA print
     them in eV, which cclib converts through the hartree. For the energy axis of the spectra
-    (visu_plots.UNITS); until step 3b multiplied by 1 / 8065.543937 (4.4e-8 apart)."""
+    (spectrum_plots.UNITS); until step 3b multiplied by 1 / 8065.543937 (4.4e-8 apart)."""
     return cclib.parser.utils.convertor(cclib.parser.utils.convertor(x, "wavenumber", "hartree"),
                                         "hartree", "eV")
 

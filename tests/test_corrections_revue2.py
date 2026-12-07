@@ -27,7 +27,7 @@ import quchemreport.quality_check_engine.conformity as conformity
 from quchemreport.data_enrichment import compute, excited_states, wavefunction
 from quchemreport.utility_services.naming import spin_letter
 from quchemreport.utility_services.computed_data import init_computed_data
-from quchemreport.visualization_engine.visu_mayavi import iso_values
+from quchemreport.visualization_engine.scene_3d import iso_values
 from quchemreport.report_generator.logfiles import quality_warnings
 from tests.datafiles import geometry, log
 

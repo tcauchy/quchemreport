@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from quchemreport.config.YAML_loader import ConfigError
+from quchemreport.config.yaml_loader import ConfigError
 from quchemreport.report_generator.molecule import gsdip_caption
 from tests.test_yaml_unknown_keys import load
 

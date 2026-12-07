@@ -2,8 +2,8 @@
 
 Why (review step 5, 30/11/2026, finding 2.3): engine.run used to configure seven modules by
 changing their global variables (compute.nproc, the image size, specular intensity, camera views,
-grid reductions and reference geometry of visu_mayavi, the POV-Ray executable, the surface
-colours of parameters, the spectrum axes of visu_plots, the spectrum range of TD2UVvis, the
+grid reductions and reference geometry of scene_3d, the POV-Ray executable, the surface
+colours of parameters, the spectrum axes of spectrum_plots, the spectrum range of spectra, the
 picture folder of generate_report). A second report in the same process inherited what the
 first one had set: compute_data changed nproc only when resources.nproc was given, so a report
 without it kept the value of the previous one while the console said "(default)"; and a
@@ -72,11 +72,11 @@ DEFAULT_COLORS = surface_colors()
 
 @dataclass(frozen=True)
 class ImageSettings:
-    """Settings of the 3D pictures (visu_mayavi).
+    """Settings of the 3D pictures (scene_3d).
 
     size : side of the square pictures in pixels (output.image_size)
     reduction_smooth, reduction_sensitive : every k-th point of the grid is drawn
-        (output.image_grid_reduction and image_grid_reduction_sensitive; see visu_mayavi._reduced_grid)
+        (output.image_grid_reduction and image_grid_reduction_sensitive; see scene_3d._reduced_grid)
     camera_views : "auto", 1 or 2 (output.camera_views)
     specular : intensity 0-1 of the white highlights (output.specular); 0 leaves the VTK
         properties untouched
@@ -84,7 +84,7 @@ class ImageSettings:
     povray_threads : threads of POV-Ray (resources.nproc)
     colors : colours of the iso-surfaces (output.colors)
     reference : geometry of the reference log, (coordinates, atom pairs, atomic numbers), whose
-        views are used for every geometry of the same molecule (visu_mayavi.views_of); None:
+        views are used for every geometry of the same molecule (scene_3d.views_of); None:
         each geometry gets its own views. Set by generate_visualization, not by the YAML.
     """
     size: int = IMAGE_SIZE
@@ -104,7 +104,7 @@ class ImageSettings:
 
 @dataclass(frozen=True)
 class SpectrumSettings:
-    """Axes and range of the spectra (visu_plots, TD2UVvis).
+    """Axes and range of the spectra (spectrum_plots, spectra).
 
     axis : main axis, "wavenumber", "energy" or "wavelength" (output.spectrum_axis)
     secondary : unit of the top axis, or None (output.spectrum_secondary_axis, resolved by

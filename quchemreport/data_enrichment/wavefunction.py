@@ -7,7 +7,7 @@ Moved from compute.py, unchanged (step 7 of the review, 04/12/2026).
 from typing import List
 import numpy as np
 from quchemreport.config.config import Config
-from quchemreport.data_enrichment import calc_orb, electron_count, electrostatic_potential, mep_surface
+from quchemreport.data_enrichment import orbitals_on_grid, electron_count, electrostatic_potential, mep_surface
 from quchemreport.utility_services.computed_data import ComputedData, MODiagramsComputedData
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services.units import (ANGSTROM_PER_BOHR)
@@ -239,11 +239,11 @@ def compute_MO_diagrams(computed_data: ComputedData, ref_data: LogData, nproc, s
             spin = ['alpha', 'beta'][i]
             
             MO_list = MO_indexes[i]
-            discretized_MO_voxels, grid_X, grid_Y, grid_Z = calc_orb.MOs_on_grid(ref_data, MO_list, spin, grid_step=step, nproc=nproc)
+            discretized_MO_voxels, grid_X, grid_Y, grid_Z = orbitals_on_grid.MOs_on_grid(ref_data, MO_list, spin, grid_step=step, nproc=nproc)
             direction, centre, _ = _view_and_centre(ref_data)
             show_degenerate_pairs(discretized_MO_voxels, list(MO_list), ref_data.results.wavefunction.MO_energies[i],
                                   grid_X, grid_Y, grid_Z, direction, centre,
-                                  lambda k, spin=spin: calc_orb.MOs_on_grid(ref_data, [k], spin, grid_step=step, nproc=nproc)[0][0])
+                                  lambda k, spin=spin: orbitals_on_grid.MOs_on_grid(ref_data, [k], spin, grid_step=step, nproc=nproc)[0][0])
             
             setattr(
                 computed_data.derived.wavefunction.MO_analysis.MO_diagrams,
@@ -262,12 +262,12 @@ def compute_MO_diagrams(computed_data: ComputedData, ref_data: LogData, nproc, s
         
             MO_labels = MO_labels[0]
             # the indexes, as for the unrestricted orbitals above: until 04/12/2026 the labels were
-            # given and parsed again by calc_orb (step 10 of the review)
-            discretized_MO_voxels, grid_X, grid_Y, grid_Z = calc_orb.MOs_on_grid(ref_data, MO_indexes[0], spin="none", grid_step=step, nproc=nproc)
+            # given and parsed again by orbitals_on_grid (step 10 of the review)
+            discretized_MO_voxels, grid_X, grid_Y, grid_Z = orbitals_on_grid.MOs_on_grid(ref_data, MO_indexes[0], spin="none", grid_step=step, nproc=nproc)
             direction, centre, _ = _view_and_centre(ref_data)
             show_degenerate_pairs(discretized_MO_voxels, list(MO_indexes[0]), ref_data.results.wavefunction.MO_energies[0],
                                   grid_X, grid_Y, grid_Z, direction, centre,
-                                  lambda k: calc_orb.MOs_on_grid(ref_data, [k], spin="none", grid_step=step, nproc=nproc)[0][0])
+                                  lambda k: orbitals_on_grid.MOs_on_grid(ref_data, [k], spin="none", grid_step=step, nproc=nproc)[0][0])
             
             computed_data.derived.wavefunction.MO_analysis.MO_diagrams.restricted = MODiagramsComputedData(
                 "restricted",

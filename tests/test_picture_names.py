@@ -1,7 +1,7 @@
 """Names of the picture files (utility_services.naming, step 9 of the review, 04/12/2026).
 
 The names are written out in full, as the visualization and the report built them before step 9
-(prefix "img-log<k>" of generate_visualization + suffix of the viz_* / visu_plots functions; whole
+(prefix "img-log<k>" of generate_visualization + suffix of the viz_* / spectrum_plots functions; whole
 f-strings in the report): the reference snapshots hold pictures of these names, and a renamed
 file would leave a picture out of the reports without a message. Each name must also be one of
 the files that output.if_exists: overwrite deletes (output_folder.OWN_FILES).

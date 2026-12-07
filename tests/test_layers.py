@@ -8,7 +8,7 @@ The packages form layers, each one using only those before it (docs/architecture
 
 so that a computation can be tested without VTK or LaTeX, reading a YAML file does not load
 the visualization, and changing a picture cannot change a number. Before step 4, config
-imported visualization_engine.visu_plots (to validate spectrum_axis) and data_enrichment.compute
+imported visualization_engine.spectrum_plots (to validate spectrum_axis) and data_enrichment.compute
 imported visualization_engine.camera; the imports placed inside functions hid such cycles from
 Python (no error at load time), so this test reads every import of every module, including
 those inside functions.

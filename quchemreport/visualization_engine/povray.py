@@ -1,6 +1,6 @@
 """POV-Ray rendering of the 3D pictures (output.renderer: povray).
 
-The Mayavi scene, already framed by visu_mayavi.fit_camera and saved by VTK, is exported with
+The Mayavi scene, already framed by scene_3d.fit_camera and saved by VTK, is exported with
 VTK's POV-Ray exporter (tvtk scene.save_povray, vtkPOVExporter), which writes the meshes with
 their normals and materials. Its header (camera, lights) is replaced, the colours are corrected,
 and POV-Ray renders the picture under the same file name: the report uses the POV-Ray pictures
@@ -20,7 +20,7 @@ What was measured on the acetone HOMO (26/11/2026, scripts in validation/couleur
   - Mayavi's lights follow the camera; the exporter writes them as fixed lights aimed at the
     origin. They are rewritten here from their transformed (world) positions after rendering;
   - vtkProperty.GetColor, used by the exporter, averages the diffuse and specular colours:
-    with the white highlights (visu_mayavi.SPECULAR = 0.5) the Tyrian purple #66003C was
+    with the white highlights (scene_3d.SPECULAR = 0.5) the Tyrian purple #66003C was
     written as (0.60, 0.33, 0.49). The diffuse colour is recovered from the finish (_unmix);
   - VTK lights the colours as they are (no gamma); with POV-Ray's physical default
     (assumed_gamma 1, sRGB colours) the pictures were much paler. assumed_gamma 2.2 with the
@@ -43,7 +43,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 from quchemreport.utility_services import messages
 
-if TYPE_CHECKING:   # annotation only: Mayavi is imported by visu_mayavi, not here
+if TYPE_CHECKING:   # annotation only: Mayavi is imported by scene_3d, not here
     from mayavi.core.scene import Scene
 
 # Rendering settings (see the module docstring for the measurements)
@@ -85,7 +85,7 @@ def _vec(v):
 def _unmix(match):
     """Diffuse colour of a texture written by vtkPOVExporter: GetColor returns
     (Ka Ca + Kd Cd + Ks Cs) / (Ka + Kd + Ks), with Ca = Cd (mlab color=) and Cs white for the
-    glossy actors (visu_mayavi._shine)."""
+    glossy actors (scene_3d._shine)."""
     rgb = np.array([float(x) for x in match.group("rgb").split(",")])
     ka, kd, ks = (float(match.group(k)) for k in ("ka", "kd", "ks"))
     if ks > 0 and ka + kd > 0:

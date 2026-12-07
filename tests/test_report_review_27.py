@@ -1,7 +1,7 @@
 """Changes after Thomas Cauchy's review of the acetone POV-Ray report (27/11/2026).
 
 - views of the excited-state geometries: those of the reference, turned by the rotation that
-  superimposes the reference on them (visu_mayavi.views_of, Kabsch);
+  superimposes the reference on them (scene_3d.views_of, Kabsch);
 - emission EDD drawn as ground minus excited state density (generate_visualization);
 - white border of the pictures cut in the report, the same for all the cells of a grid
   (generate_report.trim_option);
@@ -35,8 +35,8 @@ def rotation(axis, degrees):
 
 @pytest.fixture
 def reference_views():
-    from quchemreport.visualization_engine import visu_mayavi
-    return visu_mayavi
+    from quchemreport.visualization_engine import scene_3d
+    return scene_3d
 
 
 def test_kabsch_rotation_recovers_a_rotation():
@@ -201,22 +201,22 @@ def test_gaussian_optimization_bonds_of_the_last_geometry():
 
 
 def _spectrum_axes(energies, foscs, axis, tmp_path, user=None, top="auto", markers=False):
-    """Main and top axes of a spectrum drawn by visu_plots.spectrum_figure (FWHM 3000 cm-1):
+    """Main and top axes of a spectrum drawn by spectrum_plots.spectrum_figure (FWHM 3000 cm-1):
     limits of the main axis, top ticks (None without a top axis), and with markers=True the
     positions of the dark-state circles."""
     import matplotlib.pyplot as plt
-    from quchemreport.data_enrichment import TD2UVvis
-    from quchemreport.visualization_engine import visu_plots as vp
+    from quchemreport.data_enrichment import spectra
+    from quchemreport.visualization_engine import spectrum_plots as vp
     from quchemreport.utility_services.settings import SpectrumSettings
     from quchemreport.utility_services.spectrum_units import spectrum_axes
-    spectra = SpectrumSettings(*spectrum_axes(axis, top), range_cm=user)
+    spectrum_settings = SpectrumSettings(*spectrum_axes(axis, top), range_cm=user)
     try:
-        start, end, n = TD2UVvis.spectrum_grid(energies, 3000.0, user)
-        x, spec = TD2UVvis.gaussian_spectrum(start, end, n, energies, [foscs], 3000.0)
+        start, end, n = spectra.spectrum_grid(energies, 3000.0, user)
+        x, spec = spectra.gaussian_spectrum(start, end, n, energies, [foscs], 3000.0)
         close = vp.plt.close
         vp.plt.close = lambda *a, **k: None
         try:
-            vp.spectrum_figure(x, spec[0], energies, foscs, "eps", "f", str(tmp_path / "s.png"), spectra=spectra)
+            vp.spectrum_figure(x, spec[0], energies, foscs, "eps", "f", str(tmp_path / "s.png"), spectra=spectrum_settings)
             fig = plt.gcf()
         finally:
             vp.plt.close = close
@@ -256,7 +256,7 @@ def test_narrow_user_range_gets_finer_top_ticks(tmp_path):
 @pytest.mark.parametrize("axis, top", [("eV", "nm"), ("nm", "eV"), ("cm-1", "eV"), ("energy", "none")])
 def test_spectrum_axis_combinations(tmp_path, axis, top):
     """Main axis in cm-1, eV or nm, top axis in another unit or none (Thomas Cauchy, 27/11/2026)."""
-    from quchemreport.visualization_engine import visu_plots as vp
+    from quchemreport.visualization_engine import spectrum_plots as vp
     lo, hi, ticks = _spectrum_axes([20000, 30000], [0.5, 0.3], axis, tmp_path, top=top)
     band = sorted(vp.UNITS[unit_name(axis)]["from_cm"](np.array([20000.0, 30000.0])))
     assert lo < band[0] and hi > band[1]
@@ -273,7 +273,7 @@ def test_low_dark_state_is_shown_high_one_is_not(tmp_path):
 
 
 def test_spectrum_axis_names():
-    from quchemreport.visualization_engine import visu_plots as vp
+    from quchemreport.visualization_engine import spectrum_plots as vp
     assert [unit_name(n) for n in ("cm-1", "eV", "NM", "energy")] == ["wavenumber", "energy", "wavelength", "energy"]
     with pytest.raises(ValueError):
         unit_name("Hz")

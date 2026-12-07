@@ -3,7 +3,7 @@
 One class per section of the YAML file (see example.yaml for a commented example): Config is the
 whole file, LogFile an entry of ``logfiles``, Output the ``output`` section and OutputInclude its
 ``include`` subsection, which selects the parts of the report. The validators check the values
-when the Config object is built (YAML_loader.load_yaml_config): a wrong value stops the program
+when the Config object is built (yaml_loader.load_yaml_config): a wrong value stops the program
 before any log file is read, with a message naming the option.
 """
 
@@ -101,7 +101,7 @@ class QualityChecks(BaseModel):
 class QualityControl(BaseModel):
     """``quality_control`` section: the conformity tests to run. ``method_consistency`` (strict
     or lax), validated but never read, was removed on 06/12/2026 (review step 12): an older file
-    that has it is accepted (YAML_loader.LEGACY_KEYS); a strict or lax comparison is planned
+    that has it is accepted (yaml_loader.LEGACY_KEYS); a strict or lax comparison is planned
     (docs/roadmap.md)."""
     checks: QualityChecks
 
@@ -111,7 +111,7 @@ class MoleculeInclude(BaseModel):
     table (formula, charge, multiplicity, mass, InChI...) is always shown: the list of tags
     ``molecule_identification`` chose nothing (every value was shown when it was not empty) and
     was removed on 06/12/2026 (review step 12, Thomas Cauchy's decision: the table is short);
-    an older file that has it is accepted (YAML_loader.LEGACY_KEYS)."""
+    an older file that has it is accepted (yaml_loader.LEGACY_KEYS)."""
     molecule_representation: bool
     atomic_coordinates: bool
     # Picture of the ground-state dipole moment of the reference beside the topology picture
@@ -385,7 +385,7 @@ class Output(BaseModel):
     if_exists: str = "ask"
     molecule_designated_name: str
     # output.format (html, markdown or pdf: always a PDF) was removed on 06/12/2026 (review step
-    # 12); an older file that has it is accepted (YAML_loader.LEGACY_KEYS); other formats are
+    # 12); an older file that has it is accepted (yaml_loader.LEGACY_KEYS); other formats are
     # planned (docs/roadmap.md)
     verbosity: str # full | si | text
     include: OutputInclude
@@ -435,7 +435,7 @@ class Output(BaseModel):
     colors: Colors = Field(default_factory=Colors)
     # Intensity of the specular reflections (white highlights) of the atoms, bonds and
     # iso-surfaces, 0-1; 0 = diffuse light only (the pictures before November 2026). Not on
-    # the MEP surface. See visu_mayavi.SPECULAR.
+    # the MEP surface. See scene_3d.SPECULAR.
     specular: float = Field(default=0.5, ge=0.0, le=1.0)
     # Renderer of the 3D pictures: vtk (Mayavi, default) or povray (ray-traced: anti-aliased
     # edges, soft shadows, ambient occlusion; about 4 s more per picture with 16 threads), see
@@ -529,7 +529,7 @@ class LoggingSettings(BaseModel):
     """``logging`` section: level of the messages (debug prints details and tracebacks).
     ``console`` (never read: the messages always go to the terminal) was removed on 06/12/2026
     (review step 12, Thomas Cauchy's decision); an older file that has it is accepted
-    (YAML_loader.LEGACY_KEYS)."""
+    (yaml_loader.LEGACY_KEYS)."""
     level: str
 
     @field_validator("level")
@@ -546,7 +546,7 @@ class Resources(BaseModel):
     """``resources`` section: number of threads for the grid computations (``nproc``, 20 when
     omitted). ``memory`` (a memory limit, planned) and ``mayavi_headless`` (the pictures are
     always drawn off screen), never read, were removed on 06/12/2026 (review step 12); an older
-    file that has them is accepted (YAML_loader.LEGACY_KEYS).
+    file that has them is accepted (yaml_loader.LEGACY_KEYS).
     """
     nproc: Optional[int] = Field(default=None, ge=1)
 

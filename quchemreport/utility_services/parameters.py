@@ -49,9 +49,9 @@ IMAGE_SIZE = 1200
 
 # Intersystem crossing: triplets within this energy above S1 (eV) are taken as reachable from
 # it, by the selection of the states (data_enrichment.state_selection, with a spin-orbit
-# coupling of at least SOC_MIN_CM) and in the Jablonski-Perrin diagram (visu_plots). Not
+# coupling of at least SOC_MIN_CM) and in the Jablonski-Perrin diagram (spectrum_plots). Not
 # calibrated: 0.3 eV is about the usual energy window of El-Sayed's rules. Formerly
-# state_selection.SOC_WINDOW_EV and visu_plots.ISC_WINDOW.
+# state_selection.SOC_WINDOW_EV and spectrum_plots.ISC_WINDOW.
 ISC_WINDOW_EV = 0.3
 # Rotatory strengths below this (10^-40 cgs) are taken as zero: a CD or CPL spectrum whose every
 # |R| is below it is flat and is not drawn, and the selection of the states ignores them

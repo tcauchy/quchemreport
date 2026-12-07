@@ -96,7 +96,7 @@ def state_labels(state_symmetries):
 
 
 # Orbitals. Why one place (step 10 of the review, 04/12/2026): the labels of MO_analysis.MO_list
-# were parsed twice with two regular expressions (data_enrichment.wavefunction and calc_orb, which
+# were parsed twice with two regular expressions (data_enrichment.wavefunction and orbitals_on_grid, which
 # also accepted spaces), and the names HOMO-1 / H-1 of the report were written by two functions.
 # Labels: lower case, as in the YAML file and the picture names ('homo', 'lumo+2'); names: upper
 # case in the report ('HOMO-1'), short in the main excitations ('H-1').
@@ -133,7 +133,7 @@ def orbital_name(index, homo, short=False):
 # Names of the picture files of the output folder, written by visualization_engine and read by
 # report_generator. Why one function per kind of picture (step 9 of the review, 04/12/2026): each
 # name was built twice, as a prefix in generate_visualization completed by a suffix in the viz_*
-# and visu_plots functions, and as a whole f-string in the report (22 places); a difference of one
+# and spectrum_plots functions, and as a whole f-string in the report (22 places); a difference of one
 # character left the picture out of the report without a message (the report shows the files it
 # finds, os.path.isfile). log_idx is the index of the model (0-based); the names carry log_idx + 1.
 # Every name matches execution_engine.output_folder.OWN_FILES (the files deleted by

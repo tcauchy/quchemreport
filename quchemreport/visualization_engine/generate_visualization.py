@@ -1,7 +1,7 @@
 """Pictures of the report, from the ComputedData object.
 
 generate_visualization draws, for the outputs asked in the YAML file (ComputeFlags), the 3D
-pictures (visu_mayavi), the spectra (visu_plots) and their text files (visu_txt), in the output
+pictures (scene_3d), the spectra (spectrum_plots) and their text files (spectrum_text), in the output
 folder. File names follow the convention of docs/architecture.md: ``img-log<k>-<content>.png``
 with k the model index plus one; pictures of the reference only (Fukui functions) have no
 number. The report reads the same names (the section modules of report_generator).
@@ -15,9 +15,9 @@ from numpy.typing import ArrayLike
 from quchemreport.config.config import Config
 from quchemreport.data_enrichment.compute_flags import ComputeFlags
 from quchemreport.utility_services.computed_data import ComputedData, config_logfile
-from quchemreport.visualization_engine import (excited_states, molecule, reactivity, visu_mayavi, visu_plots,
-                                                visu_txt, wavefunction)
-from quchemreport.data_enrichment import calc_orb
+from quchemreport.visualization_engine import (excited_states, molecule, reactivity, scene_3d, spectrum_plots,
+                                                spectrum_text, wavefunction)
+from quchemreport.data_enrichment import orbitals_on_grid
 from quchemreport.utility_services.parameters import GRID_STEP
 from quchemreport.utility_services.settings import ImageSettings, Settings, SpectrumSettings
 from quchemreport.utility_services import naming
@@ -381,9 +381,9 @@ def output_ES_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: boo
                    and et_rotats is not None and computed_data.derived.excited_states.chiroptical[log_idx])
         if draw_cd:
             # Write both Absorption and Circular dichroism spectra in text file to compare with experimental data
-            visu_txt.textfile_absorption_and_CD(xvalues, abso_spectrum, CD_spectrum, file_name=output_dir+f"log{log_idx + 1}-",)                        
+            spectrum_text.textfile_absorption_and_CD(xvalues, abso_spectrum, CD_spectrum, file_name=output_dir+f"log{log_idx + 1}-",)                        
             # IF CD plot CD spectrum 
-            visu_plots.plot_CD(et_energies, et_rotats, xvalues, CD_spectrum,
+            spectrum_plots.plot_CD(et_energies, et_rotats, xvalues, CD_spectrum,
                               file_name=output_dir + naming.cd_spectrum_picture(log_idx), spectra=spectra)
             messages.info(f"Circular dichroism spectrum done for {log_file}.")
         
@@ -395,10 +395,10 @@ def output_ES_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: boo
             # If no CD write only Absorption spectrum in text file to compare with experimental data
             # (no CD spectrum: none asked, none computed, or an achiral molecule)
             if not draw_cd:
-                visu_txt.textfile_absorption(xvalues, abso_spectrum, file_name=output_dir+f"log{log_idx + 1}-")       
+                spectrum_text.textfile_absorption(xvalues, abso_spectrum, file_name=output_dir+f"log{log_idx + 1}-")       
 
             # Plotting UV spectrum 
-            visu_plots.plot_absorption(et_energies, et_oscs, xvalues, abso_spectrum,
+            spectrum_plots.plot_absorption(et_energies, et_oscs, xvalues, abso_spectrum,
                               file_name=output_dir + naming.absorption_spectrum_picture(log_idx), spectra=spectra)
             messages.info(f"Absorption spectrum done for {log_file}.")
 
@@ -560,19 +560,19 @@ def output_optimized_ES_emission_and_CPL_spectrum(computed_data: ComputedData, c
         ):
             if draw_cpl:
                 # Write both Emission and CPL spectra in text file to compare with experimental data
-                visu_txt.textfile_emission_and_CPL(xvalues, emi_spectrum, CPL_spectrum, file_name=output_dir+f"log{log_idx + 1}-") 
+                spectrum_text.textfile_emission_and_CPL(xvalues, emi_spectrum, CPL_spectrum, file_name=output_dir+f"log{log_idx + 1}-") 
             # If no CPL write only Emission spectrum in text file to compare with experimental data
             else :
-                visu_txt.textfile_emission(xvalues, emi_spectrum, file_name=output_dir+f"log{log_idx + 1}-")   
+                spectrum_text.textfile_emission(xvalues, emi_spectrum, file_name=output_dir+f"log{log_idx + 1}-")   
             
             # Plotting plot_emission spectrum 
-            visu_plots.plot_emission([emi_energy], [emi_osc], xvalues, emi_spectrum,
+            spectrum_plots.plot_emission([emi_energy], [emi_osc], xvalues, emi_spectrum,
                              file_name=output_dir + naming.emission_spectrum_picture(log_idx), spectra=spectra)
             messages.info(f"Emission spectrum done for {log_file}.")
         
         if draw_cpl:
             # plot CPL spectrum 
-            visu_plots.plot_CPL([emi_energy], [emi_rotat], xvalues, CPL_spectrum,
+            spectrum_plots.plot_CPL([emi_energy], [emi_rotat], xvalues, CPL_spectrum,
                              file_name=output_dir + naming.cpl_spectrum_picture(log_idx), spectra=spectra)
             messages.info(f"CPL spectrum done for {log_file}.") 
 
@@ -681,7 +681,7 @@ def output_optimized_ES_EDD(computed_data: ComputedData, config: Config, images:
 
 def output_nto_images(computed_data: ComputedData, config: Config, settings: Settings) -> None:
     """Pictures of the NTO pairs (hole and electron, colours output.colors.NTO) of the selected states,
-    computed one pair at a time on the common grid (calc_orb.nto_pair).
+    computed one pair at a time on the common grid (orbitals_on_grid.nto_pair).
     """
     ref = computed_data.derived.excited_states.nto_reference
     if ref is None or config.output.verbosity == "text":
@@ -697,7 +697,7 @@ def output_nto_images(computed_data: ComputedData, config: Config, settings: Set
                          for part in ("hole", "electron")]
                 messages.info(f"Generating NTO images: log {log_idx+1}, state {state['state']}, pair {pair_idx}")
                 # Common grid, every k-th point (smooth images, like the MOs), evaluated directly
-                data, x, y, z = calc_orb.nto_pair(ref, pair["hole"], pair["electron"],
+                data, x, y, z = orbitals_on_grid.nto_pair(ref, pair["hole"], pair["electron"],
                                                   grid_step=GRID_STEP,
                                                   nproc=settings.nproc,
                                                   reduction=images.reduction_smooth)
@@ -713,10 +713,10 @@ def output_soc_pictures(computed_data: ComputedData, spectra: SpectrumSettings) 
     output_dir = computed_data.metadata.output_dir
     for log_idx, soc in enumerate(computed_data.results.excited_states.soc):
         if soc and soc["socme"]:
-            visu_plots.jablonski(soc, file_name=output_dir + naming.jablonski_picture(log_idx))
+            spectrum_plots.jablonski(soc, file_name=output_dir + naming.jablonski_picture(log_idx))
     for log_idx, phospho in enumerate(computed_data.derived.optimized_excited_states.phosphorescence):
         if phospho:
-            visu_plots.plot_phosphorescence([s["energy"] for s in phospho["sublevels"]],
+            spectrum_plots.plot_phosphorescence([s["energy"] for s in phospho["sublevels"]],
                                [s["fosc"] for s in phospho["sublevels"]],
                                phospho["xvalues"], phospho["spectrum"],
                                file_name=output_dir + naming.phosphorescence_spectrum_picture(log_idx),
@@ -745,7 +745,7 @@ def generate_visualization(computed_data: ComputedData, config: Config, compute_
     ref_id = computed_data.metadata.ref_log_file_idx
     reference = None
     if ref_id is not None:
-        reference = visu_mayavi.reference_geometry(computed_data.results.geometry.elements_3D_coords[ref_id],
+        reference = scene_3d.reference_geometry(computed_data.results.geometry.elements_3D_coords[ref_id],
                                                    computed_data.molecule.connectivity.atom_pairs[ref_id],
                                                    computed_data.molecule.atoms_Z[ref_id])
     images = dataclasses.replace(settings.images, reference=reference)

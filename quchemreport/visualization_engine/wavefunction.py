@@ -1,7 +1,7 @@
 """3D pictures of the wavefunction: molecular orbitals, and the molecular electrostatic potential
 on the molecular surface with its extrema (opaque surface, skeleton drawn through it).
 
-Moved from visu_mayavi.py, unchanged (step 8 of the review, 04/12/2026).
+Moved from scene_3d.py, unchanged (step 8 of the review, 04/12/2026).
 """
 
 from collections.abc import Sequence
@@ -13,7 +13,7 @@ import os
 from quchemreport.utility_services import units
 from quchemreport.data_enrichment import mep_surface
 from quchemreport.utility_services.settings import ImageSettings
-from quchemreport.visualization_engine.visu_mayavi import (
+from quchemreport.visualization_engine.scene_3d import (
     AtomPairs,
     iso_values,
     _init_scene,
@@ -114,7 +114,7 @@ def viz_MO(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elemen
     Parameters
     ----------
     data : numpy.ndarray
-        One grid per orbital (calc_orb.MOs_on_grid).
+        One grid per orbital (orbitals_on_grid.MOs_on_grid).
     X, Y, Z : numpy.ndarray
         Grid (bohr).
     elements_3D_coords, atom_pairs, atoms_Z :

@@ -13,7 +13,7 @@ import pytest
 import yaml
 
 import cli
-from quchemreport.config.YAML_loader import ConfigError, load_yaml_config, option_path
+from quchemreport.config.yaml_loader import ConfigError, load_yaml_config, option_path
 from quchemreport.utility_services.errors import QuchemreportError
 from tests.helpers import ROOT, report_config
 

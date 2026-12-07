@@ -1,7 +1,7 @@
 """Conceptual DFT: Fukui functions and dual descriptor on grids, global indices and condensed
 Fukui functions from the energies and charges of the reference and of the ions.
 
-Moved from calc_orb.py, unchanged (step 8 of the review, 04/12/2026).
+Moved from orbitals_on_grid.py, unchanged (step 8 of the review, 04/12/2026).
 """
 
 import numpy as np

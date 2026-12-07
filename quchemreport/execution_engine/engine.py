@@ -18,7 +18,7 @@ import quchemreport.quality_check_engine.conformity as conformity
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.utility_services.errors import QuchemreportError
 from quchemreport.data_enrichment.compute import compute_data
-from quchemreport.visualization_engine import visu_mayavi, visu_plots
+from quchemreport.visualization_engine import scene_3d, spectrum_plots
 from quchemreport.visualization_engine.generate_visualization import generate_visualization
 from quchemreport.report_generator.generate_report import generate_report
 from quchemreport.execution_engine.output_folder import resolve_output_folder
@@ -45,7 +45,7 @@ def build_settings(config: Config) -> Settings:
     axis, secondary = spectrum_axes(output.spectrum_axis, output.spectrum_secondary_axis)
     range_cm = None
     if output.spectrum_range is not None:
-        ends = visu_plots.to_cm(axis, output.spectrum_range)
+        ends = spectrum_plots.to_cm(axis, output.spectrum_range)
         range_cm = float(min(ends)), float(max(ends))
     images = ImageSettings(
         size=output.image_size,
@@ -53,7 +53,7 @@ def build_settings(config: Config) -> Settings:
         reduction_sensitive=output.image_grid_reduction_sensitive,
         camera_views=output.camera_views,
         specular=output.specular,
-        povray=visu_mayavi.renderer_executable(output.renderer, output.povray_executable),
+        povray=scene_3d.renderer_executable(output.renderer, output.povray_executable),
         povray_threads=nproc,
         colors=surface_colors(output.colors.as_dict()),
     )
@@ -80,7 +80,7 @@ def run(config: Config, yaml_path: str | None = None) -> None:
     Parameters
     ----------
     config : Config
-        Validated configuration (YAML_loader.load_yaml_config).
+        Validated configuration (yaml_loader.load_yaml_config).
     yaml_path : str, optional
         The YAML file (cli.py): copied into the report folder and identified in the provenance.
 

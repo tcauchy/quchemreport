@@ -3,7 +3,7 @@
 orbitals hold them. Used before the grid computations (data_enrichment.wavefunction, reactivity),
 by electrostatic_potential and by qmckl_backend (occupations).
 
-Moved from calc_orb.py, unchanged (step 10 of the review, point 10.6, 05/12/2026).
+Moved from orbitals_on_grid.py, unchanged (step 10 of the review, point 10.6, 05/12/2026).
 """
 
 import numpy as np

@@ -115,7 +115,7 @@ def environment():
 
 
 import quchemreport.execution_engine.engine as engine  # noqa: E402
-from quchemreport.config.YAML_loader import load_yaml_config  # noqa: E402
+from quchemreport.config.yaml_loader import load_yaml_config  # noqa: E402
 from quchemreport.visualization_engine import povray  # noqa: E402
 
 _compute, _report, _render = engine.compute_data, engine.generate_report, povray.render

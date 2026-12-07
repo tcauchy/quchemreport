@@ -1,7 +1,7 @@
 """Grid computations of the excited states: electron density differences (attachment minus
 detachment), transition densities and their amplitudes (TD).
 
-Moved from calc_orb.py, unchanged (step 8 of the review, 04/12/2026).
+Moved from orbitals_on_grid.py, unchanged (step 8 of the review, 04/12/2026).
 """
 
 import numpy as np
@@ -9,7 +9,7 @@ from quchemreport.utility_services.units import EBOHR_PER_DEBYE, PM_PER_BOHR
 from quchemreport.utility_services.parameters import GRID_STEP
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.data_enrichment import qmckl_backend
-from quchemreport.data_enrichment.calc_orb import MOs_on_grid
+from quchemreport.data_enrichment.orbitals_on_grid import MOs_on_grid
 from quchemreport.utility_services import messages
 
 

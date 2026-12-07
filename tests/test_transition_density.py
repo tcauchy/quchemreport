@@ -56,12 +56,12 @@ def test_edd_amplitudes_keep_the_default_printing():
 
 def test_transition_pairs_give_the_sum_over_orbitals():
     """The natural transition orbital pairs give sum_ia c phi_i phi_a (all the pairs kept)."""
-    from quchemreport.data_enrichment import calc_orb, transition_densities
+    from quchemreport.data_enrichment import orbitals_on_grid, transition_densities
     m = model("gaussian/h2co/TD.log")
     t = m.results.excited_states.et_transitions[3]      # several amplitudes
-    rho = transition_densities.transition_density(m, t, [], calc_orb.MOs_on_grid(m, [0], grid_step=0.2)[1], 0.2, 4)
+    rho = transition_densities.transition_density(m, t, [], orbitals_on_grid.MOs_on_grid(m, [0], grid_step=0.2)[1], 0.2, 4)
     mos = sorted({x for (i, _), (a, _), _ in t for x in (i, a)})
-    grids, *_ = calc_orb.MOs_on_grid(m, mos, spin="alpha", grid_step=0.2, nproc=4)
+    grids, *_ = orbitals_on_grid.MOs_on_grid(m, mos, spin="alpha", grid_step=0.2, nproc=4)
     phi = dict(zip(mos, grids))
     direct = np.sqrt(2) * sum(c * phi[i] * phi[a] for (i, _), (a, _), c in t)
     assert np.max(np.abs(rho - direct)) < 1e-6 * np.max(np.abs(direct))
@@ -142,14 +142,14 @@ def test_report_warning_and_caption():
 def test_exact_difference_density():
     """Attachment - detachment: the diagonal sum C^2 (phi_a^2 - phi_i^2) for one configuration,
     zero integral and a positive part of about one electron for several configurations."""
-    from quchemreport.data_enrichment import calc_orb, transition_densities
+    from quchemreport.data_enrichment import orbitals_on_grid, transition_densities
     m = model("gaussian/h2co/TD.log")
     es = m.results.excited_states
-    X = calc_orb.MOs_on_grid(m, [0], grid_step=0.2)[1]
+    X = orbitals_on_grid.MOs_on_grid(m, [0], grid_step=0.2)[1]
     d3r = 0.2 ** 3
     single = next(t for t in es.et_transitions if len(t) == 1)
     (i, _), (a, _), c = single[0]
-    grids, *_ = calc_orb.MOs_on_grid(m, [i, a], spin="alpha", grid_step=0.2, nproc=4)
+    grids, *_ = orbitals_on_grid.MOs_on_grid(m, [i, a], spin="alpha", grid_step=0.2, nproc=4)
     exact = transition_densities.difference_density(m, single, [], X, 0.2, 4)
     assert np.max(np.abs(exact - c * c * (grids[1] ** 2 - grids[0] ** 2))) < 1e-8 * np.max(np.abs(exact))
     several = max(es.et_transitions, key=len)

@@ -7,7 +7,7 @@ Moved from compute.py, unchanged (step 7 of the review, 04/12/2026).
 from typing import List
 import numpy as np
 from quchemreport.config.config import Config
-from quchemreport.data_enrichment import TD2UVvis, transition_densities
+from quchemreport.data_enrichment import spectra, transition_densities
 from quchemreport.data_enrichment.nto import build_nto_pairs, X_NORM_COMPLETE_THRESHOLD
 from quchemreport.data_enrichment.compute_flags import ComputeFlags
 from quchemreport.utility_services.computed_data import ComputedData
@@ -201,11 +201,11 @@ def compute_ES_absorption_and_CD_spectrum(computed_data: ComputedData, log_idx: 
 
     if len(et_energies) == 0:
         return
-    td_start, td_end, numpts = TD2UVvis.spectrum_grid(et_energies, spectrum_fwhm(computed_data), range_cm)
+    td_start, td_end, numpts = spectra.spectrum_grid(et_energies, spectrum_fwhm(computed_data), range_cm)
 
     # Calculating the Gaussian broadening based on wavenumbers
-    heights = [TD2UVvis.absorption_heights(et_oscs, spectrum_fwhm(computed_data))]
-    xvalues, abso_spectrum = TD2UVvis.gaussian_spectrum(td_start,td_end,numpts,et_energies,heights,spectrum_fwhm(computed_data))
+    heights = [spectra.absorption_heights(et_oscs, spectrum_fwhm(computed_data))]
+    xvalues, abso_spectrum = spectra.gaussian_spectrum(td_start,td_end,numpts,et_energies,heights,spectrum_fwhm(computed_data))
     computed_data.derived.excited_states.xvalues[log_idx] = xvalues
     computed_data.derived.excited_states.abso_spectrum[log_idx] = abso_spectrum
     
@@ -216,8 +216,8 @@ def compute_ES_absorption_and_CD_spectrum(computed_data: ComputedData, log_idx: 
         messages.note("all the rotatory strengths are zero or absent: no circular dichroism spectrum.")
         return
     
-    heights = TD2UVvis.CD_heights(et_energies, et_rotats, spectrum_fwhm(computed_data))
-    xvalues, CD_spectrum = TD2UVvis.gaussian_spectrum(td_start,td_end,numpts,et_energies,[heights], spectrum_fwhm(computed_data))
+    heights = spectra.CD_heights(et_energies, et_rotats, spectrum_fwhm(computed_data))
+    xvalues, CD_spectrum = spectra.gaussian_spectrum(td_start,td_end,numpts,et_energies,[heights], spectrum_fwhm(computed_data))
     computed_data.derived.excited_states.xvalues[log_idx] = xvalues
     computed_data.derived.excited_states.CD_spectrum[log_idx] = CD_spectrum
 

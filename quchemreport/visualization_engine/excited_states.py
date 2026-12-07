@@ -1,7 +1,7 @@
 """3D pictures of the excited states: electron density differences, transition densities and
 transition dipoles (arrows, legends, points of view along the dipoles).
 
-Moved from visu_mayavi.py, unchanged (step 8 of the review, 04/12/2026).
+Moved from scene_3d.py, unchanged (step 8 of the review, 04/12/2026).
 """
 
 from collections.abc import Sequence
@@ -13,7 +13,7 @@ from quchemreport.utility_services.naming import second_view
 from quchemreport.utility_services.parameters import colors
 from quchemreport.utility_services.settings import ImageSettings
 from quchemreport.utility_services import camera
-from quchemreport.visualization_engine.visu_mayavi import (
+from quchemreport.visualization_engine.scene_3d import (
     AtomPairs,
     iso_values,
     LABEL_HALO,

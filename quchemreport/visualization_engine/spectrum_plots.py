@@ -42,7 +42,7 @@ UNITS = {
 
 # The main axis of the spectra, the unit of the top axis and the range are given to each
 # function (spectra: settings.SpectrumSettings); they were the global variables SPECTRUM_AXIS,
-# SECONDARY_AXIS (set_spectrum_axis) and TD2UVvis.USER_RANGE_CM until 02/12/2026 (review step 5).
+# SECONDARY_AXIS (set_spectrum_axis) and spectra.USER_RANGE_CM until 02/12/2026 (review step 5).
 # Smallest distance between two labels of the top axis, per character of the longer label, as
 # a share of the axis length: 0.09 for the 3-digit nm labels, 0.15 for the 5-digit cm-1
 # labels (a fixed 0.09 still let "80000" and "70000" touch on a wavelength axis)
@@ -258,7 +258,7 @@ def plot_absorption(et_energies: Sequence[float], et_oscs: Sequence[float], xval
     xvalues : numpy.ndarray
         Wavenumbers of the spectrum (cm-1).
     spectrum : numpy.ndarray
-        Broadened spectrum (TD2UVvis.gaussian_spectrum).
+        Broadened spectrum (spectra.gaussian_spectrum).
     file_name : str
         Path of the picture (until 04/12/2026 a path prefix, step 9 of the review).
     spectra : settings.SpectrumSettings

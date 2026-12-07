@@ -525,7 +525,7 @@ def test_phosphorescence_from_optimized_triplet(tmp_path):
     mean radiative rate about 95 s-1 (radiative lifetime about 10 ms); Jablonski-Perrin picture."""
     from quchemreport.data_enrichment import compute, optimized_excited_states
     from quchemreport.utility_services.computed_data import init_computed_data
-    from quchemreport.visualization_engine import visu_plots
+    from quchemreport.visualization_engine import spectrum_plots
     model = read_steps("orca6/acetone_soc/OPT_ET1_SOC.out", "orca")[-1]
     computed = init_computed_data(1)
     with contextlib.redirect_stdout(io.StringIO()):
@@ -535,7 +535,7 @@ def test_phosphorescence_from_optimized_triplet(tmp_path):
     assert phospho["state"] == "T1" and len(phospho["sublevels"]) == 3
     assert abs(1e7 / phospho["sublevels"][0]["energy"] - 531) < 2
     assert 80 < phospho["k_r"] < 110 and 8e-3 < phospho["lifetime"] < 13e-3
-    visu_plots.jablonski(computed.results.excited_states.soc[0], file_name=str(tmp_path / "img-Jablonski.png"))
+    spectrum_plots.jablonski(computed.results.excited_states.soc[0], file_name=str(tmp_path / "img-Jablonski.png"))
     assert (tmp_path / "img-Jablonski.png").is_file()
 
 

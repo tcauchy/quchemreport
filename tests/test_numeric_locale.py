@@ -1,11 +1,11 @@
-"""Numeric locale of the process once Mayavi has started Qt (visu_mayavi, 30/11/2026).
+"""Numeric locale of the process once Mayavi has started Qt (scene_3d, 30/11/2026).
 
 Importing mlab sets LC_NUMERIC to the user's locale (fr_FR on the lab machines): the C and C++
-libraries then write "0,757200" and read "0.7572" as 0. visu_mayavi puts it back to C. Each
+libraries then write "0,757200" and read "0.7572" as 0. scene_3d puts it back to C. Each
 check runs in a subprocess: the locale belongs to the whole process, and the pytest process
 has already imported Mayavi. The run is imported as cli.py does (execution_engine.engine): the
 order matters, as loading Tcl also puts the locale back to C (cclib imports openbabel.pybel,
-which imports tkinter): with visu_mayavi imported alone, Tcl came after Qt and hid the problem.
+which imports tkinter): with scene_3d imported alone, Tcl came after Qt and hid the problem.
 """
 import os
 import subprocess
@@ -42,6 +42,6 @@ def test_visu_mayavi_puts_the_numeric_locale_back_to_c():
     before = probe("from mayavi import mlab")
     if before[0] == "C":
         pytest.skip("fr_FR.UTF-8 not installed, or Qt no longer sets the numeric locale")
-    # what visu_mayavi protects the run from: the French locale of Qt
+    # what scene_3d protects the run from: the French locale of Qt
     assert before[1:] == ["0,757200", "0.0"]
     assert probe("import quchemreport.execution_engine.engine") == ["C", "0.757200", "0.7572"]

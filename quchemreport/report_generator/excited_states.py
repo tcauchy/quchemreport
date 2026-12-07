@@ -111,9 +111,9 @@ def chiroptical_note(computed_data, log_idx, spectrum, source):
 
 
 def dark_states_note(heights):
-    """Caption sentence for the open circles of the spectra (visu_plots.DARK_MARKER), or "" when
-    no stick is below visu_plots.VISIBLE_SHARE of the largest one."""
-    from quchemreport.visualization_engine.visu_plots import VISIBLE_SHARE
+    """Caption sentence for the open circles of the spectra (spectrum_plots.DARK_MARKER), or "" when
+    no stick is below spectrum_plots.VISIBLE_SHARE of the largest one."""
+    from quchemreport.visualization_engine.spectrum_plots import VISIBLE_SHARE
     values = [abs(h) for h in (heights or []) if h is not None]
     if not values or not any(v <= VISIBLE_SHARE * max(values) for v in values):
         return ""

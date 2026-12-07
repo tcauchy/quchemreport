@@ -48,7 +48,7 @@ Which computations are run depends on the outputs requested in the YAML file:
 
 ### 1. Configuration (`config/`)
 
-- `YAML_loader.load_yaml_config` reads the YAML file and builds a `config.Config` object.
+- `yaml_loader.load_yaml_config` reads the YAML file and builds a `config.Config` object.
 - `config.py` defines the pydantic models of the configuration (`Config`, `LogFile`, `Output`,
   `OutputInclude`...). Validation happens when the object is created: unknown solvers, missing
   log files or inconsistent options stop the program with a message.
@@ -117,10 +117,10 @@ of the review):
 - optimized excited states: energies, emission and CPL spectra, phosphorescence, transitions,
   density differences (`optimized_excited_states.compute_optimized_excited_states`).
 
-The grids are computed by `calc_orb.py` (orbitals on the grid, electron count),
+The grids are computed by `orbitals_on_grid.py` (orbitals on the grid, electron count),
 `transition_densities.py` (density differences, transition densities),
 `electrostatic_potential.py` (MEP) and `conceptual_dft.py` (Fukui functions, global indices),
-split from `calc_orb.py` on 04/12/2026 (step 8 of the review). Orbitals and densities are evaluated with QMCkl
+split from `orbitals_on_grid.py` on 04/12/2026 (step 8 of the review). Orbitals and densities are evaluated with QMCkl
 (`qmckl_backend.py`), which replaced orbkit (default since 19/11/2026, orbkit removed on
 29/11/2026). The MEP is the nuclear
 potential minus the Coulomb potential of the electron density, computed by FFT convolution on
@@ -133,7 +133,7 @@ square difference with Gaussian's cubegen is below 0.002 a.u. (`tests/data/mep_r
 
 `generate_visualization.generate_visualization` writes the pictures in the output folder:
 
-- `visu_mayavi.py`: the common Mayavi/VTK scene, rendered off-screen (atoms and bonds, points
+- `scene_3d.py`: the common Mayavi/VTK scene, rendered off-screen (atoms and bonds, points
   of view, saving, iso-surfaces, labels); the 3D pictures are in the modules named as the
   sections of the report (since 04/12/2026, step 8 of the review): `molecule.py` (topology),
   `wavefunction.py` (MO, MEP), `excited_states.py` (EDD, transition densities and dipoles),
@@ -142,9 +142,9 @@ square difference with Gaussian's cubegen is below 0.002 a.u. (`tests/data/mep_r
   `data_enrichment.wavefunction` to orient degenerate orbitals): points of view chosen from the
   geometry, independent of the orientation of the program; a second picture (`_cam2`) only for
   the molecules that need one;
-- `visu_plots.py`: spectra (UV-visible, CD, emission, CPL, phosphorescence) and Jablonski diagram
+- `spectrum_plots.py`: spectra (UV-visible, CD, emission, CPL, phosphorescence) and Jablonski diagram
   with matplotlib;
-- `visu_txt.py`: text files of the spectra.
+- `spectrum_text.py`: text files of the spectra.
 
 ### 6. Report (`report_generator/`)
 

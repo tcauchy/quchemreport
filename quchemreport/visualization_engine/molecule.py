@@ -1,6 +1,6 @@
-"""3D picture of the topology of the molecule (Mayavi scene of visu_mayavi).
+"""3D picture of the topology of the molecule (Mayavi scene of scene_3d).
 
-Moved from visu_mayavi.py, unchanged (step 8 of the review, 04/12/2026).
+Moved from scene_3d.py, unchanged (step 8 of the review, 04/12/2026).
 """
 
 from collections.abc import Sequence
@@ -9,7 +9,7 @@ import numpy as np
 from numpy.typing import ArrayLike
 from quchemreport.utility_services import units
 from quchemreport.utility_services.settings import ImageSettings
-from quchemreport.visualization_engine.visu_mayavi import (
+from quchemreport.visualization_engine.scene_3d import (
     AtomPairs,
     BOND_RADIUS,
     _init_scene,

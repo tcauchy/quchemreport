@@ -25,7 +25,7 @@ import warnings
 warnings.filterwarnings("ignore", message="pkg_resources is deprecated as an API", category=UserWarning)
 
 import quchemreport.execution_engine.engine as engine  # noqa: E402 (after the warning filter)
-from quchemreport.config.YAML_loader import load_yaml_config
+from quchemreport.config.yaml_loader import load_yaml_config
 from quchemreport.utility_services.errors import QuchemreportError
 from quchemreport.utility_services import messages
 

@@ -6,7 +6,7 @@ Moved from compute.py, unchanged (step 7 of the review, 04/12/2026).
 
 from typing import List, Optional
 from quchemreport.config.config import Config
-from quchemreport.data_enrichment import TD2UVvis, transition_densities
+from quchemreport.data_enrichment import spectra, transition_densities
 from quchemreport.data_enrichment.compute_flags import ComputeFlags
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.utility_services.log_data import LogData
@@ -59,14 +59,14 @@ def compute_optimized_ES_emission_and_CPL_spectrum(computed_data: ComputedData, 
     else:
         emi_rotat = 0.0
 
-    td_start, td_end, numpts = TD2UVvis.spectrum_grid([emi_energy], spectrum_fwhm(computed_data), range_cm)
+    td_start, td_end, numpts = spectra.spectrum_grid([emi_energy], spectrum_fwhm(computed_data), range_cm)
     
     if emi_osc == 0.0 :
         messages.note("the oscillator strength of the emitting state is zero: no emission spectrum.")
     else:
         # Calculating the Gaussian broadening based on wavenumbers
-        heights = [TD2UVvis.absorption_heights([emi_osc], spectrum_fwhm(computed_data))]
-        xvalues, emi_spectrum = TD2UVvis.gaussian_spectrum(td_start,td_end,numpts,[emi_energy],heights,spectrum_fwhm(computed_data))
+        heights = [spectra.absorption_heights([emi_osc], spectrum_fwhm(computed_data))]
+        xvalues, emi_spectrum = spectra.gaussian_spectrum(td_start,td_end,numpts,[emi_energy],heights,spectrum_fwhm(computed_data))
         computed_data.derived.optimized_excited_states.xvalues[log_idx] = xvalues
         computed_data.derived.optimized_excited_states.emi_spectrum[log_idx] = emi_spectrum
         messages.info("Computing Emission Spectrum done")
@@ -78,8 +78,8 @@ def compute_optimized_ES_emission_and_CPL_spectrum(computed_data: ComputedData, 
         return
     else:
         # Calculating the Gaussian broadening for the CPL Spectrum
-        heights = TD2UVvis.CD_heights([emi_energy], [emi_rotat], spectrum_fwhm(computed_data))
-        xvalues, CPL_spectrum = TD2UVvis.gaussian_spectrum(td_start,td_end,numpts,[emi_energy],[heights], spectrum_fwhm(computed_data))
+        heights = spectra.CD_heights([emi_energy], [emi_rotat], spectrum_fwhm(computed_data))
+        xvalues, CPL_spectrum = spectra.gaussian_spectrum(td_start,td_end,numpts,[emi_energy],[heights], spectrum_fwhm(computed_data))
         computed_data.derived.optimized_excited_states.CPL_spectrum[log_idx] = CPL_spectrum
         computed_data.derived.optimized_excited_states.xvalues[log_idx] = xvalues
         messages.info("Computing CPL Spectrum done")
@@ -125,9 +125,9 @@ def compute_phosphorescence(computed_data: ComputedData, log_idx: int, emi_state
         return
     k_mean = sum(s["k_r"] for s in sublevels) / len(sublevels)
     energies = [s["energy"] for s in sublevels]
-    td_start, td_end, numpts = TD2UVvis.spectrum_grid(energies, spectrum_fwhm(computed_data), range_cm)
-    heights = [TD2UVvis.absorption_heights([s["fosc"] for s in sublevels], spectrum_fwhm(computed_data))]
-    xvalues, spectrum = TD2UVvis.gaussian_spectrum(td_start, td_end, numpts, energies, heights, spectrum_fwhm(computed_data))
+    td_start, td_end, numpts = spectra.spectrum_grid(energies, spectrum_fwhm(computed_data), range_cm)
+    heights = [spectra.absorption_heights([s["fosc"] for s in sublevels], spectrum_fwhm(computed_data))]
+    xvalues, spectrum = spectra.gaussian_spectrum(td_start, td_end, numpts, energies, heights, spectrum_fwhm(computed_data))
     computed_data.derived.optimized_excited_states.phosphorescence[log_idx] = {
         "state": label, "sublevels": sublevels, "k_r": k_mean,
         "lifetime": 1.0 / k_mean if k_mean > 0 else None,

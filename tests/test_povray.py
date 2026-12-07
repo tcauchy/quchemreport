@@ -7,7 +7,7 @@ import re
 import numpy as np
 import pytest
 
-from quchemreport.visualization_engine import povray, visu_mayavi
+from quchemreport.visualization_engine import povray, scene_3d
 from quchemreport.utility_services.settings import ImageSettings
 
 # POV-Ray of the test environment (conda-forge povray 3.7.0.10), or one in the PATH
@@ -39,21 +39,21 @@ def test_renderer_option():
     assert Output.validate_renderer("POVRAY") == "povray"
     with pytest.raises(ValueError):
         Output.validate_renderer("blender")
-    assert visu_mayavi.renderer_executable("vtk") is None
+    assert scene_3d.renderer_executable("vtk") is None
     # asked for but missing: VTK pictures, no error
-    assert visu_mayavi.renderer_executable("povray", "/nonexistent/povray") is None
+    assert scene_3d.renderer_executable("povray", "/nonexistent/povray") is None
 
 
 def test_specular_zero_leaves_the_properties():
     """output.specular 0: the actors keep VTK's defaults (former pictures pixel for pixel)."""
     from mayavi import mlab
-    fig = visu_mayavi._init_scene(GEOM, PAIRS, Z, images=ImageSettings())
+    fig = scene_3d._init_scene(GEOM, PAIRS, Z, images=ImageSettings())
     from tvtk.api import tvtk
     ren = tvtk.to_vtk(fig.scene.renderer)
     acts = ren.GetActors(); acts.InitTraversal()
     specs = [acts.GetNextActor().GetProperty().GetSpecular() for _ in range(acts.GetNumberOfItems())]
     mlab.close(fig)
-    fig = visu_mayavi._init_scene(GEOM, PAIRS, Z, images=ImageSettings(specular=0.5))
+    fig = scene_3d._init_scene(GEOM, PAIRS, Z, images=ImageSettings(specular=0.5))
     ren = tvtk.to_vtk(fig.scene.renderer)
     acts = ren.GetActors(); acts.InitTraversal()
     shiny = [acts.GetNextActor().GetProperty().GetSpecular() for _ in range(acts.GetNumberOfItems())]
@@ -71,8 +71,8 @@ def test_export_in_a_french_locale(tmp_path):
     except locale.Error:
         pytest.skip("no French locale")
     try:
-        fig = visu_mayavi._init_scene(GEOM, PAIRS, Z, images=ImageSettings())
-        visu_mayavi.fit_camera(fig, visu_mayavi.views_of(GEOM, PAIRS, Z, ImageSettings())[0])
+        fig = scene_3d._init_scene(GEOM, PAIRS, Z, images=ImageSettings())
+        scene_3d.fit_camera(fig, scene_3d.views_of(GEOM, PAIRS, Z, ImageSettings())[0])
         mlab.savefig(str(tmp_path / "w.png"), figure=fig, size=(200, 200))
         pov = tmp_path / "w.pov"
         povray.export(fig, str(pov))
@@ -93,11 +93,11 @@ def test_povray_picture_same_framing(tmp_path):
     from PIL import Image
     from mayavi import mlab
     images = ImageSettings(povray=POVRAY, povray_threads=2)
-    fig = visu_mayavi._init_scene(GEOM, PAIRS, Z, images=images)
-    visu_mayavi.fit_camera(fig, visu_mayavi.views_of(GEOM, PAIRS, Z, images)[0])
+    fig = scene_3d._init_scene(GEOM, PAIRS, Z, images=images)
+    scene_3d.fit_camera(fig, scene_3d.views_of(GEOM, PAIRS, Z, images)[0])
     vtk_png, pov_png = str(tmp_path / "vtk.png"), str(tmp_path / "pov.png")
     mlab.savefig(vtk_png, figure=fig, size=(300, 300))
-    assert visu_mayavi._savefig(fig, pov_png, (300, 300), images=images) is True
+    assert scene_3d._savefig(fig, pov_png, (300, 300), images=images) is True
     mlab.close(fig)
     boxes = []
     for f in (vtk_png, pov_png):
@@ -116,10 +116,10 @@ def test_transparent_background(tmp_path):
     from PIL import Image
     from mayavi import mlab
     images = ImageSettings(povray=POVRAY, povray_threads=2)
-    fig = visu_mayavi._init_scene(GEOM, PAIRS, Z, images=images)
-    visu_mayavi.fit_camera(fig, visu_mayavi.views_of(GEOM, PAIRS, Z, images)[0])
+    fig = scene_3d._init_scene(GEOM, PAIRS, Z, images=images)
+    scene_3d.fit_camera(fig, scene_3d.views_of(GEOM, PAIRS, Z, images)[0])
     png = str(tmp_path / "skeleton.png")
-    assert visu_mayavi._savefig(fig, png, (200, 200), alpha=True, images=images)
+    assert scene_3d._savefig(fig, png, (200, 200), alpha=True, images=images)
     mlab.close(fig)
     a = np.asarray(Image.open(png))
     assert a.shape[-1] == 4 and a[0, 0, 3] == 0 and a[..., 3].max() == 255

@@ -2,7 +2,7 @@
 Coulomb potential of the electron density (FFT convolution), with the check of the badly
 sampled cores.
 
-Moved from calc_orb.py, unchanged (step 8 of the review, 04/12/2026).
+Moved from orbitals_on_grid.py, unchanged (step 8 of the review, 04/12/2026).
 """
 
 import numpy as np

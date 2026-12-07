@@ -13,7 +13,7 @@ import io
 import pytest
 import yaml
 
-from quchemreport.config.YAML_loader import load_yaml_config
+from quchemreport.config.yaml_loader import load_yaml_config
 from tests.helpers import report_config, run_report
 
 LOGS = [{"path": "gaussian/h2co/OPT.log", "type": "opt", "reference": True},

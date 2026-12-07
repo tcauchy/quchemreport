@@ -69,20 +69,20 @@ class WavefunctionTests(unittest.TestCase):
 
 class ReducedGridTests(unittest.TestCase):
     def test_nto_pair_reduction_takes_every_kth_point(self):
-        from quchemreport.data_enrichment import calc_orb
+        from quchemreport.data_enrichment import orbitals_on_grid
         model = model_from_log(log("gaussian/h2o/H2O_OPT_basis2.log"))
         n = model.comp_details.general.basis_set_size
         rng = np.random.default_rng(0)
         hole, electron = rng.normal(size=n), rng.normal(size=n)
-        full, X, Y, Z = calc_orb.nto_pair(model, hole, electron, grid_step=0.2, nproc=2)
-        red, Xr, Yr, Zr = calc_orb.nto_pair(model, hole, electron, grid_step=0.2, nproc=2, reduction=2)
+        full, X, Y, Z = orbitals_on_grid.nto_pair(model, hole, electron, grid_step=0.2, nproc=2)
+        red, Xr, Yr, Zr = orbitals_on_grid.nto_pair(model, hole, electron, grid_step=0.2, nproc=2, reduction=2)
         s = (slice(None, None, 2),) * 3
         np.testing.assert_array_equal(Xr, X[s])
         np.testing.assert_array_equal(Zr, Z[s])
         np.testing.assert_allclose(red, full[(slice(None),) + s], rtol=0, atol=1e-14)
 
     def test_viz_decorator_reduces_grid_and_data(self):
-        from quchemreport.visualization_engine import visu_mayavi as vm
+        from quchemreport.visualization_engine import scene_3d as vm
         from quchemreport.utility_services.settings import ImageSettings
         seen = {}
 

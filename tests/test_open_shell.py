@@ -6,12 +6,12 @@ tests/data/orca6/o2/OPT_ES1.out (triplet O2, ORCA 6.1, optimized excited state).
 import numpy as np
 import pytest
 
-from quchemreport.data_enrichment import TD2UVvis
+from quchemreport.data_enrichment import spectra
 from quchemreport.data_enrichment.wavefunction import degenerate_partners, show_degenerate_pairs
 from quchemreport.report_generator.excited_states import fmt_spatial_symmetry
 from quchemreport.report_generator.reactivity import fukui_table_atoms
 from quchemreport.utility_services.naming import state_labels
-from quchemreport.visualization_engine.visu_plots import spread_labels
+from quchemreport.visualization_engine.spectrum_plots import spread_labels
 from tests.helpers import read_steps
 
 
@@ -44,10 +44,10 @@ def test_fukui_table_lists_every_atom_of_small_or_symmetric_molecules():
 
 def test_spectrum_grid_covers_every_band():
     """O2: the absorption curve stopped at 100000 cm-1, its bands at 125000 cm-1 were left out."""
-    start, end, n = TD2UVvis.spectrum_grid([49534, 124733], 3000, None)
+    start, end, n = spectra.spectrum_grid([49534, 124733], 3000, None)
     assert start <= 49534 - 9000 and end >= 124733 + 9000
-    assert np.isclose((end - start) / (n - 1), TD2UVvis.SPECTRUM_STEP)
-    start, end, _ = TD2UVvis.spectrum_grid([49534], 3000, (10000, 30000))
+    assert np.isclose((end - start) / (n - 1), spectra.SPECTRUM_STEP)
+    start, end, _ = spectra.spectrum_grid([49534], 3000, (10000, 30000))
     assert start <= 10000 and end >= 49534 + 9000
 
 
