@@ -4,7 +4,8 @@
 #   tests/data/regenerate.sh gaussian/h2co orca6/functionals ...
 #
 # Each folder has a jobs.txt file: one job per line, in order, with for Gaussian
-# the optional job whose checkpoint is copied first ("FREQ OPT": FREQ starts from OPT.chk).
+# the optional job whose checkpoint is copied first ("FREQ OPT": FREQ starts from OPT.chk);
+# for ORCA, a second column only says which geometry the input reads (xyzfile).
 # The jobs run in a temporary folder; only the gzipped logs are copied back.
 # Programs: Gaussian 09 (g09root, default /applis) and ORCA (ORCA_BIN, default
 # /applis/orca6.1/bin/orca). gaussian/h2o comes from examples/ and orca5/ from ORCA 5.0.4:
@@ -33,7 +34,9 @@ for dir in "$@"; do
                 gzip -9nc "$work/$job.log" > "$src/$job.log.gz"
             done ;;
         orca*)
-            grep -v '^#' "$src/jobs.txt" | while read -r job; do
+            # the second column (geometry to start from, e.g. "OPT_ES1 OPT_FREQ") is information only:
+            # the ORCA input reads that geometry itself (* xyzfile ... OPT_FREQ.xyz, same folder)
+            grep -v '^#' "$src/jobs.txt" | while read -r job _; do
                 # stdin from /dev/null: with %pal, ORCA starts mpirun, which reads stdin and would
                 # swallow the remaining lines of jobs.txt (07/12/2026: only OPT_FREQ of camphor ran)
                 (cd "$work" && "$ORCA_BIN" "$job.inp" > "$job.out" 2>&1 < /dev/null) || true
