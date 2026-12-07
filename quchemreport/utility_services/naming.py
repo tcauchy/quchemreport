@@ -177,13 +177,14 @@ def mep_colorbar_picture(log_idx):
 
 
 def fukui_picture(kind):
-    """Fukui function of the reference; kind 'SP_plus' (f+) or 'SP_minus' (f-)."""
+    """Fukui function of the reference; kind 'f_plus' or 'f_minus' (img-fukui-SP_plus.png and
+    img-fukui-SP_minus.png until 07/12/2026: they are the Fukui functions, not the single points)."""
     return f"img-fukui-{kind}.png"
 
 
 def dual_descriptor_picture():
-    """Dual descriptor f+ - f- of the reference."""
-    return "img-Fdual.png"
+    """Dual descriptor f+ - f- of the reference (img-Fdual.png until 07/12/2026)."""
+    return "img-dual_descriptor.png"
 
 
 def edd_picture(log_idx, state, emission=False):

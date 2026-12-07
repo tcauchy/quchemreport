@@ -31,7 +31,7 @@ def viz_fukui_function(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.nda
     elements_3D_coords, atom_pairs, atoms_Z :
         See _init_scene.
     file_name : str, optional
-        Path of the picture (naming.fukui_picture: SP_plus for f+, SP_minus for f-).
+        Path of the picture (naming.fukui_picture: f_plus or f_minus).
     size : tuple of int, optional
     images : ImageSettings
         Settings of the pictures (as viz_MO).

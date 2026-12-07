@@ -278,7 +278,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
                 elements_3D_coords,
                 atom_pairs,
                 atoms_Z,
-                file_name=output_dir + naming.fukui_picture("SP_plus"), images=images
+                file_name=output_dir + naming.fukui_picture("f_plus"), images=images
             )
             messages.info("Generation of the image for Fukui SP Plus done")
     
@@ -306,7 +306,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
                 elements_3D_coords,
                 atom_pairs,
                 atoms_Z,
-                file_name=output_dir + naming.fukui_picture("SP_minus"), images=images
+                file_name=output_dir + naming.fukui_picture("f_minus"), images=images
             )
             messages.info("Generation of the image for Fukui SP Minus done")
     

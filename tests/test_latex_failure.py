@@ -40,7 +40,7 @@ def fake_pdflatex(bin_dir, status, pdf=True, error="! LaTeX Error: simulated.\nl
 def compile_in(tmp_path, mode="clean"):
     """render_report_document on a one-line document; returns the report path without extension."""
     out = tmp_path / "out"
-    report = str(out / "mol_full_report.txt")
+    report = str(out / "mol_full_report")
     doc = Document()
     doc.append("text")
     render_report_document(report, str(out), doc, mode)
@@ -52,7 +52,7 @@ def test_error_status_without_pdf_stops_and_keeps_the_log(tmp_path, monkeypatch)
     monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}{os.pathsep}{os.environ['PATH']}")
     with pytest.raises(ReportError) as info:
         compile_in(tmp_path)
-    report = str(tmp_path / "out" / "mol_full_report.txt")
+    report = str(tmp_path / "out" / "mol_full_report")
     message = str(info.value)
     assert "exit status 7" in message and "no PDF was written" in message
     assert f"LaTeX log: {report}.log" in message
@@ -65,7 +65,7 @@ def test_error_status_with_a_pdf_is_a_failure(tmp_path, monkeypatch):
     monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}{os.pathsep}{os.environ['PATH']}")
     with pytest.raises(ReportError, match="may be incomplete"):
         compile_in(tmp_path)
-    assert os.path.isfile(str(tmp_path / "out" / "mol_full_report.txt.pdf"))
+    assert os.path.isfile(str(tmp_path / "out" / "mol_full_report.pdf"))
 
 
 def test_missing_pdflatex_stops(tmp_path, monkeypatch):
@@ -92,4 +92,4 @@ def test_command_line_exits_with_status_1(tmp_path, monkeypatch):
                         **{"output.verbosity": "text"})
     assert report.returncode == 1, report.output[-2000:]
     assert "pdflatex failed (exit status 7)" in report.output
-    assert any(f.endswith("_report.txt.log") for f in report.files)
+    assert any(f.endswith("_report.log") for f in report.files)

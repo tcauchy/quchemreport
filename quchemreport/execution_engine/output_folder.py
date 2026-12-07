@@ -23,10 +23,11 @@ from quchemreport.utility_services.errors import QuchemreportError
 from quchemreport.utility_services import messages
 
 # Files written by quchemreport in the folder of a report: pictures, spectra as text, the report
-# itself and the files left by pdflatex
+# itself and the files left by pdflatex. The report was <name>_<verbosity>_report.txt.pdf until
+# 07/12/2026: a folder written before still holds a report under that name.
 OWN_FILES = re.compile(r"^(img-.+\.(png|pov|ini)"
                        r"|log\d+-.+\.txt"
-                       r"|.+_(full|si|text)_report\.txt\.(tex|pdf|aux|log|out|toc))$")
+                       r"|.+_(full|si|text)_report(\.txt)?\.(tex|pdf|aux|log|out|toc))$")
 CHOICES = {"n": "new", "o": "overwrite", "s": "stop"}
 
 

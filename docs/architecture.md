@@ -37,7 +37,7 @@ ComputedData
 pictures + ComputedData
   │  report_generator/  LaTeX document (pylatex) compiled with pdflatex
   ▼
-<output_path>/<molecule_designated_name>/<name>_<verbosity>_report.txt.pdf
+<output_path>/<molecule_designated_name>/<name>_<verbosity>_report.pdf
 ```
 
 Which computations are run depends on the outputs requested in the YAML file:
@@ -186,7 +186,7 @@ only (MEP, Fukui functions...) are single values.
 - **Picture names.** Pictures are named `img-log<k>-<content>.png`, where `k` is the index of
   the model plus one (`img-log1-...` for the first model of the YAML file); the second view of a
   3D picture is `..._cam2.png`. Pictures of the reference only, such as the Fukui functions,
-  have no number (`img-fukui-SP_plus.png`). Text files of the spectra are `log<k>-...txt`.
+  have no number (`img-fukui-f_plus.png`). Text files of the spectra are `log<k>-...txt`.
 - **Documentation.** Each non-obvious choice is explained where it is made, with the
   measurements that decided it and the alternatives that were rejected (for instance
   `visualization_engine.wavefunction._save_views_through`, `camera.py`, `mep_surface.py`).

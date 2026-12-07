@@ -397,7 +397,7 @@ class Output(BaseModel):
     # 0.075 -> 0.15 bohr). Numerical results (MEP, Fukui, CT indices) keep the full grid.
     # Smooth surfaces: MO, MEP, NTO.
     image_grid_reduction: int = Field(default=2, ge=1, le=10)
-    # Sensitive surfaces (density differences): EDD, transition density, Fukui, Fdual.
+    # Sensitive surfaces (density differences): EDD, transition density, Fukui functions, dual descriptor.
     image_grid_reduction_sensitive: int = Field(default=1, ge=1, le=10)
     # Main axis of the UV-visible, CD, emission and phosphorescence spectra: wavenumber (or
     # cm-1), energy (or eV), both linear in energy, or wavelength (or nm, as most experimental

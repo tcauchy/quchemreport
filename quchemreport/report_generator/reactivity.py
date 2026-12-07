@@ -206,8 +206,8 @@ def render_fukui_functions(section: Container, output_dir: str, computed_data: C
     # (utility_services.camera), puts each function on its own row with its two views.
     has = lambda name: os.path.isfile(output_dir + name)
     cells = []
-    for name, label in ((fukui_picture("SP_plus"), "F+ (electrophilic sites)"),
-                        (fukui_picture("SP_minus"), "F- (nucleophilic sites)"),
+    for name, label in ((fukui_picture("f_plus"), "F+ (electrophilic sites)"),
+                        (fukui_picture("f_minus"), "F- (nucleophilic sites)"),
                         (dual_descriptor_picture(), "Dual descriptor")):
         if has(name):
             name2 = second_view(name)

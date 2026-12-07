@@ -254,7 +254,7 @@ def test_h2co_full_report(solver):
                            "output.include.optimized_excited_states.transitions": True,
                            "output.include.optimized_excited_states.electron_density_difference": True})
     assert report.returncode == 0, report.output[-3000:]
-    for pattern in ("MO-homo", "MEP", "fukui-SP_plus", "fukui-SP_minus", "Fdual", "emi-EDD-S1", "emi-EDD-T1"):
+    for pattern in ("MO-homo", "MEP", "fukui-f_plus", "fukui-f_minus", "dual_descriptor", "emi-EDD-S1", "emi-EDD-T1"):
         assert report.images(pattern), pattern
     assert len(report.images("-EDD-T")) >= 5
     # Transition densities (27/11/2026): singlets and the emitting singlet; none for the

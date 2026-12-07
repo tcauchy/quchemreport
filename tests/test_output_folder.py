@@ -12,8 +12,9 @@ from quchemreport.execution_engine.output_folder import OutputFolderExists, own_
 
 def previous_report(folder):
     os.makedirs(folder, exist_ok=True)
-    for name in ("img-log1-MEP.png", "log3-UV-Abso-Spectrum.txt", "mol_full_report.txt.pdf",
-                 "mol_full_report.txt.tex", "notes.txt", "experiment.png"):
+    # mol_full_report.tex and .pdf, and the name used until 07/12/2026 (..._report.txt.pdf)
+    for name in ("img-log1-MEP.png", "log3-UV-Abso-Spectrum.txt", "mol_full_report.pdf",
+                 "mol_full_report.tex", "old_full_report.txt.pdf", "notes.txt", "experiment.png"):
         open(os.path.join(folder, name), "w").close()
 
 
@@ -29,7 +30,8 @@ def test_free_folder_is_used(tmp_path):
 def test_no_terminal_stops(tmp_path):
     previous_report(tmp_path / "mol")
     assert own_files(str(tmp_path / "mol")) == ["img-log1-MEP.png", "log3-UV-Abso-Spectrum.txt",
-                                                "mol_full_report.txt.pdf", "mol_full_report.txt.tex"]
+                                                "mol_full_report.pdf", "mol_full_report.tex",
+                                                "old_full_report.txt.pdf"]
     with pytest.raises(OutputFolderExists, match="if_exists"):
         resolve_output_folder(str(tmp_path), "mol", "ask", interactive=False)
     with pytest.raises(OutputFolderExists):

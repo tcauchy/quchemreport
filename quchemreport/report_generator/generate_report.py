@@ -158,7 +158,7 @@ def generate_report(computed_data: ComputedData, config: Config, *,
     
     """Build and compile the report.
 
-    The report is ``<output_path>/<molecule_designated_name>/<name>_<verbosity>_report.txt.pdf``.
+    The report is ``<output_path>/<molecule_designated_name>/<name>_<verbosity>_report.pdf``.
 
     Parameters
     ----------
@@ -190,7 +190,10 @@ def generate_report(computed_data: ComputedData, config: Config, *,
     output_dir = config.output.report_folder()
 
     # Report file
-    reportName = f"{sanitize_filename(designated_name)}_{sanitize_filename(report_type)}_report.txt"
+    # <name>_<verbosity>_report: pylatex adds .tex, pdflatex .pdf. Named <...>_report.txt.pdf until
+    # 07/12/2026 (audit point E4, Thomas Cauchy's decision): the ".txt" came from an older text
+    # report (2025) and made the PDF look like a text file.
+    reportName = f"{sanitize_filename(designated_name)}_{sanitize_filename(report_type)}_report"
     reportFile = output_dir + reportName
     
     config_output: OutputInclude = config.output.include

@@ -64,7 +64,7 @@ output:
   # The numerical results (MEP, Fukui, charge-transfer indices) always use the full grid.
   # Smooth surfaces: MO, MEP, NTO.
   image_grid_reduction: 2
-  # Sensitive surfaces (density differences): EDD, transition density, Fukui, Fdual.
+  # Sensitive surfaces (density differences): EDD, transition density, Fukui functions, dual descriptor.
   image_grid_reduction_sensitive: 1
   # Folder <output_path>/<molecule_designated_name> already holding a report: ask (in a terminal;
   # without one, e.g. a Slurm job, stop), new (<name>_2...), overwrite or stop.

@@ -17,9 +17,9 @@ NAMES = [
     (naming.mo_picture(0, "LUMO_beta"), "img-log1-MO-LUMO_beta.png"),
     (naming.mep_picture(0), "img-log1-MEP.png"),
     (naming.mep_colorbar_picture(0), "img-log1-MEP_colorbar.png"),
-    (naming.fukui_picture("SP_plus"), "img-fukui-SP_plus.png"),
-    (naming.fukui_picture("SP_minus"), "img-fukui-SP_minus.png"),
-    (naming.dual_descriptor_picture(), "img-Fdual.png"),
+    (naming.fukui_picture("f_plus"), "img-fukui-f_plus.png"),
+    (naming.fukui_picture("f_minus"), "img-fukui-f_minus.png"),
+    (naming.dual_descriptor_picture(), "img-dual_descriptor.png"),
     (naming.edd_picture(2, "S1"), "img-log3-EDD-S1.png"),
     (naming.edd_picture(2, "3"), "img-log3-EDD-3.png"),
     (naming.edd_picture(5, "T1", emission=True), "img-log6-emi-EDD-T1.png"),
@@ -46,6 +46,6 @@ def test_picture_names_are_unchanged(name, expected):
 
 def test_second_view():
     assert naming.second_view("img-log1-MEP.png") == "img-log1-MEP_cam2.png"
-    assert naming.second_view("img-fukui-SP_plus.png") == "img-fukui-SP_plus_cam2.png"
+    assert naming.second_view("img-fukui-f_plus.png") == "img-fukui-f_plus_cam2.png"
     with pytest.raises(ValueError):
         naming.second_view("img-log1-MEP")

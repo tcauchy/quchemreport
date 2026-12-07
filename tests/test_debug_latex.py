@@ -16,8 +16,8 @@ OPTIONS = {"output.include.wavefunction.MO_analysis.MO_diagrams": False}
 
 
 def latex_files(report):
-    """Extensions of the report files (name_..._report.txt.<ext>)."""
-    return {os.path.splitext(f)[1] for f in report.files if "_report.txt." in f}
+    """Extensions of the report files (name_..._report.<ext>)."""
+    return {os.path.splitext(f)[1] for f in report.files if "_report." in f}
 
 
 @pytest.mark.slow
