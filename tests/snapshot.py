@@ -100,6 +100,23 @@ CASES = {
                               ("orca6/acetone_soc/OPT_ET1_SOC.out", "opt_es")],
                      {**ALL_SECTIONS, "output.include.optimized_excited_states.emission_spectrum": True,
                       "output.include.optimized_excited_states.CPL_spectrum": True}),
+    # CPL spectrum (added 07/12/2026, audit point E4): the only chiral molecule of tests/data
+    # with an optimized S1, so the only case where the CPL is drawn ((1R,4R)-camphor, S1 n->pi*,
+    # f = 1.4e-3 and R(length) = +2.1e-40 cgs at its optimized geometry, PBE0/6-31G(d)); the
+    # Gaussian opt + freq job is one log with two Link1 steps.
+    "camphor_g09": ("gaussian", [("gaussian/camphor/OPT.log", ["opt", "freq"]),
+                                 ("gaussian/camphor/TD.log", "td"),
+                                 ("gaussian/camphor/OPT_ES1.log", "opt_es")],
+                    {**ALL_SECTIONS, "output.include.optimized_excited_states.emission_spectrum": True,
+                     "output.include.optimized_excited_states.CPL_spectrum": True}),
+    # the same with ORCA (PBE0/def2-SVP; f = 1.9e-3 and R(length) = +3.1e-40 cgs), whose
+    # magnetic transition dipoles are read by another parser. R(velocity) = -3.7e-40 cgs at this
+    # geometry: the two gauges disagree in sign; cclib reads the length gauge (tests/data/README.md)
+    "camphor_orca": ("orca", [("orca6/camphor/OPT_FREQ.out", ["opt", "freq"]),
+                              ("orca6/camphor/TD.out", "td"),
+                              ("orca6/camphor/OPT_ES1.out", "opt_es")],
+                     {**ALL_SECTIONS, "output.include.optimized_excited_states.emission_spectrum": True,
+                      "output.include.optimized_excited_states.CPL_spectrum": True}),
     # POV-Ray renderer: the scenes are compared, not the (random) pictures
     "h2co_pov": ("gaussian", [e for e in H2CO_G09 if e[1] != "opt_es"],
                  {**ALL_SECTIONS, "output.renderer": "povray"}),

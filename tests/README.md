@@ -38,13 +38,14 @@ triplet NTO; **mx** mixed 6D/7F basis; **eG** / **eO** CH3I with ECP g09 / ORCA;
 (added on 28/11/2026 for the features no report went through): **sOG** / **sOO** O2 triplet
 g09 / ORCA; **sCG** / **sCO** HCFClBr g09 / ORCA; **sSI** / **sTX** H2CO g09 in `si` / `text`;
 **sTS** HCN transition state; **sPV** H2CO with POV-Ray; **sAO** acetone ORCA, emission and
-phosphorescence (added on 29/11/2026).
+phosphorescence (added on 29/11/2026); **sMG** / **sMO** (1R,4R)-camphor g09 / ORCA, CPL (added on
+07/12/2026).
 
 | Feature | Report runs that go through it |
 |---|---|
-| Gaussian logs (opt, freq, td, sp) | AZ AcG AcP HG nA nR tN mx eG sOG sCG sSI sTX sTS sPV |
-| Gaussian: optimized excited states (opt_es) | AcG AcP HG sOG sSI sTX |
-| ORCA logs (opt+freq, td, sp, opt_es) | AcO HO oN oS eO sOO sCO sAO |
+| Gaussian logs (opt, freq, td, sp) | AZ AcG AcP HG nA nR tN mx eG sOG sCG sSI sTX sTS sPV sMG |
+| Gaussian: optimized excited states (opt_es) | AcG AcP HG sOG sSI sTX sMG |
+| ORCA logs (opt+freq, td, sp, opt_es) | AcO HO oN oS eO sOO sCO sAO sMO |
 | ORCA spin-orbit coupling, Jablonski, phosphorescence | AcO sCO (no phosphorescence: no T1 optimization) sAO (phosphorescence) |
 | Effective core potentials (MEP, density) | eG eO |
 | Mixed spherical/Cartesian basis | mx |
@@ -55,9 +56,9 @@ phosphorescence (added on 29/11/2026).
 | Fukui functions, dual descriptor, CDFT indices | AZ AcG AcO AcP HG HO |
 | EDD, transition densities, transition dipoles | AZ AcG AcO AcP HG HO nR oN oS tN mx |
 | NTO pictures | AZ AcG AcO AcP oN tN |
-| Emission: EDD of the optimized state | AcG AcO AcP HG HO sAO |
-| Emission spectrum (non-zero f of the optimized S1) | AcO sAO (H2CO and O2: f = 0, emission skipped) |
-| CD spectrum of a chiral molecule; CPL | sCG sCO (and AcO, achiral taken as chiral, journal 1.14); CPL: AcO only (no optimized excited state of a chiral molecule) |
+| Emission: EDD of the optimized state | AcG AcO AcP HG HO sAO sMG sMO |
+| Emission spectrum (non-zero f of the optimized S1) | AcO sAO sMG sMO (H2CO and O2: f = 0, emission skipped) |
+| CD spectrum of a chiral molecule; CPL | sCG sCO (and AcO, achiral taken as chiral, journal 1.14); CPL: sMG sMO (camphor); CPL skipped for an achiral molecule: sAO (geometric chirality, audit point A3) |
 | State selection `relevant` / `dominant_only` / `all_states` | AcG AcP / AcO / AZ and the slow tests |
 | Renderer VTK / POV-Ray | all but AcP, sPV / AcP sPV |
 | Verbosity `full` / `si` / `text` | all others / sSI / sTX |
