@@ -70,3 +70,28 @@ def test_selection_options_in_the_yaml():
     with pytest.raises(ValueError):
         ExcitedStatesSelection(band_share=1.5)
     assert Output.model_fields["spectrum_fwhm"].default == 3000.0
+
+
+def test_states_asked_for_by_number_or_name():
+    """selection.states by number in the log (5) or by name (T1); a state that does not exist (99,
+    T9) is ignored (coverage of 06/12/2026, audit point E4, point 3: never run)."""
+    energies = [20000, 25000, 30000, 35000, 40000, 45000]
+    syms = ["Singlet-A"] * 5 + ["Triplet-A"]
+    kept = relevant_states(energies, syms, oscs=[0.0] * 6, forced=["5", "99", "T9"])
+    assert kept[4] == ["asked for"] and 98 not in kept
+    assert sorted(kept) == [0, 1, 2, 4, 5]            # S1-S3, state 5, T1 (lowest triplet)
+
+
+def test_dominant_only_beyond_the_first_five_states():
+    """selection.mode dominant_only (the former rule, kept for old YAML files): the first five
+    states, then f > 0.1 or |R| > 10, or a rotatory strength "N/A" (synthetic data, audit point E4,
+    point 3: the states beyond the fifth were never tested)."""
+    from types import SimpleNamespace
+    from quchemreport.data_enrichment.excited_states import select_excited_states_indices
+    es = SimpleNamespace(et_energies=[[20000 + 1000 * k for k in range(10)]],
+                         et_oscs=[[0.0] * 5 + [0.2, 0.05, 0.0, 0.0, 0.0]],
+                         et_rot=[[0.0] * 5 + [0.0, 0.0, -15.0, 9.0, "N/A"]])
+    data = SimpleNamespace(results=SimpleNamespace(excited_states=es))
+    assert select_excited_states_indices(data, 0, "dominant_only") == [0, 1, 2, 3, 4, 5, 7, 9]
+    es.et_rot = [None]                        # no rotatory strengths in the log: criterion ignored
+    assert select_excited_states_indices(data, 0, "dominant_only") == [0, 1, 2, 3, 4, 5]

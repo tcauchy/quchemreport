@@ -171,3 +171,28 @@ def test_magnetic_dipole_for_chiral_molecules_only():
     assert tdm["magnetic"] == [-0.1, 0.2, -0.3]
     out, transitions, _ = td_output(m, [k])
     assert chiroptics.transition_dipole(out[0], es.et_eldips[k], es.et_sym[k], transitions[0])["magnetic"] is None
+
+
+def test_phase_follows_the_dipole_of_the_log():
+    """chiroptics.transition_dipole: the transition density is turned into the charge density
+    -rho_T, then its phase is flipped when its dipole is opposite to the dipole printed in the log
+    (synthetic entry, coverage of 06/12/2026, audit point E4, point 4: the flip was never run)."""
+    import numpy as np
+    from quchemreport.data_enrichment.chiroptics import transition_dipole
+    transitions = [((7, 0), (8, 0), 0.7)]
+    rho = np.array([1.0, -2.0, 3.0])
+
+    def entry():
+        return (None, None, None, rho.copy(), ([1.0, 0.0, 0.0], [0.0, 0.0, 0.0]))
+
+    same = entry()
+    out = transition_dipole(same, [0.9, 0.0, 0.0], "Singlet-A", transitions)
+    assert np.allclose(same[3], -rho) and out["grid"] == [1.0, 0.0, 0.0] and out["source"] == "log"
+    opposite = entry()
+    out = transition_dipole(opposite, [-0.9, 0.0, 0.0], "Singlet-A", transitions)
+    assert np.allclose(opposite[3], rho)                    # -rho_T, then flipped
+    assert out["grid"] == [-1.0, 0.0, 0.0] and out["dipole"] == [-0.9, 0.0, 0.0]
+    assert out["deviation"] == pytest.approx(0.1 / 0.9)
+    forbidden = entry()                                     # dipole of the log ~ 0: no flip
+    transition_dipole(forbidden, [0.0, 0.0, 0.0], "Singlet-A", transitions)
+    assert np.allclose(forbidden[3], -rho)

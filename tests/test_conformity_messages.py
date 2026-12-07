@@ -101,3 +101,36 @@ def test_reference_without_data():
     text = message(conformity.reference_model_index,
                    SimpleNamespace(list_data_models=[SimpleNamespace(metadata=SimpleNamespace(config_idx=0))]), 1)
     assert "entry 2 of logfiles" in text
+
+
+# Stops and warnings that no test reached (coverage of 06/12/2026, audit point E4, point 6),
+# on the same stand-ins.
+
+def test_single_points_only_in_the_multiplicity_check():
+    models = [model("SPplus.log", ("sp",))]
+    text = message(conformity.check_multiplicity, data(models, multiplicities=[2], multiplicities_noSP=[]))
+    assert text.startswith("All the log files are single points")
+
+
+def test_no_formula_read():
+    text = message(conformity.check_formula, data([model("a.log")], formulas_nocharges=[]))
+    assert text.startswith("No molecular formula could be read from the log files")
+
+
+def test_program_of_the_yaml_differs_from_the_logs():
+    """Only a warning: the logs are read with the program that wrote them."""
+    import contextlib, io
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        conformity.check_package(data([model("OPT.out")], packages=["orca"]), SimpleNamespace(program="gaussian"))
+    assert "the log files were computed with orca, but the YAML file says program: gaussian" in out.getvalue()
+
+
+def test_basis_set_not_recognized_stops():
+    """d functions named neither in the Cartesian (XX) nor in the spherical (+) way of Gaussian."""
+    log_model = SimpleNamespace(metadata=SimpleNamespace(log_file="OPT.log"))
+    reference = conformity.ReferenceData(charge_ref=0, multiplicity_ref=1, MO_coeff_ref=[[[1.0]]],
+                                         basis_sets_ref="basis", ao_names_ref=["C1_1S", "C1_3D0"],
+                                         package_ref="gaussian", data_for_discretization=log_model)
+    text = message(conformity.check_basis_and_MO_coefficients, reference)
+    assert "The basis set of OPT.log could not be recognized as Cartesian, spherical or mixed" in text
