@@ -122,7 +122,7 @@ def choose_cation(solver, names):
     out = io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):   # warnings: stderr (step 11.2)
         cation = reactivity.ion_single_point(found, [m.molecule.charge for m in found], 1, found[0])
-    return cation, conceptual_dft.CDFT_Indices(found[0], None, cation)[1], out.getvalue()
+    return cation, conceptual_dft.CDFT_indices(found[0], None, cation)[1], out.getvalue()
 
 
 @pytest.mark.parametrize("solver", CASES)

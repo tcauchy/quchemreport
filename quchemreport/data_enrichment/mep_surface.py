@@ -3,7 +3,7 @@
 The surface is the 0.001 e-/bohr3 isosurface of the electron density (Bader's van der Waals
 surface, used by Murray and Politzer and by Multiwfn), extracted with VTK's flying edges, the
 same contouring as the MEP pictures. The MEP is interpolated (trilinear) at its vertices from
-the grid of data_enrichment.electrostatic_potential.Potential. A vertex is a local minimum (maximum)
+the grid of data_enrichment.electrostatic_potential.MEP_on_grid. A vertex is a local minimum (maximum)
 when no vertex closer than EXTREMA_RADIUS has a lower (higher) value: the most negative sites (lone
 pairs, pi systems) and the most positive ones (acidic hydrogens, sigma-holes of halogens).
 
@@ -239,7 +239,7 @@ def mep_surface_extrema(rho, MEP, X, Y, Z, coords, isovalue=MEP_SURFACE_ISOVALUE
                         radius=EXTREMA_RADIUS, atoms_Z=None):
     """Local extrema of the MEP on the density isosurface, grouped by equivalence.
 
-    rho, MEP, X, Y, Z: grids of data_enrichment.electrostatic_potential.Potential (bohr, hartree/e);
+    rho, MEP, X, Y, Z: grids of data_enrichment.electrostatic_potential.MEP_on_grid (bohr, hartree/e);
     coords: nuclei (n, 3, bohr); atoms_Z: atomic numbers, for the symmetry classes of the equivalent
     extrema (EQUIVALENT_TOL; without them, only extrema near the same atom can be grouped). Groups
     less prominent than PROMINENCE_MIN (topological prominence, group_prominences) are left out.

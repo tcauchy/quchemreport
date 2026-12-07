@@ -10,7 +10,7 @@ from numpy.typing import ArrayLike
 from quchemreport.utility_services.settings import ImageSettings
 from quchemreport.visualization_engine.visu_mayavi import (
     AtomPairs,
-    CalcCutOff,
+    iso_values,
     _init_scene,
     _iso_surfaces,
     _reduced_grid,
@@ -18,15 +18,15 @@ from quchemreport.visualization_engine.visu_mayavi import (
 
 
 @_reduced_grid("sensitive")
-def viz_Fukui(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elements_3D_coords: ArrayLike,
+def viz_fukui_function(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elements_3D_coords: ArrayLike,
               atom_pairs: AtomPairs, atoms_Z: Sequence[int], file_name: str | None = None,
               size: tuple[int, int] | None = None, *, images: ImageSettings) -> None:
-    """Picture of a Fukui function (naming.fukui_picture) at 30 % (CalcCutOff).
+    """Picture of a Fukui function (naming.fukui_picture) at 30 % (iso_values).
 
     Parameters
     ----------
     data : numpy.ndarray
-        Fukui function on the grid (data_enrichment.conceptual_dft.Fukui).
+        Fukui function on the grid (data_enrichment.conceptual_dft.fukui_function).
     X, Y, Z : numpy.ndarray
     elements_3D_coords, atom_pairs, atoms_Z :
         See _init_scene.
@@ -38,7 +38,7 @@ def viz_Fukui(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, ele
     """
 
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
-    Cutoffp, Cutoffn = CalcCutOff(data,IsoContourPercent=30) 
+    Cutoffp, Cutoffn = iso_values(data,IsoContourPercent=30) 
     F_data = mlab.pipeline.scalar_field(X, Y, Z, data, figure=figure)
     _iso_surfaces(F_data, figure, [(Cutoffp, images.colors.rgb["fukui"]["positive"]),
                                     (Cutoffn, images.colors.rgb["fukui"]["negative"])], images.specular)
@@ -53,14 +53,14 @@ def viz_Fukui(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, ele
 
 
 @_reduced_grid("sensitive")
-def viz_Fdual(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elements_3D_coords: ArrayLike,
+def viz_dual_descriptor(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elements_3D_coords: ArrayLike,
               atom_pairs: AtomPairs, atoms_Z: Sequence[int], file_name: str | None = None,
               size: tuple[int, int] | None = None, *, images: ImageSettings) -> None:
-    """Picture of the dual descriptor (naming.dual_descriptor_picture) at 30 % (CalcCutOff);
-    parameters as viz_Fukui.
+    """Picture of the dual descriptor (naming.dual_descriptor_picture) at 30 % (iso_values);
+    parameters as viz_fukui_function.
     """
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
-    Cutoffp, Cutoffn = CalcCutOff(data,IsoContourPercent=30) 
+    Cutoffp, Cutoffn = iso_values(data,IsoContourPercent=30) 
 
     F_data = mlab.pipeline.scalar_field(X, Y, Z, data, figure=figure)
     _iso_surfaces(F_data, figure, [(Cutoffp, images.colors.rgb["fukui"]["positive"]),
@@ -70,4 +70,4 @@ def viz_Fdual(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, ele
         _save_views(figure, file_name, elements_3D_coords, atom_pairs, atoms_Z, size,
                     images=images)
         # np.save("{}-Fdual.npy".format(file_name), data)
-    mlab.close(figure)   # as viz_Fukui
+    mlab.close(figure)   # as viz_fukui_function

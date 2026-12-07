@@ -140,8 +140,8 @@ def test_condensed_fukui_with_a_permuted_ion_are_right():
     permuted, err = models([opt, {"path": "gaussian/h2co/SPplus_permuted.log", "type": ["sp"]}])
     assert "the atoms of SPplus_permuted" in err and "are put in the order of OPT" in err
     with contextlib.redirect_stdout(io.StringIO()):
-        expected = conceptual_dft.CDFT_plus_Indices(right[-2], right[-1])
-        found = conceptual_dft.CDFT_plus_Indices(permuted[-2], permuted[-1])
+        expected = conceptual_dft.CDFT_plus_indices(right[-2], right[-1])
+        found = conceptual_dft.CDFT_plus_indices(permuted[-2], permuted[-1])
     assert np.allclose(found[1], expected[1], atol=1e-4)                  # O -0.4436, not -0.7188
     conformity.check_same_conformer(permuted)                             # no stop
 

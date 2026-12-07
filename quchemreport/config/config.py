@@ -72,9 +72,9 @@ class LogFile(BaseModel):
     def check_excited_state_number(self) -> "LogFile":
         """Require a positive excited_state_number for the _es types only."""
         types = [self.type] if isinstance(self.type, str) else self.type or []
-        has_es_type = any("_es" in t for t in types)
+        has_ES_type = any("_es" in t for t in types)
 
-        if has_es_type:
+        if has_ES_type:
             if self.excited_state_number is None:
                 raise ValueError("excited_state_number must be set when a type contains '_es'")
             if self.excited_state_number <= 0:

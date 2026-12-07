@@ -2,7 +2,7 @@
 
 Finding 1.4 of the review of 28/11/2026 (validation/revue_complete_20261128/JOURNAL.md): with
 Hirshfeld charges in the reference but not in the single points of the ions (or the reverse),
-data_enrichment.conceptual_dft.CDFT_Indices subtracted an empty list from an array and the report
+data_enrichment.conceptual_dft.CDFT_indices subtracted an empty list from an array and the report
 stopped ("engine error"). A condensed Fukui function needs the charges of both its logs: one that
 cannot be computed is left empty, as when no log prints Hirshfeld charges.
 
@@ -38,7 +38,7 @@ def give_hirshfeld(*models):
 
 def test_no_hirshfeld_charges_anywhere(h2co):
     ref, anion, cation = h2co
-    r = conceptual_dft.CDFT_Indices(ref, anion, cation)
+    r = conceptual_dft.CDFT_indices(ref, anion, cation)
     assert len(r[9]) == 0 and len(r[10]) == 0 and len(r[11]) == 0
     np.testing.assert_allclose(r[6], mulliken(ref) - mulliken(anion))
 
@@ -46,7 +46,7 @@ def test_no_hirshfeld_charges_anywhere(h2co):
 def test_hirshfeld_charges_everywhere(h2co):
     ref, anion, cation = h2co
     give_hirshfeld(ref, anion, cation)
-    r = conceptual_dft.CDFT_Indices(ref, anion, cation)
+    r = conceptual_dft.CDFT_indices(ref, anion, cation)
     fplus, fminus = mulliken(ref) - mulliken(anion), mulliken(cation) - mulliken(ref)
     np.testing.assert_array_equal(r[9], fplus)
     np.testing.assert_array_equal(r[10], fminus)
@@ -56,7 +56,7 @@ def test_hirshfeld_charges_everywhere(h2co):
 def test_hirshfeld_charges_in_the_reference_only(h2co):
     ref, anion, cation = h2co
     give_hirshfeld(ref)
-    r = conceptual_dft.CDFT_Indices(ref, anion, cation)          # stopped with a ValueError before
+    r = conceptual_dft.CDFT_indices(ref, anion, cation)          # stopped with a ValueError before
     assert len(r[9]) == 0 and len(r[10]) == 0 and len(r[11]) == 0
     assert r[2] is not None                                 # global indices still computed
     np.testing.assert_allclose(r[8], (mulliken(ref) - mulliken(anion)) - (mulliken(cation) - mulliken(ref)))
@@ -65,6 +65,6 @@ def test_hirshfeld_charges_in_the_reference_only(h2co):
 def test_hirshfeld_charges_for_f_minus_only(h2co):
     ref, anion, cation = h2co
     give_hirshfeld(ref, cation)
-    r = conceptual_dft.CDFT_Indices(ref, anion, cation)
+    r = conceptual_dft.CDFT_indices(ref, anion, cation)
     assert len(r[9]) == 0 and len(r[11]) == 0              # f+ and the dual descriptor need the anion
     np.testing.assert_array_equal(r[10], mulliken(cation) - mulliken(ref))

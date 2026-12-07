@@ -23,11 +23,11 @@ class ComputeFlags:
     compute_fukui_functions: bool = True
     compute_es_Abso_spectrum: bool = True
     compute_es_CD_spectrum: bool = True
-    compute_es_transitions_and_EDD: bool = True
+    compute_ES_transitions_and_EDD: bool = True
     compute_es_nto: bool = True
     compute_optimized_es_emi_spectrum: bool = True
     compute_optimized_es_CPL_spectrum: bool = True
-    compute_optimized_es_transitions_and_EDD: bool = True
+    compute_optimized_ES_transitions_and_EDD: bool = True
 
 
 # COMPUTE_FLAG_RULES links each ComputeFlags field to one or more attribute paths
@@ -48,14 +48,14 @@ COMPUTE_FLAG_RULES = {
     "compute_fukui_functions": ["reactivity.fukui_functions"],
     "compute_es_Abso_spectrum": ["excited_states.absorption_spectrum"],
     "compute_es_CD_spectrum": ["excited_states.CD_spectrum"],
-    "compute_es_transitions_and_EDD": [
+    "compute_ES_transitions_and_EDD": [
         "excited_states.transitions",
         "excited_states.electron_density_difference"
     ],
     "compute_es_nto": ["excited_states.natural_transition_orbitals.enabled"],
     "compute_optimized_es_emi_spectrum": ["optimized_excited_states.emission_spectrum"],
     "compute_optimized_es_CPL_spectrum": ["optimized_excited_states.CPL_spectrum"],
-    "compute_optimized_es_transitions_and_EDD": [
+    "compute_optimized_ES_transitions_and_EDD": [
         "optimized_excited_states.transitions",
         "optimized_excited_states.electron_density_difference"
     ],

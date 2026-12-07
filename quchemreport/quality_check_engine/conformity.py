@@ -218,7 +218,7 @@ def extract_data_models(list_data_models: List[LogData]):
         list_data_models=list_data_models,
     )
 
-def test_package(data: ExtractedData, config: Config):
+def check_package(data: ExtractedData, config: Config):
     """Stop the program if the log files come from several programs.
 
     A program different from ``common_solver`` of the YAML file only gives a warning.
@@ -243,7 +243,7 @@ def test_package(data: ExtractedData, config: Config):
                          f"common_solver: {config.common_solver}. Set common_solver: {packages[0]}.")
         
 
-def test_formula(data: ExtractedData):
+def check_formula(data: ExtractedData):
     """Stop the program if the log files are not of the same molecule (formula without charge).
 
     Parameters
@@ -268,7 +268,7 @@ def test_formula(data: ExtractedData):
         raise ConformityError("No molecular formula could be read from the log files. " + REPORT_THE_BUG)
 
 
-def test_theory(data: ExtractedData):
+def check_theory(data: ExtractedData):
     """Stop the program if the log files mix functionals or basis sets.
 
     The functional includes its dispersion correction (``B3LYP + D3(BJ)``), so that
@@ -381,7 +381,7 @@ def same_nre(a, b, rtol=NRE_RTOL):
     return a is not None and b is not None and abs(a - b) <= rtol * max(abs(a), abs(b))
 
 
-def test_nuclear_repulsion(data: ExtractedData):
+def check_nuclear_repulsion(data: ExtractedData):
     """Stop the program if the ground state calculations are not at the same geometry.
 
     The geometry is compared through the nuclear repulsion energy, which does not depend on
@@ -487,7 +487,7 @@ SINGLE_POINTS_ONLY = (
     "and anion (Fukui functions, CDFT indices) must be computed at this optimized geometry.")
 
 
-def test_charge(data: ExtractedData):
+def check_charge(data: ExtractedData):
     """Stop the program if the calculations other than single points have different charges.
 
     Also stops when all the log files are single points: the report needs the ground state
@@ -512,7 +512,7 @@ def test_charge(data: ExtractedData):
     
 
 
-def test_multiplicity(data: ExtractedData):
+def check_multiplicity(data: ExtractedData):
     """Stop the program if the calculations other than single points have different
     multiplicities (several electronic states).
 
@@ -536,7 +536,7 @@ def test_multiplicity(data: ExtractedData):
     
 
 
-def test_ground_state_presence(data: ExtractedData):
+def check_ground_state_presence(data: ExtractedData):
     """Stop the program if no log file is an optimization or a frequency calculation.
 
     Parameters
@@ -567,16 +567,16 @@ def run_selected_tests(data: ExtractedData, config: Config):
     data : ExtractedData
     config : Config
     """
-    test_package(data, config)
+    check_package(data, config)
     check_solvent(data, config.quality_control.checks.solvent)
 
     tests_map = {
-        "formula": test_formula,
-        "theory": test_theory,
-        "nuclear_repulsion": test_nuclear_repulsion,
-        "charge": test_charge,
-        "multiplicity": test_multiplicity,
-        "ground_state_optimization": test_ground_state_presence,
+        "formula": check_formula,
+        "theory": check_theory,
+        "nuclear_repulsion": check_nuclear_repulsion,
+        "charge": check_charge,
+        "multiplicity": check_multiplicity,
+        "ground_state_optimization": check_ground_state_presence,
     }
 
     checks = config.quality_control.checks
@@ -761,7 +761,7 @@ def select_reference_data(data: ExtractedData, reference_id):
     )
 
 
-def test_basis_and_mo_coeff(reference_data: ReferenceData):
+def check_basis_and_MO_coefficients(reference_data: ReferenceData):
     """Whether the basis set of the reference data can be put on a grid.
 
     The basis set is classified as Cartesian, spherical or mixed (Gaussian 6-31G(2df):
@@ -884,7 +884,7 @@ def tests(list_data_models: List[LogData], config: Config):
     ### DISCRETIZATION TESTS
     messages.info("\nStarting discretization tests.")
     reference_data: ReferenceData = select_reference_data(extracted, reference_id) # TODO : pass reference_id
-    discret_proc, mo_viz_done = test_basis_and_mo_coeff(reference_data)
+    discret_proc, mo_viz_done = check_basis_and_MO_coefficients(reference_data)
     
     validatedData = ValidatedData(
         job_types=extracted.job_types,

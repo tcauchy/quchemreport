@@ -22,7 +22,7 @@ DISPERSION_LABELS = {"d2": "D2", "d3zero": "D3(0)", "d3bj": "D3(BJ)", "d4": "D4"
 def functional_label(functional, dispersion=None):
     """Functional with its dispersion correction, e.g. ``"B3LYP + D3(BJ)"``.
 
-    This is the level of theory compared between log files (conformity.test_theory) and
+    This is the level of theory compared between log files (conformity.check_theory) and
     shown in the report. Built-in corrections are shown too (``"wB97XD + D2"``), since cclib
     reads the model from what the program prints.
 

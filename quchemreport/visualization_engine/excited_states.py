@@ -15,7 +15,7 @@ from quchemreport.utility_services.settings import ImageSettings
 from quchemreport.utility_services import camera
 from quchemreport.visualization_engine.visu_mayavi import (
     AtomPairs,
-    CalcCutOff,
+    iso_values,
     LABEL_HALO,
     _init_scene,
     _iso_surfaces,
@@ -32,12 +32,12 @@ def viz_EDD(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.ndar
             file_names: Sequence[str] | None = None,
             size: tuple[int, int] | None = None, *, images: ImageSettings) -> None:
     """Pictures of electron density differences of excited states (naming.edd_picture):
-    electron gain and loss at 30 % (CalcCutOff).
+    electron gain and loss at 30 % (iso_values).
 
     Parameters
     ----------
     data : list of numpy.ndarray
-        Density differences (data_enrichment.transition_densities.TD).
+        Density differences (data_enrichment.transition_densities.ES_densities).
     X, Y, Z : numpy.ndarray
     elements_3D_coords, atom_pairs, atoms_Z :
         See _init_scene.
@@ -51,7 +51,7 @@ def viz_EDD(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.ndar
 
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     for i, series in enumerate(data):
-        Cutoffp, Cutoffn = CalcCutOff(series,IsoContourPercent=30) 
+        Cutoffp, Cutoffn = iso_values(series,IsoContourPercent=30) 
         D_data = mlab.pipeline.scalar_field(X, Y, Z, series, figure=figure)
         surfaces = _iso_surfaces(D_data, figure, [(Cutoffp, images.colors.rgb["EDD"]["positive"]),
                                                   (Cutoffn, images.colors.rgb["EDD"]["negative"])], images.specular)
@@ -69,7 +69,7 @@ def viz_EDD(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.ndar
 BOHR_PER_DEBYE = 1.0
 
 
-# Transition dipole pictures (viz_TDIP): 1 e.bohr (2.54 D) = 4 bohr. With the scale of the
+# Transition dipole pictures (viz_transition_dipole): 1 e.bohr (2.54 D) = 4 bohr. With the scale of the
 # dipole pictures (2.54 bohr per e.bohr), the arrows of HCFClBr (0.06 to 1 e.bohr) were a
 # few pixels long (27/11/2026).
 TRANSITION_DIPOLE_BOHR_PER_EBOHR = 4.0
@@ -114,13 +114,13 @@ def _arrow(figure, start, vector, color, label=None):
 
 
 @_reduced_grid("sensitive")
-def viz_TDEN(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.ndarray,
+def viz_transition_density(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.ndarray,
              elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequence[int],
              file_names: Sequence[str] | None = None,
              size: tuple[int, int] | None = None, vectors: Sequence | None = None, *, images: ImageSettings) -> None:
     """Pictures of the charge transition density of excited states (naming.transition_density_picture):
-    its positive and negative regions at 30 % (CalcCutOff). The transition dipole is drawn
-    beside it (viz_TDIP).
+    its positive and negative regions at 30 % (iso_values). The transition dipole is drawn
+    beside it (viz_transition_dipole).
 
     Parameters
     ----------
@@ -131,19 +131,19 @@ def viz_TDEN(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.nda
     file_names : list of str, optional
         Path of the picture of each state (naming.transition_density_picture).
     vectors : list, optional
-        Arrows of the dipole picture drawn beside it (viz_TDIP): the density is seen from the
+        Arrows of the dipole picture drawn beside it (viz_transition_dipole): the density is seen from the
         same views (dipole_views).
 
     Why (27/11/2026, Thomas Cauchy): replaces the overlap pictures (Oif, sum C^2 phi_i phi_a),
-    which lost the signs of the amplitudes (see data_enrichment.transition_densities.TD). The
+    which lost the signs of the amplitudes (see data_enrichment.transition_densities.ES_densities). The
     transition density is what gives the transition dipole, hence the oscillator strength: a
     forbidden transition shows positive and negative regions whose dipoles cancel. The arrow was
     first drawn on the same picture, over the lobes: unreadable, hence the separate picture of
-    viz_TDIP.
+    viz_transition_dipole.
     """
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     for i, series in enumerate(data):
-        Cutoffp, Cutoffn = CalcCutOff(series, IsoContourPercent=30)
+        Cutoffp, Cutoffn = iso_values(series, IsoContourPercent=30)
         T_data = mlab.pipeline.scalar_field(X, Y, Z, series, figure=figure)
         surfaces = _iso_surfaces(T_data, figure, [(Cutoffp, images.colors.rgb["transition_density"]["positive"]),
                                                   (Cutoffn, images.colors.rgb["transition_density"]["negative"])],
@@ -158,7 +158,7 @@ def viz_TDEN(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.nda
 
 
 # Radius (bohr) of the sphere drawn at the centre of the transition density of a forbidden
-# transition (no transition dipole) in viz_TDIP
+# transition (no transition dipole) in viz_transition_dipole
 FORBIDDEN_SPHERE_RADIUS = 0.45
 
 
@@ -256,7 +256,7 @@ def write_legend(png, lines):
 
 
 def dipole_legend(dipole, magnetic, view):
-    """Legend of a picture of viz_TDIP: |mu| (e.bohr) and |m| (Bohr magnetons), with the
+    """Legend of a picture of viz_transition_dipole: |mu| (e.bohr) and |m| (Bohr magnetons), with the
     symbol of an arrow along the line of sight of view (TOWARDS_VIEWER, AWAY_FROM_VIEWER)."""
     def mark(vector):
         side = along_line_of_sight(vector, view)
@@ -270,12 +270,12 @@ def dipole_legend(dipole, magnetic, view):
     return lines
 
 
-def viz_TDIP(elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequence[int],
+def viz_transition_dipole(elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequence[int],
              dipole: Sequence[float] | None, centre: ArrayLike, magnetic: Sequence[float] | None = None,
              file_name: str | None = None, size: tuple[int, int] | None = None, *,
              images: ImageSettings) -> None:
     """Picture of the transition dipoles of one excited state (naming.transition_dipole_picture), drawn
-    beside its transition density (viz_TDEN, same views: dipole_views), on a thin skeleton:
+    beside its transition density (viz_transition_density, same views: dipole_views), on a thin skeleton:
     the electric transition dipole as a blue arrow centred on the density
     (1 e.bohr = TRANSITION_DIPOLE_BOHR_PER_EBOHR bohr), or a blue sphere for a forbidden
     transition; for a chiral molecule, the magnetic transition dipole as a magenta arrow, with

@@ -22,7 +22,7 @@ def compute_CDFT_global_indices(computed_data: ComputedData, ref_data: LogData, 
     Electron affinity A, ionization potential I, electronegativity, hardness,
     electrophilicity and DeltaN, from the energies of the reference and of the single
     points with one more and one electron less, and condensed Fukui functions from their
-    Mulliken and Hirshfeld charges (data_enrichment.conceptual_dft.CDFT_Indices). Values that cannot
+    Mulliken and Hirshfeld charges (data_enrichment.conceptual_dft.CDFT_indices). Values that cannot
     be computed are None.
 
     Parameters
@@ -41,10 +41,10 @@ def compute_CDFT_global_indices(computed_data: ComputedData, ref_data: LogData, 
 
     # Compute the CDFT Indices for SP Plus, Minus and Dual if the data is available 
     # Corresponding values are set to None if the necessary data are
-    # not available inside data_enrichment.conceptual_dft.CDFT_Indices to compute them
+    # not available inside data_enrichment.conceptual_dft.CDFT_indices to compute them
     A, I, Khi, Eta, Omega, DeltaN, fplus_lambda_mulliken, fminus_lambda_mulliken, \
         fdual_lambda_mulliken, fplus_lambda_hirshfeld, fminus_lambda_hirshfeld, \
-        fdual_lambda_hirshfeld = conceptual_dft.CDFT_Indices(ref_data, log_SP_plus, log_SP_minus)
+        fdual_lambda_hirshfeld = conceptual_dft.CDFT_indices(ref_data, log_SP_plus, log_SP_minus)
     
     computed_data.results.wavefunction.A = A
     computed_data.results.wavefunction.I = I
@@ -121,7 +121,7 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
         messages.info(" Compute : Computing Fukui Functions : SP Plus")
         messages.info("-----------------------------------------------------------------")
         
-        rho_voxels_SPp, grid_X_spp, grid_Y_spp, grid_Z_spp, precomp_rho_opt = conceptual_dft.Fukui(
+        rho_voxels_SPp, grid_X_spp, grid_Y_spp, grid_Z_spp, precomp_rho_opt = conceptual_dft.fukui_function(
             ref_data,
             log_SP_plus,
             label=None,
@@ -142,7 +142,7 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
         messages.info(" Compute : Computing Fukui Functions : SP Minus")
         messages.info("-----------------------------------------------------------------")
         
-        rho_voxels_SPm, grid_X_spm, grid_Y_spm, grid_Z_spm, precomp_rho_opt = conceptual_dft.Fukui(
+        rho_voxels_SPm, grid_X_spm, grid_Y_spm, grid_Z_spm, precomp_rho_opt = conceptual_dft.fukui_function(
             ref_data,
             log_SP_minus,
             label=None,
@@ -166,7 +166,7 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
         messages.info(" Compute : Computing Fukui Functions : Dual")
         messages.info("-----------------------------------------------------------------")
         
-        rho_voxels_dual, grid_X_dual, grid_Y_dual, grid_Z_dual = conceptual_dft.Fdual(ref_data,  rho_voxels_SPp, rho_voxels_SPm, grid_step=step)
+        rho_voxels_dual, grid_X_dual, grid_Y_dual, grid_Z_dual = conceptual_dft.dual_descriptor(ref_data,  rho_voxels_SPp, rho_voxels_SPm, grid_step=step)
         computed_data.derived.reactivity.fukui_functions.dual = FukuiData(
             rho_voxels_dual,
             grid_X_dual,

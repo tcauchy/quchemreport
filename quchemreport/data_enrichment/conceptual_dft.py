@@ -12,7 +12,7 @@ from quchemreport.data_enrichment import qmckl_backend
 from quchemreport.utility_services import messages
 
 
-def Fukui(data_model_opt: LogData, data_model_sp: LogData, precomputed_rho_opt=None, label=None, grid_step=GRID_STEP, nproc=4):
+def fukui_function(data_model_opt: LogData, data_model_sp: LogData, precomputed_rho_opt=None, label=None, grid_step=GRID_STEP, nproc=4):
     """Fukui function: density difference between the reference and a single point with one
     electron more or less, at the same geometry.
 
@@ -88,7 +88,7 @@ def Fukui(data_model_opt: LogData, data_model_sp: LogData, precomputed_rho_opt=N
     return delta_rho, X, Y, Z, rho_opt
 
 
-def Fdual(data_model_opt: LogData, delta_rho_plus, delta_rho_minus, grid_step=GRID_STEP):
+def dual_descriptor(data_model_opt: LogData, delta_rho_plus, delta_rho_minus, grid_step=GRID_STEP):
 
     """Dual descriptor f+ - f- on the grid of the reference.
 
@@ -115,7 +115,7 @@ def Fdual(data_model_opt: LogData, delta_rho_plus, delta_rho_minus, grid_step=GR
     return delta_rho_2, X, Y, Z
 
 
-def CDFT_plus_Indices(data_model_opt: LogData, data_model_spplus: LogData):
+def CDFT_plus_indices(data_model_opt: LogData, data_model_spplus: LogData):
     """Electron affinity and condensed f+ from the single point with one more electron.
 
     Parameters
@@ -172,7 +172,7 @@ def CDFT_plus_Indices(data_model_opt: LogData, data_model_spplus: LogData):
     #return A, fplus_lambda_mulliken
 
 
-def CDFT_minus_Indices(data_model_opt: LogData, data_model_spminus: LogData):
+def CDFT_minus_indices(data_model_opt: LogData, data_model_spminus: LogData):
     """Ionization potential and condensed f- from the single point with one electron less.
 
     Parameters
@@ -212,7 +212,7 @@ def CDFT_minus_Indices(data_model_opt: LogData, data_model_spminus: LogData):
     SPminus_charges = np.array(Mulliken_partial_charges_spminus)
     fminus_lambda_mulliken = np.subtract(SPminus_charges, OPT_charges)
 
-    # Both logs needed, as for f+ in CDFT_plus_Indices
+    # Both logs needed, as for f+ in CDFT_plus_indices
     if Hirshfeld_partial_charges_opt is not None and Hirshfeld_partial_charges_spminus is not None:
       fminus_lambda_hirshfeld = np.subtract(np.array(Hirshfeld_partial_charges_spminus),
                                             np.array(Hirshfeld_partial_charges_opt))
@@ -224,7 +224,7 @@ def CDFT_minus_Indices(data_model_opt: LogData, data_model_spminus: LogData):
 
     #return I, fminus_lambda_mulliken
 
-def CDFT_Indices(data_model_opt: LogData, data_model_spplus: LogData, data_model_spminus: LogData):
+def CDFT_indices(data_model_opt: LogData, data_model_spplus: LogData, data_model_spminus: LogData):
 
     """Conceptual DFT global indices and condensed Fukui functions (finite differences).
 
@@ -255,18 +255,18 @@ def CDFT_Indices(data_model_opt: LogData, data_model_spplus: LogData, data_model
     fplus_lambda_mulliken = None
     fplus_lambda_hirshfeld = None
     if data_model_spplus is not None:
-      A, fplus_lambda_mulliken, fplus_lambda_hirshfeld = CDFT_plus_Indices(data_model_opt, data_model_spplus)
+      A, fplus_lambda_mulliken, fplus_lambda_hirshfeld = CDFT_plus_indices(data_model_opt, data_model_spplus)
     
     # Compute the CDFT Minus Indices
     I = None
     fminus_lambda_mulliken = None
     fminus_lambda_hirshfeld = None
     if data_model_spminus is not None:
-      I, fminus_lambda_mulliken, fminus_lambda_hirshfeld = CDFT_minus_Indices(data_model_opt, data_model_spminus)
+      I, fminus_lambda_mulliken, fminus_lambda_hirshfeld = CDFT_minus_indices(data_model_opt, data_model_spminus)
     
     
-    #A, fplus_lambda_mulliken = CDFT_plus_Indices(j_data_opt, j_data_spplus)
-    #I, fminus_lambda_mulliken = CDFT_minus_Indices(j_data_opt, j_data_spminus)
+    #A, fplus_lambda_mulliken = CDFT_plus_indices(j_data_opt, j_data_spplus)
+    #I, fminus_lambda_mulliken = CDFT_minus_indices(j_data_opt, j_data_spminus)
 
 
     has_dual = (

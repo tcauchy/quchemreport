@@ -91,7 +91,7 @@ SAME_CONFORMER_RMSD = 0.01
 # isosurface opacity
 surf_opacity = 1
 
-# Colours of the dipole arrows (visualization_engine.excited_states.viz_TDEN, viz_TDIP); the
+# Colours of the dipole arrows (visualization_engine.excited_states.viz_transition_density, viz_transition_dipole); the
 # iso-surfaces use DEFAULT_SURFACE_COLORS below. Their lengths:
 # visualization_engine.excited_states.BOHR_PER_DEBYE. The overlap surface and arrow (Oif, OVDIP)
 # were removed on 27/11/2026 (replaced by the transition density); the picture of the ground

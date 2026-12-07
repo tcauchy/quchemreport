@@ -6,14 +6,14 @@ Every transition i, at the wavenumber nu_i, gives a band of shape
 
 W being the full width at half maximum (output.spectrum_fwhm). The heights of the bands come
 from the oscillator strengths (absorption, emission, phosphorescence: absorption_heights) or
-from the rotatory strengths (CD, CPL: CDheights). GaussianSpectrum adds the bands.
+from the rotatory strengths (CD, CPL: CD_heights). gaussian_spectrum adds the bands.
 
 Sources of the equations: for the CD bands, Stephens and Harada, Chirality 2010, 22, 229-233
 (doi:10.1002/chir.20733), eqs. 1, 2 and 4-6; for the absorption bands, the Gaussian, Inc.
 technical note "Creating UV/Visible Plots from the Results of Excited States Calculations"
 (https://gaussian.com/uvvisplot/, updated 21/06/2017), eqs. 1-5.
 
-History: until 29/11/2026, GaussianSpectrum, CDheights and the absorption heights were adapted
+History: until 29/11/2026, gaussian_spectrum, CD_heights and the absorption heights were adapted
 from GaussSum (N. M. O'Boyle, A. L. Tenderholt and K. M. Langner, J. Comput. Chem. 2008, 29,
 839-845; GNU General Public License version 2 or later): same loops, names and comments
 (compared with github.com/gausssum/gausssum, utils.py and electrontrans.py, on 29/11/2026).
@@ -78,7 +78,7 @@ def absorption_heights(oscs, FWHM):
     return [f * units.EPS_FWHM_PER_OSCILLATOR_STRENGTH / FWHM for f in oscs]
 
 
-def GaussianSpectrum(start, end, numpts, et_energies, heights, FWHM):
+def gaussian_spectrum(start, end, numpts, et_energies, heights, FWHM):
     """Sum of Gaussian bands centred on the excitation energies.
 
     Parameters
@@ -117,7 +117,7 @@ def GaussianSpectrum(start, end, numpts, et_energies, heights, FWHM):
     return nu, spectrum
 
 
-def CDheights(et_energies, et_rotats, FWHM):
+def CD_heights(et_energies, et_rotats, FWHM):
     """Heights of the CD bands (Delta epsilon at the maximum, L mol-1 cm-1) from the rotatory
     strengths.
 

@@ -7,12 +7,12 @@ Every picture starts from the same scene (_init_scene: atoms as spheres, bonds a
 adds iso-surfaces or a coloured surface, and is saved from the camera views chosen from the
 geometry (utility_services.camera, _save_views): one picture, plus ``_cam2`` for the
 molecules that need a second view. The iso-values are chosen so that the surfaces enclose a
-fixed share of the integrated values (CalcCutOff). Grids are drawn on every k-th point
+fixed share of the integrated values (iso_values). Grids are drawn on every k-th point
 (output.image_grid_reduction, _reduced_grid); the numerical results keep the full grid.
 
 The choices of the MEP pictures (opaque surface with the skeleton drawn over it, fixed colour
 scale, turbo colour table) and of the camera are explained where they are made
-(viz_Potential, _save_views_through, fit_camera).
+(viz_MEP, _save_views_through, fit_camera).
 """
 
 import locale
@@ -508,7 +508,7 @@ def _save_views(figure: Scene, file_name: str, elements_3D_coords: ArrayLike, at
 
 ## Set the Iso contour value for mayavi from a percent
 # Choose the % (between 0 to 100) of the positive values to show in picture.
-def CalcCutOff(data,IsoContourPercent=30):
+def iso_values(data,IsoContourPercent=30):
     """Positive and negative iso-values that enclose IsoContourPercent % of the integrated
     positive (and negative) values of the data.
 
@@ -552,7 +552,7 @@ def CalcCutOff(data,IsoContourPercent=30):
 def _iso_surfaces(source: Source, figure: Scene,
                   cutoffs_and_colors: Sequence[tuple[float | None, tuple[float, float, float]]],
                   specular: float) -> list[Module]:
-    """Iso-surfaces of source at each (cutoff, color), skipping the None cutoffs (see CalcCutOff),
+    """Iso-surfaces of source at each (cutoff, color), skipping the None cutoffs (see iso_values),
     with the specular intensity of the settings (ImageSettings.specular)."""
     return [_shine(mlab.pipeline.iso_surface(source, figure=figure, contours=[cut], color=color, opacity=surf_opacity),
                    specular)

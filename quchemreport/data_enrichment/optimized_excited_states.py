@@ -19,7 +19,7 @@ from quchemreport.data_enrichment.excited_states import _has_orbitals, add_dissy
 from quchemreport.utility_services import messages
 
 
-def compute_optimized_es_emi_and_CPL_spectrum(computed_data: ComputedData, log_idx: int, emi_state: int, do_emi: bool,
+def compute_optimized_ES_emission_and_CPL_spectrum(computed_data: ComputedData, log_idx: int, emi_state: int, do_emi: bool,
                                               do_CPL: bool, range_cm: tuple[float, float] | None) -> None:
     
     """Emission and CPL spectra of one optimized excited state model.
@@ -66,7 +66,7 @@ def compute_optimized_es_emi_and_CPL_spectrum(computed_data: ComputedData, log_i
     else:
         # Calculating the Gaussian broadening based on wavenumbers
         heights = [TD2UVvis.absorption_heights([emi_osc], spectrum_fwhm(computed_data))]
-        xvalues, emi_spectrum = TD2UVvis.GaussianSpectrum(td_start,td_end,numpts,[emi_energy],heights,spectrum_fwhm(computed_data))
+        xvalues, emi_spectrum = TD2UVvis.gaussian_spectrum(td_start,td_end,numpts,[emi_energy],heights,spectrum_fwhm(computed_data))
         computed_data.derived.optimized_excited_states.xvalues[log_idx] = xvalues
         computed_data.derived.optimized_excited_states.emi_spectrum[log_idx] = emi_spectrum
         messages.info("Computing Emission Spectrum done")
@@ -78,8 +78,8 @@ def compute_optimized_es_emi_and_CPL_spectrum(computed_data: ComputedData, log_i
         return
     else:
         # Calculating the Gaussian broadening for the CPL Spectrum
-        heights = TD2UVvis.CDheights([emi_energy], [emi_rotat], spectrum_fwhm(computed_data))
-        xvalues, CPL_spectrum = TD2UVvis.GaussianSpectrum(td_start,td_end,numpts,[emi_energy],[heights], spectrum_fwhm(computed_data))
+        heights = TD2UVvis.CD_heights([emi_energy], [emi_rotat], spectrum_fwhm(computed_data))
+        xvalues, CPL_spectrum = TD2UVvis.gaussian_spectrum(td_start,td_end,numpts,[emi_energy],[heights], spectrum_fwhm(computed_data))
         computed_data.derived.optimized_excited_states.CPL_spectrum[log_idx] = CPL_spectrum
         computed_data.derived.optimized_excited_states.xvalues[log_idx] = xvalues
         messages.info("Computing CPL Spectrum done")
@@ -127,7 +127,7 @@ def compute_phosphorescence(computed_data: ComputedData, log_idx: int, emi_state
     energies = [s["energy"] for s in sublevels]
     td_start, td_end, numpts = TD2UVvis.spectrum_grid(energies, spectrum_fwhm(computed_data), range_cm)
     heights = [TD2UVvis.absorption_heights([s["fosc"] for s in sublevels], spectrum_fwhm(computed_data))]
-    xvalues, spectrum = TD2UVvis.GaussianSpectrum(td_start, td_end, numpts, energies, heights, spectrum_fwhm(computed_data))
+    xvalues, spectrum = TD2UVvis.gaussian_spectrum(td_start, td_end, numpts, energies, heights, spectrum_fwhm(computed_data))
     computed_data.derived.optimized_excited_states.phosphorescence[log_idx] = {
         "state": label, "sublevels": sublevels, "k_r": k_mean,
         "lifetime": 1.0 / k_mean if k_mean > 0 else None,
@@ -145,7 +145,7 @@ def _emitting_state_label(computed_data, log_idx, emi_index):
     return f"state {emi_index + 1}"
 
 
-def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogData, emi_state, log_idx, report_type, step, nproc):
+def compute_optimized_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogData, emi_state, log_idx, report_type, step, nproc):
     """Density difference, charge-transfer indices and dipole of the emitting state of one
     optimized excited state model (skipped for text reports).
 
@@ -200,7 +200,7 @@ def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_da
     try:
         # Compute the TD_ouput with only the data for the emi_transition (only for the user-given state)
         deexc = computed_data.results.excited_states.et_deexcitations[log_idx]
-        TD_output, grid_X, grid_Y, grid_Z = transition_densities.TD(
+        TD_output, grid_X, grid_Y, grid_Z = transition_densities.ES_densities(
             ref_data, [emi_transition], grid_step=step, nproc=nproc,
             deexcitations=[deexc[emi_index]] if deexc and emi_index < len(deexc) else None)
     except MemoryError :
@@ -332,7 +332,7 @@ def compute_optimized_excited_states(computed_data: ComputedData, list_data_mode
     """
     do_emi = compute_flags.compute_optimized_es_emi_spectrum
     do_CPL = compute_flags.compute_optimized_es_CPL_spectrum
-    do_transitions_and_EDD = compute_flags.compute_optimized_es_transitions_and_EDD
+    do_transitions_and_EDD = compute_flags.compute_optimized_ES_transitions_and_EDD
     
     # Skip if no output enabled
     if (
@@ -361,7 +361,7 @@ def compute_optimized_excited_states(computed_data: ComputedData, list_data_mode
             messages.info(f" (Source : {log_file})")
             messages.info("-----------------------------------------------------------------")
             
-            compute_optimized_es_emi_and_CPL_spectrum(computed_data, log_idx, emi_state, do_emi, do_CPL,
+            compute_optimized_ES_emission_and_CPL_spectrum(computed_data, log_idx, emi_state, do_emi, do_CPL,
                                                       settings.spectra.range_cm)
             if do_emi:
                 compute_phosphorescence(computed_data, log_idx, emi_state, settings.spectra.range_cm)
@@ -385,5 +385,5 @@ def compute_optimized_excited_states(computed_data: ComputedData, list_data_mode
             computed_data.derived.optimized_excited_states.orbitals_log_idx[log_idx] = next(
                 (i for i, model in enumerate(list_data_models) if model is orbitals), None)
 
-            compute_optimized_es_transitions_and_EDD(computed_data, orbitals, emi_state, log_idx, report_type, step,
+            compute_optimized_ES_transitions_and_EDD(computed_data, orbitals, emi_state, log_idx, report_type, step,
                                                      settings.nproc)

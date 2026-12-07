@@ -210,7 +210,7 @@ def render_excited_state_transitions_table(doc, computed_data: ComputedData, log
     # without TDA). Until 04/12/2026 the table was left out when the lists were missing, and the
     # rows of the states without indices were skipped, leaving a table without rows, although
     # the wavelength, f and R are read (review finding 1.3). Now every state of indices (the
-    # selected states, given by render_es_transitions in full and si reports) has its row;
+    # selected states, given by render_ES_transitions in full and si reports) has its row;
     # the columns are shown when at least one state has the indices, "N/A" for the others
     # (Thomas Cauchy, 04/12/2026). Text reports have no such columns.
     def ct_values(idx):
@@ -328,7 +328,7 @@ def render_excited_state_transitions_table(doc, computed_data: ComputedData, log
     return True
 
 
-def render_es_transitions(section, computed_data: ComputedData, report_type):
+def render_ES_transitions(section, computed_data: ComputedData, report_type):
 
     """Transition tables of every TD model.
 
@@ -367,7 +367,7 @@ def render_es_transitions(section, computed_data: ComputedData, report_type):
     return isContentAdded
 
 
-def render_es_absorption_and_CD_spectrum(section, output_dir, computed_data: ComputedData, report_type):
+def render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data: ComputedData, report_type):
     
     """Absorption and CD spectrum pictures of every TD model.
 
@@ -436,7 +436,7 @@ def render_es_absorption_and_CD_spectrum(section, output_dir, computed_data: Com
     return isContentAdded
 
 
-def render_es_EDD(section: Container, output_dir: str, computed_data: ComputedData, report_type: str, *,
+def render_ES_EDD(section: Container, output_dir: str, computed_data: ComputedData, report_type: str, *,
                   colors: SurfaceColors) -> bool:
     """Density difference pictures of the selected states of every TD model.
 
@@ -613,15 +613,15 @@ def transition_density_warning(deviating):
 def render_transition_densities(section: Container, output_dir: str, computed_data: ComputedData, log_idx: int,
                                 tdms: list | None, source: str, emission: bool = False, *,
                                 colors: SurfaceColors) -> bool:
-    """Grid of the transition density (visualization_engine.excited_states.viz_TDEN) and transition
-    dipole (visualization_engine.excited_states.viz_TDIP) pictures of one log, side by side for each
+    """Grid of the transition density (visualization_engine.excited_states.viz_transition_density) and transition
+    dipole (visualization_engine.excited_states.viz_transition_dipole) pictures of one log, side by side for each
     state, with its oscillator strength, and the warning for the approximate densities. emission:
     pictures of the emitting state (img-log<k>-emi-..., naming); it replaces the prefix argument
     ("" or "emi-", given together with emission) on 04/12/2026 (step 9 of the review).
 
     Why (27/11/2026, Thomas Cauchy): the transition density shows where the transition dipole,
     hence the intensity, comes from; it replaces the overlap pictures (Oif), which were not
-    in the report and lost the signs of the amplitudes (data_enrichment.transition_densities.TD)."""
+    in the report and lost the signs of the amplitudes (data_enrichment.transition_densities.ES_densities)."""
     from quchemreport.data_enrichment.chiroptics import TRANSITION_DIPOLE_TOLERANCE
     et_sym = computed_data.results.excited_states.et_sym[log_idx]
     et_oscs = computed_data.results.excited_states.et_oscs[log_idx]
@@ -667,7 +667,7 @@ def render_transition_densities(section: Container, output_dir: str, computed_da
     return True
 
 
-def render_es_nto(section: Container, output_dir: str, computed_data: ComputedData, report_type: str, *,
+def render_ES_NTO(section: Container, output_dir: str, computed_data: ComputedData, report_type: str, *,
                   colors: SurfaceColors) -> bool:
     """NTO pair pictures of the selected states, with their weights and the completeness of the amplitudes.
 
@@ -746,39 +746,39 @@ def fill_excited_states_section(doc: Document, output_dir: str, computed_data: C
     """Excited states section: transitions, spectra, density differences and NTO."""
     section = Section('EXCITED STATES')
 
-    added_es_transition = False
-    added_es_abso_and_cd = False
-    added_es_EDD = False
-    added_es_nto = False
+    added_ES_transitions = False
+    added_ES_absorption_and_CD = False
+    added_ES_EDD = False
+    added_ES_NTO = False
     
     # Render excited states transition for each available TD logfile
     if config_output.excited_states.transitions:
-        added_es_transition = render_es_transitions(section, computed_data, report_type)
+        added_ES_transitions = render_ES_transitions(section, computed_data, report_type)
     
     # Render excited states Absorption and CD Spectrum for each available TD logfile
     if (
         config_output.excited_states.absorption_spectrum
         or config_output.excited_states.CD_spectrum
     ):
-        added_es_abso_and_cd = render_es_absorption_and_CD_spectrum(section, output_dir, computed_data, report_type)
+        added_ES_absorption_and_CD = render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data, report_type)
     
     # Render excited states EDD for each available TD logfile
     if config_output.excited_states.electron_density_difference:
-        added_es_EDD = render_es_EDD(section, output_dir, computed_data, report_type, colors=colors)
+        added_ES_EDD = render_ES_EDD(section, output_dir, computed_data, report_type, colors=colors)
 
     if config_output.excited_states.natural_transition_orbitals.enabled:
-        added_es_nto = render_es_nto(section, output_dir, computed_data, report_type, colors=colors)
+        added_ES_NTO = render_ES_NTO(section, output_dir, computed_data, report_type, colors=colors)
     # Spin-orbit couplings (ORCA dosoc), with the transitions
-    added_es_soc = False
+    added_ES_SOC = False
     if config_output.excited_states.transitions:
-        added_es_soc = render_es_soc(section, output_dir, computed_data, report_type)
+        added_ES_SOC = render_ES_SOC(section, output_dir, computed_data, report_type)
     
     if (
-        added_es_transition
-        or added_es_abso_and_cd
-        or added_es_EDD
-        or added_es_nto
-        or added_es_soc
+        added_ES_transitions
+        or added_ES_absorption_and_CD
+        or added_ES_EDD
+        or added_ES_NTO
+        or added_ES_SOC
     ):
         doc.append(section)
 
@@ -840,7 +840,7 @@ def render_soc_couplings(section, output_dir, computed_data: ComputedData, log_i
     return True
 
 
-def render_es_soc(section, output_dir, computed_data: ComputedData, report_type):
+def render_ES_SOC(section, output_dir, computed_data: ComputedData, report_type):
     """Spin-orbit couplings of every TD model that has them (render_soc_couplings).
 
     Returns

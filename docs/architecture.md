@@ -95,7 +95,7 @@ theory, then chooses the reference log:
 - `select_reference_data` chooses the model used for the grid computations: the reference
   itself if it has the basis set and the MO coefficients, otherwise another log of the same
   charge, multiplicity, geometry (orientation included) and solvent that has them;
-  `test_basis_and_mo_coeff` checks that this basis set can be put on a grid.
+  `check_basis_and_MO_coefficients` checks that this basis set can be put on a grid.
 
 The result is a `ValidatedData` object (`utility_services/validated_data.py`).
 
@@ -125,7 +125,7 @@ split from `calc_orb.py` on 04/12/2026 (step 8 of the review). Orbitals and dens
 29/11/2026). The MEP is the nuclear
 potential minus the Coulomb potential of the electron density, computed by FFT convolution on
 the grid; the cores of heavy atoms, badly sampled by the grid, are integrated apart
-(`data_enrichment.electrostatic_potential.Potential`). On the molecular surface, its root mean
+(`data_enrichment.electrostatic_potential.MEP_on_grid`). On the molecular surface, its root mean
 square difference with Gaussian's cubegen is below 0.002 a.u. (`tests/data/mep_reference`,
 `test_mep_against_gaussian`).
 

@@ -28,7 +28,7 @@ def test_mep_caption_gives_the_isovalue_of_the_picture(tmp_path, monkeypatch):
     cd.metadata.ref_log_file_idx = 0
     cd.molecule.atoms_Z = [[1]]
     section = Section("MEP")
-    wavefunction.render_ref_MEP_maps(section, str(tmp_path) + "/", cd, "full")
+    wavefunction.render_reference_MEP_maps(section, str(tmp_path) + "/", cd, "full")
     assert f"({MEP_SURFACE_ISOVALUE:g} e{{-}}/bohr3)" in section.dumps()
 
 

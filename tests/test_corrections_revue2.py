@@ -27,7 +27,7 @@ import quchemreport.quality_check_engine.conformity as conformity
 from quchemreport.data_enrichment import compute, excited_states, wavefunction
 from quchemreport.utility_services.naming import spin_letter
 from quchemreport.utility_services.computed_data import init_computed_data
-from quchemreport.visualization_engine.visu_mayavi import CalcCutOff
+from quchemreport.visualization_engine.visu_mayavi import iso_values
 from quchemreport.report_generator.logfiles import quality_warnings
 from tests.datafiles import geometry, log
 
@@ -53,10 +53,10 @@ class CutOffTest(unittest.TestCase):
         x = np.linspace(-3, 3, 30)
         X, Y, Z = np.meshgrid(x, x, x, indexing="ij")
         data = np.exp(-(X**2 + Y**2 + Z**2))
-        cut_p, cut_n = CalcCutOff(data, 20)
+        cut_p, cut_n = iso_values(data, 20)
         self.assertIsNone(cut_n)
         self.assertGreater(cut_p, 0)
-        self.assertIsNone(CalcCutOff(-data, 20)[0])
+        self.assertIsNone(iso_values(-data, 20)[0])
 
     def test_two_signs_unchanged(self):
         # same values as the former code for the usual case
@@ -64,7 +64,7 @@ class CutOffTest(unittest.TestCase):
         p, n = np.sort(data[data > 0]), np.sort(-data[data < 0])
         cp, cn = np.cumsum(p), np.cumsum(n)
         old = (p[cp / cp[-1] * 100. >= 70.][0], -n[cn / cn[-1] * 100. >= 70.][0])
-        self.assertEqual(CalcCutOff(data, 30), old)
+        self.assertEqual(iso_values(data, 30), old)
 
 
 class NamingTest(unittest.TestCase):
@@ -83,12 +83,12 @@ class BasisTest(unittest.TestCase):
 
     def test_s_functions_only(self):
         with contextlib.redirect_stdout(io.StringIO()):
-            discret, _ = conformity.test_basis_and_mo_coeff(self.reference(["He1_1S", "He1_2S"]))
+            discret, _ = conformity.check_basis_and_MO_coefficients(self.reference(["He1_1S", "He1_2S"]))
         self.assertTrue(discret)
 
     def test_s_and_p_still_cartesian(self):
         with contextlib.redirect_stdout(io.StringIO()):
-            discret, _ = conformity.test_basis_and_mo_coeff(self.reference(["H1_1S", "H1_2PX", "H1_2PY"]))
+            discret, _ = conformity.check_basis_and_MO_coefficients(self.reference(["H1_1S", "H1_2PX", "H1_2PY"]))
         self.assertTrue(discret)
 
 
@@ -98,7 +98,7 @@ class ConformityExitTest(unittest.TestCase):
         models = [SimpleNamespace(metadata=SimpleNamespace(log_file=name)) for name in ("a.log", "b.log")]
         data = SimpleNamespace(nb_files=2, formulas_nocharges=["H2O", "NH3"], list_data_models=models)
         with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(conformity.ConformityError):
-            conformity.test_formula(data)
+            conformity.check_formula(data)
 
 
 class NuclearRepulsionTest(unittest.TestCase):

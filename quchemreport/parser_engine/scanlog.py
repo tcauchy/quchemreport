@@ -431,7 +431,7 @@ def split_deexcitations(excited_states):
     in etsecs with the orbitals reversed: from the virtual to the occupied orbital. They are
     kept apart here, as (occupied, virtual, Y), so that et_transitions holds the excitations X
     only, as all its users expect (density differences, NTO, table of the main excitations),
-    and the transition density can use X + Y (data_enrichment.transition_densities.TD). An entry is
+    and the transition density can use X + Y (data_enrichment.transition_densities.ES_densities). An entry is
     a de-excitation when it goes from a higher to a lower orbital of the same spin (the occupied
     orbitals of the ground state come first)."""
     transitions = excited_states.et_transitions

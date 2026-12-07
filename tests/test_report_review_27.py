@@ -212,7 +212,7 @@ def _spectrum_axes(energies, foscs, axis, tmp_path, user=None, top="auto", marke
     spectra = SpectrumSettings(*spectrum_axes(axis, top), range_cm=user)
     try:
         start, end, n = TD2UVvis.spectrum_grid(energies, 3000.0, user)
-        x, spec = TD2UVvis.GaussianSpectrum(start, end, n, energies, [foscs], 3000.0)
+        x, spec = TD2UVvis.gaussian_spectrum(start, end, n, energies, [foscs], 3000.0)
         close = vp.plt.close
         vp.plt.close = lambda *a, **k: None
         try:

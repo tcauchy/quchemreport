@@ -4,7 +4,7 @@ CD and CPL spectra, Delta epsilon in L mol-1 cm-1), written next to the pictures
 
 from quchemreport.utility_services import units
 
-def textfile_UV(xvalues, spectrum, file_name=None):
+def textfile_absorption(xvalues, spectrum, file_name=None):
     """Write ``<file_name>UV-Abso-Spectrum.txt``: absorption spectrum (epsilon)."""
     outputfile=open("{}UV-Abso-Spectrum.txt".format(file_name),"w")
     outputfile.write(" cm-1    nm    Epsilon (L.mol-1.cm-1)    \n")
@@ -16,7 +16,7 @@ def textfile_UV(xvalues, spectrum, file_name=None):
     outputfile.close()                                                 
 
 
-def textfile_CD(xvalues, spectrum, CDspectrum, file_name=None):
+def textfile_absorption_and_CD(xvalues, spectrum, CDspectrum, file_name=None):
     """Write ``<file_name>UV-Abso-CD-Spectrum.txt``: absorption and CD spectra."""
     outputfile=open("{}UV-Abso-CD-Spectrum.txt".format(file_name),"w")
     outputfile.write(" cm-1    nm    Epsilon (L.mol-1.cm-1)  Delta-Epsilon (L.mol-1.cm-1)    \n")
@@ -27,7 +27,7 @@ def textfile_CD(xvalues, spectrum, CDspectrum, file_name=None):
     outputfile.write("\n")
     outputfile.close()  
 
-def textfile_emiUV(xvalues, spectrum, file_name=None):
+def textfile_emission(xvalues, spectrum, file_name=None):
     """Write ``<file_name>UV-Emi-Spectrum.txt``: emission spectrum."""
     outputfile=open("{}UV-Emi-Spectrum.txt".format(file_name),"w")
     outputfile.write(" cm-1    nm    Epsilon (L.mol-1.cm-1)    \n")
@@ -39,7 +39,7 @@ def textfile_emiUV(xvalues, spectrum, file_name=None):
     outputfile.close()                                                 
 
 
-def textfile_emiCD(xvalues, spectrum, CDspectrum, file_name=None):
+def textfile_emission_and_CPL(xvalues, spectrum, CDspectrum, file_name=None):
     """Write ``<file_name>UV-Abso-CD-Emi-Spectrum.txt``: emission and CPL spectra."""
     outputfile=open("{}UV-Abso-CD-Emi-Spectrum.txt".format(file_name),"w")
     outputfile.write(" cm-1    nm    Epsilon (L.mol-1.cm-1)  Delta-Epsilon (L.mol-1.cm-1)    \n")

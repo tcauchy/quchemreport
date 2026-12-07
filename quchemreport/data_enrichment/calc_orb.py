@@ -26,7 +26,7 @@ from quchemreport.data_enrichment import qmckl_backend
 
 
 ## Calculations
-def MO(data_model: LogData, MO_list, spin="none", grid_step=GRID_STEP, nproc=4):
+def MOs_on_grid(data_model: LogData, MO_list, spin="none", grid_step=GRID_STEP, nproc=4):
     """Molecular orbitals of a model on the grid.
 
     Parameters

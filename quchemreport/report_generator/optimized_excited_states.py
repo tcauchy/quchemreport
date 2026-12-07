@@ -71,7 +71,7 @@ def render_phosphorescence(section, output_dir, computed_data: ComputedData, rep
     return added
 
 
-def render_optimized_es_transitions(section, computed_data: ComputedData, report_type, config: Config):
+def render_optimized_ES_transitions(section, computed_data: ComputedData, report_type, config: Config):
     """Table of the emitting state of every optimized excited state.
 
     Returns
@@ -112,7 +112,7 @@ def render_optimized_es_transitions(section, computed_data: ComputedData, report
     return isContentAdded
 
 
-def render_optimized_es_emission_spectrum(section, output_dir, computed_data: ComputedData, report_type):
+def render_optimized_ES_emission_spectrum(section, output_dir, computed_data: ComputedData, report_type):
     
     """Emission spectrum pictures.
 
@@ -158,7 +158,7 @@ def render_optimized_es_emission_spectrum(section, output_dir, computed_data: Co
     return isContentAdded
 
 
-def render_optimized_es_CPL_spectrum(section, output_dir, computed_data: ComputedData, report_type):
+def render_optimized_ES_CPL_spectrum(section, output_dir, computed_data: ComputedData, report_type):
     
     """CPL spectrum pictures.
 
@@ -209,7 +209,7 @@ def render_optimized_es_CPL_spectrum(section, output_dir, computed_data: Compute
     return isContentAdded
 
 
-def render_optimized_es_EDD(section: Container, output_dir: str, computed_data: ComputedData, config: Config,
+def render_optimized_ES_EDD(section: Container, output_dir: str, computed_data: ComputedData, config: Config,
                             report_type: str, *, colors: SurfaceColors) -> bool:
     """Density difference pictures of the emitting states.
 
@@ -241,7 +241,7 @@ def render_optimized_es_EDD(section: Container, output_dir: str, computed_data: 
             continue
         state = state_caption(et_sym, emi_index)
         
-        # figure with EDD for emission (named by output_optimized_es_EDD_DIP)
+        # figure with EDD for emission (named by output_optimized_ES_EDD)
         imgNamePng = edd_picture(log_idx, state_name(et_sym, emi_index), emission=True)
         imgNamePng2 = second_view(imgNamePng)
         if (not os.path.isfile(output_dir + imgNamePng)) :
@@ -255,7 +255,7 @@ def render_optimized_es_EDD(section: Container, output_dir: str, computed_data: 
         figure_grid(section, cells, 1 if two_views else 2, max_width=None if two_views else 0.4, caption=
                     "Electron density difference of the excited states at their optimized geometry"
                     + (", from two points of view" if two_views else "")
-                    # Drawn for the emission (output_optimized_es_EDD_DIP: ground minus excited
+                    # Drawn for the emission (output_optimized_ES_EDD: ground minus excited
                     # state density, 27/11/2026): the positive surface is where the electron goes
                     # back to, the reverse of the absorption EDD at the same geometry.
                     + f", drawn for the emission (excited state to ground state). "
@@ -295,34 +295,34 @@ def fill_optimized_excited_states_section(doc: Document, output_dir: str, comput
     """Optimized excited states section: emitting state, emission and CPL spectra, density differences."""
     section = Section('OPTIMIZED EXCITED STATES')
     
-    added_optimized_es_transitions = False
-    added_optimized_es_emission_spectrum = False
-    added_optimized_es_CPL_spectrum = False
-    added_optimized_es_EDD = False
+    added_optimized_ES_transitions = False
+    added_optimized_ES_emission_spectrum = False
+    added_optimized_ES_CPL_spectrum = False
+    added_optimized_ES_EDD = False
     
     # Render optimized excited states transition for each available TD logfile
     if config_output.optimized_excited_states.transitions:
-        added_optimized_es_transitions = render_optimized_es_transitions(section, computed_data, report_type, config)
+        added_optimized_ES_transitions = render_optimized_ES_transitions(section, computed_data, report_type, config)
         
     # Render optimized excited states Emission Spectrum for each available TD logfile
     if config_output.optimized_excited_states.emission_spectrum:
-        added_optimized_es_emission_spectrum = render_optimized_es_emission_spectrum(section, output_dir, computed_data, report_type)
+        added_optimized_ES_emission_spectrum = render_optimized_ES_emission_spectrum(section, output_dir, computed_data, report_type)
         # Phosphorescence of the optimized triplets with SOC (ORCA dosoc)
-        added_optimized_es_emission_spectrum = render_phosphorescence(
-            section, output_dir, computed_data, report_type) or added_optimized_es_emission_spectrum
+        added_optimized_ES_emission_spectrum = render_phosphorescence(
+            section, output_dir, computed_data, report_type) or added_optimized_ES_emission_spectrum
         
     # Render optimized excited states CPL Spectrum for each available TD logfile
     if config_output.optimized_excited_states.CPL_spectrum:
-        added_optimized_es_CPL_spectrum = render_optimized_es_CPL_spectrum(section, output_dir, computed_data, report_type)
+        added_optimized_ES_CPL_spectrum = render_optimized_ES_CPL_spectrum(section, output_dir, computed_data, report_type)
         
     # Render optimized excited states EDD for each available TD logfile
     if config_output.optimized_excited_states.electron_density_difference:
-        added_optimized_es_EDD = render_optimized_es_EDD(section, output_dir, computed_data, config, report_type, colors=colors)
+        added_optimized_ES_EDD = render_optimized_ES_EDD(section, output_dir, computed_data, config, report_type, colors=colors)
     
     if (
-        added_optimized_es_transitions
-        or added_optimized_es_emission_spectrum
-        or added_optimized_es_CPL_spectrum
-        or added_optimized_es_EDD
+        added_optimized_ES_transitions
+        or added_optimized_ES_emission_spectrum
+        or added_optimized_ES_CPL_spectrum
+        or added_optimized_ES_EDD
     ):
         doc.append(section)

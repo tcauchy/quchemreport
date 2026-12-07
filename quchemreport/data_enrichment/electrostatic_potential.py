@@ -12,7 +12,7 @@ from quchemreport.data_enrichment import qmckl_backend
 from quchemreport.data_enrichment.electron_count import nuclear_charges, valence_electrons
 
 
-def Potential(data_model: LogData, grid_step=GRID_STEP, nproc=4):
+def MEP_on_grid(data_model: LogData, grid_step=GRID_STEP, nproc=4):
     """Electron density and molecular electrostatic potential (MEP) on the grid.
 
     The MEP is the potential of the nuclei (charges Z minus the ECP core electrons) minus

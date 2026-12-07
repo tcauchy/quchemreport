@@ -54,7 +54,7 @@ def nre(atoms_Z, coords):
 def check(models):
     data = conformity.extract_data_models(models)
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-        conformity.test_nuclear_repulsion(data)
+        conformity.check_nuclear_repulsion(data)
 
 
 # ---------------------------------------------------------------- superposition

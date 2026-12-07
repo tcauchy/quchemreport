@@ -154,7 +154,7 @@ def select_excited_states_indices(computed_data: ComputedData, log_idx, selectio
         raise ValueError(f"Unknown selection_mode: {selection_mode}")
 
 
-def compute_es_Abso_and_CD_spectrum(computed_data: ComputedData, log_idx: int, do_abso: bool, do_cd: bool,
+def compute_ES_absorption_and_CD_spectrum(computed_data: ComputedData, log_idx: int, do_abso: bool, do_cd: bool,
                                     range_cm: tuple[float, float] | None) -> None:
     """Absorption and CD spectra of one TD model (Gaussian broadening, output.spectrum_fwhm in cm-1).
 
@@ -205,7 +205,7 @@ def compute_es_Abso_and_CD_spectrum(computed_data: ComputedData, log_idx: int, d
 
     # Calculating the Gaussian broadening based on wavenumbers
     heights = [TD2UVvis.absorption_heights(et_oscs, spectrum_fwhm(computed_data))]
-    xvalues, abso_spectrum = TD2UVvis.GaussianSpectrum(td_start,td_end,numpts,et_energies,heights,spectrum_fwhm(computed_data))
+    xvalues, abso_spectrum = TD2UVvis.gaussian_spectrum(td_start,td_end,numpts,et_energies,heights,spectrum_fwhm(computed_data))
     computed_data.derived.excited_states.xvalues[log_idx] = xvalues
     computed_data.derived.excited_states.abso_spectrum[log_idx] = abso_spectrum
     
@@ -216,18 +216,18 @@ def compute_es_Abso_and_CD_spectrum(computed_data: ComputedData, log_idx: int, d
         messages.note("all the rotatory strengths are zero or absent: no circular dichroism spectrum.")
         return
     
-    heights = TD2UVvis.CDheights(et_energies, et_rotats, spectrum_fwhm(computed_data))
-    xvalues, CD_spectrum = TD2UVvis.GaussianSpectrum(td_start,td_end,numpts,et_energies,[heights], spectrum_fwhm(computed_data))
+    heights = TD2UVvis.CD_heights(et_energies, et_rotats, spectrum_fwhm(computed_data))
+    xvalues, CD_spectrum = TD2UVvis.gaussian_spectrum(td_start,td_end,numpts,et_energies,[heights], spectrum_fwhm(computed_data))
     computed_data.derived.excited_states.xvalues[log_idx] = xvalues
     computed_data.derived.excited_states.CD_spectrum[log_idx] = CD_spectrum
 
 
-def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogData, config: Config, log_idx, step, nproc):
+def compute_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogData, config: Config, log_idx, step, nproc):
     """Electron density differences, charge-transfer indices and transition dipoles of the
     selected excited states of one TD model.
 
     The orbitals of the excitation amplitudes are put on the grid
-    (data_enrichment.transition_densities.TD), which gives for each selected state the density
+    (data_enrichment.transition_densities.ES_densities), which gives for each selected state the density
     difference, the Tozer Lambda index, the charge-transfer distance d_CT and charge q_CT, and the
     dipoles drawn in the pictures (ground state, overlap, charge-transfer and electric transition
     dipoles). States without excitation amplitudes in the log are skipped with a warning.
@@ -260,7 +260,7 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
 
     # The selection needs only the energies and strengths: made before the grids, so that the
     # table of full and si reports shows the selected states even without MO coefficients
-    # (review finding 1.3, 04/12/2026; it was made after data_enrichment.transition_densities.TD
+    # (review finding 1.3, 04/12/2026; it was made after data_enrichment.transition_densities.ES_densities
     # before)
     selection = config.output.include.excited_states.selection
     selected_indices = select_excited_states_indices(computed_data, log_idx, selection_mode=selection.mode,
@@ -310,14 +310,14 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
         messages.warning(f"no excitation amplitudes in the log for the state(s) {missing}: "
               "no EDD, Lambda, d_CT and q_CT for them.")
     # ORCA without TDA prints the weights of the excitations, not their coefficients: cclib
-    # gives NaN, and data_enrichment.transition_densities.TD returns no density for these states.
+    # gives NaN, and data_enrichment.transition_densities.ES_densities returns no density for these states.
     # Said since 04/12/2026 (review finding 1.3: the EDD were missing without a message).
     weights_only = [k + 1 for k, t in enumerate(et_transitions) if len(t) and all(np.isnan(c) for _, _, c in t)]
     if weights_only:
         messages.warning(f"the log gives the weights of the excitations without their coefficients for the "
               f"state(s) {weights_only} (ORCA without TDA): no EDD, Lambda, d_CT and q_CT for them.")
     try:
-        TD_output, grid_X, grid_Y, grid_Z = transition_densities.TD(
+        TD_output, grid_X, grid_Y, grid_Z = transition_densities.ES_densities(
             ref_data, et_transitions, grid_step=step, nproc=nproc,
             deexcitations=computed_data.results.excited_states.et_deexcitations[log_idx])
     except MemoryError :
@@ -475,7 +475,7 @@ def compute_excited_states(computed_data: ComputedData, list_data_models: List[L
     """
     do_abso = compute_flags.compute_es_Abso_spectrum
     do_CD = compute_flags.compute_es_CD_spectrum
-    do_transitions_and_EDD = compute_flags.compute_es_transitions_and_EDD
+    do_transitions_and_EDD = compute_flags.compute_ES_transitions_and_EDD
     do_nto = compute_flags.compute_es_nto
     
     # Skip if no output enabled
@@ -509,7 +509,7 @@ def compute_excited_states(computed_data: ComputedData, list_data_models: List[L
             messages.info(f" (Source : {log_file})")
             messages.info("-----------------------------------------------------------------")
             
-            compute_es_Abso_and_CD_spectrum(computed_data, log_idx, do_abso, do_CD, settings.spectra.range_cm)
+            compute_ES_absorption_and_CD_spectrum(computed_data, log_idx, do_abso, do_CD, settings.spectra.range_cm)
         
         if (do_transitions_and_EDD):
             messages.info("\n-----------------------------------------------------------------")
@@ -517,7 +517,7 @@ def compute_excited_states(computed_data: ComputedData, list_data_models: List[L
             messages.info(f" (Source : {log_file})")
             messages.info("-----------------------------------------------------------------")
             
-            compute_es_transitions_and_EDD(computed_data, orbitals, config, log_idx, step, settings.nproc)
+            compute_ES_transitions_and_EDD(computed_data, orbitals, config, log_idx, step, settings.nproc)
 
 
 def _td_orbitals(log: LogData, ref_data: LogData):

@@ -1,7 +1,7 @@
 """Excited-state pictures do not depend on the rotatory strengths.
 
 Finding 1.9 of the review of 28/11/2026 (validation/revue_complete_20261128/JOURNAL.md):
-generate_visualization.output_es_EDD_OIF_DIP skipped a TD model whose rotatory strengths were
+generate_visualization.output_ES_EDD_and_transition_density skipped a TD model whose rotatory strengths were
 None, although it does not use them; its EDD, transition density and dipole pictures, already
 computed, were lost. No log of tests/data gives None today (cclib gives the values, or [] when
 the log has none), so the case is made from the real H2CO TD log with et_rot set to None.
@@ -47,7 +47,7 @@ def test_pictures_drawn_without_rotatory_strengths(computed):
     td = next(i for i, r in enumerate(computed.results.excited_states.et_rot) if r)
     assert pictures(computed) == []                         # the pictures are drawn here only
     computed.results.excited_states.et_rot[td] = None       # as for a log cclib reads no R from
-    generate_visualization.output_es_EDD_OIF_DIP(computed, ImageSettings())
+    generate_visualization.output_ES_EDD_and_transition_density(computed, ImageSettings())
     names = pictures(computed)
     assert any("-EDD-S" in n for n in names), names
     assert any("-TDEN-S" in n for n in names), names

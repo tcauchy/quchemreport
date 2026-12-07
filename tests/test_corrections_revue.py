@@ -51,7 +51,7 @@ class CorrectionsTest(unittest.TestCase):
 
     def test_cdft_in_eV_and_mulliken_fplus(self):
         E = lambda m: m.results.wavefunction.total_molecular_energy
-        r = conceptual_dft.CDFT_Indices(self.opt, self.ani, self.cat)
+        r = conceptual_dft.CDFT_indices(self.opt, self.ani, self.cat)
         self.assertAlmostEqual(r[0], (E(self.opt) - E(self.ani)) * units.EV_PER_HARTREE, places=8)
         self.assertAlmostEqual(r[1], (E(self.cat) - E(self.opt)) * units.EV_PER_HARTREE, places=8)
         q = lambda m: np.array(m.results.wavefunction.Mulliken_partial_charges)
@@ -71,7 +71,7 @@ class CorrectionsTest(unittest.TestCase):
         cd = init_computed_data(3)
         with contextlib.redirect_stdout(io.StringIO()):
             reactivity.compute_fukui_functions(cd, self.opt, None, self.cat, 0.3, nproc=DEFAULT_NPROC)
-            f_plus, *_ = conceptual_dft.Fukui(self.opt, self.ani, precomputed_rho_opt=False, grid_step=0.3, nproc=2)
+            f_plus, *_ = conceptual_dft.fukui_function(self.opt, self.ani, precomputed_rho_opt=False, grid_step=0.3, nproc=2)
         f_minus = cd.derived.reactivity.fukui_functions.SP_minus.rho_voxels
         self.assertAlmostEqual(f_minus.sum() * 0.3**3, 1.0, delta=0.02)
         self.assertAlmostEqual(f_plus.sum() * 0.3**3, 1.0, delta=0.02)
@@ -82,7 +82,7 @@ class CorrectionsTest(unittest.TestCase):
         # without the core spheres (tested in test_real_calculations.test_mep_core_spheres).
         with contextlib.redirect_stdout(io.StringIO()), \
                 mock.patch.object(electrostatic_potential, "CORE_CHARGE_TOLERANCE", np.inf):
-            rho, mep, X, Y, Z, raw = electrostatic_potential.Potential(self.opt, grid_step=step, nproc=2)
+            rho, mep, X, Y, Z, raw = electrostatic_potential.MEP_on_grid(self.opt, grid_step=step, nproc=2)
         geo = qmckl_backend.Wavefunction(self.opt).geometry
         charges = np.array(self.opt.molecule.atoms_Z, float)
         points = np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1)

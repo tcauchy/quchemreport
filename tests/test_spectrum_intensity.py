@@ -34,7 +34,7 @@ def test_band_areas_give_back_the_oscillator_strengths(relpath, solver):
               if step.results.excited_states.et_energies)
     fwhm = 3000.0
     start, end, n = TD2UVvis.spectrum_grid(es.et_energies, fwhm, None)
-    nu, spectrum = TD2UVvis.GaussianSpectrum(start, end, n, es.et_energies,
+    nu, spectrum = TD2UVvis.gaussian_spectrum(start, end, n, es.et_energies,
                                              [TD2UVvis.absorption_heights(es.et_oscs, fwhm)], fwhm)
     # Tolerance 1e-6 (since 4 ln2 is exact, 29/11/2026; 1e-5 before, the rounded 2.7726 narrowing
     # the bands by 2e-6): EPS_FWHM_PER_OSCILLATOR_STRENGTH has 7 digits, and the trapezoidal rule on a 20 cm-1 grid
@@ -52,7 +52,7 @@ def test_band_is_at_half_height_at_half_the_fwhm():
     """By definition of the full width at half maximum. With 4 ln2 rounded to 2.7726 (until
     29/11/2026) the band was at 0.4999986 there: 2.8e-6 too low."""
     centre, fwhm = 30000.0, 3000.0
-    nu, spectrum = TD2UVvis.GaussianSpectrum(centre - fwhm / 2, centre + fwhm / 2, 3, [centre], [[1.0]], fwhm)
+    nu, spectrum = TD2UVvis.gaussian_spectrum(centre - fwhm / 2, centre + fwhm / 2, 3, [centre], [[1.0]], fwhm)
     assert list(nu) == [28500.0, 30000.0, 31500.0]
     assert spectrum[0][1] == 1.0
     assert spectrum[0][0] == pytest.approx(0.5, rel=1e-12)

@@ -9,7 +9,7 @@ from quchemreport.utility_services.units import EBOHR_PER_DEBYE, PM_PER_BOHR
 from quchemreport.utility_services.parameters import GRID_STEP
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.data_enrichment import qmckl_backend
-from quchemreport.data_enrichment.calc_orb import MO
+from quchemreport.data_enrichment.calc_orb import MOs_on_grid
 from quchemreport.utility_services import messages
 
 
@@ -221,7 +221,7 @@ def transition_density_factor(transitions):
     return np.sqrt(2.0) if spins <= {0} else 1.0
 
 
-def TD(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4, deexcitations=None):
+def ES_densities(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4, deexcitations=None):
     """Density differences and charge-transfer descriptors of excited states.
 
     For each state, from its excitation amplitudes X (orbital i -> a) and de-excitation
@@ -285,9 +285,9 @@ def TD(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4, deexcitat
         return [None] * len(transitions), None, None, None
     MOs_alpha, MOs_beta = [], []
     if MO_list_alpha:
-        MOs_alpha, X, Y, Z = MO(data_model, MO_list_alpha, spin="alpha", grid_step=grid_step, nproc=nproc)
+        MOs_alpha, X, Y, Z = MOs_on_grid(data_model, MO_list_alpha, spin="alpha", grid_step=grid_step, nproc=nproc)
     if MO_list_beta:
-        MOs_beta, X, Y, Z = MO(data_model, MO_list_beta, spin="beta", grid_step=grid_step, nproc=nproc)
+        MOs_beta, X, Y, Z = MOs_on_grid(data_model, MO_list_beta, spin="beta", grid_step=grid_step, nproc=nproc)
     
     dx, dy, dz = (X[10,0,0] - X[9,0,0]), (Y[0,10,0] - Y[0,9,0]), (Z[0,0,10] - Z[0,0,9])
     d3r = dx*dy*dz

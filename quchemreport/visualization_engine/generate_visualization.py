@@ -66,7 +66,7 @@ def generate_molecule_representation(
         messages.info(f"Picture generated for one topology (Source: {sources})")
 
 def output_ground_state_dipole(computed_data: ComputedData, convention: str, images: ImageSettings) -> None:
-    """Picture of the ground-state dipole moment of the reference (molecule.viz_GSDIP), when its
+    """Picture of the ground-state dipole moment of the reference (molecule.viz_ground_state_dipole), when its
     log gives the moments (cclib moments: [origin (Angstrom), dipole (Debye), ...])."""
     ref_id = computed_data.metadata.ref_log_file_idx
     if ref_id is None:
@@ -75,7 +75,7 @@ def output_ground_state_dipole(computed_data: ComputedData, convention: str, ima
     if not moments or len(moments) < 2 or moments[1] is None:
         messages.warning("no ground-state dipole moment in the log of the reference: no dipole picture.")
         return
-    molecule.viz_GSDIP(computed_data.results.geometry.elements_3D_coords[ref_id],
+    molecule.viz_ground_state_dipole(computed_data.results.geometry.elements_3D_coords[ref_id],
                        computed_data.molecule.connectivity.atom_pairs[ref_id],
                        computed_data.molecule.atoms_Z[ref_id], moments[1], moments[0], convention,
                        file_name=computed_data.metadata.output_dir + naming.ground_state_dipole_picture(ref_id),
@@ -121,7 +121,7 @@ def output_molecule_representations(computed_data: ComputedData, images: ImageSe
         )
 
 
-def output_MO_diagrams_clean(computed_data: ComputedData, images: ImageSettings) -> None:
+def output_MO_diagrams(computed_data: ComputedData, images: ImageSettings) -> None:
     
     """Pictures of the requested orbitals of the reference (one set per spin if unrestricted)."""
     ref_id = computed_data.metadata.ref_log_file_idx
@@ -216,7 +216,7 @@ def output_MEP_maps(computed_data: ComputedData, images: ImageSettings) -> None:
         and grid_Z is not None
     ):
         messages.info("\nGenerating MEP Map ...")
-        wavefunction.viz_Potential(
+        wavefunction.viz_MEP(
             rho,
             MEP,
             grid_X,
@@ -270,7 +270,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
             and grid_Z_SPp is not None
         ):
             messages.info("Generating the image for Fukui SP Plus ...")
-            reactivity.viz_Fukui(
+            reactivity.viz_fukui_function(
                 delta_rho_SPp,
                 grid_X_SPp,
                 grid_Y_SPp,
@@ -298,7 +298,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
             and grid_Z_SPm is not None
         ):
             messages.info("Generating the image for Fukui SP Minus ...")
-            reactivity.viz_Fukui(
+            reactivity.viz_fukui_function(
                 delta_rho_SPm,
                 grid_X_SPm,
                 grid_Y_SPm,
@@ -326,7 +326,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
             and grid_Z_dual is not None
         ):
             messages.info("Generating the image for Fukui Dual ...")
-            reactivity.viz_Fdual(
+            reactivity.viz_dual_descriptor(
                 delta_rho_dual,
                 grid_X_dual,
                 grid_Y_dual,
@@ -339,7 +339,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
             messages.info("Generation of the image for Fukui Dual done")
 
 
-def output_es_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: bool, do_abso: bool,
+def output_ES_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: bool, do_abso: bool,
                                          spectra: SpectrumSettings) -> None:
     
     """Absorption and CD spectra (pictures and text files) of every TD model.
@@ -381,9 +381,9 @@ def output_es_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: boo
                    and et_rotats is not None and computed_data.derived.excited_states.chiroptical[log_idx])
         if draw_cd:
             # Write both Absorption and Circular dichroism spectra in text file to compare with experimental data
-            visu_txt.textfile_CD(xvalues, abso_spectrum, CD_spectrum, file_name=output_dir+f"log{log_idx + 1}-",)                        
+            visu_txt.textfile_absorption_and_CD(xvalues, abso_spectrum, CD_spectrum, file_name=output_dir+f"log{log_idx + 1}-",)                        
             # IF CD plot CD spectrum 
-            visu_plots.absoCD(et_energies, et_rotats, xvalues, CD_spectrum,
+            visu_plots.plot_CD(et_energies, et_rotats, xvalues, CD_spectrum,
                               file_name=output_dir + naming.cd_spectrum_picture(log_idx), spectra=spectra)
             messages.info(f"Circular dichroism spectrum done for {log_file}.")
         
@@ -395,15 +395,15 @@ def output_es_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: boo
             # If no CD write only Absorption spectrum in text file to compare with experimental data
             # (no CD spectrum: none asked, none computed, or an achiral molecule)
             if not draw_cd:
-                visu_txt.textfile_UV(xvalues, abso_spectrum, file_name=output_dir+f"log{log_idx + 1}-")       
+                visu_txt.textfile_absorption(xvalues, abso_spectrum, file_name=output_dir+f"log{log_idx + 1}-")       
 
             # Plotting UV spectrum 
-            visu_plots.absoUV(et_energies, et_oscs, xvalues, abso_spectrum,
+            visu_plots.plot_absorption(et_energies, et_oscs, xvalues, abso_spectrum,
                               file_name=output_dir + naming.absorption_spectrum_picture(log_idx), spectra=spectra)
             messages.info(f"Absorption spectrum done for {log_file}.")
 
 
-def output_es_EDD_OIF_DIP(computed_data: ComputedData, images: ImageSettings) -> None:
+def output_ES_EDD_and_transition_density(computed_data: ComputedData, images: ImageSettings) -> None:
     
     """Density difference, overlap and dipole pictures of the selected states of every TD model."""
     ref_id = computed_data.metadata.ref_log_file_idx
@@ -478,19 +478,19 @@ def output_es_EDD_OIF_DIP(computed_data: ComputedData, images: ImageSettings) ->
             tdm = tdms[k] if tdms is not None else None
             if tdm is not None:
                 messages.info(f"Transition density visualization in progress for {state_label(et_sym, k)}")
-                excited_states.viz_TDEN([TD_output[k][3]], grid_X, grid_Y, grid_Z,
+                excited_states.viz_transition_density([TD_output[k][3]], grid_X, grid_Y, grid_Z,
                                      elements_3D_coords, atom_pairs, atoms_Z,
                                      file_names=[output_dir + naming.transition_density_picture(
                                          log_idx, state_label(et_sym, k))],
                                      vectors=[tdm["dipole"], tdm.get("magnetic")], images=images)
-                excited_states.viz_TDIP(elements_3D_coords, atom_pairs, atoms_Z, tdm["dipole"],
+                excited_states.viz_transition_dipole(elements_3D_coords, atom_pairs, atoms_Z, tdm["dipole"],
                                      tdm["centre"], magnetic=tdm.get("magnetic"),
                                      file_name=output_dir + naming.transition_dipole_picture(
                                          log_idx, state_label(et_sym, k)),
                                      images=images)
 
 
-def output_optimized_es_absorption_and_CD_spectrum(computed_data: ComputedData, config: Config, do_emi: bool,
+def output_optimized_ES_emission_and_CPL_spectrum(computed_data: ComputedData, config: Config, do_emi: bool,
                                                    do_CPL: bool, spectra: SpectrumSettings) -> None:
     
     """Emission and CPL spectra (pictures and text files) of every optimized excited state.
@@ -560,24 +560,24 @@ def output_optimized_es_absorption_and_CD_spectrum(computed_data: ComputedData, 
         ):
             if draw_cpl:
                 # Write both Emission and CPL spectra in text file to compare with experimental data
-                visu_txt.textfile_emiCD(xvalues, emi_spectrum, CPL_spectrum, file_name=output_dir+f"log{log_idx + 1}-") 
+                visu_txt.textfile_emission_and_CPL(xvalues, emi_spectrum, CPL_spectrum, file_name=output_dir+f"log{log_idx + 1}-") 
             # If no CPL write only Emission spectrum in text file to compare with experimental data
             else :
-                visu_txt.textfile_emiUV(xvalues, emi_spectrum, file_name=output_dir+f"log{log_idx + 1}-")   
+                visu_txt.textfile_emission(xvalues, emi_spectrum, file_name=output_dir+f"log{log_idx + 1}-")   
             
-            # Plotting emiUV spectrum 
-            visu_plots.emiUV([emi_energy], [emi_osc], xvalues, emi_spectrum,
+            # Plotting plot_emission spectrum 
+            visu_plots.plot_emission([emi_energy], [emi_osc], xvalues, emi_spectrum,
                              file_name=output_dir + naming.emission_spectrum_picture(log_idx), spectra=spectra)
             messages.info(f"Emission spectrum done for {log_file}.")
         
         if draw_cpl:
             # plot CPL spectrum 
-            visu_plots.emiCD([emi_energy], [emi_rotat], xvalues, CPL_spectrum,
+            visu_plots.plot_CPL([emi_energy], [emi_rotat], xvalues, CPL_spectrum,
                              file_name=output_dir + naming.cpl_spectrum_picture(log_idx), spectra=spectra)
             messages.info(f"CPL spectrum done for {log_file}.") 
 
 
-def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config, images: ImageSettings) -> None:
+def output_optimized_ES_EDD(computed_data: ComputedData, config: Config, images: ImageSettings) -> None:
     
     """Density difference and dipole pictures of the emitting state of every optimized excited state."""
     ref_id = computed_data.metadata.ref_log_file_idx
@@ -666,12 +666,12 @@ def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config, ima
         if tdm is not None:
             # The sign of a transition density is arbitrary: the same picture serves the
             # absorption and the emission (no reversal, unlike the density difference)
-            excited_states.viz_TDEN([TD_output[0][3]], grid_X, grid_Y, grid_Z,
+            excited_states.viz_transition_density([TD_output[0][3]], grid_X, grid_Y, grid_Z,
                                  elements_3D_coords, atom_pairs, atoms_Z,
                                  file_names=[output_dir + naming.transition_density_picture(
                                      log_idx, state_label(et_sym, emi_index), emission=True)],
                                  vectors=[tdm["dipole"], tdm.get("magnetic")], images=images)
-            excited_states.viz_TDIP(elements_3D_coords, atom_pairs, atoms_Z, tdm["dipole"],
+            excited_states.viz_transition_dipole(elements_3D_coords, atom_pairs, atoms_Z, tdm["dipole"],
                                  tdm["centre"], magnetic=tdm.get("magnetic"),
                                  file_name=output_dir + naming.transition_dipole_picture(
                                      log_idx, state_label(et_sym, emi_index), emission=True),
@@ -716,7 +716,7 @@ def output_soc_pictures(computed_data: ComputedData, spectra: SpectrumSettings) 
             visu_plots.jablonski(soc, file_name=output_dir + naming.jablonski_picture(log_idx))
     for log_idx, phospho in enumerate(computed_data.derived.optimized_excited_states.phosphorescence):
         if phospho:
-            visu_plots.phospho([s["energy"] for s in phospho["sublevels"]],
+            visu_plots.plot_phosphorescence([s["energy"] for s in phospho["sublevels"]],
                                [s["fosc"] for s in phospho["sublevels"]],
                                phospho["xvalues"], phospho["spectrum"],
                                file_name=output_dir + naming.phosphorescence_spectrum_picture(log_idx),
@@ -766,7 +766,7 @@ def generate_visualization(computed_data: ComputedData, config: Config, compute_
     # Generate the outputs for the MO Diagrams
     if compute_flags.compute_MO_diagrams:
         with messages.timed("the MO pictures"):
-            output_MO_diagrams_clean(computed_data, images)
+            output_MO_diagrams(computed_data, images)
     
     # Generate the outputs for the MEP maps
     if compute_flags.compute_MEP_maps :
@@ -783,12 +783,12 @@ def generate_visualization(computed_data: ComputedData, config: Config, compute_
     do_cd = compute_flags.compute_es_CD_spectrum
     if (do_abso or do_cd):
         with messages.timed("the absorption and CD spectra"):
-            output_es_absorption_and_CD_spectrum(computed_data, do_cd, do_abso, spectra)
+            output_ES_absorption_and_CD_spectrum(computed_data, do_cd, do_abso, spectra)
     
     # Generate the outputs for the EDD, OIF and DIP of the excited states
-    if compute_flags.compute_es_transitions_and_EDD :
+    if compute_flags.compute_ES_transitions_and_EDD :
         with messages.timed("the EDD and transition density pictures"):
-            output_es_EDD_OIF_DIP(computed_data, images)
+            output_ES_EDD_and_transition_density(computed_data, images)
 
     if compute_flags.compute_es_nto:
         with messages.timed("the NTO pictures"):
@@ -799,14 +799,14 @@ def generate_visualization(computed_data: ComputedData, config: Config, compute_
     do_CPL = compute_flags.compute_optimized_es_CPL_spectrum
     if (do_emi or do_CPL):
         with messages.timed("the emission and CPL spectra"):
-            output_optimized_es_absorption_and_CD_spectrum(computed_data, config, do_emi, do_CPL, spectra)
+            output_optimized_ES_emission_and_CPL_spectrum(computed_data, config, do_emi, do_CPL, spectra)
     
     # Generate the outputs for the transitions of the optimized excited states
-    if compute_flags.compute_optimized_es_transitions_and_EDD :
+    if compute_flags.compute_optimized_ES_transitions_and_EDD :
         with messages.timed("the emission EDD pictures"):
-            output_optimized_es_EDD_DIP(computed_data, config, images)
+            output_optimized_ES_EDD(computed_data, config, images)
 
     # Spin-orbit couplings and phosphorescence (ORCA dosoc)
-    if compute_flags.compute_es_transitions_and_EDD or compute_flags.compute_optimized_es_emi_spectrum:
+    if compute_flags.compute_ES_transitions_and_EDD or compute_flags.compute_optimized_es_emi_spectrum:
         output_soc_pictures(computed_data, spectra)
     

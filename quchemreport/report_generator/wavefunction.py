@@ -224,7 +224,7 @@ def energy_method_note(computed_data: ComputedData, log_indexes: list[int]) -> s
     return " ".join(sentences)
 
 
-def render_ref_MO_diagram(section: Container, output_dir: str, computed_data: ComputedData, report_type: str, *,
+def render_reference_MO_diagram(section: Container, output_dir: str, computed_data: ComputedData, report_type: str, *,
                           colors: SurfaceColors) -> bool:
     """Pictures of the requested orbitals of the reference (two views when the molecule needs them).
 
@@ -328,7 +328,7 @@ def degenerate_note(computed_data: ComputedData, ref_id):
             "this point of view.")
 
 
-def render_ref_MEP_maps(section, output_dir, computed_data: ComputedData, report_type):
+def render_reference_MEP_maps(section, output_dir, computed_data: ComputedData, report_type):
     """MEP figure of the reference (picture, colour bar, caption giving the surface and the
     colour scale) followed by the table of its extrema (full reports only).
 
@@ -352,12 +352,12 @@ def render_ref_MEP_maps(section, output_dir, computed_data: ComputedData, report
     
     ref_id = computed_data.metadata.ref_log_file_idx
     maps = computed_data.derived.wavefunction.MEP_maps
-    # the isovalue of the picture (visualization_engine.wavefunction.viz_Potential); the fallback
+    # the isovalue of the picture (visualization_engine.wavefunction.viz_MEP); the fallback
     # was 0.002, the isovalue used before November 2026 (review finding 1.13)
     isovalue = maps.surface_isovalue or mep_surface.MEP_SURFACE_ISOVALUE
     extrema = maps.surface_extrema or []
     
-    # MEP figure (visualization_engine.wavefunction.viz_Potential): fixed, symmetric colour scale,
+    # MEP figure (visualization_engine.wavefunction.viz_MEP): fixed, symmetric colour scale,
     # with its colour bar
     nomPng = mep_picture(ref_id)
     nomBar = mep_colorbar_picture(ref_id)
@@ -467,7 +467,7 @@ def render_MEP_extrema_table(section, computed_data: ComputedData, isovalue, ext
                 r"(marker at the top of the picture)."))])
 
 
-def render_ref_population_analysis(section, computed_data: ComputedData, report_type):
+def render_reference_population_analysis(section, computed_data: ComputedData, report_type):
     """Statistics of the atomic charges of the reference and table of the atoms whose charge
     deviates by more than one standard deviation (full reports only).
 
@@ -589,15 +589,15 @@ def fill_wavefunction_section(doc: Document, output_dir: str, computed_data: Com
     
     # Render the MO_diagram of the reference data
     if config_output.wavefunction.MO_analysis.MO_diagrams:
-        added_ref_MO_diagram = render_ref_MO_diagram(section, output_dir, computed_data, report_type, colors=colors)
+        added_ref_MO_diagram = render_reference_MO_diagram(section, output_dir, computed_data, report_type, colors=colors)
 
     # Render the MEP_maps of the reference data
     if config_output.wavefunction.MEP_maps :
-        added_ref_MEP_maps = render_ref_MEP_maps(section, output_dir, computed_data, report_type)
+        added_ref_MEP_maps = render_reference_MEP_maps(section, output_dir, computed_data, report_type)
     
     # Render population population analysis on the reference
     if config_output.wavefunction.population_analysis :
-        added_ref_population_analysis = render_ref_population_analysis(section, computed_data, report_type)
+        added_ref_population_analysis = render_reference_population_analysis(section, computed_data, report_type)
     
     if (
         added_energies

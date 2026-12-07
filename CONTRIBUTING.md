@@ -221,7 +221,19 @@ a `[science]` change.
 - No new global variable that the code modifies; settings are passed as arguments.
 - Errors: raise an exception, caught by `cli.py`; no `sys.exit` outside `cli.py`.
 - Names in English, `snake_case`; no function of the program named `test_*` (that name is for
-  tests).
+  tests). Rule of 07/12/2026 (audit point E4, Thomas Cauchy's decision):
+  - acronyms stay in capitals as whole words, because a chemist reads them so: ES (excited
+    state), MO, NTO, MEP, EDD, CD, CPL, UV, IR, CDFT, SOC, NRE, RMSD (`compute_MEP_maps`,
+    `render_ES_NTO`); other abbreviations are spelt out (`absorption`, not `abso`; `emission`,
+    not `emi`; `reference`, not `ref`);
+  - one word per notion: CPL for the circularly polarized luminescence (not "emission CD");
+  - one prefix per layer and role: `compute_*` (data_enrichment: the numbers of a section),
+    `render_*` (a section of the report), `fill_*` (rows of a table), `viz_*` (one picture),
+    `output_*` (the pictures of a section), `plot_*` (one spectrum drawn with matplotlib),
+    `textfile_*` (one text file), `check_*` (a conformity check that stops with
+    ConformityError);
+  - a name says what the thing is or does, not the tool used or a former content;
+  - values typed by users in the YAML file (`opt_es`, `relevant`...) stay in lower case.
 - Comments written by the original authors are kept (translated if needed), even when they
   look obvious.
 

@@ -244,7 +244,7 @@ def spectrum_figure(wavenumbers: np.ndarray, curve: np.ndarray, stick_positions:
     plt.close(fig)
 
 
-def absoUV(et_energies: Sequence[float], et_oscs: Sequence[float], xvalues: np.ndarray, spectrum: np.ndarray,
+def plot_absorption(et_energies: Sequence[float], et_oscs: Sequence[float], xvalues: np.ndarray, spectrum: np.ndarray,
            file_name: str | None = None, *, spectra: SpectrumSettings) -> None:
     """Absorption spectrum: epsilon and oscillator strengths; saved as file_name
     (naming.absorption_spectrum_picture).
@@ -258,7 +258,7 @@ def absoUV(et_energies: Sequence[float], et_oscs: Sequence[float], xvalues: np.n
     xvalues : numpy.ndarray
         Wavenumbers of the spectrum (cm-1).
     spectrum : numpy.ndarray
-        Broadened spectrum (TD2UVvis.GaussianSpectrum).
+        Broadened spectrum (TD2UVvis.gaussian_spectrum).
     file_name : str
         Path of the picture (until 04/12/2026 a path prefix, step 9 of the review).
     spectra : settings.SpectrumSettings
@@ -269,26 +269,26 @@ def absoUV(et_energies: Sequence[float], et_oscs: Sequence[float], xvalues: np.n
                     file_name, spectra=spectra)
 
 
-def emiUV(et_energies: Sequence[float], et_oscs: Sequence[float], xvalues: np.ndarray, spectrum: np.ndarray,
+def plot_emission(et_energies: Sequence[float], et_oscs: Sequence[float], xvalues: np.ndarray, spectrum: np.ndarray,
           file_name: str | None = None, *, spectra: SpectrumSettings) -> None:
     """Emission spectrum of an optimized excited state; saved as file_name
-    (naming.emission_spectrum_picture; parameters as absoUV)."""
+    (naming.emission_spectrum_picture; parameters as plot_absorption)."""
     spectrum_figure(xvalues, spectrum[0], et_energies, et_oscs,
                     r'molar emission / L mol$^{-1}$ cm$^{-1}$', 'Oscillator strength',
                     file_name, spectra=spectra)
 
 
-def absoCD(et_energies: Sequence[float], et_rotats: Sequence[float], xvalues: np.ndarray, CDspectrum: np.ndarray,
+def plot_CD(et_energies: Sequence[float], et_rotats: Sequence[float], xvalues: np.ndarray, CDspectrum: np.ndarray,
            file_name: str | None = None, *, spectra: SpectrumSettings) -> None:
     """CD spectrum: Delta epsilon and rotatory strengths; saved as file_name
-    (naming.cd_spectrum_picture; parameters as absoUV, with the rotatory strengths)."""
+    (naming.cd_spectrum_picture; parameters as plot_absorption, with the rotatory strengths)."""
     spectrum_figure(xvalues, CDspectrum[0], et_energies, et_rotats,
                     r'$\Delta \epsilon$ / L mol$^{-1}$ cm$^{-1}$', 'Rotatory strength',
                     file_name, signed=True,
                     spectra=spectra)
 
 
-def emiCD(et_energies: Sequence[float], et_rotats: Sequence[float], xvalues: np.ndarray, CDspectrum: np.ndarray,
+def plot_CPL(et_energies: Sequence[float], et_rotats: Sequence[float], xvalues: np.ndarray, CDspectrum: np.ndarray,
           file_name: str | None = None, *, spectra: SpectrumSettings) -> None:
     """CPL spectrum of an optimized excited state; saved as file_name (naming.cpl_spectrum_picture)."""
     # the former label '$\Delta molar emission...' had an unclosed $ (raw mathtext text)
@@ -403,12 +403,12 @@ def jablonski(soc, file_name=None, max_singlets=3, max_triplets=6):
     plt.close(fig)
 
 
-def phospho(energies: Sequence[float], foscs: Sequence[float], xvalues: np.ndarray, spectrum: np.ndarray,
+def plot_phosphorescence(energies: Sequence[float], foscs: Sequence[float], xvalues: np.ndarray, spectrum: np.ndarray,
             file_name: str | None = None, *, spectra: SpectrumSettings) -> None:
     """Phosphorescence spectrum of the sublevels of a triplet, saved as file_name
     (naming.phosphorescence_spectrum_picture).
 
-    Parameters as emiUV: the sticks are the sublevels with their oscillator strengths.
+    Parameters as plot_emission: the sticks are the sublevels with their oscillator strengths.
     """
     spectrum_figure(xvalues, spectrum[0], energies, foscs,
                     r'molar emission / L mol$^{-1}$ cm$^{-1}$', 'Oscillator strength',

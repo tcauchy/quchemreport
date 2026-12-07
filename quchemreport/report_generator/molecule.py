@@ -16,7 +16,7 @@ from quchemreport.utility_services.naming import ground_state_dipole_picture, se
 from quchemreport.utility_services import messages
 
 
-def render_ref_molecule_representation(section, output_dir, computed_data: ComputedData,
+def render_reference_molecule_representation(section, output_dir, computed_data: ComputedData,
                                        dipole_convention: str = "physics"):
     """Topology picture of the reference, at the top of the molecule section, with the picture of
     its ground-state dipole moment beside it when there is one (option
@@ -283,7 +283,7 @@ def fill_molecule_section(doc, output_dir, computed_data: ComputedData, designat
     added_atomic_oordinates = False
     
     if config_output.molecule.molecule_representation:
-        added_ref_molecule = render_ref_molecule_representation(section, output_dir, computed_data,
+        added_ref_molecule = render_reference_molecule_representation(section, output_dir, computed_data,
                                                                 dipole_convention)
     
     # Always shown since 06/12/2026 (review step 12): it depended on a non-empty

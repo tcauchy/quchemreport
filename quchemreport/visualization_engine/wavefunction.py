@@ -15,7 +15,7 @@ from quchemreport.data_enrichment import mep_surface
 from quchemreport.utility_services.settings import ImageSettings
 from quchemreport.visualization_engine.visu_mayavi import (
     AtomPairs,
-    CalcCutOff,
+    iso_values,
     _init_scene,
     _iso_surfaces,
     _point_labels,
@@ -109,12 +109,12 @@ def viz_MO(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elemen
            size: tuple[int, int] | None = None, kind: str = "MO", *,
            images: ImageSettings) -> None:
     """Pictures of molecular orbitals (naming.mo_picture, nto_picture), positive and negative lobes at
-    the iso-values enclosing 20 % of each sign (CalcCutOff).
+    the iso-values enclosing 20 % of each sign (iso_values).
 
     Parameters
     ----------
     data : numpy.ndarray
-        One grid per orbital (calc_orb.MO).
+        One grid per orbital (calc_orb.MOs_on_grid).
     X, Y, Z : numpy.ndarray
         Grid (bohr).
     elements_3D_coords, atom_pairs, atoms_Z :
@@ -144,7 +144,7 @@ def viz_MO(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elemen
     lobes = images.colors.rgb[kind]
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     for i, series in enumerate(data):
-        Cutoffp, Cutoffn = CalcCutOff(series,IsoContourPercent=20) 
+        Cutoffp, Cutoffn = iso_values(series,IsoContourPercent=20) 
         MO_data = mlab.pipeline.scalar_field(X, Y, Z, series, figure=figure)
         surfaces = _iso_surfaces(MO_data, figure, [(Cutoffp, lobes["positive"]), (Cutoffn, lobes["negative"])],
                                  images.specular)
@@ -257,7 +257,7 @@ def _draw_extrema(figure, extrema):
 
 
 @_reduced_grid("smooth")
-def viz_Potential(r_data: np.ndarray, V_data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray,
+def viz_MEP(r_data: np.ndarray, V_data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray,
                   elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequence[int],
                   file_name: str | None = None, colorbar_file_name: str | None = None,
                   size: tuple[int, int] | None = None, isovalue: float = mep_surface.MEP_SURFACE_ISOVALUE, extrema: list[dict] | None = None,
@@ -268,7 +268,7 @@ def viz_Potential(r_data: np.ndarray, V_data: np.ndarray, X: np.ndarray, Y: np.n
     Parameters
     ----------
     r_data : numpy.ndarray
-        Electron density on the grid (data_enrichment.electrostatic_potential.Potential).
+        Electron density on the grid (data_enrichment.electrostatic_potential.MEP_on_grid).
     V_data : numpy.ndarray
         MEP on the grid (hartree/e).
     X, Y, Z : numpy.ndarray

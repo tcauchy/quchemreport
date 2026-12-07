@@ -239,11 +239,11 @@ def compute_MO_diagrams(computed_data: ComputedData, ref_data: LogData, nproc, s
             spin = ['alpha', 'beta'][i]
             
             MO_list = MO_indexes[i]
-            discretized_MO_voxels, grid_X, grid_Y, grid_Z = calc_orb.MO(ref_data, MO_list, spin, grid_step=step, nproc=nproc)
+            discretized_MO_voxels, grid_X, grid_Y, grid_Z = calc_orb.MOs_on_grid(ref_data, MO_list, spin, grid_step=step, nproc=nproc)
             direction, centre, _ = _view_and_centre(ref_data)
             show_degenerate_pairs(discretized_MO_voxels, list(MO_list), ref_data.results.wavefunction.MO_energies[i],
                                   grid_X, grid_Y, grid_Z, direction, centre,
-                                  lambda k, spin=spin: calc_orb.MO(ref_data, [k], spin, grid_step=step, nproc=nproc)[0][0])
+                                  lambda k, spin=spin: calc_orb.MOs_on_grid(ref_data, [k], spin, grid_step=step, nproc=nproc)[0][0])
             
             setattr(
                 computed_data.derived.wavefunction.MO_analysis.MO_diagrams,
@@ -263,11 +263,11 @@ def compute_MO_diagrams(computed_data: ComputedData, ref_data: LogData, nproc, s
             MO_labels = MO_labels[0]
             # the indexes, as for the unrestricted orbitals above: until 04/12/2026 the labels were
             # given and parsed again by calc_orb (step 10 of the review)
-            discretized_MO_voxels, grid_X, grid_Y, grid_Z = calc_orb.MO(ref_data, MO_indexes[0], spin="none", grid_step=step, nproc=nproc)
+            discretized_MO_voxels, grid_X, grid_Y, grid_Z = calc_orb.MOs_on_grid(ref_data, MO_indexes[0], spin="none", grid_step=step, nproc=nproc)
             direction, centre, _ = _view_and_centre(ref_data)
             show_degenerate_pairs(discretized_MO_voxels, list(MO_indexes[0]), ref_data.results.wavefunction.MO_energies[0],
                                   grid_X, grid_Y, grid_Z, direction, centre,
-                                  lambda k: calc_orb.MO(ref_data, [k], spin="none", grid_step=step, nproc=nproc)[0][0])
+                                  lambda k: calc_orb.MOs_on_grid(ref_data, [k], spin="none", grid_step=step, nproc=nproc)[0][0])
             
             computed_data.derived.wavefunction.MO_analysis.MO_diagrams.restricted = MODiagramsComputedData(
                 "restricted",
@@ -282,7 +282,7 @@ def compute_MO_diagrams(computed_data: ComputedData, ref_data: LogData, nproc, s
 def compute_MEP_worker_direct(ref_data, nproc, step):
     """Compute the MEP in the current process; None on MemoryError."""
     try:
-        rho, MEP, grid_X, grid_Y, grid_Z, precomputed_rho_opt = electrostatic_potential.Potential(ref_data, grid_step=step, nproc=nproc)
+        rho, MEP, grid_X, grid_Y, grid_Z, precomputed_rho_opt = electrostatic_potential.MEP_on_grid(ref_data, grid_step=step, nproc=nproc)
         return rho, MEP, grid_X, grid_Y, grid_Z, precomputed_rho_opt
     except MemoryError:
         return None
@@ -292,7 +292,7 @@ def compute_MEP_maps(computed_data, ref_data, nproc, step):
     
     """Molecular electrostatic potential of the reference and its extrema on the surface.
 
-    The MEP grid (data_enrichment.electrostatic_potential.Potential) is stored with the density; its
+    The MEP grid (data_enrichment.electrostatic_potential.MEP_on_grid) is stored with the density; its
     local minima and maxima on the 0.001 e-/bohr3 density isosurface (mep_surface) and the
     half-width of the colour scale of the picture, which depends on the charge, are stored too. A
     MEP that cannot be computed (missing data, electron count inconsistent with an ECP, memory) is

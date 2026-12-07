@@ -68,7 +68,7 @@ def viz_topology(elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: 
     mlab.close()
 
 
-def viz_GSDIP(elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequence[int],
+def viz_ground_state_dipole(elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequence[int],
               dipole: Sequence[float], origin: Sequence[float], convention: str = "physics",
               file_name: str | None = None, size: tuple[int, int] | None = None, *,
               images: ImageSettings) -> None:

@@ -1,6 +1,6 @@
 """Transition densities and transition dipoles of the excited states (27/11/2026).
 
-data_enrichment.transition_densities.TD computes the transition density
+data_enrichment.transition_densities.ES_densities computes the transition density
 rho_T = f sum_ia (X_ia + Y_ia) phi_i phi_a through the natural transition orbitals of X + Y
 (data_enrichment.transition_densities.transition_orbital_pairs), and its dipole;
 chiroptics.transition_dipole turns it into the charge density with the phase of the dipole of the
@@ -32,7 +32,7 @@ def td_output(m, states, step=0.15):
     es = m.results.excited_states
     transitions = [es.et_transitions[k] for k in states]
     deexcitations = [es.et_deexcitations[k] for k in states] if es.et_deexcitations else None
-    out, X, Y, Z = transition_densities.TD(m, transitions, grid_step=step, nproc=4, deexcitations=deexcitations)
+    out, X, Y, Z = transition_densities.ES_densities(m, transitions, grid_step=step, nproc=4, deexcitations=deexcitations)
     return out, transitions, X
 
 
@@ -59,9 +59,9 @@ def test_transition_pairs_give_the_sum_over_orbitals():
     from quchemreport.data_enrichment import calc_orb, transition_densities
     m = model("gaussian/h2co/TD.log")
     t = m.results.excited_states.et_transitions[3]      # several amplitudes
-    rho = transition_densities.transition_density(m, t, [], calc_orb.MO(m, [0], grid_step=0.2)[1], 0.2, 4)
+    rho = transition_densities.transition_density(m, t, [], calc_orb.MOs_on_grid(m, [0], grid_step=0.2)[1], 0.2, 4)
     mos = sorted({x for (i, _), (a, _), _ in t for x in (i, a)})
-    grids, *_ = calc_orb.MO(m, mos, spin="alpha", grid_step=0.2, nproc=4)
+    grids, *_ = calc_orb.MOs_on_grid(m, mos, spin="alpha", grid_step=0.2, nproc=4)
     phi = dict(zip(mos, grids))
     direct = np.sqrt(2) * sum(c * phi[i] * phi[a] for (i, _), (a, _), c in t)
     assert np.max(np.abs(rho - direct)) < 1e-6 * np.max(np.abs(direct))
@@ -145,11 +145,11 @@ def test_exact_difference_density():
     from quchemreport.data_enrichment import calc_orb, transition_densities
     m = model("gaussian/h2co/TD.log")
     es = m.results.excited_states
-    X = calc_orb.MO(m, [0], grid_step=0.2)[1]
+    X = calc_orb.MOs_on_grid(m, [0], grid_step=0.2)[1]
     d3r = 0.2 ** 3
     single = next(t for t in es.et_transitions if len(t) == 1)
     (i, _), (a, _), c = single[0]
-    grids, *_ = calc_orb.MO(m, [i, a], spin="alpha", grid_step=0.2, nproc=4)
+    grids, *_ = calc_orb.MOs_on_grid(m, [i, a], spin="alpha", grid_step=0.2, nproc=4)
     exact = transition_densities.difference_density(m, single, [], X, 0.2, 4)
     assert np.max(np.abs(exact - c * c * (grids[1] ** 2 - grids[0] ** 2))) < 1e-8 * np.max(np.abs(exact))
     several = max(es.et_transitions, key=len)

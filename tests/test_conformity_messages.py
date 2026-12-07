@@ -30,21 +30,21 @@ def message(test, *args):
 
 
 def test_programs():
-    text = message(conformity.test_package,
+    text = message(conformity.check_package,
                    data([model("OPT.log"), model("TD.out")], packages=["gaussian", "orca"]),
                    SimpleNamespace(common_solver="gaussian"))
     assert "different programs:\n  OPT.log: gaussian\n  TD.out: orca\n" in text
 
 
 def test_formulas():
-    text = message(conformity.test_formula,
+    text = message(conformity.check_formula,
                    data([model("a.log"), model("b.log")], formulas_nocharges=["CH2O", "C2H4O"]))
     assert "not all of the same molecule" in text and "  b.log: C2H4O\n" in text
 
 
 def test_level_of_theory():
     models = [model("OPT.log"), model("TD.log", ("td",), "6-311G(d)", 48)]
-    text = message(conformity.test_theory,
+    text = message(conformity.check_theory,
                    data(models, functionals=["B3LYP + D3(BJ)", "B3LYP"], basis_sets=["b1", "b2"]))
     assert "  OPT.log: B3LYP + D3(BJ) / 6-31G(d) (38 basis functions)\n" in text
     assert "  TD.log: B3LYP / 6-311G(d) (48 basis functions)\n" in text
@@ -52,7 +52,7 @@ def test_level_of_theory():
 
 def test_level_of_theory_without_names():
     models = [model("a.log", basis_set_name=None, basis_set_size=None), model("b.log")]
-    text = message(conformity.test_theory,
+    text = message(conformity.check_theory,
                    data(models, functionals=["ERROR reading functionals", "PBE0"], basis_sets=["b1", "b2"]))
     assert "  a.log: functional not found in the log / basis set name not found in the log\n" in text
 
@@ -60,32 +60,32 @@ def test_level_of_theory_without_names():
 def test_geometry():
     models = [model("OPT.log"), model("SP.log", ("sp",)), model("OPT_ES1.log", ("opt_es",))]
     nres = [31.30729, 31.40729, 29.75908]
-    text = message(conformity.test_nuclear_repulsion, data(models, nres=nres, nres_noES=nres[:2]))
+    text = message(conformity.check_nuclear_repulsion, data(models, nres=nres, nres_noES=nres[:2]))
     assert "  SP.log: 31.407290\n" in text
     assert "  OPT_ES1.log: 29.759080 (optimized excited state, not compared)\n" in text
 
 
 def test_charge():
     models = [model("OPT.log"), model("FREQ.log", ("freq",))]
-    text = message(conformity.test_charge, data(models, charges=[0, 1], charges_noSP=[0, 1]))
+    text = message(conformity.check_charge, data(models, charges=[0, 1], charges_noSP=[0, 1]))
     assert "  FREQ.log: charge 1, type freq\n" in text and "type: sp" in text
 
 
 def test_multiplicity():
     models = [model("OPT.log"), model("FREQ.log", ("freq",))]
-    text = message(conformity.test_multiplicity,
+    text = message(conformity.check_multiplicity,
                    data(models, multiplicities=[1, 3], multiplicities_noSP=[1, 3]))
     assert "  FREQ.log: multiplicity 3, type freq\n" in text
 
 
 def test_single_points_only():
     models = [model("SPplus.log", ("sp",))]
-    text = message(conformity.test_charge, data(models, charges=[1], charges_noSP=[]))
+    text = message(conformity.check_charge, data(models, charges=[1], charges_noSP=[]))
     assert text.startswith("All the log files are single points")
 
 
 def test_no_ground_state():
-    text = message(conformity.test_ground_state_presence, data([model("TD.log", ("td",))]))
+    text = message(conformity.check_ground_state_presence, data([model("TD.log", ("td",))]))
     assert "reference: true" in text
 
 
