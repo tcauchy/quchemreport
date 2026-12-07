@@ -34,7 +34,9 @@ for dir in "$@"; do
             done ;;
         orca*)
             grep -v '^#' "$src/jobs.txt" | while read -r job; do
-                (cd "$work" && "$ORCA_BIN" "$job.inp" > "$job.out" 2>&1) || true
+                # stdin from /dev/null: with %pal, ORCA starts mpirun, which reads stdin and would
+                # swallow the remaining lines of jobs.txt (07/12/2026: only OPT_FREQ of camphor ran)
+                (cd "$work" && "$ORCA_BIN" "$job.inp" > "$job.out" 2>&1 < /dev/null) || true
                 grep -q "ORCA TERMINATED NORMALLY" "$work/$job.out" || echo "WARNING: $dir/$job did not end normally"
                 gzip -9nc "$work/$job.out" > "$src/$job.out.gz"
             done ;;
