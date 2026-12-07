@@ -114,16 +114,25 @@ The 3D pictures are rendered by VTK (Mayavi), with white highlights on the atoms
 (`output.specular`), or, with `output.renderer: povray`, ray-traced by POV-Ray from the same
 scene and camera: smooth edges, soft shadows and ambient occlusion, same framing and labels.
 
-**Orbitals.** Positive lobes purple, negative lobes cream; the surfaces enclose 20 % of
-each sign. Unrestricted calculations: alpha (left) and beta (right) pictures of each orbital.
+**Iso-values.** Each iso-surface picture is drawn at one value +/-c for both signs: 0.05
+bohr^-3/2 for the orbitals and NTOs, kept while the surfaces enclose 30-80 % of psi^2, and
+0.0025 e/bohr^3 for the density differences, transition densities, Fukui functions and dual
+descriptor, kept while they enclose 15-50 % of |f|; beyond, the value enclosing that bound
+(diffuse orbitals at the lower bound, small molecules at the upper one). The caption gives the
+rule and, under each picture, its iso-value and the share it encloses; `output.isovalues`
+changes them ([Configuration](configuration.md), decision record
+[2026-12-08-isovalues](decisions/2026-12-08-isovalues.md)). Until 08/12/2026 each sign had its own
+value, enclosing 20 % (orbitals) or 30 % (others) of the sum of its values.
+
+**Orbitals.** Positive lobes purple, negative lobes cream (iso-values above). Unrestricted calculations: alpha (left) and beta (right) pictures of each orbital.
 Degenerate orbitals (energies within 0.01 eV, e.g. the pi pairs of O2) are named in the caption;
 any combination of them is as valid, so a degenerate pair is drawn as the two combinations seen
 alike from the point of view (for a pi pair seen from the side, both at 45 degrees), instead of
 one orbital in the picture plane and the other pointing at the camera.
 
 **Density differences** (excited state minus ground state): blue where the excited electron
-goes, cream for the hole; each surface encloses 30 % of the density gained or lost. Two states
-with the same single excitation (e.g. S1 and T1, both HOMO->LUMO) therefore give the same picture.
+goes, cream for the hole. Two states with the same single excitation (e.g. S1 and T1, both
+HOMO->LUMO) give the same picture: their attachment and detachment densities are the same.
 They are the unrelaxed density differences of the amplitudes printed in the log, X and Y:
 attachment minus detachment densities, which keep the cross terms between configurations sharing
 an orbital (until November 2026 the diagonal sum C^2 (phi_a^2 - phi_i^2) left them out, up to
@@ -138,7 +147,7 @@ the reverse of an absorption picture of the same transition.
 
 **Transition densities** (with the density differences): for each selected singlet state
 (each state of an unrestricted calculation), two pictures side by side: the charge transition
-density, orange where it is positive and cream where it is negative (30 % of each sign), and
+density, orange where it is positive and cream where it is negative, and
 the transition dipole as a blue arrow through its centre, from the cream to the orange regions
 (1 e.bohr = 4 bohr), or a blue sphere for a forbidden transition. The arrows have a constant
 thickness and a length proportional to the dipole, on a thinner skeleton, so that a short arrow or
@@ -193,7 +202,7 @@ are the same: prefer a TD log with its own orbitals, or a TD started from the ch
 reference.
 
 **Density differences** (excited states): blue where the electron density increases in the
-excited state, cream where it decreases; the surfaces enclose 30 % of each sign. The table of
+excited state, cream where it decreases (iso-values above). The table of
 the states gives the charge-transfer indices: Tozer's Lambda (overlap of the orbitals involved,
 low for a charge transfer), the distance d_CT between the barycentres of the density increase
 and decrease (pm) and the transferred charge q_CT (e).

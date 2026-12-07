@@ -12,7 +12,7 @@ from numpy.typing import ArrayLike
 import os
 from quchemreport.utility_services import units
 from quchemreport.data_enrichment import mep_surface
-from quchemreport.data_enrichment.isovalues import cutoffs, isovalue
+from quchemreport.data_enrichment.isovalues import Isovalue, cutoffs, isovalue
 from quchemreport.utility_services.settings import ImageSettings
 from quchemreport.visualization_engine.scene_3d import (
     AtomPairs,
@@ -107,7 +107,7 @@ def _composite_overlay(figure: Scene, overlay: Scene, name: str, size: tuple[int
 def viz_MO(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elements_3D_coords: ArrayLike,
            atom_pairs: AtomPairs, atoms_Z: Sequence[int], file_names: Sequence[str] | None = None,
            size: tuple[int, int] | None = None, kind: str = "MO", *,
-           images: ImageSettings) -> None:
+           images: ImageSettings) -> dict[str, Isovalue]:
     """Pictures of molecular orbitals (naming.mo_picture, nto_picture), positive and negative lobes at
     the common iso-value +/-c of images.isovalues[kind] (data_enrichment.isovalues; until
     08/12/2026 the iso-values enclosing 20 % of the sum of each sign).
@@ -129,6 +129,11 @@ def viz_MO(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elemen
         and images.isovalues (output.colors, output.isovalues).
     images : ImageSettings
         Settings of the pictures (size, grid reduction, views, specular, renderer, colours).
+
+    Returns
+    -------
+    dict
+        File name (without folder) of each picture -> its iso-value (for the captions).
     """
     
     # Skip if missing data
@@ -141,21 +146,25 @@ def viz_MO(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elemen
       or atom_pairs is None
       or atoms_Z is None
     ):
-      return
+      return {}
 
+    drawn = {}
     lobes = images.colors.rgb[kind]
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     for i, series in enumerate(data):
-        Cutoffp, Cutoffn = cutoffs(series, isovalue(series, kind, images.isovalues[kind]))
+        iso = isovalue(series, kind, images.isovalues[kind])
+        Cutoffp, Cutoffn = cutoffs(series, iso)
         MO_data = mlab.pipeline.scalar_field(X, Y, Z, series, figure=figure)
         surfaces = _iso_surfaces(MO_data, figure, [(Cutoffp, lobes["positive"]), (Cutoffn, lobes["negative"])],
                                  images.specular)
         if file_names is not None:
             _save_views(figure, file_names[i], elements_3D_coords, atom_pairs, atoms_Z, size,
                         images=images)
+            drawn[os.path.basename(file_names[i])] = iso
         for module in [MO_data] + surfaces:
             module.remove()
     mlab.close()
+    return drawn
 
 
 # Turbo colour map, 256 entries (r, g, b in 0-1). Table copied from Google's turbo_colormap.py,

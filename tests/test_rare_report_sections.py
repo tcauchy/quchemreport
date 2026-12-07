@@ -14,9 +14,14 @@ from PIL import Image
 from pylatex import Document, Section
 
 from quchemreport.utility_services.settings import surface_colors
+from quchemreport.data_enrichment.isovalues import PictureIsovalues
+from quchemreport.utility_services.settings import DEFAULT_ISOVALUE_RULES
 from quchemreport.report_generator import layout, molecule, wavefunction
 from quchemreport.utility_services.naming import mep_picture, mo_picture, topology_picture
 
+
+# Default iso-value rules, no picture drawn: the captions give the rule only
+NO_PICTURES = PictureIsovalues(DEFAULT_ISOVALUE_RULES, {})
 
 def picture(path):
     Image.new("RGB", (120, 120), "white").save(path)
@@ -82,7 +87,7 @@ def test_unrestricted_orbital_with_one_spin_picture(tmp_path):
         (tmp_path / present[0]).mkdir()
         section = Section("MO")
         assert wavefunction.render_reference_MO_diagram(section, out, unrestricted(out, present), "full",
-                                                        colors=surface_colors())
+                                                        colors=surface_colors(), isovalues=NO_PICTURES)
         tex = section.dumps()
         assert expected in tex and mo_picture(0, present[0]) in tex
 

@@ -8,6 +8,7 @@ import os
 from pylatex import Document, Section, MultiColumn,LongTable
 from pylatex.base_classes import Container
 from pylatex.utils import NoEscape, escape_latex
+from quchemreport.data_enrichment.isovalues import PictureIsovalues
 from quchemreport.config.config import Config, OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData, config_logfile
 from quchemreport.utility_services.settings import SurfaceColors
@@ -23,7 +24,8 @@ from quchemreport.report_generator.excited_states import (
     render_excited_state_transitions_table,
     render_soc_couplings,
     render_transition_densities)
-from quchemreport.report_generator.layout import CENTERED, color_of, figure_grid, figure_one_col
+from quchemreport.report_generator.layout import (CENTERED, color_of, figure_grid, figure_one_col, isovalue_label,
+                                                  isovalue_rule_text)
 
 
 def render_phosphorescence(section, output_dir, computed_data: ComputedData, report_type):
@@ -210,7 +212,7 @@ def render_optimized_ES_CPL_spectrum(section, output_dir, computed_data: Compute
 
 
 def render_optimized_ES_EDD(section: Container, output_dir: str, computed_data: ComputedData, config: Config,
-                            report_type: str, *, colors: SurfaceColors) -> bool:
+                            report_type: str, *, colors: SurfaceColors, isovalues: PictureIsovalues) -> bool:
     """Density difference pictures of the emitting states.
 
     Returns
@@ -247,12 +249,13 @@ def render_optimized_ES_EDD(section: Container, output_dir: str, computed_data: 
         if (not os.path.isfile(output_dir + imgNamePng)) :
             continue
         pngs = [imgNamePng] + ([imgNamePng2] if os.path.isfile(output_dir + imgNamePng2) else [])
-        cells.append((pngs, escape_latex(f"{state} ({log_file})")))
+        cells.append((pngs, escape_latex(f"{state} ({log_file})") + isovalue_label(imgNamePng, isovalues)))
 
     # One grid for all the optimized states (one figure per state before)
     if cells:
         two_views = any(len(pngs) == 2 for pngs, _ in cells)
-        figure_grid(section, cells, 1 if two_views else 2, max_width=None if two_views else 0.4, caption=
+        figure_grid(section, cells, 1 if two_views else 2, max_width=None if two_views else 0.4,
+                    escapeCaption=False, caption=escape_latex(
                     "Electron density difference of the excited states at their optimized geometry"
                     + (", from two points of view" if two_views else "")
                     # Drawn for the emission (output_optimized_ES_EDD: ground minus excited
@@ -260,8 +263,8 @@ def render_optimized_ES_EDD(section: Container, output_dir: str, computed_data: 
                     # back to, the reverse of the absorption EDD at the same geometry.
                     + f", drawn for the emission (excited state to ground state). "
                     f"{color_of('EDD', 'positive', capital=True, colors=colors)}: region the electron returns to in the emission; "
-                    f"{color_of('EDD', 'negative', colors=colors)}: region it leaves (the reverse of the absorption pictures); "
-                    "each surface encloses 30% of the density gained or lost.", output_dir=output_dir)
+                    f"{color_of('EDD', 'negative', colors=colors)}: region it leaves (the reverse of the absorption pictures). ")
+                    + isovalue_rule_text("EDD", isovalues), output_dir=output_dir)
         isContentAdded = True
 
     # States whose printed amplitudes are incomplete, then the transition density of each
@@ -282,7 +285,7 @@ def render_optimized_ES_EDD(section: Container, output_dir: str, computed_data: 
             continue
         tdms = computed_data.derived.optimized_excited_states.transition_dipoles[log_idx]
         if render_transition_densities(section, output_dir, computed_data, log_idx, tdms, log_file,
-                                       emission=True, colors=colors):
+                                       emission=True, colors=colors, isovalues=isovalues):
             isContentAdded = True
 
     return isContentAdded    
@@ -290,7 +293,7 @@ def render_optimized_ES_EDD(section: Container, output_dir: str, computed_data: 
 
 def fill_optimized_excited_states_section(doc: Document, output_dir: str, computed_data: ComputedData, report_type: str,
                                           config: Config, config_output: OutputInclude, *,
-                                          colors: SurfaceColors) -> None:
+                                          colors: SurfaceColors, isovalues: PictureIsovalues) -> None:
     
     """Optimized excited states section: emitting state, emission and CPL spectra, density differences."""
     section = Section('OPTIMIZED EXCITED STATES')
@@ -317,7 +320,8 @@ def fill_optimized_excited_states_section(doc: Document, output_dir: str, comput
         
     # Render optimized excited states EDD for each available TD logfile
     if config_output.optimized_excited_states.electron_density_difference:
-        added_optimized_ES_EDD = render_optimized_ES_EDD(section, output_dir, computed_data, config, report_type, colors=colors)
+        added_optimized_ES_EDD = render_optimized_ES_EDD(section, output_dir, computed_data, config, report_type, colors=colors,
+                                                         isovalues=isovalues)
     
     if (
         added_optimized_ES_transitions

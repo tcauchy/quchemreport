@@ -8,7 +8,8 @@ from collections.abc import Sequence
 from mayavi import mlab
 import numpy as np
 from numpy.typing import ArrayLike
-from quchemreport.data_enrichment.isovalues import cutoffs, isovalue
+import os
+from quchemreport.data_enrichment.isovalues import Isovalue, cutoffs, isovalue
 from quchemreport.utility_services import units
 from quchemreport.utility_services.naming import second_view
 from quchemreport.utility_services.parameters import colors
@@ -30,7 +31,7 @@ from quchemreport.visualization_engine.scene_3d import (
 def viz_EDD(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.ndarray,
             elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequence[int],
             file_names: Sequence[str] | None = None,
-            size: tuple[int, int] | None = None, *, images: ImageSettings) -> None:
+            size: tuple[int, int] | None = None, *, images: ImageSettings) -> dict[str, Isovalue]:
     """Pictures of electron density differences of excited states (naming.edd_picture):
     electron gain and loss at the common iso-value +/-c of images.isovalues["EDD"]
     (data_enrichment.isovalues; until 08/12/2026 30 % of the sum of each sign).
@@ -48,20 +49,29 @@ def viz_EDD(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.ndar
     size : tuple of int, optional
     images : ImageSettings
         Settings of the pictures (as viz_MO).
+
+    Returns
+    -------
+    dict
+        File name (without folder) of each picture -> its iso-value (for the captions).
     """
 
+    drawn = {}
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     for i, series in enumerate(data):
-        Cutoffp, Cutoffn = cutoffs(series, isovalue(series, "EDD", images.isovalues["EDD"]))
+        iso = isovalue(series, "EDD", images.isovalues["EDD"])
+        Cutoffp, Cutoffn = cutoffs(series, iso)
         D_data = mlab.pipeline.scalar_field(X, Y, Z, series, figure=figure)
         surfaces = _iso_surfaces(D_data, figure, [(Cutoffp, images.colors.rgb["EDD"]["positive"]),
                                                   (Cutoffn, images.colors.rgb["EDD"]["negative"])], images.specular)
         if file_names is not None:
             _save_views(figure, file_names[i], elements_3D_coords, atom_pairs, atoms_Z, size, images=images)
+            drawn[os.path.basename(file_names[i])] = iso
         for module in [D_data] + surfaces:
             module.remove()
 
     mlab.close()
+    return drawn
 
 
 # Length of the dipole arrows: 1 Debye = 1 bohr (0.53 A), for the ground state dipole (GSDIP)
@@ -118,7 +128,8 @@ def _arrow(figure, start, vector, color, label=None):
 def viz_transition_density(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.ndarray,
              elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequence[int],
              file_names: Sequence[str] | None = None,
-             size: tuple[int, int] | None = None, vectors: Sequence | None = None, *, images: ImageSettings) -> None:
+             size: tuple[int, int] | None = None, vectors: Sequence | None = None, *,
+             images: ImageSettings) -> dict[str, Isovalue]:
     """Pictures of the charge transition density of excited states (naming.transition_density_picture):
     its positive and negative regions at the common iso-value +/-c of
     images.isovalues["transition_density"] (data_enrichment.isovalues; until 08/12/2026 30 % of
@@ -144,10 +155,11 @@ def viz_transition_density(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndar
     first drawn on the same picture, over the lobes: unreadable, hence the separate picture of
     viz_transition_dipole.
     """
+    drawn = {}
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     for i, series in enumerate(data):
-        Cutoffp, Cutoffn = cutoffs(series, isovalue(series, "transition_density",
-                                                    images.isovalues["transition_density"]))
+        iso = isovalue(series, "transition_density", images.isovalues["transition_density"])
+        Cutoffp, Cutoffn = cutoffs(series, iso)
         T_data = mlab.pipeline.scalar_field(X, Y, Z, series, figure=figure)
         surfaces = _iso_surfaces(T_data, figure, [(Cutoffp, images.colors.rgb["transition_density"]["positive"]),
                                                   (Cutoffn, images.colors.rgb["transition_density"]["negative"])],
@@ -156,9 +168,11 @@ def viz_transition_density(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndar
             _save_views(figure, file_names[i], elements_3D_coords, atom_pairs, atoms_Z, size,
                         views=dipole_views(views_of(elements_3D_coords, atom_pairs, atoms_Z, images), vectors),
                         images=images)
+            drawn[os.path.basename(file_names[i])] = iso
         for module in [T_data] + surfaces:
             module.remove()
     mlab.close()
+    return drawn
 
 
 # Radius (bohr) of the sphere drawn at the centre of the transition density of a forbidden

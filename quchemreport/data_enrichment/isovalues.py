@@ -60,6 +60,20 @@ class Isovalue:
     share: float
 
 
+@dataclass(frozen=True)
+class PictureIsovalues:
+    """Iso-value rules of a report and iso-value of every picture drawn, for the captions.
+
+    rules : dict
+        kind -> settings.IsovalueRule (ImageSettings.isovalues).
+    pictures : dict
+        File name of each picture (without folder) -> Isovalue, as returned by
+        visualization_engine.generate_visualization.generate_visualization.
+    """
+    rules: dict
+    pictures: dict
+
+
 def _value_at_share(absolute: np.ndarray, weights: np.ndarray, share: float) -> float:
     """Value c of |f| such that the points with |f| >= c hold `share` of the weights."""
     order = np.argsort(absolute)[::-1]

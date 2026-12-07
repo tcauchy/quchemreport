@@ -9,10 +9,12 @@ from pylatex import Document, Section, MultiColumn,Tabular
 from pylatex.base_classes import Container
 from pylatex.utils import NoEscape, escape_latex
 from cclib.parser.utils import PeriodicTable
+from quchemreport.data_enrichment.isovalues import PictureIsovalues
 from quchemreport.config.config import OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.utility_services.settings import SurfaceColors
-from quchemreport.report_generator.layout import color_of, figure_grid, fmt_signed
+from quchemreport.report_generator.layout import (color_of, figure_grid, fmt_signed, isovalue_label,
+                                                  isovalue_rule_text)
 from quchemreport.utility_services.naming import dual_descriptor_picture, fukui_picture, second_view
 
 
@@ -173,7 +175,7 @@ def render_condensed_fukui_functions(section, computed_data: ComputedData):
 
 
 def render_fukui_functions(section: Container, output_dir: str, computed_data: ComputedData, report_type: str, *,
-                           colors: SurfaceColors) -> bool:
+                           colors: SurfaceColors, isovalues: PictureIsovalues) -> bool:
     """Pictures of the Fukui functions and of the dual descriptor in one grid: F+, F- and
     the dual descriptor side by side when the molecule needs only one view, otherwise one row
     each with its two views.
@@ -211,23 +213,24 @@ def render_fukui_functions(section: Container, output_dir: str, computed_data: C
                         (dual_descriptor_picture(), "Dual descriptor")):
         if has(name):
             name2 = second_view(name)
-            cells.append(([name] + ([name2] if has(name2) else []), escape_latex(label)))
+            cells.append(([name] + ([name2] if has(name2) else []), escape_latex(label) + isovalue_label(name, isovalues)))
     if cells:
         two_views = any(len(pngs) == 2 for pngs, _ in cells)
         positive, negative = color_of('fukui', 'positive', colors=colors), color_of('fukui', 'negative', colors=colors)
-        figure_grid(section, cells, 1 if two_views else 3, max_width=0.7 if two_views else None,
-                    caption=("Fukui functions and dual descriptor"
-                             + (", from two points of view" if two_views else "") + ". "
-                             f"F+ and F-: the {positive} regions are the most electrophilic (F+) and the "
-                             f"most nucleophilic (F-) sites. Dual descriptor: electrophilic and nucleophilic "
-                             f"regions correspond to {positive} and {negative} surfaces."), output_dir=output_dir)
+        figure_grid(section, cells, 1 if two_views else 3, max_width=0.7 if two_views else None, escapeCaption=False,
+                    caption=escape_latex("Fukui functions and dual descriptor"
+                                         + (", from two points of view" if two_views else "") + ". "
+                                         f"F+ and F-: the {positive} regions are the most electrophilic (F+) and the "
+                                         f"most nucleophilic (F-) sites. Dual descriptor: electrophilic and nucleophilic "
+                                         f"regions correspond to {positive} and {negative} surfaces. ")
+                    + isovalue_rule_text("fukui", isovalues), output_dir=output_dir)
         isContentAdded = True
     
     return isContentAdded
 
 
 def fill_reactivity_section(doc: Document, output_dir: str, computed_data: ComputedData, report_type: str,
-                            config_output: OutputInclude, *, colors: SurfaceColors) -> None:
+                            config_output: OutputInclude, *, colors: SurfaceColors, isovalues: PictureIsovalues) -> None:
     
     """Reactivity section: conceptual DFT indices, condensed and 3D Fukui functions."""
     section = Section('REACTIVITY')
@@ -246,7 +249,8 @@ def fill_reactivity_section(doc: Document, output_dir: str, computed_data: Compu
 
     if config_output.reactivity.fukui_functions:
         # 3D Fukui functions and dual descriptor (grids)
-        added_fukui_functions = render_fukui_functions(section, output_dir, computed_data, report_type, colors=colors)
+        added_fukui_functions = render_fukui_functions(section, output_dir, computed_data, report_type, colors=colors,
+                                                       isovalues=isovalues)
     
     if (
         added_CDFT_global_indices

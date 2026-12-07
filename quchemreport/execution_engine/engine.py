@@ -9,6 +9,7 @@ import shutil
 import tempfile
 
 from quchemreport.config.config import Config
+from quchemreport.data_enrichment.isovalues import PictureIsovalues
 from quchemreport.utility_services.parameters import DEFAULT_NPROC
 from quchemreport.utility_services.settings import (ImageSettings, Settings, SpectrumSettings, isovalue_rules,
                                                     surface_colors)
@@ -147,13 +148,14 @@ def run(config: Config, yaml_path: str | None = None) -> None:
 
         # Generate the visualizations based on the computed data
         with messages.timed("the pictures"):
-            generate_visualization(computed_data, config, compute_flags, settings)
+            isovalues = generate_visualization(computed_data, config, compute_flags, settings)
 
         # Generate the final report based on the computed data. The compilation mode is left
         # to generate_report: "clean" (pdflatex output hidden, .aux and .log removed) unless
         # logging.level is debug. "clean" was passed here until 28/11/2026, so that debug never
         # showed why a compilation failed (review finding 1.11).
         with messages.timed("the report (LaTeX and pdflatex)"):
-            generate_report(computed_data, config, colors=settings.images.colors)
+            generate_report(computed_data, config, colors=settings.images.colors,
+                            isovalues=PictureIsovalues(settings.images.isovalues, isovalues))
     
     return

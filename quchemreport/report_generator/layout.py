@@ -13,6 +13,7 @@ from pylatex.base_classes import Container
 from pylatex.utils import bold, NoEscape, escape_latex
 from pylatex.package import Package
 from pylatex.table import Tabularx
+from quchemreport.data_enrichment.isovalues import ORBITAL_KINDS, PictureIsovalues
 from quchemreport.utility_services.computed_data import config_logfile
 from quchemreport.utility_services.settings import SurfaceColors
 from quchemreport.utility_services.naming import spin_letter, state_label, state_number
@@ -141,6 +142,38 @@ GRID_MAX_HEIGHT_MM = 190
 
 
 TEXT_WIDTH_MM = 180
+
+
+def isovalue_rule_text(kind: str, isovalues: PictureIsovalues) -> str:
+    """Sentence (LaTeX) of a caption giving the iso-value rule of a kind of picture (MO, NTO,
+    EDD, transition_density, fukui), e.g. "Surfaces at +/-0.05 bohr^-3/2, or at the value enclosing
+    30 % (80 %) of psi^2 when 0.05 encloses less (more); under each picture, its iso-value and the
+    share of psi^2 it encloses." See data_enrichment.isovalues (decision of 08/12/2026)."""
+    rule = isovalues.rules[kind]
+    weight = r"$\psi^2$" if kind in ORBITAL_KINDS else r"$|f|$"
+    unit = r"bohr$^{-3/2}$" if kind in ORBITAL_KINDS else r"e/bohr$^{3}$"
+    value = f"{rule.value:g}"
+    percent = r"\,\%"
+    text = r"Surfaces at $\pm$" + f"{value} {unit}"
+    low, high = rule.min_share > 0, rule.max_share < 1
+    if low and high:
+        text += (f", or at the value enclosing {100 * rule.min_share:g}{percent} ({100 * rule.max_share:g}{percent}) "
+                 f"of {weight} when {value} encloses less (more)")
+    elif low or high:
+        share, side = (rule.min_share, "less") if low else (rule.max_share, "more")
+        text += f", or at the value enclosing {100 * share:g}{percent} of {weight} when {value} encloses {side}"
+    return text + f"; under each picture, its iso-value and the share of {weight} it encloses."
+
+
+def isovalue_label(picture: str, isovalues: PictureIsovalues, prefix: str = "") -> str:
+    r"""Iso-value and enclosed share of a picture for its label in a grid (LaTeX), e.g.
+    " ($\pm$0.0218, 50\,\%)", with prefix (LaTeX) before the value to tell two pictures of
+    a cell apart ("hole: "); empty for a picture drawn without iso-value (zero field) or not
+    drawn in this run."""
+    iso = isovalues.pictures.get(os.path.basename(picture))
+    if iso is None or iso.value is None:
+        return ""
+    return " (" + prefix + r"$\pm$" + f"{iso.value:.3g}, {100 * iso.share:.0f}" + r"\,\%)"
 
 
 def color_of(kind: str, sign: str, capital: bool = False, *, colors: SurfaceColors) -> str:

@@ -23,6 +23,7 @@ optimized_excited_states; layout holds the helpers they share.
 import os
 import subprocess
 from pylatex import Document
+from quchemreport.data_enrichment.isovalues import PictureIsovalues
 from quchemreport.config.config import Config, OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.utility_services.errors import QuchemreportError
@@ -154,7 +155,7 @@ def latex_failure_message(reportFile: str, status: int) -> str:
 
 
 def generate_report(computed_data: ComputedData, config: Config, *,
-                    colors: SurfaceColors, mode: str = "unset") -> None:
+                    colors: SurfaceColors, isovalues: PictureIsovalues, mode: str = "unset") -> None:
     
     """Build and compile the report.
 
@@ -166,6 +167,9 @@ def generate_report(computed_data: ComputedData, config: Config, *,
     config : Config
     colors : SurfaceColors
         Iso-surface colours, shared with the renderer so that captions match the pictures.
+    isovalues : PictureIsovalues
+        Iso-value rules and iso-value of every picture drawn (generate_visualization), given
+        in the captions.
     mode : str, optional
         Compilation mode; forced to ``"clean"`` unless ``logging.level`` is debug.
     """
@@ -212,7 +216,7 @@ def generate_report(computed_data: ComputedData, config: Config, *,
         fill_computational_details_section(doc, computed_data)
     
     # Fill Wavefunction Section
-    fill_wavefunction_section(doc, output_dir, computed_data, report_type, config_output, config, colors=colors)
+    fill_wavefunction_section(doc, output_dir, computed_data, report_type, config_output, config, colors=colors, isovalues=isovalues)
     
     # Fill Frequencies Section
     fill_frequencies_section(doc, computed_data, config_output, config)
@@ -221,13 +225,13 @@ def generate_report(computed_data: ComputedData, config: Config, *,
     # TODO : fill_NMR_section(doc, computed_data, report_type)
 
     # Fill Reactivity Section
-    fill_reactivity_section(doc, output_dir, computed_data, report_type, config_output, colors=colors)
+    fill_reactivity_section(doc, output_dir, computed_data, report_type, config_output, colors=colors, isovalues=isovalues)
     
     # Fill Excited States Section
-    fill_excited_states_section(doc, output_dir, computed_data, report_type, config_output, colors=colors)
+    fill_excited_states_section(doc, output_dir, computed_data, report_type, config_output, colors=colors, isovalues=isovalues)
     
     # Fill Optimized Excited States Section
-    fill_optimized_excited_states_section(doc, output_dir, computed_data, report_type, config, config_output, colors=colors)
+    fill_optimized_excited_states_section(doc, output_dir, computed_data, report_type, config, config_output, colors=colors, isovalues=isovalues)
     
     # Optionally fill with a new section for the additional molecule representations
     if config_output.molecule.molecule_representation:
