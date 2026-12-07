@@ -122,7 +122,9 @@ def run(config: Config, yaml_path: str | None = None) -> None:
 
         # Parses the logfiles
         messages.info("Parsing input files...")
-        list_logs_files, list_data_models  = process_logfile_list(config, log_storage_path=tmpdirname)
+        # Duration of each stage at debug (messages.timed, audit point E4, 07/12/2026)
+        with messages.timed("the reading of the log files"):
+            list_logs_files, list_data_models  = process_logfile_list(config, log_storage_path=tmpdirname)
 
         if (len(list_data_models)) == 0:
             raise QuchemreportError("No calculation could be read from the log files of the YAML file.")
@@ -130,22 +132,26 @@ def run(config: Config, yaml_path: str | None = None) -> None:
 
         # Check the quality of the data
         messages.info('\nStarting conformity tests.')
-        validated_data = conformity.tests(list_data_models, config)
+        with messages.timed("the conformity tests"):
+            validated_data = conformity.tests(list_data_models, config)
 
         # Resolve which compute function to do based on the user-selection of outputs
         compute_flags = resolve_compute_flags(config)
 
         # Compute all data needed for the visualization and the generation of the report 
-        computed_data: ComputedData = compute_data(list_data_models, validated_data, config, compute_flags, settings)
+        with messages.timed("the computations"):
+            computed_data: ComputedData = compute_data(list_data_models, validated_data, config, compute_flags, settings)
         computed_data.metadata.provenance = provenance
 
         # Generate the visualizations based on the computed data
-        generate_visualization(computed_data, config, compute_flags, settings)
+        with messages.timed("the pictures"):
+            generate_visualization(computed_data, config, compute_flags, settings)
 
         # Generate the final report based on the computed data. The compilation mode is left
         # to generate_report: "clean" (pdflatex output hidden, .aux and .log removed) unless
         # logging.level is debug. "clean" was passed here until 28/11/2026, so that debug never
         # showed why a compilation failed (review finding 1.11).
-        generate_report(computed_data, config, colors=settings.images.colors)
+        with messages.timed("the report (LaTeX and pdflatex)"):
+            generate_report(computed_data, config, colors=settings.images.colors)
     
     return

@@ -243,31 +243,38 @@ def compute_data(list_data_models: List[LogData], validated_data: ValidatedData,
     # Energy of the optimized excited states (opt_es, freq_es): no flag, a sum per model
     compute_optimized_state_energies(computed_data, list_data_models, config)
 
+    # Duration of each step at debug, in quchemreport.log (messages.timed, audit point E4, 07/12/2026)
+
     # Compute molecule representations
     if compute_flags.compute_molecule_representations:
-        compute_molecule_representations(computed_data)
+        with messages.timed("the molecule representations"):
+            compute_molecule_representations(computed_data)
     
     # Compute MO_labels and MO_indexes for the user-defined MO_list
     if compute_flags.compute_all_MO_labels_and_indexes:
-        compute_all_MO_labels_and_indexes(computed_data, list_data_models, config)
+        with messages.timed("the MO labels"):
+            compute_all_MO_labels_and_indexes(computed_data, list_data_models, config)
     
     # Compute MO Diagram Data
     if compute_flags.compute_MO_diagrams:
-        compute_MO_diagrams(computed_data, ref_data, nproc, step)
+        with messages.timed("the MO grids"):
+            compute_MO_diagrams(computed_data, ref_data, nproc, step)
     
     precomputed_rho_opt = None
     
     # Compute MEP Maps
     if compute_flags.compute_MEP_maps:
-        precomputed_rho_opt = compute_MEP_maps(computed_data, ref_data, nproc, step)
+        with messages.timed("the MEP"):
+            precomputed_rho_opt = compute_MEP_maps(computed_data, ref_data, nproc, step)
 
     # Compute indices for the Population Analysis
     if compute_flags.compute_population_analysis_indices:
         compute_population_analysis_indices(computed_data)
     
     # Compute Reactivity Section
-    compute_reactivity(computed_data, validated_data, ref_data, list_data_models, compute_flags, step, precomputed_rho_opt=precomputed_rho_opt,
-                       nproc=nproc)
+    with messages.timed("the reactivity (CDFT indices, Fukui functions)"):
+        compute_reactivity(computed_data, validated_data, ref_data, list_data_models, compute_flags, step, precomputed_rho_opt=precomputed_rho_opt,
+                           nproc=nproc)
     
     # Rotatory strengths in the velocity gauge (every log with velocity and magnetic dipoles)
     compute_velocity_rotatory_strengths(computed_data)
@@ -275,11 +282,13 @@ def compute_data(list_data_models: List[LogData], validated_data: ValidatedData,
     compute_chirality(computed_data)
 
     # Compute Excited States
-    compute_excited_states(computed_data, list_data_models, ref_data, config, compute_flags, step, settings)
+    with messages.timed("the excited states"):
+        compute_excited_states(computed_data, list_data_models, ref_data, config, compute_flags, step, settings)
 
     # Compute Optimized Excited State
-    compute_optimized_excited_states(computed_data, list_data_models, ref_data, config, report_type, compute_flags, step,
-                                     settings)
+    with messages.timed("the optimized excited states"):
+        compute_optimized_excited_states(computed_data, list_data_models, ref_data, config, report_type, compute_flags, step,
+                                         settings)
         
     
     return computed_data

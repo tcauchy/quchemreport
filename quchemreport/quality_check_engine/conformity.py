@@ -397,6 +397,11 @@ def test_nuclear_repulsion(data: ExtractedData):
     data : ExtractedData
     """
     nres = [nre for nre in data.nres_noES if nre is not None]
+    # The compared values in quchemreport.log (audit point E4, 07/12/2026): a check that passes
+    # said only "Test OK", so that how close the logs were could not be read afterwards
+    for model, nre in zip(data.list_data_models, data.nres):
+        messages.debug(f"Nuclear repulsion energy of {model.metadata.log_file}: "
+                       + ("not read" if nre is None else f"{nre:.6f} hartree"))
     if nres and not same_nre(min(nres), max(nres)):
         values = []
         for model, nre in zip(data.list_data_models, data.nres):
@@ -461,6 +466,8 @@ def check_same_conformer(models: List[LogData]) -> None:
                 "log from the geometry of the reference (Gaussian geom=check, ORCA * xyzfile).")
         source = np.asarray(model.results.geometry.elements_3D_coords, dtype=float).reshape(-1, 3)
         rmsd = superposition_rmsd(source, target)
+        messages.debug(f"RMSD of {names} after superposition: {rmsd:.4f} A (same conformer below "
+                       f"{SAME_CONFORMER_RMSD} A)")
         if rmsd <= SAME_CONFORMER_RMSD:
             continue
         mirror = superposition_rmsd(source, target, mirror=True)

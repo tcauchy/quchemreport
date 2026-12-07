@@ -9,6 +9,7 @@ none), a lack of memory was printed as "ERROR: Memory Exception..." although the
 and a bug of the MEP as one line "Error during MEP computation: ..." without the traceback.
 """
 import io
+import re
 import logging.handlers
 import sys
 import types
@@ -172,3 +173,21 @@ def test_no_print_in_the_package():
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "print":
                 found.append(f"{path.relative_to(package)}:{node.lineno}")
     assert not found, "print outside messages: " + ", ".join(found)
+
+
+def test_duration_of_a_step_at_debug(level, capsys):
+    """messages.timed (audit point E4, the maintainer's decision of 07/12/2026: durations in
+    quchemreport.log, not on the terminal at the default level); a step that stops says so."""
+    level("debug")
+    with messages.timed("the MEP"):
+        pass
+    with pytest.raises(ValueError):
+        with messages.timed("the pictures"):
+            raise ValueError("stops")
+    out = capsys.readouterr().out
+    assert re.search(r"^Duration of the MEP: \d+\.\d s$", out, re.M)
+    assert re.search(r"^Duration of the pictures: \d+\.\d s \(stopped\)$", out, re.M)
+    level("info")
+    with messages.timed("the MEP"):
+        pass
+    assert "Duration" not in capsys.readouterr().out

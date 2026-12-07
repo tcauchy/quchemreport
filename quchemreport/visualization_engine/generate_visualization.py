@@ -752,9 +752,12 @@ def generate_visualization(computed_data: ComputedData, config: Config, compute_
     settings = dataclasses.replace(settings, images=images)
     spectra = settings.spectra
 
+    # Duration of each step at debug, in quchemreport.log (messages.timed, audit point E4, 07/12/2026)
+
     # Generate molecule representation
     if compute_flags.compute_molecule_representations:
-        output_molecule_representations(computed_data, images)
+        with messages.timed("the topology pictures"):
+            output_molecule_representations(computed_data, images)
 
     # Ground-state dipole of the reference, beside its topology (option, 06/12/2026)
     if config.output.include.molecule.ground_state_dipole:
@@ -762,38 +765,46 @@ def generate_visualization(computed_data: ComputedData, config: Config, compute_
     
     # Generate the outputs for the MO Diagrams
     if compute_flags.compute_MO_diagrams:
-        output_MO_diagrams_clean(computed_data, images)
+        with messages.timed("the MO pictures"):
+            output_MO_diagrams_clean(computed_data, images)
     
     # Generate the outputs for the MEP maps
     if compute_flags.compute_MEP_maps :
-        output_MEP_maps(computed_data, images)
+        with messages.timed("the MEP pictures"):
+            output_MEP_maps(computed_data, images)
     
     # Generate the outputs for the fukui functions
     if compute_flags.compute_fukui_functions :
-        output_fukui_functions(computed_data, images)
+        with messages.timed("the Fukui pictures"):
+            output_fukui_functions(computed_data, images)
     
     # Generate the output for the Absorption and CD spectrum of the excited states
     do_abso = compute_flags.compute_es_Abso_spectrum
     do_cd = compute_flags.compute_es_CD_spectrum
     if (do_abso or do_cd):
-        output_es_absorption_and_CD_spectrum(computed_data, do_cd, do_abso, spectra)
+        with messages.timed("the absorption and CD spectra"):
+            output_es_absorption_and_CD_spectrum(computed_data, do_cd, do_abso, spectra)
     
     # Generate the outputs for the EDD, OIF and DIP of the excited states
     if compute_flags.compute_es_transitions_and_EDD :
-        output_es_EDD_OIF_DIP(computed_data, images)
+        with messages.timed("the EDD and transition density pictures"):
+            output_es_EDD_OIF_DIP(computed_data, images)
 
     if compute_flags.compute_es_nto:
-        output_nto_images(computed_data, config, settings)
+        with messages.timed("the NTO pictures"):
+            output_nto_images(computed_data, config, settings)
     
     # Generate the output for the Absorption and CD spectrum of the optimized excited states
     do_emi = compute_flags.compute_optimized_es_emi_spectrum
     do_CPL = compute_flags.compute_optimized_es_CPL_spectrum
     if (do_emi or do_CPL):
-        output_optimized_es_absorption_and_CD_spectrum(computed_data, config, do_emi, do_CPL, spectra)
+        with messages.timed("the emission and CPL spectra"):
+            output_optimized_es_absorption_and_CD_spectrum(computed_data, config, do_emi, do_CPL, spectra)
     
     # Generate the outputs for the transitions of the optimized excited states
     if compute_flags.compute_optimized_es_transitions_and_EDD :
-        output_optimized_es_EDD_DIP(computed_data, config, images)
+        with messages.timed("the emission EDD pictures"):
+            output_optimized_es_EDD_DIP(computed_data, config, images)
 
     # Spin-orbit couplings and phosphorescence (ORCA dosoc)
     if compute_flags.compute_es_transitions_and_EDD or compute_flags.compute_optimized_es_emi_spectrum:

@@ -180,6 +180,7 @@ def render(pov_path: str, png_path: str, size: tuple[int, int], executable: str,
     cmd = [executable, "+I" + pov_path, "+O" + png_path, "+W%d" % size[0], "+H%d" % size[1],
            *ANTIALIAS, "-D", "+FN", "-GA", "+WT%d" % max(1, int(threads or 1))] + (["+UA"] if alpha else [])
     result = subprocess.run(cmd, capture_output=True, text=True)
+    messages.debug(f"POV-Ray: {' '.join(cmd)} -> return code {result.returncode}")
     if result.returncode != 0 or not os.path.isfile(png_path):
         raise RuntimeError(result.stderr.strip().splitlines()[-1] if result.stderr.strip() else "no picture")
 

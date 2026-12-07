@@ -120,6 +120,7 @@ def _savefig(figure: Scene, name: str, size: tuple[int, int] | None = None, alph
     made first: the render sets the lights exported to POV-Ray, and it stays if POV-Ray fails.
     Returns True when the picture is the POV-Ray one (alpha: transparent background)."""
     mlab.savefig(name, figure=figure, size=_size(size, images))
+    messages.debug(f"Picture {os.path.basename(name)} ({'x'.join(map(str, _size(size, images)))} pixels)")
     return povray.save(figure, name, _size(size, images), images.povray, images.povray_threads,
                        alpha=alpha, shadows=shadows)
 
@@ -541,6 +542,10 @@ def CalcCutOff(data,IsoContourPercent=30):
 
     cut_p = cutoff(datar[datar>0])
     cut_n = cutoff(np.abs(datar[datar<0]))
+    # in quchemreport.log (audit point E4, 07/12/2026; the commented print(Cutoffp) before it)
+    messages.debug(f"Iso-values enclosing {IsoContourPercent} % of each sign: "
+                   + ("none" if cut_p is None else f"+{cut_p:.4g}") + " / "
+                   + ("none" if cut_n is None else f"-{cut_n:.4g}"))
     return cut_p, (-cut_n if cut_n is not None else None)
 
 

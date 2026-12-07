@@ -31,7 +31,7 @@ from collections.abc import Sequence
 
 import numpy as np
 
-from quchemreport.utility_services import units
+from quchemreport.utility_services import messages, units
 
 # Grid of the broadened spectra (cm-1)
 SPECTRUM_STEP = 20.0
@@ -58,7 +58,11 @@ def spectrum_grid(energies: Sequence[float | None], FWHM: float, range_cm: tuple
         start, end = min(start, min(range_cm)), max(end, max(range_cm))
     start = max(LOWEST, math.floor(start / 1000.0) * 1000.0)
     end = math.ceil(end / 1000.0) * 1000.0
-    return start, end, int(round((end - start) / SPECTRUM_STEP)) + 1
+    numpts = int(round((end - start) / SPECTRUM_STEP)) + 1
+    # in quchemreport.log (audit point E4, 07/12/2026)
+    messages.debug(f"Spectrum from {start:.0f} to {end:.0f} cm-1, {numpts} points, FWHM {FWHM:g} cm-1, "
+                   f"{len(energies)} band(s)")
+    return start, end, numpts
 
 # 4 ln 2: a Gaussian exp(-4 ln2 (nu - nu_i)**2 / W**2) is at half its height at nu_i +- W/2, W
 # being the full width at half maximum. Until 29/11/2026 it was rounded to 2.7726 (from GaussSum):

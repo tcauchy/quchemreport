@@ -37,10 +37,12 @@ Until 06/12/2026 (step 11.2) about sixty prints wrote "Warning:", "WARNING:", "W
 prefix at all, some on the standard output and some on the standard error.
 """
 
+import contextlib
 import logging
 import logging.handlers
 import os
 import sys
+import time
 
 NOTE = 25
 logging.addLevelName(NOTE, "NOTE")
@@ -267,3 +269,20 @@ def bug_warning(skipped: str) -> None:
     LOGGER.warning(f"{skipped} is skipped because of an unexpected error: this is a bug of "
                    "QuChemReport. Please send the lines below, the YAML file and the log files to "
                    "the developers.", exc_info=True)
+
+
+@contextlib.contextmanager
+def timed(step: str):
+    """Duration of one step of the run, at debug: in quchemreport.log, on the terminal only with
+    logging.level debug (the maintainer's decision of 07/12/2026, audit point E4: until then no
+    duration was written anywhere, and a user could not see which part of a long run on the
+    cluster was slow). A step that stops with an exception gives its duration too.
+
+    Usage: ``with messages.timed("MEP maps"): ...``"""
+    start = time.perf_counter()
+    stopped = True
+    try:
+        yield
+        stopped = False
+    finally:
+        debug(f"Duration of {step}: {time.perf_counter() - start:.1f} s" + (" (stopped)" if stopped else ""))

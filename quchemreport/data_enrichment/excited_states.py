@@ -20,6 +20,7 @@ from quchemreport.data_enrichment.chiroptics import (transition_dipole, rotatory
                                                      dissymmetry_factor)
 from quchemreport.utility_services.geometry import same_geometry
 from quchemreport.utility_services import messages
+from quchemreport.utility_services import naming
 
 
 def add_dissymmetry(tdm, et_rot, k):
@@ -266,6 +267,13 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
     selected_indices = select_excited_states_indices(computed_data, log_idx, selection_mode=selection.mode,
                                                      n=selection.first_n, selection=selection)
     computed_data.derived.excited_states.selected_indices[log_idx] = [int(k) for k in selected_indices]
+    # The selected states and their reasons in quchemreport.log (audit point E4, 07/12/2026)
+    sym = computed_data.results.excited_states.et_sym[log_idx]
+    reasons = computed_data.derived.excited_states.selection_reasons[log_idx] or {}
+    names = [naming.state_name(sym, k)
+             + (f" ({'; '.join(reasons[k])})" if k in reasons else "") for k in selected_indices]
+    messages.debug(f"Excited states selected in {computed_data.metadata.log_files[log_idx]} (selection mode "
+                   f"{selection.mode}): " + (", ".join(names) or "none"))
 
     if ref_data is None:
         messages.warning("transitions and EDD skipped: no log file with MO coefficients for the reference.")

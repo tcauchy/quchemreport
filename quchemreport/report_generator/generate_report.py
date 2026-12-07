@@ -106,6 +106,7 @@ def render_report_document(reportFile: str, output_dir: str, doc: Document, mode
     # saw a success (review finding 2.7; Codex, 02/12/2026: fake pdflatex returning 7, exit 0).
     # A non-zero status with a PDF is a failure too (Thomas Cauchy, 04/12/2026): nonstopmode
     # goes on after an error and the PDF may miss part of the report.
+    messages.debug(f"pdflatex: {' '.join(cmd)} in {output_dir} -> return code {status}")
     if status != 0 or not os.path.isfile(pdfFile):
         raise ReportError(latex_failure_message(reportFile, status))
 

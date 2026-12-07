@@ -49,7 +49,10 @@ The report and its pictures are written in `<output_path>/<molecule_designated_n
 - `log<k>-UV-*.txt`: the spectra as text (wavenumber, wavelength, epsilon);
 - `quchemreport.log`: every message of the run (progress, notes, warnings, errors, the details of
   `logging.level: debug` and the messages of cclib), each with its time and level, whatever
-  `logging.level` shows in the terminal. It is replaced at each run in the folder; it does not
+  `logging.level` shows in the terminal. The details include the values the checks compared
+  (nuclear repulsion energies, RMSD after superposition, distance to the mirror image), the grids
+  (size, memory), the iso-values of every picture, the excited states selected and why, the range
+  of the spectra, the pdflatex and POV-Ray commands, and the duration of every step. It is replaced at each run in the folder; it does not
   count as a previous report for `output.if_exists`. It starts with the provenance of the run
   (QuChemReport commit, versions and hashes of the libraries, threads, SHA-256 of every log file and
   of the YAML file);

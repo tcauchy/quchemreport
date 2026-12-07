@@ -18,9 +18,12 @@ import scipy.sparse
 import qmckl
 from threadpoolctl import threadpool_limits
 
-from quchemreport.utility_services import units
+from quchemreport.utility_services import messages, units
 from quchemreport.utility_services.parameters import GRID_MARGIN
 from quchemreport.data_enrichment.electron_count import valence_electrons
+
+# Last grid written to quchemreport.log (Wavefunction.grid)
+_LAST_GRID = None
 
 L_OF = {"s": 0, "p": 1, "d": 2, "f": 3, "g": 4, "h": 5, "i": 6}
 POINT_CHUNK = 20000
@@ -257,9 +260,22 @@ class Wavefunction:
         margin bohr, the bounds rounded to the bohr (the grid of orbkit, kept since 19/11/2026)."""
         gmax = np.around(np.amax(self.geometry, axis=0) + margin)
         gmin = np.around(np.amin(self.geometry, axis=0) - margin)
-        return np.mgrid[gmin[0]:gmax[0] + grid_step:grid_step,
+        grid = np.mgrid[gmin[0]:gmax[0] + grid_step:grid_step,
                         gmin[1]:gmax[1] + grid_step:grid_step,
                         gmin[2]:gmax[2] + grid_step:grid_step]
+        # in quchemreport.log (audit point E4, 07/12/2026): the size of a grid sets the time and
+        # the memory of every quantity computed on it (8 bytes per point and per array)
+        # Written when it differs from the previous one: the same grid serves every orbital and
+        # density of a run (33 identical lines for h2co otherwise)
+        global _LAST_GRID
+        points = int(np.prod(grid.shape[1:]))
+        text = (f"Grid of step {grid_step:g} bohr from ({', '.join(f'{v:g}' for v in gmin)}) to "
+                f"({', '.join(f'{v:g}' for v in grid[:, -1, -1, -1])}) bohr: "
+                f"{' x '.join(map(str, grid.shape[1:]))} = {points} points, {points * 8 / 2**20:.1f} MiB per array")
+        if text != _LAST_GRID:
+            messages.debug(text)
+            _LAST_GRID = text
+        return grid
 
     def _context(self, cartesian_coefficients):
         """New QMCkl context whose MO basis is the given rows (Cartesian AO coefficients)."""

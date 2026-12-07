@@ -67,6 +67,10 @@ def compute_chirality(computed_data):
         excited.mirror_distance[i] = mirror_distance(atoms_Z, coords)
         largest = largest_rotatory_strength(rotatory_strengths)
         chiral = excited.mirror_distance[i] > CHIRAL_MIRROR_RMSD
+        # the values of the decision in quchemreport.log (audit point E4, 07/12/2026)
+        messages.debug(f"Chirality of {computed_data.metadata.log_files[i]}: RMSD to its mirror image "
+                       f"{excited.mirror_distance[i]:.4f} A (chiral above {CHIRAL_MIRROR_RMSD} A), largest |R| "
+                       + ("none" if largest is None else f"{largest:.3g}") + " (10^-40 cgs)")
         excited.chiroptical[i] = bool(chiral and largest is not None and largest > CHIRAL_ROTATORY_STRENGTH)
         if not chiral and largest is not None and largest > CHIRAL_ROTATORY_STRENGTH:
             messages.note(f"the rotatory strengths of {computed_data.metadata.log_files[i]} reach {largest:.2g} "
