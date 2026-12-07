@@ -147,7 +147,7 @@ class CompDetails(CustomModel):
 class ResultsWaveFunction(CustomModel):
     """Wavefunction results: HOMO indexes, MO energies, symmetries and coefficients (kept up to
     a cutoff, see scanlog.wavefunction_results_subsection), total energy, atomic charges,
-    multipole moments and SCF values. The conceptual DFT fields (A, I, Khi, Eta, Omega,
+    multipole moments and SCF values. The conceptual DFT fields (A, I, Chi, Eta, Omega,
     DeltaN, condensed Fukui functions) are not filled by the parser.
     """
     homo_indexes: List[int] = None
@@ -166,16 +166,16 @@ class ResultsWaveFunction(CustomModel):
     Hirshfeld_partial_charges: List[float] = None # TODO : TO CHECK (Not sure for the type) + COMMENTED IN SCANLOG BUT USED IN CALC_ORB
     A: float = None # TODO : TO CHECK (Not sure for the type)
     I: float = None # TODO : TO CHECK (Not sure for the type)
-    Khi: float = None # TODO : TO CHECK (Not sure for the type)
+    Chi: float = None # TODO : TO CHECK (Not sure for the type)
     Eta: float = None # TODO : TO CHECK (Not sure for the type)
     Omega: float = None # TODO : TO CHECK (Not sure for the type)
     DeltaN: float = None # TODO : TO CHECK (Not sure for the type)
-    fplus_lambda_mulliken: List[Any] = None # TODO : TO CHECK (Not sure for the type)
-    fminus_lambda_mulliken: List[Any] = None # TODO : TO CHECK (Not sure for the type)
-    fdual_lambda_mulliken: List[Any] = None # TODO : TO CHECK (Not sure for the type)
-    fplus_lambda_hirshfeld: List[Any] = None # TODO : TO CHECK (Not sure for the type)
-    fminus_lambda_hirshfeld: List[Any] = None # TODO : TO CHECK (Not sure for the type)
-    fdual_lambda_hirshfeld: List[Any] = None # TODO : TO CHECK (Not sure for the type)
+    condensed_fplus_mulliken: List[Any] = None # TODO : TO CHECK (Not sure for the type)
+    condensed_fminus_mulliken: List[Any] = None # TODO : TO CHECK (Not sure for the type)
+    condensed_dual_mulliken: List[Any] = None # TODO : TO CHECK (Not sure for the type)
+    condensed_fplus_hirshfeld: List[Any] = None # TODO : TO CHECK (Not sure for the type)
+    condensed_fminus_hirshfeld: List[Any] = None # TODO : TO CHECK (Not sure for the type)
+    condensed_dual_hirshfeld: List[Any] = None # TODO : TO CHECK (Not sure for the type)
     CM5_partial_charges: List[float] = None  # TODO : TO CHECK (Not found in scanlong & Not sure for the type)
 
 class ResultsGeometry(CustomModel):

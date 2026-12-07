@@ -114,7 +114,7 @@ def render_molecule_identification(section, computed_data: ComputedData, designa
         multiplicities = computed_data.molecule.multiplicity
         monoisotopic_mass = computed_data.molecule.monoisotopic_mass
         inchi = (computed_data.molecule.inchi).rstrip().split("=")[-1] if computed_data.molecule.inchi else None
-        smi = computed_data.molecule.smi
+        smiles = computed_data.molecule.smiles
         
         # No data to display
         if (
@@ -123,7 +123,7 @@ def render_molecule_identification(section, computed_data: ComputedData, designa
             and multiplicities is None
             and monoisotopic_mass is None
             and inchi is None
-            and smi is None
+            and smiles is None
         ):
             return False
         
@@ -152,10 +152,10 @@ def render_molecule_identification(section, computed_data: ComputedData, designa
 
             # TODO : IS IT BETTER TO JUST TRUNCATE THE SMILES IF TOO LONG ?
             if (
-                smi is not None
-                and (len(smi) < 80)
+                smiles is not None
+                and (len(smiles) < 80)
             ):
-                mol_table.add_row(['SMILES' , smi ])
+                mol_table.add_row(['SMILES' , smiles ])
                 
     return True
 

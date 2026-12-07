@@ -46,7 +46,7 @@ class Molecule:
     atoms_Z: List[Optional[List[int]]]
     monoisotopic_mass: Optional[float]
     inchi: Optional[str]
-    smi: Optional[str]
+    smiles: Optional[str]
     # Why the InChI and the SMILES are missing (molecule_graph.identifiers), else None
     identifiers_note: Optional[str]
     connectivity: MoleculeConnectivity
@@ -159,16 +159,16 @@ class WavefunctionResults:
     moments: List[Optional[List[List[float]]]]
     A: Optional[float]
     I: Optional[float]
-    Khi: Optional[float]
+    Chi: Optional[float]
     Eta: Optional[float]
     Omega: Optional[float]
     DeltaN: Optional[float]
-    fplus_lambda_hirshfeld: Optional[List[float]]
-    fminus_lambda_hirshfeld: Optional[List[float]]
-    fdual_lambda_hirshfeld: Optional[List[float]]
-    fplus_lambda_mulliken: Optional[List[float]]
-    fminus_lambda_mulliken: Optional[List[float]]
-    fdual_lambda_mulliken: Optional[List[float]]
+    condensed_fplus_hirshfeld: Optional[List[float]]
+    condensed_fminus_hirshfeld: Optional[List[float]]
+    condensed_dual_hirshfeld: Optional[List[float]]
+    condensed_fplus_mulliken: Optional[List[float]]
+    condensed_fminus_mulliken: Optional[List[float]]
+    condensed_dual_mulliken: Optional[List[float]]
 
 
 @dataclass
@@ -254,7 +254,7 @@ class WavefunctionDerivedData:
 @dataclass
 class FukuiData:
     """Grid of one Fukui function (f+, f- or dual descriptor) and its axes."""
-    rho_voxels: Any
+    voxels: Any
     grid_X: Any
     grid_Y: Any
     grid_Z: Any
@@ -263,9 +263,9 @@ class FukuiData:
 @dataclass
 class FukuiFunctionsDerivedData:
     """Fukui functions of the reference (from the cation and anion single points)."""
-    SP_plus: Optional[FukuiData]
-    SP_minus: Optional[FukuiData]
-    dual: Optional[FukuiData]
+    f_plus: Optional[FukuiData]
+    f_minus: Optional[FukuiData]
+    dual_descriptor: Optional[FukuiData]
 
 
 @dataclass
@@ -294,7 +294,7 @@ class ExcitedStatesDerivedData:
     Tozer_lambda: List[Optional[List[float]]]
     d_ct: List[Optional[List[float]]]
     q_ct: List[Optional[List[float]]]
-    TD_output: List[Optional[Any]]
+    ES_densities: List[Optional[Any]]
     grid_X: List[Optional[Any]]
     grid_Y: List[Optional[Any]]
     grid_Z: List[Optional[Any]]
@@ -311,7 +311,7 @@ class ExcitedStatesDerivedData:
     # dissymmetry factors are given (chiral geometry and one |R| above CHIRAL_ROTATORY_STRENGTH)
     mirror_distance: List[Optional[float]]
     chiroptical: List[Optional[bool]]
-    abso_spectrum: List[Optional[Any]]
+    absorption_spectrum: List[Optional[Any]]
     CD_spectrum: List[Optional[Any]]
     xvalues: List[Optional[Any]]
 
@@ -325,14 +325,14 @@ class OptimizedExcitedStatesDerivedData:
     Tozer_lambda: List[Optional[List[float]]]
     d_ct: List[Optional[List[float]]]
     q_ct: List[Optional[List[float]]]
-    TD_output: List[Optional[Any]]
+    ES_densities: List[Optional[Any]]
     grid_X: List[Optional[Any]]
     grid_Y: List[Optional[Any]]
     grid_Z: List[Optional[Any]]
     # transition density and dipole of the emitting state (chiroptics.transition_dipole), with
     # "dissymmetry" (g) for a chiral molecule
     transition_dipoles: List[Optional[List[Any]]]
-    emi_spectrum: List[Optional[Any]]
+    emission_spectrum: List[Optional[Any]]
     CPL_spectrum: List[Optional[Any]]
     xvalues: List[Optional[Any]]
     # index of the log whose orbitals and geometry gave the emission EDD (the opt_es log

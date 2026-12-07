@@ -255,10 +255,10 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
     messages.info("")
     
     # Generate the output of the fukui functions for the SP Plus if the data is available
-    f_plus  = computed_data.derived.reactivity.fukui_functions.SP_plus
+    f_plus  = computed_data.derived.reactivity.fukui_functions.f_plus
     if f_plus is not None:
         
-        delta_rho_SPp = f_plus.rho_voxels
+        delta_rho_SPp = f_plus.voxels
         grid_X_SPp = f_plus.grid_X
         grid_Y_SPp = f_plus.grid_Y
         grid_Z_SPp = f_plus.grid_Z
@@ -283,10 +283,10 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
             messages.info("Generation of the image for Fukui SP Plus done")
     
     # Generate the output of the fukui functions for the SP Minus if the data is available
-    f_minus = computed_data.derived.reactivity.fukui_functions.SP_minus
+    f_minus = computed_data.derived.reactivity.fukui_functions.f_minus
     if f_minus is not None:
         
-        delta_rho_SPm = f_minus.rho_voxels
+        delta_rho_SPm = f_minus.voxels
         grid_X_SPm = f_minus.grid_X
         grid_Y_SPm = f_minus.grid_Y
         grid_Z_SPm = f_minus.grid_Z
@@ -311,10 +311,10 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
             messages.info("Generation of the image for Fukui SP Minus done")
     
     # Generate the output of the fukui functions for the Dual if the data is available
-    f_dual = computed_data.derived.reactivity.fukui_functions.dual
+    f_dual = computed_data.derived.reactivity.fukui_functions.dual_descriptor
     if f_dual is not None:
         
-        delta_rho_dual = f_dual.rho_voxels
+        delta_rho_dual = f_dual.voxels
         grid_X_dual = f_dual.grid_X
         grid_Y_dual = f_dual.grid_Y
         grid_Z_dual = f_dual.grid_Z
@@ -360,14 +360,14 @@ def output_ES_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: boo
         et_rotats = computed_data.results.excited_states.et_rot[log_idx]
         et_oscs = computed_data.results.excited_states.et_oscs[log_idx]
         
-        abso_spectrum = computed_data.derived.excited_states.abso_spectrum[log_idx]
+        absorption_spectrum = computed_data.derived.excited_states.absorption_spectrum[log_idx]
         CD_spectrum = computed_data.derived.excited_states.CD_spectrum[log_idx]
         xvalues = computed_data.derived.excited_states.xvalues[log_idx]
         
         # Skip if no data
         if (
-            abso_spectrum is None
-            or len(abso_spectrum) == 0
+            absorption_spectrum is None
+            or len(absorption_spectrum) == 0
             or xvalues is None
             or et_energies is None
         ):
@@ -381,7 +381,7 @@ def output_ES_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: boo
                    and et_rotats is not None and computed_data.derived.excited_states.chiroptical[log_idx])
         if draw_cd:
             # Write both Absorption and Circular dichroism spectra in text file to compare with experimental data
-            spectrum_text.textfile_absorption_and_CD(xvalues, abso_spectrum, CD_spectrum, file_name=output_dir+f"log{log_idx + 1}-",)                        
+            spectrum_text.textfile_absorption_and_CD(xvalues, absorption_spectrum, CD_spectrum, file_name=output_dir+f"log{log_idx + 1}-",)                        
             # IF CD plot CD spectrum 
             spectrum_plots.plot_CD(et_energies, et_rotats, xvalues, CD_spectrum,
                               file_name=output_dir + naming.cd_spectrum_picture(log_idx), spectra=spectra)
@@ -395,10 +395,10 @@ def output_ES_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: boo
             # If no CD write only Absorption spectrum in text file to compare with experimental data
             # (no CD spectrum: none asked, none computed, or an achiral molecule)
             if not draw_cd:
-                spectrum_text.textfile_absorption(xvalues, abso_spectrum, file_name=output_dir+f"log{log_idx + 1}-")       
+                spectrum_text.textfile_absorption(xvalues, absorption_spectrum, file_name=output_dir+f"log{log_idx + 1}-")       
 
             # Plotting UV spectrum 
-            spectrum_plots.plot_absorption(et_energies, et_oscs, xvalues, abso_spectrum,
+            spectrum_plots.plot_absorption(et_energies, et_oscs, xvalues, absorption_spectrum,
                               file_name=output_dir + naming.absorption_spectrum_picture(log_idx), spectra=spectra)
             messages.info(f"Absorption spectrum done for {log_file}.")
 
@@ -420,7 +420,7 @@ def output_ES_EDD_and_transition_density(computed_data: ComputedData, images: Im
         et_oscs = computed_data.results.excited_states.et_oscs[log_idx]
         et_sym = computed_data.results.excited_states.et_sym[log_idx]
         
-        TD_output = computed_data.derived.excited_states.TD_output[log_idx]
+        ES_densities = computed_data.derived.excited_states.ES_densities[log_idx]
         grid_X = computed_data.derived.excited_states.grid_X[log_idx]
         grid_Y = computed_data.derived.excited_states.grid_Y[log_idx]
         grid_Z = computed_data.derived.excited_states.grid_Z[log_idx]
@@ -436,7 +436,7 @@ def output_ES_EDD_and_transition_density(computed_data: ComputedData, images: Im
             or et_transitions is None
             or et_oscs is None
             or et_sym is None
-            or TD_output is None
+            or ES_densities is None
             or grid_X is None
             or grid_Y is None
             or grid_Z is None
@@ -460,7 +460,7 @@ def output_ES_EDD_and_transition_density(computed_data: ComputedData, images: Im
                 continue
             
             messages.info(f"Excited State EDD visualization in progress for {state_label(et_sym, k)}")
-            discretized_EDD_voxels = [TD_output[k][0]]
+            discretized_EDD_voxels = [ES_densities[k][0]]
             excited_states.viz_EDD(
                 discretized_EDD_voxels,
                 grid_X,
@@ -478,7 +478,7 @@ def output_ES_EDD_and_transition_density(computed_data: ComputedData, images: Im
             tdm = tdms[k] if tdms is not None else None
             if tdm is not None:
                 messages.info(f"Transition density visualization in progress for {state_label(et_sym, k)}")
-                excited_states.viz_transition_density([TD_output[k][3]], grid_X, grid_Y, grid_Z,
+                excited_states.viz_transition_density([ES_densities[k][3]], grid_X, grid_Y, grid_Z,
                                      elements_3D_coords, atom_pairs, atoms_Z,
                                      file_names=[output_dir + naming.transition_density_picture(
                                          log_idx, state_label(et_sym, k))],
@@ -541,13 +541,13 @@ def output_optimized_ES_emission_and_CPL_spectrum(computed_data: ComputedData, c
             emi_rotat = 0.0
         
         xvalues = computed_data.derived.optimized_excited_states.xvalues[log_idx]
-        emi_spectrum = computed_data.derived.optimized_excited_states.emi_spectrum[log_idx]
+        emission_spectrum = computed_data.derived.optimized_excited_states.emission_spectrum[log_idx]
         CPL_spectrum = computed_data.derived.optimized_excited_states.CPL_spectrum[log_idx]
         
         # Skip if no data
         if (
-            emi_spectrum is None
-            or len(emi_spectrum) == 0
+            emission_spectrum is None
+            or len(emission_spectrum) == 0
             or xvalues is None
         ):
             continue
@@ -560,13 +560,13 @@ def output_optimized_ES_emission_and_CPL_spectrum(computed_data: ComputedData, c
         ):
             if draw_cpl:
                 # Write both Emission and CPL spectra in text file to compare with experimental data
-                spectrum_text.textfile_emission_and_CPL(xvalues, emi_spectrum, CPL_spectrum, file_name=output_dir+f"log{log_idx + 1}-") 
+                spectrum_text.textfile_emission_and_CPL(xvalues, emission_spectrum, CPL_spectrum, file_name=output_dir+f"log{log_idx + 1}-") 
             # If no CPL write only Emission spectrum in text file to compare with experimental data
             else :
-                spectrum_text.textfile_emission(xvalues, emi_spectrum, file_name=output_dir+f"log{log_idx + 1}-")   
+                spectrum_text.textfile_emission(xvalues, emission_spectrum, file_name=output_dir+f"log{log_idx + 1}-")   
             
             # Plotting plot_emission spectrum 
-            spectrum_plots.plot_emission([emi_energy], [emi_osc], xvalues, emi_spectrum,
+            spectrum_plots.plot_emission([emi_energy], [emi_osc], xvalues, emission_spectrum,
                              file_name=output_dir + naming.emission_spectrum_picture(log_idx), spectra=spectra)
             messages.info(f"Emission spectrum done for {log_file}.")
         
@@ -618,7 +618,7 @@ def output_optimized_ES_EDD(computed_data: ComputedData, config: Config, images:
     
         et_sym = computed_data.results.excited_states.et_sym[log_idx]
     
-        TD_output = computed_data.derived.optimized_excited_states.TD_output[log_idx]
+        ES_densities = computed_data.derived.optimized_excited_states.ES_densities[log_idx]
         grid_X = computed_data.derived.optimized_excited_states.grid_X[log_idx]
         grid_Y = computed_data.derived.optimized_excited_states.grid_Y[log_idx]
         grid_Z = computed_data.derived.optimized_excited_states.grid_Z[log_idx]
@@ -629,7 +629,7 @@ def output_optimized_ES_EDD(computed_data: ComputedData, config: Config, images:
             or atom_pairs is None
             or atoms_Z is None
             or et_sym is None
-            or TD_output is None
+            or ES_densities is None
             or grid_X is None
             or grid_Y is None
             or grid_Z is None
@@ -637,14 +637,14 @@ def output_optimized_ES_EDD(computed_data: ComputedData, config: Config, images:
             continue
         
 
-        # Using TD_output[0] instead of the index of the transition as TD_output only contain the transition of index emi_index here.
+        # Using ES_densities[0] instead of the index of the transition as ES_densities only contain the transition of index emi_index here.
         # Emission goes from the excited state to the ground state: the electron moves back from
         # the arrival region of the absorption (rho_excited - rho_ground > 0) to its departure
         # region. The density difference is drawn as rho_ground - rho_excited, so that the
         # positive surface is where the electron arrives in the emission, as for the absorption.
         # Why (27/11/2026, Thomas Cauchy): with the sign of the absorption, the pictures had to
         # be read backwards to interpret the emission.
-        discretized_EDD_voxels = [-TD_output[0][0]]
+        discretized_EDD_voxels = [-ES_densities[0][0]]
         
         # file img-log<i+1>-emi-EDD-S<n>.png (T<n> for a triplet, <n> for other states), as in the report
         # S1, T1... as in the report: the number of the YAML (excited_state_number) is 1 for S1 and for T1
@@ -666,7 +666,7 @@ def output_optimized_ES_EDD(computed_data: ComputedData, config: Config, images:
         if tdm is not None:
             # The sign of a transition density is arbitrary: the same picture serves the
             # absorption and the emission (no reversal, unlike the density difference)
-            excited_states.viz_transition_density([TD_output[0][3]], grid_X, grid_Y, grid_Z,
+            excited_states.viz_transition_density([ES_densities[0][3]], grid_X, grid_Y, grid_Z,
                                  elements_3D_coords, atom_pairs, atoms_Z,
                                  file_names=[output_dir + naming.transition_density_picture(
                                      log_idx, state_label(et_sym, emi_index), emission=True)],
@@ -779,8 +779,8 @@ def generate_visualization(computed_data: ComputedData, config: Config, compute_
             output_fukui_functions(computed_data, images)
     
     # Generate the output for the Absorption and CD spectrum of the excited states
-    do_abso = compute_flags.compute_es_Abso_spectrum
-    do_cd = compute_flags.compute_es_CD_spectrum
+    do_abso = compute_flags.compute_ES_absorption_spectrum
+    do_cd = compute_flags.compute_ES_CD_spectrum
     if (do_abso or do_cd):
         with messages.timed("the absorption and CD spectra"):
             output_ES_absorption_and_CD_spectrum(computed_data, do_cd, do_abso, spectra)
@@ -790,13 +790,13 @@ def generate_visualization(computed_data: ComputedData, config: Config, compute_
         with messages.timed("the EDD and transition density pictures"):
             output_ES_EDD_and_transition_density(computed_data, images)
 
-    if compute_flags.compute_es_nto:
+    if compute_flags.compute_ES_NTO:
         with messages.timed("the NTO pictures"):
             output_nto_images(computed_data, config, settings)
     
     # Generate the output for the Absorption and CD spectrum of the optimized excited states
-    do_emi = compute_flags.compute_optimized_es_emi_spectrum
-    do_CPL = compute_flags.compute_optimized_es_CPL_spectrum
+    do_emi = compute_flags.compute_optimized_ES_emission_spectrum
+    do_CPL = compute_flags.compute_optimized_ES_CPL_spectrum
     if (do_emi or do_CPL):
         with messages.timed("the emission and CPL spectra"):
             output_optimized_ES_emission_and_CPL_spectrum(computed_data, config, do_emi, do_CPL, spectra)
@@ -807,6 +807,6 @@ def generate_visualization(computed_data: ComputedData, config: Config, compute_
             output_optimized_ES_EDD(computed_data, config, images)
 
     # Spin-orbit couplings and phosphorescence (ORCA dosoc)
-    if compute_flags.compute_ES_transitions_and_EDD or compute_flags.compute_optimized_es_emi_spectrum:
+    if compute_flags.compute_ES_transitions_and_EDD or compute_flags.compute_optimized_ES_emission_spectrum:
         output_soc_pictures(computed_data, spectra)
     

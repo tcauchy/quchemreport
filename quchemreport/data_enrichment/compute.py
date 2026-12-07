@@ -112,7 +112,7 @@ def extract_simple_data(list_data_models: List[LogData], ref_data:LogData, compu
     ids = molecule_graph.identifiers(ref_data.molecule.atoms_Z, ref_coords, ref_data.molecule.charge)
     computed_data.molecule.monoisotopic_mass = ids.monoisotopic_mass
     computed_data.molecule.inchi = ids.inchi
-    computed_data.molecule.smi = ids.smiles
+    computed_data.molecule.smiles = ids.smiles
     computed_data.molecule.identifiers_note = ids.note
     computed_data.molecule.formula = ref_data.molecule.formula
     computed_data.comp_details.general.package = ref_data.comp_details.general.package

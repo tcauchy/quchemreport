@@ -29,7 +29,7 @@ def render_CDFT_global_indices(section, computed_data: ComputedData, report_type
     
     A = computed_data.results.wavefunction.A
     I = computed_data.results.wavefunction.I
-    Khi = computed_data.results.wavefunction.Khi
+    Chi = computed_data.results.wavefunction.Chi
     Eta = computed_data.results.wavefunction.Eta
     Omega = computed_data.results.wavefunction.Omega
     DeltaN = computed_data.results.wavefunction.DeltaN
@@ -38,7 +38,7 @@ def render_CDFT_global_indices(section, computed_data: ComputedData, report_type
     if (
         A == None
         and I == None
-        and Khi == None
+        and Chi == None
         and Eta == None
         and Omega == None
         and DeltaN == None
@@ -47,7 +47,7 @@ def render_CDFT_global_indices(section, computed_data: ComputedData, report_type
     
     # One titled table: "CDFT indices:" was repeated in front of every row
     rows = [("Electron affinity (A)", A, "%.3f eV"), ("Ionization potential (I)", I, "%.3f eV"),
-            ("Electronegativity ($\\chi$)", Khi, "%.3f eV"), ("Hardness ($\\eta$)", Eta, "%.3f eV"),
+            ("Electronegativity ($\\chi$)", Chi, "%.3f eV"), ("Hardness ($\\eta$)", Eta, "%.3f eV"),
             ("Electrophilicity ($\\omega$)", Omega, "%.3f eV"),
             ("Electron flow ($\\Delta N$)", DeltaN, "%.4f e")]
     section.append(NoEscape(r'\begin{center}'))
@@ -134,38 +134,38 @@ def render_condensed_fukui_functions(section, computed_data: ComputedData):
     ref_id = computed_data.metadata.ref_log_file_idx
     atoms_Z = computed_data.molecule.atoms_Z[ref_id]
 
-    fplus_lambda_hirshfeld = safe(computed_data.results.wavefunction.fplus_lambda_hirshfeld)
-    fminus_lambda_hirshfeld = safe(computed_data.results.wavefunction.fminus_lambda_hirshfeld)
-    fdual_lambda_hirshfeld = safe(computed_data.results.wavefunction.fdual_lambda_hirshfeld)
+    condensed_fplus_hirshfeld = safe(computed_data.results.wavefunction.condensed_fplus_hirshfeld)
+    condensed_fminus_hirshfeld = safe(computed_data.results.wavefunction.condensed_fminus_hirshfeld)
+    condensed_dual_hirshfeld = safe(computed_data.results.wavefunction.condensed_dual_hirshfeld)
 
-    fplus_lambda_mulliken = safe(computed_data.results.wavefunction.fplus_lambda_mulliken)
-    fminus_lambda_mulliken = safe(computed_data.results.wavefunction.fminus_lambda_mulliken)
-    fdual_lambda_mulliken = safe(computed_data.results.wavefunction.fdual_lambda_mulliken)
+    condensed_fplus_mulliken = safe(computed_data.results.wavefunction.condensed_fplus_mulliken)
+    condensed_fminus_mulliken = safe(computed_data.results.wavefunction.condensed_fminus_mulliken)
+    condensed_dual_mulliken = safe(computed_data.results.wavefunction.condensed_dual_mulliken)
     
     # Skip if no data
     if (
-        len(fplus_lambda_hirshfeld) == 0
-        and len(fminus_lambda_hirshfeld) == 0
-        and len(fplus_lambda_mulliken) == 0
-        and len(fminus_lambda_mulliken) == 0
+        len(condensed_fplus_hirshfeld) == 0
+        and len(condensed_fminus_hirshfeld) == 0
+        and len(condensed_fplus_mulliken) == 0
+        and len(condensed_fminus_mulliken) == 0
     ):
         return False
 
     render_fukui_table(
         section,
         atoms_Z,
-        fplus_lambda_hirshfeld,
-        fminus_lambda_hirshfeld,
-        fdual_lambda_hirshfeld,
+        condensed_fplus_hirshfeld,
+        condensed_fminus_hirshfeld,
+        condensed_dual_hirshfeld,
         "Hirshfeld"
     )
     
     render_fukui_table(
         section,
         atoms_Z,
-        fplus_lambda_mulliken,
-        fminus_lambda_mulliken,
-        fdual_lambda_mulliken,
+        condensed_fplus_mulliken,
+        condensed_fminus_mulliken,
+        condensed_dual_mulliken,
         "Mulliken"
     )
     

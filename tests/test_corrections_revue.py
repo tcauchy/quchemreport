@@ -72,7 +72,7 @@ class CorrectionsTest(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             reactivity.compute_fukui_functions(cd, self.opt, None, self.cat, 0.3, nproc=DEFAULT_NPROC)
             f_plus, *_ = conceptual_dft.fukui_function(self.opt, self.ani, precomputed_rho_opt=False, grid_step=0.3, nproc=2)
-        f_minus = cd.derived.reactivity.fukui_functions.SP_minus.rho_voxels
+        f_minus = cd.derived.reactivity.fukui_functions.f_minus.voxels
         self.assertAlmostEqual(f_minus.sum() * 0.3**3, 1.0, delta=0.02)
         self.assertAlmostEqual(f_plus.sum() * 0.3**3, 1.0, delta=0.02)
 

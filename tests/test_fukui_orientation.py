@@ -41,7 +41,7 @@ def fukui(ref, sp_minus):
 def test_rotated_single_point_gives_no_fukui_grid(h2co):
     ref, _, rotated = h2co
     functions, output = fukui(ref, rotated)
-    assert functions.SP_minus is None
+    assert functions.f_minus is None
     # (in a report the name is the one of the YAML file, set by scanlog.process_logfile)
     assert rotated.metadata.log_file in output and "orientation" in output
 
@@ -49,7 +49,7 @@ def test_rotated_single_point_gives_no_fukui_grid(h2co):
 def test_single_point_at_the_reference_geometry_is_used(h2co):
     ref, cation, _ = h2co
     functions, _ = fukui(ref, cation)
-    f = functions.SP_minus.rho_voxels
+    f = functions.f_minus.voxels
     assert f.sum() * 0.3 ** 3 == pytest.approx(1.0, abs=0.02)
 
 
@@ -61,7 +61,7 @@ def test_orientation_does_not_matter_for_global_and_condensed_values(h2co):
         cd = init_computed_data(2)
         with contextlib.redirect_stdout(io.StringIO()):
             reactivity.compute_CDFT_global_indices(cd, ref, None, sp)
-        values.append((cd.results.wavefunction.I, np.array(cd.results.wavefunction.fminus_lambda_mulliken)))
+        values.append((cd.results.wavefunction.I, np.array(cd.results.wavefunction.condensed_fminus_mulliken)))
     assert values[1][0] == pytest.approx(values[0][0], abs=1e-6)        # eV
     np.testing.assert_allclose(values[1][1], values[0][1], atol=1e-5)
 

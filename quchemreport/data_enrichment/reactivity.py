@@ -42,23 +42,23 @@ def compute_CDFT_global_indices(computed_data: ComputedData, ref_data: LogData, 
     # Compute the CDFT Indices for SP Plus, Minus and Dual if the data is available 
     # Corresponding values are set to None if the necessary data are
     # not available inside data_enrichment.conceptual_dft.CDFT_indices to compute them
-    A, I, Khi, Eta, Omega, DeltaN, fplus_lambda_mulliken, fminus_lambda_mulliken, \
-        fdual_lambda_mulliken, fplus_lambda_hirshfeld, fminus_lambda_hirshfeld, \
-        fdual_lambda_hirshfeld = conceptual_dft.CDFT_indices(ref_data, log_SP_plus, log_SP_minus)
+    A, I, Chi, Eta, Omega, DeltaN, condensed_fplus_mulliken, condensed_fminus_mulliken, \
+        condensed_dual_mulliken, condensed_fplus_hirshfeld, condensed_fminus_hirshfeld, \
+        condensed_dual_hirshfeld = conceptual_dft.CDFT_indices(ref_data, log_SP_plus, log_SP_minus)
     
     computed_data.results.wavefunction.A = A
     computed_data.results.wavefunction.I = I
-    computed_data.results.wavefunction.Khi = Khi
+    computed_data.results.wavefunction.Chi = Chi
     computed_data.results.wavefunction.Eta = Eta
     computed_data.results.wavefunction.Omega = Omega
     computed_data.results.wavefunction.DeltaN = DeltaN
     
-    computed_data.results.wavefunction.fplus_lambda_mulliken = fplus_lambda_mulliken.tolist() if fplus_lambda_mulliken is not None else None
-    computed_data.results.wavefunction.fminus_lambda_mulliken = fminus_lambda_mulliken.tolist() if fminus_lambda_mulliken is not None else None
-    computed_data.results.wavefunction.fdual_lambda_mulliken = fdual_lambda_mulliken.tolist() if fdual_lambda_mulliken is not None else None
-    computed_data.results.wavefunction.fplus_lambda_hirshfeld = fplus_lambda_hirshfeld.tolist() if fplus_lambda_hirshfeld is not None else None
-    computed_data.results.wavefunction.fminus_lambda_hirshfeld = fminus_lambda_hirshfeld.tolist() if fminus_lambda_hirshfeld is not None else None
-    computed_data.results.wavefunction.fdual_lambda_hirshfeld = fdual_lambda_hirshfeld.tolist() if fdual_lambda_hirshfeld is not None else None
+    computed_data.results.wavefunction.condensed_fplus_mulliken = condensed_fplus_mulliken.tolist() if condensed_fplus_mulliken is not None else None
+    computed_data.results.wavefunction.condensed_fminus_mulliken = condensed_fminus_mulliken.tolist() if condensed_fminus_mulliken is not None else None
+    computed_data.results.wavefunction.condensed_dual_mulliken = condensed_dual_mulliken.tolist() if condensed_dual_mulliken is not None else None
+    computed_data.results.wavefunction.condensed_fplus_hirshfeld = condensed_fplus_hirshfeld.tolist() if condensed_fplus_hirshfeld is not None else None
+    computed_data.results.wavefunction.condensed_fminus_hirshfeld = condensed_fminus_hirshfeld.tolist() if condensed_fminus_hirshfeld is not None else None
+    computed_data.results.wavefunction.condensed_dual_hirshfeld = condensed_dual_hirshfeld.tolist() if condensed_dual_hirshfeld is not None else None
 
 
 def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_SP_plus: LogData,
@@ -129,7 +129,7 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
             nproc=nproc,
             precomputed_rho_opt=precomp_rho_opt
         )
-        computed_data.derived.reactivity.fukui_functions.SP_plus = FukuiData(
+        computed_data.derived.reactivity.fukui_functions.f_plus = FukuiData(
             rho_voxels_SPp,
             grid_X_spp,
             grid_Y_spp,
@@ -150,7 +150,7 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
             nproc=nproc,
             precomputed_rho_opt=precomp_rho_opt
         )
-        computed_data.derived.reactivity.fukui_functions.SP_minus = FukuiData(
+        computed_data.derived.reactivity.fukui_functions.f_minus = FukuiData(
             rho_voxels_SPm,
             grid_X_spm,
             grid_Y_spm,
@@ -167,7 +167,7 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
         messages.info("-----------------------------------------------------------------")
         
         rho_voxels_dual, grid_X_dual, grid_Y_dual, grid_Z_dual = conceptual_dft.dual_descriptor(ref_data,  rho_voxels_SPp, rho_voxels_SPm, grid_step=step)
-        computed_data.derived.reactivity.fukui_functions.dual = FukuiData(
+        computed_data.derived.reactivity.fukui_functions.dual_descriptor = FukuiData(
             rho_voxels_dual,
             grid_X_dual,
             grid_Y_dual,

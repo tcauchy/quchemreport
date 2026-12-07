@@ -154,22 +154,22 @@ def CDFT_plus_indices(data_model_opt: LogData, data_model_spplus: LogData):
 
     OPT_charges = np.array(Mulliken_partial_charges_opt)
     SPplus_charges = np.array(Mulliken_partial_charges_spplus)
-    fplus_lambda_mulliken = np.subtract(OPT_charges, SPplus_charges)
+    condensed_fplus_mulliken = np.subtract(OPT_charges, SPplus_charges)
 
     # A condensed Fukui function is a difference of the charges of two logs: with Hirshfeld
     # charges in only one of them (pop=hirshfeld forgotten in the ion single point) it cannot be
     # computed and is left empty, as when no log prints them. Before 28/11/2026 the empty list
     # was subtracted from the array and the report stopped (review finding 1.4).
     if Hirshfeld_partial_charges_opt is not None and Hirshfeld_partial_charges_spplus is not None:
-      fplus_lambda_hirshfeld = np.subtract(np.array(Hirshfeld_partial_charges_opt),
+      condensed_fplus_hirshfeld = np.subtract(np.array(Hirshfeld_partial_charges_opt),
                                            np.array(Hirshfeld_partial_charges_spplus))
     else:
-      fplus_lambda_hirshfeld = np.array([])
+      condensed_fplus_hirshfeld = np.array([])
 
-    return A, fplus_lambda_mulliken, fplus_lambda_hirshfeld
+    return A, condensed_fplus_mulliken, condensed_fplus_hirshfeld
 
 
-    #return A, fplus_lambda_mulliken
+    #return A, condensed_fplus_mulliken
 
 
 def CDFT_minus_indices(data_model_opt: LogData, data_model_spminus: LogData):
@@ -210,27 +210,27 @@ def CDFT_minus_indices(data_model_opt: LogData, data_model_spminus: LogData):
 
     OPT_charges = np.array(Mulliken_partial_charges_opt)
     SPminus_charges = np.array(Mulliken_partial_charges_spminus)
-    fminus_lambda_mulliken = np.subtract(SPminus_charges, OPT_charges)
+    condensed_fminus_mulliken = np.subtract(SPminus_charges, OPT_charges)
 
     # Both logs needed, as for f+ in CDFT_plus_indices
     if Hirshfeld_partial_charges_opt is not None and Hirshfeld_partial_charges_spminus is not None:
-      fminus_lambda_hirshfeld = np.subtract(np.array(Hirshfeld_partial_charges_spminus),
+      condensed_fminus_hirshfeld = np.subtract(np.array(Hirshfeld_partial_charges_spminus),
                                             np.array(Hirshfeld_partial_charges_opt))
     else:
-      fminus_lambda_hirshfeld = np.array([])
+      condensed_fminus_hirshfeld = np.array([])
 
-    return I, fminus_lambda_mulliken, fminus_lambda_hirshfeld
+    return I, condensed_fminus_mulliken, condensed_fminus_hirshfeld
 
 
-    #return I, fminus_lambda_mulliken
+    #return I, condensed_fminus_mulliken
 
 def CDFT_indices(data_model_opt: LogData, data_model_spplus: LogData, data_model_spminus: LogData):
 
     """Conceptual DFT global indices and condensed Fukui functions (finite differences).
 
     A and I come from the single points with one more and one less electron; when both
-    exist: electronegativity Khi = (I + A)/2, hardness Eta = I - A, electrophilicity
-    Omega = Khi^2 / (2 Eta), electron flow DeltaN = Khi / Eta (eV), and the condensed dual
+    exist: electronegativity Chi = (I + A)/2, hardness Eta = I - A, electrophilicity
+    Omega = Chi^2 / (2 Eta), electron flow DeltaN = Chi / Eta (eV), and the condensed dual
     descriptor f+ - f-.
 
     Parameters
@@ -243,7 +243,7 @@ def CDFT_indices(data_model_opt: LogData, data_model_spplus: LogData, data_model
     Returns
     -------
     tuple
-        A, I, Khi, Eta, Omega, DeltaN, then the condensed f+, f-, dual descriptor with
+        A, I, Chi, Eta, Omega, DeltaN, then the condensed f+, f-, dual descriptor with
         Mulliken charges, then with Hirshfeld charges; None for what cannot be computed.
     """
 
@@ -252,67 +252,67 @@ def CDFT_indices(data_model_opt: LogData, data_model_spplus: LogData, data_model
 
     # Compute the CDFT Plus Indices
     A = None
-    fplus_lambda_mulliken = None
-    fplus_lambda_hirshfeld = None
+    condensed_fplus_mulliken = None
+    condensed_fplus_hirshfeld = None
     if data_model_spplus is not None:
-      A, fplus_lambda_mulliken, fplus_lambda_hirshfeld = CDFT_plus_indices(data_model_opt, data_model_spplus)
+      A, condensed_fplus_mulliken, condensed_fplus_hirshfeld = CDFT_plus_indices(data_model_opt, data_model_spplus)
     
     # Compute the CDFT Minus Indices
     I = None
-    fminus_lambda_mulliken = None
-    fminus_lambda_hirshfeld = None
+    condensed_fminus_mulliken = None
+    condensed_fminus_hirshfeld = None
     if data_model_spminus is not None:
-      I, fminus_lambda_mulliken, fminus_lambda_hirshfeld = CDFT_minus_indices(data_model_opt, data_model_spminus)
+      I, condensed_fminus_mulliken, condensed_fminus_hirshfeld = CDFT_minus_indices(data_model_opt, data_model_spminus)
     
     
-    #A, fplus_lambda_mulliken = CDFT_plus_indices(j_data_opt, j_data_spplus)
-    #I, fminus_lambda_mulliken = CDFT_minus_indices(j_data_opt, j_data_spminus)
+    #A, condensed_fplus_mulliken = CDFT_plus_indices(j_data_opt, j_data_spplus)
+    #I, condensed_fminus_mulliken = CDFT_minus_indices(j_data_opt, j_data_spminus)
 
 
     has_dual = (
       # CDFT Plus Indices available
       (
         A is not None
-        and fplus_lambda_mulliken is not None
-        and fplus_lambda_hirshfeld is not None
+        and condensed_fplus_mulliken is not None
+        and condensed_fplus_hirshfeld is not None
       )
       # CDFT Minus Indices available
       and (
         I is not None
-        and fminus_lambda_mulliken is not None
-        and fminus_lambda_hirshfeld is not None
+        and condensed_fminus_mulliken is not None
+        and condensed_fminus_hirshfeld is not None
       )
     )
     
-    Khi = None
+    Chi = None
     Eta = None
     Omega = None
     DeltaN = None
-    fdual_lambda_mulliken = None
-    fdual_lambda_hirshfeld = None
+    condensed_dual_mulliken = None
+    condensed_dual_hirshfeld = None
     
     if has_dual:
-      Khi = (I+A)/2.
+      Chi = (I+A)/2.
       Eta = I-A
-      Omega = Khi*Khi/(2*Eta)
-      DeltaN = Khi/Eta
+      Omega = Chi*Chi/(2*Eta)
+      DeltaN = Chi/Eta
 
       ## Calculations for the condensed fukui and condensed dual descriptor based on Mulliken and Hirshfeld charges 
-      fdual_lambda_mulliken = np.subtract(fplus_lambda_mulliken, fminus_lambda_mulliken)
+      condensed_dual_mulliken = np.subtract(condensed_fplus_mulliken, condensed_fminus_mulliken)
       # f+ - f-: empty when one of them could not be computed (Hirshfeld charges missing in a log)
-      if len(fplus_lambda_hirshfeld) and len(fminus_lambda_hirshfeld):
-        fdual_lambda_hirshfeld = np.subtract(fplus_lambda_hirshfeld, fminus_lambda_hirshfeld)
+      if len(condensed_fplus_hirshfeld) and len(condensed_fminus_hirshfeld):
+        condensed_dual_hirshfeld = np.subtract(condensed_fplus_hirshfeld, condensed_fminus_hirshfeld)
       else:
-        fdual_lambda_hirshfeld = np.array([])
+        condensed_dual_hirshfeld = np.array([])
 
-    #c_Omega_plus_mulliken = np.multiply(Omega, fplus_lambda_mulliken)
-    #c_Omega_minus_mulliken = np.multiply(Omega, fminus_lambda_mulliken)
-    #c_Omega_dual_mulliken = np.multiply(Omega, fdual_lambda_mulliken)
+    #c_Omega_plus_mulliken = np.multiply(Omega, condensed_fplus_mulliken)
+    #c_Omega_minus_mulliken = np.multiply(Omega, condensed_fminus_mulliken)
+    #c_Omega_dual_mulliken = np.multiply(Omega, condensed_dual_mulliken)
 
-    #c_Omega_plus_hirshfeld = np.multiply(Omega, fplus_lambda_hirshfeld)
-    #c_Omega_minus_hirshfeld = np.multiply(Omega, fminus_lambda_hirshfeld)
-    #c_Omega_dual_hirshfeld = np.multiply(Omega, fdual_lambda_hirshfeld)
+    #c_Omega_plus_hirshfeld = np.multiply(Omega, condensed_fplus_hirshfeld)
+    #c_Omega_minus_hirshfeld = np.multiply(Omega, condensed_fminus_hirshfeld)
+    #c_Omega_dual_hirshfeld = np.multiply(Omega, condensed_dual_hirshfeld)
 
-    #return A, I, Khi, Eta, Omega, DeltaN, fplus_lambda_mulliken, fminus_lambda_mulliken, fdual_lambda_mulliken, fplus_lambda_hirshfeld, fminus_lambda_hirshfeld, fdual_lambda_hirshfeld, c_Omega_plus_mulliken, c_Omega_minus_mulliken, c_Omega_dual_mulliken, c_Omega_plus_hirshfeld, c_Omega_minus_hirshfeld, c_Omega_dual_hirshfeld
+    #return A, I, Chi, Eta, Omega, DeltaN, condensed_fplus_mulliken, condensed_fminus_mulliken, condensed_dual_mulliken, condensed_fplus_hirshfeld, condensed_fminus_hirshfeld, condensed_dual_hirshfeld, c_Omega_plus_mulliken, c_Omega_minus_mulliken, c_Omega_dual_mulliken, c_Omega_plus_hirshfeld, c_Omega_minus_hirshfeld, c_Omega_dual_hirshfeld
 
-    return A, I, Khi, Eta, Omega, DeltaN, fplus_lambda_mulliken, fminus_lambda_mulliken, fdual_lambda_mulliken, fplus_lambda_hirshfeld, fminus_lambda_hirshfeld, fdual_lambda_hirshfeld
+    return A, I, Chi, Eta, Omega, DeltaN, condensed_fplus_mulliken, condensed_fminus_mulliken, condensed_dual_mulliken, condensed_fplus_hirshfeld, condensed_fminus_hirshfeld, condensed_dual_hirshfeld

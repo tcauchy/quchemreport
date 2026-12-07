@@ -66,9 +66,9 @@ def compute_optimized_ES_emission_and_CPL_spectrum(computed_data: ComputedData, 
     else:
         # Calculating the Gaussian broadening based on wavenumbers
         heights = [spectra.absorption_heights([emi_osc], spectrum_fwhm(computed_data))]
-        xvalues, emi_spectrum = spectra.gaussian_spectrum(td_start,td_end,numpts,[emi_energy],heights,spectrum_fwhm(computed_data))
+        xvalues, emission_spectrum = spectra.gaussian_spectrum(td_start,td_end,numpts,[emi_energy],heights,spectrum_fwhm(computed_data))
         computed_data.derived.optimized_excited_states.xvalues[log_idx] = xvalues
-        computed_data.derived.optimized_excited_states.emi_spectrum[log_idx] = emi_spectrum
+        computed_data.derived.optimized_excited_states.emission_spectrum[log_idx] = emission_spectrum
         messages.info("Computing Emission Spectrum done")
     
     # If no Rotational strength in calculation, skip the CPL Spectrum
@@ -192,7 +192,7 @@ def compute_optimized_ES_transitions_and_EDD(computed_data: ComputedData, ref_da
     computed_data.derived.optimized_excited_states.q_ct[log_idx] = [None] * len(et_transitions)
     
     ## Discretization of all MO used in the transition
-    TD_output = None
+    ES_densities = None
     grid_X = None
     grid_Y = None
     grid_Z = None
@@ -200,7 +200,7 @@ def compute_optimized_ES_transitions_and_EDD(computed_data: ComputedData, ref_da
     try:
         # Compute the TD_ouput with only the data for the emi_transition (only for the user-given state)
         deexc = computed_data.results.excited_states.et_deexcitations[log_idx]
-        TD_output, grid_X, grid_Y, grid_Z = transition_densities.ES_densities(
+        ES_densities, grid_X, grid_Y, grid_Z = transition_densities.ES_densities(
             ref_data, [emi_transition], grid_step=step, nproc=nproc,
             deexcitations=[deexc[emi_index]] if deexc and emi_index < len(deexc) else None)
     except MemoryError :
@@ -208,44 +208,44 @@ def compute_optimized_ES_transitions_and_EDD(computed_data: ComputedData, ref_da
                          "bohr): no emission EDD, Lambda, d_CT and q_CT. Run the report on a node with more "
                          "memory.")
     
-    computed_data.derived.optimized_excited_states.TD_output[log_idx] = TD_output
+    computed_data.derived.optimized_excited_states.ES_densities[log_idx] = ES_densities
     computed_data.derived.optimized_excited_states.grid_X[log_idx] = grid_X
     computed_data.derived.optimized_excited_states.grid_Y[log_idx] = grid_Y
     computed_data.derived.optimized_excited_states.grid_Z[log_idx] = grid_Z
     
     messages.info(f"\nComputing Optimized Excited State transition for {_emitting_state_label(computed_data, log_idx, emi_index)} done.")
     
-    if TD_output is not None and TD_output[0] is None:
+    if ES_densities is not None and ES_densities[0] is None:
         messages.warning("no excitation amplitudes for the emitting state: no emission EDD.")
-        TD_output = None
+        ES_densities = None
 
-    if TD_output is not None:
+    if ES_densities is not None:
         # Transition density and dipole of the emission (same transition, from the excited state)
         eldips = computed_data.results.excited_states.et_eldips[log_idx]
         magdips = computed_data.results.excited_states.et_magdips[log_idx]
         et_sym = computed_data.results.excited_states.et_sym[log_idx]
         magdip = (magdips[emi_index] if magdips is not None and emi_index < len(magdips)
                   and computed_data.derived.excited_states.chiroptical[log_idx] else None)
-        tdm = transition_dipole(TD_output[0], eldips[emi_index] if eldips is not None and emi_index < len(eldips) else None,
+        tdm = transition_dipole(ES_densities[0], eldips[emi_index] if eldips is not None and emi_index < len(eldips) else None,
                                 et_sym[emi_index] if et_sym else None, emi_transition, magdip)
         add_dissymmetry(tdm, computed_data.results.excited_states.et_rot[log_idx], emi_index)
         computed_data.derived.optimized_excited_states.transition_dipoles[log_idx] = [None] * len(et_transitions)
         computed_data.derived.optimized_excited_states.transition_dipoles[log_idx][emi_index] = tdm
 
-    if TD_output is None:
+    if ES_densities is None:
         return
 
     # Extract the calculated values of the tozer_lambda, d_CT, Q_CT
-    # Using TD_output[0] instead of the index of the transition as TD_output only contain the transition of index emi_index here
-    computed_data.derived.optimized_excited_states.Tozer_lambda[log_idx][emi_index] = TD_output[0][1]
-    computed_data.derived.optimized_excited_states.d_ct[log_idx][emi_index] = TD_output[0][2][0]
-    computed_data.derived.optimized_excited_states.q_ct[log_idx][emi_index] = TD_output[0][2][1]
+    # Using ES_densities[0] instead of the index of the transition as ES_densities only contain the transition of index emi_index here
+    computed_data.derived.optimized_excited_states.Tozer_lambda[log_idx][emi_index] = ES_densities[0][1]
+    computed_data.derived.optimized_excited_states.d_ct[log_idx][emi_index] = ES_densities[0][2][0]
+    computed_data.derived.optimized_excited_states.q_ct[log_idx][emi_index] = ES_densities[0][2][1]
     
     # TODO : TO CHECK : NOT USED FOR NOW
     # # Extract calculated values of Mu_CT and e- barycenter and hole barycenter
-    # computed_data.derived.optimized_excited_states.mu_ct[emi_index] = TD_output[emi_index][2][2]
-    # computed_data.derived.optimized_excited_states.e-_barycenter[emi_index] = TD_output[emi_index][2][3].tolist()
-    # computed_data.derived.optimized_excited_states.hole_barycenter[emi_index] = TD_output[emi_index][2][4].tolist()
+    # computed_data.derived.optimized_excited_states.mu_ct[emi_index] = ES_densities[emi_index][2][2]
+    # computed_data.derived.optimized_excited_states.e-_barycenter[emi_index] = ES_densities[emi_index][2][3].tolist()
+    # computed_data.derived.optimized_excited_states.hole_barycenter[emi_index] = ES_densities[emi_index][2][4].tolist()
     
     messages.info(f"Computing Optimized Excited State EDD for {_emitting_state_label(computed_data, log_idx, emi_index)} done")
 
@@ -330,8 +330,8 @@ def compute_optimized_excited_states(computed_data: ComputedData, list_data_mode
     settings : Settings
         Settings of the report: nproc, spectrum range.
     """
-    do_emi = compute_flags.compute_optimized_es_emi_spectrum
-    do_CPL = compute_flags.compute_optimized_es_CPL_spectrum
+    do_emi = compute_flags.compute_optimized_ES_emission_spectrum
+    do_CPL = compute_flags.compute_optimized_ES_CPL_spectrum
     do_transitions_and_EDD = compute_flags.compute_optimized_ES_transitions_and_EDD
     
     # Skip if no output enabled

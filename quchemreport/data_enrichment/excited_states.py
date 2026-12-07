@@ -205,9 +205,9 @@ def compute_ES_absorption_and_CD_spectrum(computed_data: ComputedData, log_idx: 
 
     # Calculating the Gaussian broadening based on wavenumbers
     heights = [spectra.absorption_heights(et_oscs, spectrum_fwhm(computed_data))]
-    xvalues, abso_spectrum = spectra.gaussian_spectrum(td_start,td_end,numpts,et_energies,heights,spectrum_fwhm(computed_data))
+    xvalues, absorption_spectrum = spectra.gaussian_spectrum(td_start,td_end,numpts,et_energies,heights,spectrum_fwhm(computed_data))
     computed_data.derived.excited_states.xvalues[log_idx] = xvalues
-    computed_data.derived.excited_states.abso_spectrum[log_idx] = abso_spectrum
+    computed_data.derived.excited_states.absorption_spectrum[log_idx] = absorption_spectrum
     
     if (
         len(et_rotats) == 0 
@@ -301,7 +301,7 @@ def compute_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
     
     
     ## Discretization of all MO used in the transitions
-    TD_output = None
+    ES_densities = None
     grid_X = None
     grid_Y = None
     grid_Z = None
@@ -317,7 +317,7 @@ def compute_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
         messages.warning(f"the log gives the weights of the excitations without their coefficients for the "
               f"state(s) {weights_only} (ORCA without TDA): no EDD, Lambda, d_CT and q_CT for them.")
     try:
-        TD_output, grid_X, grid_Y, grid_Z = transition_densities.ES_densities(
+        ES_densities, grid_X, grid_Y, grid_Z = transition_densities.ES_densities(
             ref_data, et_transitions, grid_step=step, nproc=nproc,
             deexcitations=computed_data.results.excited_states.et_deexcitations[log_idx])
     except MemoryError :
@@ -326,7 +326,7 @@ def compute_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
                          "memory.")
         et_transitions = []
     
-    computed_data.derived.excited_states.TD_output[log_idx] = TD_output
+    computed_data.derived.excited_states.ES_densities[log_idx] = ES_densities
     computed_data.derived.excited_states.grid_X[log_idx] = grid_X
     computed_data.derived.excited_states.grid_Y[log_idx] = grid_Y
     computed_data.derived.excited_states.grid_Z[log_idx] = grid_Z
@@ -339,14 +339,14 @@ def compute_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
         computed_data.derived.excited_states.transition_dipoles[log_idx] = [None] * len(et_transitions)
         
         for k in selected_indices:
-            if TD_output is None or TD_output[k] is None:
+            if ES_densities is None or ES_densities[k] is None:
                 continue
             
             # Transition density and dipole (charge density, phase of the log's dipole)
             eldip = et_eldips_raw[k] if et_eldips_raw is not None and k < len(et_eldips_raw) else None
             magdip = (et_magdips_raw[k] if et_magdips_raw is not None and k < len(et_magdips_raw)
                       and computed_data.derived.excited_states.chiroptical[log_idx] else None)
-            tdm = transition_dipole(TD_output[k], eldip, et_sym[k], et_transitions[k], magdip)
+            tdm = transition_dipole(ES_densities[k], eldip, et_sym[k], et_transitions[k], magdip)
             add_dissymmetry(tdm, computed_data.results.excited_states.et_rot[log_idx], k)
             computed_data.derived.excited_states.transition_dipoles[log_idx][k] = tdm
 
@@ -359,15 +359,15 @@ def compute_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
 
             
             # Extract the calculated values of the tozer_lambda, d_CT, Q_CT
-            computed_data.derived.excited_states.Tozer_lambda[log_idx][k] = TD_output[k][1]
-            computed_data.derived.excited_states.d_ct[log_idx][k] = TD_output[k][2][0]
-            computed_data.derived.excited_states.q_ct[log_idx][k] = TD_output[k][2][1]
+            computed_data.derived.excited_states.Tozer_lambda[log_idx][k] = ES_densities[k][1]
+            computed_data.derived.excited_states.d_ct[log_idx][k] = ES_densities[k][2][0]
+            computed_data.derived.excited_states.q_ct[log_idx][k] = ES_densities[k][2][1]
             
             # TODO : TO CHECK : NOT USED FOR NOW
             # # Extract calculated values of Mu_CT and e- barycenter and hole barycenter
-            # computed_data.derived.excited_states.mu_ct[log_idx][k] = TD_output[k][2][2]
-            # computed_data.derived.excited_states.e_barycenter[log_idx][k] = TD_output[k][2][3].tolist()
-            # computed_data.derived.excited_states.hole_barycenter[log_idx][k] = TD_output[k][2][4].tolist()
+            # computed_data.derived.excited_states.mu_ct[log_idx][k] = ES_densities[k][2][2]
+            # computed_data.derived.excited_states.e_barycenter[log_idx][k] = ES_densities[k][2][3].tolist()
+            # computed_data.derived.excited_states.hole_barycenter[log_idx][k] = ES_densities[k][2][4].tolist()
             
     messages.info("Computing Excited States Transitions and EDD done")
 
@@ -473,10 +473,10 @@ def compute_excited_states(computed_data: ComputedData, list_data_models: List[L
     settings : Settings
         Settings of the report: nproc, spectrum range.
     """
-    do_abso = compute_flags.compute_es_Abso_spectrum
-    do_CD = compute_flags.compute_es_CD_spectrum
+    do_abso = compute_flags.compute_ES_absorption_spectrum
+    do_CD = compute_flags.compute_ES_CD_spectrum
     do_transitions_and_EDD = compute_flags.compute_ES_transitions_and_EDD
-    do_nto = compute_flags.compute_es_nto
+    do_nto = compute_flags.compute_ES_NTO
     
     # Skip if no output enabled
     if (
