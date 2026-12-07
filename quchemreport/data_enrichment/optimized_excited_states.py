@@ -145,7 +145,7 @@ def _emitting_state_label(computed_data, log_idx, emi_index):
     return f"state {emi_index + 1}"
 
 
-def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogData, emi_state, log_idx, report_type, step, nproc, restart=False, verbose=False):
+def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogData, emi_state, log_idx, report_type, step, nproc):
     """Density difference, charge-transfer indices and dipole of the emitting state of one
     optimized excited state model (skipped for text reports).
 
@@ -161,7 +161,6 @@ def compute_optimized_es_transitions_and_EDD(computed_data: ComputedData, ref_da
     report_type : str
     step : float
     nproc : int
-    restart, verbose : bool, optional
     """
     if report_type == 'text':
         return

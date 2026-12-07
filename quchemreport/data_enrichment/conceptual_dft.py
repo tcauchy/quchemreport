@@ -111,10 +111,6 @@ def Fdual(data_model_opt: LogData, delta_rho_plus, delta_rho_minus, grid_step=GR
     #delta_rho_minus = np.subtract(rho_opt, rho_spminus)
     delta_rho_2 =  np.subtract(delta_rho_plus, delta_rho_minus)
 
-    #print("Rho : ", np.sum(rho_opt)*d3r, "(", np.min(rho_opt)," ... ", np.max(rho_opt),")")
-    #print("d : ", dx, dy, dz)
-    #print("P0 : ", X[0,0,0], Y[0,0,0], Z[0,0,0])
-    #print("P1 : ", X[-1,0,0], Y[0,-1,0], Z[0,0,-1])
 
     return delta_rho_2, X, Y, Z
 

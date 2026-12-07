@@ -33,7 +33,7 @@ class ScanlogException(QuchemreportError):
     """Error while reading a log file (message for the user)."""
 
 
-def split_logfile_gaussian(logfile, log_storage_path, verbose):
+def split_logfile_gaussian(logfile, log_storage_path):
     """Split a Gaussian log file into its completed steps (one per "Normal termination").
 
     Each step is written as ``<name>_step_<k>.log`` in log_storage_path, with the Gaussian
@@ -45,7 +45,6 @@ def split_logfile_gaussian(logfile, log_storage_path, verbose):
     logfile : str
     log_storage_path : str
         Folder of the step files.
-    verbose : bool
 
     Returns
     -------
@@ -101,7 +100,7 @@ def split_logfile_gaussian(logfile, log_storage_path, verbose):
     return log_files
 
 
-def split_logfile_gamess(logfile, log_storage_path, verbose):
+def split_logfile_gamess(logfile, log_storage_path):
     """One step per "TERMINATED NORMALLY" of a GAMESS log, without splitting (untested)."""
     log_files = []
     
@@ -118,7 +117,7 @@ def split_logfile_gamess(logfile, log_storage_path, verbose):
     return log_files
 
 
-def split_logfile_orca(logfile, log_storage_path, verbose):
+def split_logfile_orca(logfile, log_storage_path):
     """Split an ORCA log file into its completed steps (one per "Timings for individual
     modules").
 
@@ -130,7 +129,6 @@ def split_logfile_orca(logfile, log_storage_path, verbose):
     ----------
     logfile : str
     log_storage_path : str
-    verbose : bool
 
     Returns
     -------
@@ -190,7 +188,7 @@ def split_logfile_orca(logfile, log_storage_path, verbose):
     return log_files
 
 
-def split_logfile(logfile, solver, log_storage_path="", verbose=False):
+def split_logfile(logfile, solver, log_storage_path=""):
     """Split a log file into its completed steps, according to the program.
 
     Parameters
@@ -199,7 +197,6 @@ def split_logfile(logfile, solver, log_storage_path="", verbose=False):
     solver : str
         Program: gaussian, orca (gamess, nwchem: untested).
     log_storage_path : str, optional
-    verbose : bool, optional
 
     Returns
     -------
@@ -229,7 +226,7 @@ def split_logfile(logfile, solver, log_storage_path="", verbose=False):
         }
 
         handler = dispatch.get(solver, unsupported_solver)
-        log_files = handler(logfile, log_storage_path, verbose)
+        log_files = handler(logfile, log_storage_path)
 
         messages.debug(">>> Steps :", log_files, "\n")
 
@@ -876,7 +873,7 @@ def _hartree(data_json, keys):
         return None
 
 
-def molecule_section(data_model: LogData, data_json, data, verbose=False):
+def molecule_section(data_model: LogData, data_json, data):
     """Fill ``molecule``: bonds and formula (utility_services.molecule_graph, RDKit), then
     numbers of atoms, charge, multiplicity, atomic numbers and the starting geometry and
     energy (cclib). InChI, SMILES and mass are computed once for the reference log, in
@@ -941,7 +938,7 @@ def metadata_section(logfile, data_model: LogData, data_json, data):
         data_model.metadata.discretizable = True
 
 
-def full_report(logfile, data_json, data, verbose=False):
+def full_report(logfile, data_json, data):
     """Build the LogData model of one step from its cclib data.
 
     Parameters
@@ -951,7 +948,6 @@ def full_report(logfile, data_json, data, verbose=False):
     data_json : dict
         cclib result as JSON (cclib writejson).
     data : cclib ccData
-    verbose : bool, optional
 
     Returns
     -------
@@ -960,7 +956,7 @@ def full_report(logfile, data_json, data, verbose=False):
     data_model = LogData()
     
     # section : Molecule
-    molecule_section(data_model, data_json, data, verbose=verbose)
+    molecule_section(data_model, data_json, data)
     # section : Computational details
     parameters_section(data_model, data_json, data)
     # section : Results
@@ -971,7 +967,7 @@ def full_report(logfile, data_json, data, verbose=False):
     return data_model
 
 
-def logfile_to_obj(logfile, verbose=False):
+def logfile_to_obj(logfile):
     """Read one step file into a LogData model.
 
     cclib reads the log; RDKit perceives the bonds of the last geometry. The sum of
@@ -981,7 +977,6 @@ def logfile_to_obj(logfile, verbose=False):
     ----------
     logfile : str
         Step file (split_logfile).
-    verbose : bool, optional
 
     Returns
     -------
@@ -993,7 +988,7 @@ def logfile_to_obj(logfile, verbose=False):
     data.quchemreport_logfile = os.path.basename(logfile)  # for messages only
     data_json = json.loads(data.writejson())
     # construct raw data object 
-    data_model = full_report(logfile, data_json, data, verbose=verbose)
+    data_model = full_report(logfile, data_json, data)
     thermal = _electronic_thermal_energy(logfile)
     if thermal is not None:
         data_model.results.freq.electronic_thermal_energy = thermal
@@ -1045,7 +1040,7 @@ def _unrestricted_states(logfile, data_model):
         es.et_s2 = values[-n:]
 
 
-def quality_check_lvl2(data_model: LogData, solver, verbose=False):
+def quality_check_lvl2(data_model: LogData, solver):
     """Mark the model as archivable when it has a total energy (``metadata.archivable``; kept
     from the database version of the parser, not used by the report).
     """
@@ -1076,7 +1071,7 @@ def quality_check_lvl2(data_model: LogData, solver, verbose=False):
     messages.debug(">>> END QC lvl2 <<<\n")
 
 
-def process_logfile(config: Config, logfile, logfile_idx, log_storage_path="", verbose=False):
+def process_logfile(config: Config, logfile, logfile_idx, log_storage_path=""):
     """Split and read one log file of the YAML file.
 
     Every step of the file gets the type given in the YAML file (a note is printed when
@@ -1090,7 +1085,6 @@ def process_logfile(config: Config, logfile, logfile_idx, log_storage_path="", v
         Index of the log file in ``config.logfiles``.
     log_storage_path : str, optional
         Folder of the step files.
-    verbose : bool, optional
 
     Returns
     -------
@@ -1108,7 +1102,7 @@ def process_logfile(config: Config, logfile, logfile_idx, log_storage_path="", v
     solver = config.common_solver
     
     log_files = split_logfile(
-        logfile, solver, log_storage_path=log_storage_path, verbose=verbose
+        logfile, solver, log_storage_path=log_storage_path
     )
     if not log_files:
         termination_markers = {
@@ -1132,7 +1126,7 @@ def process_logfile(config: Config, logfile, logfile_idx, log_storage_path="", v
               f"with the type {config.logfiles[logfile_idx].type} given in the YAML file.")
     for step, log in enumerate(log_files):
         try:
-            data_model: LogData = logfile_to_obj(log, verbose=verbose)
+            data_model: LogData = logfile_to_obj(log)
         except ScanlogException:
             raise
         except Exception as err:
@@ -1148,20 +1142,19 @@ def process_logfile(config: Config, logfile, logfile_idx, log_storage_path="", v
             f" (step {step + 1})" if len(log_files) > 1 else "")
         data_model.comp_details.general.job_type = config.logfiles[logfile_idx].type   
         # job_type_guess(res_json) # jobtype logique replaced and metadata.discretizable moved over to metadata section
-        quality_check_lvl2(data_model, solver, verbose=verbose)
+        quality_check_lvl2(data_model, solver)
         data_list.append(data_model)
         
     return (log_files, data_list)
 
 
-def process_logfile_list(config: Config, log_storage_path="", verbose=False):    
+def process_logfile_list(config: Config, log_storage_path=""):
     """Split and read all the log files of the YAML file, in their order.
 
     Parameters
     ----------
     config : Config
     log_storage_path : str, optional
-    verbose : bool, optional
 
     Returns
     -------
@@ -1176,7 +1169,7 @@ def process_logfile_list(config: Config, log_storage_path="", verbose=False):
     
     for logfile_idx, logfile in enumerate(logfilelist):
         l, d = process_logfile(
-            config, logfile, logfile_idx, log_storage_path=log_storage_path, verbose=verbose
+            config, logfile, logfile_idx, log_storage_path=log_storage_path
         )
         log_files += l
         data_list += d

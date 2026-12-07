@@ -221,7 +221,7 @@ def transition_density_factor(transitions):
     return np.sqrt(2.0) if spins <= {0} else 1.0
 
 
-def TD(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4, verbose=False, deexcitations=None):
+def TD(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4, deexcitations=None):
     """Density differences and charge-transfer descriptors of excited states.
 
     For each state, from its excitation amplitudes X (orbital i -> a) and de-excitation
@@ -255,7 +255,6 @@ def TD(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4, verbose=F
         Excitation amplitudes X of the states (cclib etsecs without the de-excitations).
     grid_step : float, optional
     nproc : int, optional
-    verbose : bool, optional
     deexcitations : list, optional
         De-excitation amplitudes Y of the states, (occupied, virtual, Y)
         (scanlog.split_deexcitations); none when the log does not print them.

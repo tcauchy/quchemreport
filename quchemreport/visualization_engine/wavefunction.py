@@ -145,7 +145,6 @@ def viz_MO(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elemen
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     for i, series in enumerate(data):
         Cutoffp, Cutoffn = CalcCutOff(series,IsoContourPercent=20) 
-        #print(Cutoffp, Cutoffn)
         MO_data = mlab.pipeline.scalar_field(X, Y, Z, series, figure=figure)
         surfaces = _iso_surfaces(MO_data, figure, [(Cutoffp, lobes["positive"]), (Cutoffn, lobes["negative"])],
                                  images.specular)

@@ -81,7 +81,6 @@ class ExtractedData:
     multiplicities: List[int]
     multiplicities_noSP: List[int]
     list_data_models: List[LogData]
-    verbose: bool
 
 @dataclass
 class ReferenceData:
@@ -99,15 +98,13 @@ class ReferenceData:
     package_ref: str
     data_for_discretization: object
 
-def extract_data_models(list_data_models: List[LogData], verbose=False):
+def extract_data_models(list_data_models: List[LogData]):
     """Gather the values of the parsed models needed by the conformity tests.
 
     Parameters
     ----------
     list_data_models : list of LogData
         Parsed models, in the order of the YAML file (several per multi-step log file).
-    verbose : bool, optional
-        Print details.
 
     Returns
     -------
@@ -219,7 +216,6 @@ def extract_data_models(list_data_models: List[LogData], verbose=False):
         multiplicities=multiplicities,
         multiplicities_noSP=multiplicities_noSP,
         list_data_models=list_data_models,
-        verbose=verbose,
     )
 
 def test_package(data: ExtractedData, config: Config):
@@ -561,7 +557,7 @@ def test_ground_state_presence(data: ExtractedData):
         messages.info("\tGround State:                                    ...  Test OK")
 
 
-def run_selected_tests(data: ExtractedData, config: Config, verbose=False):
+def run_selected_tests(data: ExtractedData, config: Config):
     """Run the program test, then the tests enabled in ``quality_control.checks``.
 
     The solvent check always runs: disabled, it warns instead of stopping (check_solvent).
@@ -570,8 +566,6 @@ def run_selected_tests(data: ExtractedData, config: Config, verbose=False):
     ----------
     data : ExtractedData
     config : Config
-    verbose : bool, optional
-        Print the disabled tests.
     """
     test_package(data, config)
     check_solvent(data, config.quality_control.checks.solvent)
@@ -700,7 +694,7 @@ def reference_model_index(data: ExtractedData, config_reference_idx):
     return with_mo[0] if with_mo else steps[0]
 
 
-def select_reference_data(data: ExtractedData, reference_id, verbose: bool = False):
+def select_reference_data(data: ExtractedData, reference_id):
     """Choose the model used for the grid computations (MO, MEP, Fukui, EDD).
 
     The reference itself is used when it has the MO coefficients and the basis set;
@@ -713,7 +707,6 @@ def select_reference_data(data: ExtractedData, reference_id, verbose: bool = Fal
     data : ExtractedData
     reference_id : int
         Index of the reference model (reference_model_index).
-    verbose : bool, optional
 
     Returns
     -------
@@ -768,7 +761,7 @@ def select_reference_data(data: ExtractedData, reference_id, verbose: bool = Fal
     )
 
 
-def test_basis_and_mo_coeff(reference_data: ReferenceData, verbose: bool = False):
+def test_basis_and_mo_coeff(reference_data: ReferenceData):
     """Whether the basis set of the reference data can be put on a grid.
 
     The basis set is classified as Cartesian, spherical or mixed (Gaussian 6-31G(2df):
@@ -778,7 +771,6 @@ def test_basis_and_mo_coeff(reference_data: ReferenceData, verbose: bool = False
     Parameters
     ----------
     reference_data : ReferenceData
-    verbose : bool, optional
 
     Returns
     -------
@@ -875,11 +867,9 @@ def tests(list_data_models: List[LogData], config: Config):
     ValidatedData
         Job types, charges, reference model index and the model used for the grids.
     """
-    verbose = config.logging.level == "debug"
-    
-    extracted: ExtractedData = extract_data_models(list_data_models, verbose=verbose)
+    extracted: ExtractedData = extract_data_models(list_data_models)
 
-    run_selected_tests(extracted, config, verbose=verbose)
+    run_selected_tests(extracted, config)
     check_emitting_states(list_data_models, config)
     
     # Test references (YAML index, then index among the parsed models)
@@ -893,8 +883,8 @@ def tests(list_data_models: List[LogData], config: Config):
     # PARENTING AND INFORMATION TESTS
     ### DISCRETIZATION TESTS
     messages.info("\nStarting discretization tests.")
-    reference_data: ReferenceData = select_reference_data(extracted, reference_id, verbose=verbose) # TODO : pass reference_id
-    discret_proc, mo_viz_done = test_basis_and_mo_coeff(reference_data, verbose=verbose)
+    reference_data: ReferenceData = select_reference_data(extracted, reference_id) # TODO : pass reference_id
+    discret_proc, mo_viz_done = test_basis_and_mo_coeff(reference_data)
     
     validatedData = ValidatedData(
         job_types=extracted.job_types,

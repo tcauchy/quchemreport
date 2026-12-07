@@ -222,7 +222,7 @@ def compute_es_Abso_and_CD_spectrum(computed_data: ComputedData, log_idx: int, d
     computed_data.derived.excited_states.CD_spectrum[log_idx] = CD_spectrum
 
 
-def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogData, config: Config, log_idx, step, nproc, restart=False, verbose=False):
+def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogData, config: Config, log_idx, step, nproc):
     """Electron density differences, charge-transfer indices and transition dipoles of the
     selected excited states of one TD model.
 
@@ -241,7 +241,6 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
     log_idx : int
     step : float
     nproc : int
-    restart, verbose : bool, optional
     """
     et_energies = computed_data.results.excited_states.et_energies[log_idx]
     et_oscs = computed_data.results.excited_states.et_oscs[log_idx]
@@ -319,7 +318,7 @@ def compute_es_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
               f"state(s) {weights_only} (ORCA without TDA): no EDD, Lambda, d_CT and q_CT for them.")
     try:
         TD_output, grid_X, grid_Y, grid_Z = transition_densities.TD(
-            ref_data, et_transitions, grid_step=step, nproc=nproc, verbose=verbose,
+            ref_data, et_transitions, grid_step=step, nproc=nproc,
             deexcitations=computed_data.results.excited_states.et_deexcitations[log_idx])
     except MemoryError :
         messages.warning(f"not enough memory for the electron density differences (grid step {step} "

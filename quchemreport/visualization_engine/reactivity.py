@@ -63,7 +63,6 @@ def viz_Fdual(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, ele
     Cutoffp, Cutoffn = CalcCutOff(data,IsoContourPercent=30) 
 
     F_data = mlab.pipeline.scalar_field(X, Y, Z, data, figure=figure)
-    #print("positive Cutoff :", Cutoffp)
     _iso_surfaces(F_data, figure, [(Cutoffp, images.colors.rgb["fukui"]["positive"]),
                                     (Cutoffn, images.colors.rgb["fukui"]["negative"])], images.specular)
 
