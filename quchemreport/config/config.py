@@ -258,16 +258,17 @@ class ExcitedStatesInclude(BaseModel):
     electron_density_difference: bool
     natural_transition_orbitals: NTOInclude = Field(default_factory=NTOInclude)
     
+    # Instance method like the other "after" validators: written as a class method (cls, values)
+    # until 07/12/2026, which pydantic 2.12 deprecates and pydantic 3 will refuse (audit point E4).
     @model_validator(mode="after")
-    def selection_required_if_transitions_or_edd(cls, values):
+    def selection_required_if_transitions_or_edd(self) -> "ExcitedStatesInclude":
         """Require a selection for transitions or EDD."""
-        selection = values.selection
-        if (values.transitions or values.electron_density_difference) and not selection:
+        if (self.transitions or self.electron_density_difference) and not self.selection:
             raise ValueError(
                 "A selection mode must be provided when transitions or "
                 "electron_density_difference is enabled."
             )
-        return values
+        return self
 
 
 class OptimizedExcitedStatesInclude(BaseModel):

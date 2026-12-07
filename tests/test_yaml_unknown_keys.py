@@ -136,3 +136,13 @@ def test_common_solver_and_program_together_stop(tmp_path):
         cfg["common_solver"] = "orca"
     text = stop_message(tmp_path, both)
     assert "has both common_solver and program" in text
+
+
+def test_configuration_models_use_no_deprecated_pydantic_form():
+    """The models of config.py load without a pydantic deprecation warning: an "after" model
+    validator written as a class method (cls, values) gave PydanticDeprecatedSince212 until
+    07/12/2026 and will be refused by pydantic 3 (audit point E4)."""
+    import subprocess, sys
+    run = subprocess.run([sys.executable, "-W", "error::DeprecationWarning", "-c", "import quchemreport.config.config"],
+                         capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr[-500:]
