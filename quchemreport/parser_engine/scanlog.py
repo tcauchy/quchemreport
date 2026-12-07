@@ -78,7 +78,14 @@ def split_logfile_gaussian(logfile, log_storage_path):
             trailing_job = False
             
         cur_log_fd.write(line)
-        if " Initial command:" in line or " Entering Link 1" in line:
+        # Start of a job (" Initial command:", " Entering Link 1"), or of the next step of a
+        # Link1 job (" Link1:  Proceeding to internal job step number 2."): until 07/12/2026 only
+        # the first two were looked for, so an interrupted second step of a Link1 job (OPT then
+        # FREQ in one input) was ignored WITHOUT the warning below (audit point E4,
+        # tests/test_interrupted_jobs.py). Line checked in Gaussian 09 D.01 logs; Gaussian 16:
+        # to be confirmed (no Gaussian 16 here).
+        if (" Initial command:" in line or " Entering Link 1" in line
+                or " Link1:  Proceeding to internal job step" in line):
             trailing_job = True
         if line.find(TERM) > -1 :
             file_start = True
