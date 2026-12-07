@@ -41,7 +41,7 @@ def read_steps(path, solver="gaussian"):
 def config_for(paths_types, solver="gaussian"):
     with open(os.path.join(ROOT, "example.yaml")) as fd:
         cfg = yaml.safe_load(fd)
-    cfg["common_solver"] = solver
+    cfg["program"] = solver
     cfg["logfiles"] = [dict(path=p, type=t, **({"reference": True} if i == 0 else {}))
                        for i, (p, t) in enumerate(paths_types)]
     return Config(**cfg)

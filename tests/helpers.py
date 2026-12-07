@@ -31,7 +31,7 @@ def report_config(logfiles, solver="gaussian", **options):
     """
     with open(os.path.join(ROOT, "example.yaml")) as fd:
         cfg = yaml.safe_load(fd)
-    cfg["common_solver"] = solver
+    cfg["program"] = solver
     cfg["logfiles"] = []
     for entry in logfiles:
         entry = dict(entry)

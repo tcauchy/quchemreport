@@ -14,9 +14,9 @@
 # Documentation: docs/README.md (options: docs/configuration.md)
 # ==============================================================================
 
-# Solver used for all log files: gaussian, orca, etc.
-# ⚠️ All files must come from this solver.
-common_solver:
+# Program of all the log files: gaussian or orca (key common_solver until 07/12/2026).
+# ⚠️ All files must come from this program.
+program:
   gaussian
   # orca 
   

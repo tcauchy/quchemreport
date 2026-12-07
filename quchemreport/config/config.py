@@ -18,7 +18,8 @@ from quchemreport.utility_services import parameters
 from quchemreport.utility_services.spectrum_units import unit_name
 from quchemreport.utility_services import messages
 
-SUPPORTED_SOLVERS = {
+# Programs whose log files cclib reads (YAML key ``program``; ``common_solver`` until 07/12/2026)
+SUPPORTED_PROGRAMS = {
     "adf", "dalton", "firefly", "gamess", "gamess-uk", "gaussian",
     "jaguar", "molcas", "molpro", "mopac", "nbo", "nwchem",
     "orca", "psi4", "q-chem", "turbomole"
@@ -552,24 +553,24 @@ class Resources(BaseModel):
 
 
 class Config(BaseModel):
-    """The whole YAML configuration: program of the log files (``common_solver``), log files,
+    """The whole YAML configuration: program of the log files (``program``), log files,
     quality control, output, logging and resources.
     """
-    common_solver: str
+    program: str
     logfiles: List[LogFile]
     quality_control: QualityControl
     output: Output
     logging: LoggingSettings
     resources: Resources = Field(default_factory=Resources)
 
-    @field_validator("common_solver", mode="before")
-    def normalize_and_validate_solver(cls, v: str) -> str:
-        """Accept a program of SUPPORTED_SOLVERS (lower case)."""
+    @field_validator("program", mode="before")
+    def normalize_and_validate_program(cls, v: str) -> str:
+        """Accept a program of SUPPORTED_PROGRAMS (lower case)."""
         if not v:
-            raise ValueError("common_solver must be specified")
+            raise ValueError("program must be specified")
         v_lower = v.lower()
-        if v_lower not in SUPPORTED_SOLVERS:
-            raise ValueError(f"common_solver '{v}' is not supported. Supported solvers: {SUPPORTED_SOLVERS}")
+        if v_lower not in SUPPORTED_PROGRAMS:
+            raise ValueError(f"program '{v}' is not supported. Supported programs: {SUPPORTED_PROGRAMS}")
         return v_lower
 
     @field_validator("logfiles")

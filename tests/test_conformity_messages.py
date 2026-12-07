@@ -32,7 +32,7 @@ def message(test, *args):
 def test_programs():
     text = message(conformity.check_package,
                    data([model("OPT.log"), model("TD.out")], packages=["gaussian", "orca"]),
-                   SimpleNamespace(common_solver="gaussian"))
+                   SimpleNamespace(program="gaussian"))
     assert "different programs:\n  OPT.log: gaussian\n  TD.out: orca\n" in text
 
 

@@ -188,13 +188,13 @@ def split_logfile_orca(logfile, log_storage_path):
     return log_files
 
 
-def split_logfile(logfile, solver, log_storage_path=""):
+def split_logfile(logfile, program, log_storage_path=""):
     """Split a log file into its completed steps, according to the program.
 
     Parameters
     ----------
     logfile : str
-    solver : str
+    program : str
         Program: gaussian, orca (gamess, nwchem: untested).
     log_storage_path : str, optional
 
@@ -209,10 +209,10 @@ def split_logfile(logfile, solver, log_storage_path=""):
         Unsupported program, or the file could not be split.
     """
     try:
-        messages.debug(">>> SOLVER:", solver)
+        messages.debug(">>> PROGRAM:", program)
 
-        def unsupported_solver(*args, **kwargs):
-            raise ScanlogException(f"Unsupported solver : {solver}.")
+        def unsupported_program(*args, **kwargs):
+            raise ScanlogException(f"Unsupported program: {program}.")
 
         dispatch = {
             "gaussian": split_logfile_gaussian,
@@ -225,7 +225,7 @@ def split_logfile(logfile, solver, log_storage_path=""):
             "orca": split_logfile_orca,
         }
 
-        handler = dispatch.get(solver, unsupported_solver)
+        handler = dispatch.get(program, unsupported_program)
         log_files = handler(logfile, log_storage_path)
 
         messages.debug(">>> Steps :", log_files, "\n")
@@ -239,7 +239,7 @@ def split_logfile(logfile, solver, log_storage_path=""):
         # to this ScanlogException ("from err"); it was printed here too until 06/12/2026
         raise ScanlogException(f"'{logfile}' could not be split into its calculation steps "
                                f"({type(err).__name__}: {err}). Check that it is a complete output of "
-                               f"{solver} (common_solver in the YAML file).") from err
+                               f"{program} (program in the YAML file).") from err
 
 
 def nuclear_repulsion_energy(data, slice_id=-1):
@@ -1040,7 +1040,7 @@ def _unrestricted_states(logfile, data_model):
         es.et_s2 = values[-n:]
 
 
-def quality_check_lvl2(data_model: LogData, solver):
+def quality_check_lvl2(data_model: LogData, program):
     """Mark the model as archivable when it has a total energy (``metadata.archivable``; kept
     from the database version of the parser, not used by the report).
     """
@@ -1099,10 +1099,10 @@ def process_logfile(config: Config, logfile, logfile_idx, log_storage_path=""):
         No completed calculation in the file (message naming the missing termination
         line), or a step that cclib cannot read.
     """
-    solver = config.common_solver
-    
+    program = config.program
+
     log_files = split_logfile(
-        logfile, solver, log_storage_path=log_storage_path
+        logfile, program, log_storage_path=log_storage_path
     )
     if not log_files:
         termination_markers = {
@@ -1110,10 +1110,10 @@ def process_logfile(config: Config, logfile, logfile_idx, log_storage_path=""):
             "orca": "Timings for individual modules:",
             "gamess": "TERMINATED NORMALLY",
         }
-        marker = termination_markers.get(solver)
+        marker = termination_markers.get(program)
         if marker:
             raise ScanlogException(
-                f"No completed {solver} calculation found in '{logfile}': "
+                f"No completed {program} calculation found in '{logfile}': "
                 f"the termination marker '{marker}' is missing. "
                 "The calculation may have been interrupted or the output file may be incomplete; "
                 "check the end of the log and the calculation status."
@@ -1142,7 +1142,7 @@ def process_logfile(config: Config, logfile, logfile_idx, log_storage_path=""):
             f" (step {step + 1})" if len(log_files) > 1 else "")
         data_model.comp_details.general.job_type = config.logfiles[logfile_idx].type   
         # job_type_guess(res_json) # jobtype logique replaced and metadata.discretizable moved over to metadata section
-        quality_check_lvl2(data_model, solver)
+        quality_check_lvl2(data_model, program)
         data_list.append(data_model)
         
     return (log_files, data_list)

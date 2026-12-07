@@ -37,7 +37,7 @@ the end of the log. An interrupted last step of a multi-step log only gives the 
 `the last step of ... has no ... (interrupted job?); it is ignored`.
 
 **`Reading of '...' (step k/n) failed in cclib`** The log could not be read. Check
-that it is a complete output of the program declared in `common_solver`.
+that it is a complete output of the program declared in `program`.
 
 The conformity errors below list the value of each log file (a multi-step log appears once per
 step).

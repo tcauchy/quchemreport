@@ -17,14 +17,16 @@ General rules:
   before that nothing.)
 - an output whose data are missing in the log files is simply left out of the report.
 
-## `common_solver` (required)
+## `program` (required)
 
 Program of all the log files: `gaussian` or `orca` (GAMESS and NWChem are accepted but not
 tested). All the log files must come from this program.
 
 ```yaml
-common_solver: gaussian
+program: gaussian
 ```
+
+Until 07/12/2026 this key was `common_solver`; a file that has it is still read the same way.
 
 ## `logfiles` (required)
 
@@ -240,3 +242,10 @@ only a Note with `logging.level: debug`.
   pictures are always drawn off screen), `logging.console` (the messages always go to the
   terminal), `output.include.molecule.molecule_identification` (the identification table of the
   molecule is always shown).
+
+## Renamed keys
+
+These keys of older YAML files are read under their new name, with a Note with
+`logging.level: debug` only; a file that has both names stops.
+
+- `common_solver` (until 07/12/2026) is now `program`.

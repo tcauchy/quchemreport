@@ -37,6 +37,35 @@ LEGACY_KEYS = {
 }
 
 
+# Keys renamed (audit point E4, Thomas Cauchy's decision of 07/12/2026): the old key is read as
+# the new one, with a Note in debug only, as for LEGACY_KEYS (every user YAML file has
+# common_solver: a warning at each run would hide the useful ones). common_solver -> program:
+# it is the quantum chemistry program of the logs; "solver" read as a numerical solver or as
+# the solvent.
+RENAMED_KEYS = {"common_solver": "program"}
+
+
+def rename_old_keys(config_dict: dict, path: str) -> None:
+    """Read the renamed top-level keys (RENAMED_KEYS) under their new name, in place.
+
+    Raises
+    ------
+    ConfigError
+        The file has both the old and the new key.
+    """
+    logging = config_dict.get("logging")
+    debug = isinstance(logging, dict) and logging.get("level") == "debug"
+    for old, new in RENAMED_KEYS.items():
+        if old not in config_dict:
+            continue
+        if new in config_dict:
+            raise ConfigError(f"The YAML file {path} has both {old} and {new}: keep only {new} "
+                              f"({old} is its name before 07/12/2026).")
+        config_dict[new] = config_dict.pop(old)
+        if debug:
+            messages.note(f"{old} in {path}: read as {new} (its name since 07/12/2026).")
+
+
 def _model_in(annotation) -> type[BaseModel] | None:
     """The pydantic model of a field annotation (X, Optional[X], List[X]...), or None."""
     if isinstance(annotation, type) and issubclass(annotation, BaseModel):
@@ -161,7 +190,8 @@ def load_yaml_config(path: str) -> Config:
         The file does not exist, is not valid YAML, or an option is wrong (the message lists
         the options).
 
-    An unknown key stops too (report_unknown_keys), except the keys of older files.
+    An unknown key stops too (report_unknown_keys), except the keys of older files; a renamed
+    key is read under its new name (rename_old_keys).
     """
     try:
         with open(path, "r") as f:
@@ -176,6 +206,7 @@ def load_yaml_config(path: str) -> Config:
     if not isinstance(config_dict, dict):
         raise ConfigError(f"The YAML file {path} is empty or is not a list of options (key: value).")
 
+    rename_old_keys(config_dict, path)
     report_unknown_keys(config_dict, path)
     try:
         return Config(**config_dict)

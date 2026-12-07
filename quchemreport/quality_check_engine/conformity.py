@@ -221,7 +221,7 @@ def extract_data_models(list_data_models: List[LogData]):
 def check_package(data: ExtractedData, config: Config):
     """Stop the program if the log files come from several programs.
 
-    A program different from ``common_solver`` of the YAML file only gives a warning.
+    A program different from ``program`` of the YAML file only gives a warning.
 
     Parameters
     ----------
@@ -238,9 +238,9 @@ def check_package(data: ExtractedData, config: Config):
             "A report combines the calculations of one program: remove the log files of the other "
             "programs from the YAML file.")
 
-    if packages[0] != config.common_solver:
+    if packages[0] != config.program:
         messages.warning(f"the log files were computed with {packages[0]}, but the YAML file says "
-                         f"common_solver: {config.common_solver}. Set common_solver: {packages[0]}.")
+                         f"program: {config.program}. Set program: {packages[0]}.")
         
 
 def check_formula(data: ExtractedData):

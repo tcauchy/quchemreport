@@ -118,3 +118,21 @@ def test_command_line_stops_on_an_unknown_key():
     report = run_report(LOGS[:1], **{"output.verbosity": "text", "output.spectrum_axes": "nm"})
     assert report.returncode == 1, report.output[-2000:]
     assert "Error: The YAML file" in report.output and "output.spectrum_axes (did you mean" in report.output
+
+
+def test_common_solver_is_read_as_program(tmp_path):
+    """common_solver, the name of program until 07/12/2026 (audit point E4), which every user
+    YAML file had: read the same way, with a Note in debug only."""
+    def old_name(cfg):
+        cfg["common_solver"] = cfg.pop("program")
+    config, out = load(tmp_path, old_name)
+    assert config.program == "gaussian" and "Note" not in out and "Warning" not in out
+    _, out = load(tmp_path, old_name, level="debug")
+    assert "common_solver in" in out and "read as program" in out
+
+
+def test_common_solver_and_program_together_stop(tmp_path):
+    def both(cfg):
+        cfg["common_solver"] = "orca"
+    text = stop_message(tmp_path, both)
+    assert "has both common_solver and program" in text

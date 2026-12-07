@@ -50,7 +50,7 @@ Which computations are run depends on the outputs requested in the YAML file:
 
 - `yaml_loader.load_yaml_config` reads the YAML file and builds a `config.Config` object.
 - `config.py` defines the pydantic models of the configuration (`Config`, `LogFile`, `Output`,
-  `OutputInclude`...). Validation happens when the object is created: unknown solvers, missing
+  `OutputInclude`...). Validation happens when the object is created: unknown programs, missing
   log files or inconsistent options stop the program with a message.
 
 ### 2. Reading the log files (`parser_engine/scanlog.py`)
