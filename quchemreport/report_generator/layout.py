@@ -144,6 +144,17 @@ GRID_MAX_HEIGHT_MM = 190
 TEXT_WIDTH_MM = 180
 
 
+# Label of a picture whose field is zero (no surface), by kind
+ZERO_FIELD_NAMES = {"transition_density": "zero transition density", "EDD": "zero density difference",
+                    "MO": "zero orbital", "NTO": "zero orbital", "fukui": "zero function"}
+
+
+def zero_field_pictures(pictures: Sequence[str], isovalues: PictureIsovalues) -> list[str]:
+    """Pictures among `pictures` whose field is zero (drawn without surface)."""
+    return [p for p in pictures
+            if getattr(isovalues.pictures.get(os.path.basename(p)), "mode", None) == "zero"]
+
+
 def isovalue_rule_text(kind: str, isovalues: PictureIsovalues) -> str:
     """Sentence (LaTeX) of a caption giving the iso-value rule of a kind of picture (MO, NTO,
     EDD, transition_density, fukui), e.g. "Surfaces at +/-0.05 bohr^-3/2, or at the value enclosing
@@ -168,9 +179,11 @@ def isovalue_rule_text(kind: str, isovalues: PictureIsovalues) -> str:
 def isovalue_label(picture: str, isovalues: PictureIsovalues, prefix: str = "") -> str:
     r"""Iso-value and enclosed share of a picture for its label in a grid (LaTeX), e.g.
     " ($\pm$0.0218, 50\,\%)", with prefix (LaTeX) before the value to tell two pictures of
-    a cell apart ("hole: "); empty for a picture drawn without iso-value (zero field) or not
-    drawn in this run."""
+    a cell apart ("hole: "); " (zero transition density)" for a zero field (no surface,
+    data_enrichment.isovalues, parameters.ZERO_FIELD); empty for a picture not drawn in this run."""
     iso = isovalues.pictures.get(os.path.basename(picture))
+    if iso is not None and iso.mode == "zero":
+        return " (" + prefix + ZERO_FIELD_NAMES.get(iso.kind, "zero field") + ")"
     if iso is None or iso.value is None:
         return ""
     return " (" + prefix + r"$\pm$" + f"{iso.value:.3g}, {100 * iso.share:.0f}" + r"\,\%)"

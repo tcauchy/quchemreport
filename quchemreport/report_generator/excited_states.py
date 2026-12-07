@@ -11,6 +11,7 @@ from pylatex import Document, Section, MultiColumn,Tabular, LongTable
 from pylatex.base_classes import Container
 from pylatex.utils import italic, bold, NoEscape, escape_latex
 from quchemreport.data_enrichment.isovalues import PictureIsovalues
+from quchemreport.utility_services.parameters import ZERO_FIELD
 from quchemreport.config.config import OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.utility_services.settings import SurfaceColors
@@ -28,6 +29,7 @@ from quchemreport.report_generator.layout import (
     figure_grid,
     isovalue_label,
     isovalue_rule_text,
+    zero_field_pictures,
     figure_one_col,
     fmt_signed)
 
@@ -553,8 +555,10 @@ def incomplete_amplitudes_warning(section, computed_data: ComputedData, log_idx,
 
 
 def transition_density_caption(two_views: bool, without_log: Sequence[str], source: str, emission: bool = False,
-                               chiral: bool = False, *, colors: SurfaceColors, isovalues: PictureIsovalues) -> str:
-    """Caption (LaTeX) of the transition density pictures (render_transition_densities)."""
+                               chiral: bool = False, *, colors: SurfaceColors, isovalues: PictureIsovalues,
+                               zero: Sequence[str] = ()) -> str:
+    """Caption (LaTeX) of the transition density pictures (render_transition_densities); zero: the
+    states whose transition density is zero (drawn without surface, parameters.ZERO_FIELD)."""
     positive, negative = color_of('transition_density', 'positive', colors=colors), color_of('transition_density', 'negative', colors=colors)
     states = "of the emitting states, at their optimized geometry" if emission else "of the excited states"
     text = escape_latex(
@@ -581,6 +585,12 @@ def transition_density_caption(two_views: bool, without_log: Sequence[str], sour
             "one) / (length of the blue one). g is given with R(length) (rotatory strengths in the table of the "
             "excited states); m and R(length) depend on the origin of the program, R(velocity) does not: when "
             "the two gauges give opposite signs, the sign of g is not reliable.")
+    if zero:
+        # O2 T3 (3Sigma_u+ from X3Sigma_g-): zero by symmetry, Thomas Cauchy 08/12/2026
+        # (studies/2026-12-08-zero-transition-density)
+        text += (escape_latex(f" No surface for {', '.join(zero)}: the transition density is zero everywhere "
+                             "(below ") + f"$10^{{{round(np.log10(ZERO_FIELD))}}}$" + r" e/bohr$^{3}$"
+                 + escape_latex("), e.g. by symmetry."))
     if without_log:
         text += escape_latex(" The log gives no transition dipole: the arrows are computed from the printed "
                              f"amplitudes ({', '.join(without_log)}).")
@@ -635,7 +645,7 @@ def render_transition_densities(section: Container, output_dir: str, computed_da
     r_vel = velocity_rotatory_strengths(computed_data, log_idx)
     if tdms is None or et_sym is None:
         return False
-    cells, deviating, without_log, chiral = [], [], [], False
+    cells, deviating, without_log, zero, chiral = [], [], [], [], False
     for k, tdm in enumerate(tdms):
         if tdm is None or k >= len(et_sym):
             continue
@@ -657,6 +667,8 @@ def render_transition_densities(section: Container, output_dir: str, computed_da
             if g:
                 label += ", " + g
         cells.append((pngs, label))
+        if zero_field_pictures([density], isovalues):
+            zero.append(state)
         chiral = chiral or tdm.get("magnetic") is not None
         if tdm["source"] == "grid":
             without_log.append(state)
@@ -666,7 +678,7 @@ def render_transition_densities(section: Container, output_dir: str, computed_da
         return False
     two_views = any(len(pngs) == 4 for pngs, _ in cells)
     caption = transition_density_caption(two_views, without_log, source, emission, chiral, colors=colors,
-                                         isovalues=isovalues)
+                                         isovalues=isovalues, zero=zero)
     # one state per row with two views, else two states (density | dipole) per row, as the NTO pairs
     figure_grid(section, cells, 1 if two_views else 2, caption, escapeCaption=False, output_dir=output_dir)
     warning = transition_density_warning(deviating)

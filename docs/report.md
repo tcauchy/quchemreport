@@ -123,6 +123,8 @@ rule and, under each picture, its iso-value and the share it encloses; `output.i
 changes them ([Configuration](configuration.md), decision record
 [2026-12-08-isovalues](decisions/2026-12-08-isovalues.md)). Until 08/12/2026 each sign had its own
 value, enclosing 20 % (orbitals) or 30 % (others) of the sum of its values.
+A field whose largest value is below 10^-6 is zero and drawn without surface, its label saying so
+(e.g. the transition density of T3 of O2, zero by symmetry, which was drawn as numerical noise).
 
 **Orbitals.** Positive lobes purple, negative lobes cream (iso-values above). Unrestricted calculations: alpha (left) and beta (right) pictures of each orbital.
 Degenerate orbitals (energies within 0.01 eV, e.g. the pi pairs of O2) are named in the caption;

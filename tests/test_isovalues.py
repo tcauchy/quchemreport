@@ -98,8 +98,20 @@ def test_absent_sign_and_zero_field():
     assert cutoffs(orbital, iso) == (iso.value, None)
     assert cutoffs(-orbital, iso) == (None, -iso.value)
     zero = isovalue(np.zeros(10), "EDD", DENSITY_RULE)
-    assert zero == Isovalue(None, "fixed", 0.0)
+    assert zero == Isovalue(None, "zero", 0.0, "EDD")
     assert cutoffs(np.zeros(10), zero) == (None, None)
+
+
+def test_numerical_zero_is_a_zero_field():
+    """O2 T3 (Gaussian): the transition density is 4e-17 at most, zero by symmetry; any share rule
+    drew noise (studies/2026-12-08-zero-transition-density, 08/12/2026). Below ZERO_FIELD = 1e-6:
+    no surface; the weakest real field of the study (1.06e-2 at most) keeps its iso-value."""
+    noise = 4e-17 * np.sin(7 * X) * np.cos(3 * Y) * np.exp(-R2)
+    iso = isovalue(noise, "transition_density", DENSITY_RULE)
+    assert (iso.value, iso.mode, iso.kind) == (None, "zero", "transition_density")
+    assert cutoffs(noise, iso) == (None, None)
+    weak = 1.06e-2 * np.sin(X) * np.exp(-R2)
+    assert isovalue(weak, "transition_density", DENSITY_RULE).mode != "zero"
 
 
 def test_bounds_0_and_100_always_keep_the_fixed_value():
@@ -143,7 +155,7 @@ def test_caption_rule_and_picture_label():
     from quchemreport.report_generator.layout import isovalue_label, isovalue_rule_text
     rules = isovalue_rules(Isovalues().as_dict())
     drawn = PictureIsovalues(rules, {"img-log3-EDD-S1.png": Isovalue(0.0218, "max_share", 0.5),
-                                     "img-zero.png": Isovalue(None, "fixed", 0.0)})
+                                     "img-zero.png": Isovalue(None, "zero", 0.0, "transition_density")})
     assert isovalue_rule_text("MO", drawn) == (
         r"Surfaces at $\pm$0.05 bohr$^{-3/2}$, or at the value enclosing 30\,\% (80\,\%) of $\psi^2$ when "
         r"0.05 encloses less (more); under each picture, its iso-value and the share of $\psi^2$ it encloses.")
@@ -151,6 +163,17 @@ def test_caption_rule_and_picture_label():
     assert r"15\,\% (50\,\%) of $|f|$" in isovalue_rule_text("fukui", drawn)
     assert isovalue_label("out/img-log3-EDD-S1.png", drawn) == r" ($\pm$0.0218, 50\,\%)"
     assert isovalue_label("img-log3-EDD-S1.png", drawn, "hole ") == r" (hole $\pm$0.0218, 50\,\%)"
-    assert isovalue_label("img-zero.png", drawn) == "" and isovalue_label("other.png", drawn) == ""
+    assert isovalue_label("img-zero.png", drawn) == " (zero transition density)"
+    assert isovalue_label("other.png", drawn) == ""
     fixed = PictureIsovalues(isovalue_rules({"MO": {"min_share": 0.0, "max_share": 1.0}}), {})
     assert isovalue_rule_text("MO", fixed).startswith(r"Surfaces at $\pm$0.05 bohr$^{-3/2}$; under each")
+
+
+def test_transition_density_caption_names_the_zero_states():
+    from quchemreport.data_enrichment.isovalues import PictureIsovalues
+    from quchemreport.report_generator.excited_states import transition_density_caption
+    from quchemreport.utility_services.settings import surface_colors
+    drawn = PictureIsovalues(isovalue_rules(), {})
+    caption = transition_density_caption(False, [], "TD.log", colors=surface_colors(), isovalues=drawn, zero=["T3"])
+    assert r"No surface for T3: the transition density is zero everywhere (below $10^{-6}$ e/bohr$^{3}$), e.g. by symmetry." in caption
+    assert "No surface" not in transition_density_caption(False, [], "TD.log", colors=surface_colors(), isovalues=drawn)

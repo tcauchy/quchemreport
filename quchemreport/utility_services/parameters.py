@@ -159,6 +159,14 @@ DEFAULT_ISOVALUES = {
 # that the caption would have flagged.
 ISOVALUE_TOLERANCE = 0.05
 
+# A field whose largest absolute value is below ZERO_FIELD (e/bohr^3 or bohr^-3/2) is zero: no
+# iso-surface, and the label of the picture says so (data_enrichment.isovalues). Why (08/12/2026,
+# Thomas Cauchy, studies/2026-12-08-zero-transition-density): the transition density of T3 of O2
+# (Gaussian, 3Sigma_u+, zero by symmetry) is 4e-17 everywhere, and any share rule drew numerical noise (rule of
+# 08/12/2026: "+/-1.04e-17, 18 %"). With all its amplitudes ORCA gives 2e-8 for the same state;
+# the smallest real field of the iso-value study (442 pictures) has a maximum of 1.06e-2.
+ZERO_FIELD = 1e-6
+
 
 def hex_to_rgb(value):
     """(r, g, b) in 0-1 of "#RRGGBB"."""

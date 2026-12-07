@@ -37,7 +37,7 @@ from typing import Optional
 import numpy as np
 
 from quchemreport.utility_services import messages
-from quchemreport.utility_services.parameters import ISOVALUE_TOLERANCE
+from quchemreport.utility_services.parameters import ISOVALUE_TOLERANCE, ZERO_FIELD
 from quchemreport.utility_services.settings import IsovalueRule
 
 # Kinds whose weights are psi^2 (orbitals); the others use |f|
@@ -49,15 +49,19 @@ class Isovalue:
     """Iso-value of one picture.
 
     value : float or None
-        The common iso-value c (surfaces at +c and -c); None for a field equal to zero.
+        The common iso-value c (surfaces at +c and -c); None for a zero field.
     mode : str
-        "fixed" (the value of the rule), "min_share" or "max_share" (the bound was applied).
+        "fixed" (the value of the rule), "min_share" or "max_share" (the bound was applied), or
+        "zero" (largest absolute value below parameters.ZERO_FIELD: no surface).
     share : float
         Share of the weights (psi^2 or |f|) enclosed by the surfaces, 0-1.
+    kind : str
+        Kind of picture (MO, NTO, EDD, transition_density, fukui), for the labels.
     """
     value: Optional[float]
     mode: str
     share: float
+    kind: str = ""
 
 
 @dataclass(frozen=True)
@@ -93,8 +97,10 @@ def isovalue(data: np.ndarray, kind: str, rule: IsovalueRule) -> Isovalue:
     absolute = np.abs(f)
     weights = f * f if kind in ORBITAL_KINDS else absolute
     total = weights.sum()
-    if total == 0:
-        return Isovalue(None, "fixed", 0.0)
+    if absolute.size == 0 or absolute.max() < ZERO_FIELD:
+        messages.debug(f"A {kind} picture is a zero field (largest value "
+                       f"{absolute.max() if absolute.size else 0:.2g}): no iso-surface.")
+        return Isovalue(None, "zero", 0.0, kind)
     c, mode = rule.value, "fixed"
     share = weights[absolute >= c].sum() / total
     for bound, outside, name in ((rule.min_share, share < rule.min_share, "min_share"),
@@ -106,7 +112,7 @@ def isovalue(data: np.ndarray, kind: str, rule: IsovalueRule) -> Isovalue:
                 share = weights[absolute >= c].sum() / total
     messages.debug(f"Iso-value of a {kind} picture: +/-{c:.4g} ({mode}), {100 * share:.0f} % of "
                    + ("psi^2" if kind in ORBITAL_KINDS else "|f|") + " enclosed")
-    return Isovalue(float(c), mode, float(share))
+    return Isovalue(float(c), mode, float(share), kind)
 
 
 def cutoffs(data: np.ndarray, iso: Isovalue) -> tuple[Optional[float], Optional[float]]:
