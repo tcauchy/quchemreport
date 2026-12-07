@@ -144,7 +144,7 @@ def extract_data_models(list_data_models: List[LogData], verbose=False):
             'opt_es' in data_model.comp_details.general.job_type
             or 'freq_es' in data_model.comp_details.general.job_type
         ):
-            print ('Detected optimized excited state in :', data_model.metadata.log_file)
+            messages.info('Detected optimized excited state in :', data_model.metadata.log_file)
         else :
             nres_noES.append(data_model.results.geometry.nuclear_repulsion_energy_from_xyz)
             
@@ -266,7 +266,7 @@ def test_formula(data: ExtractedData):
             "A report describes one molecule: remove the log files of the other molecules from the "
             "YAML file.")
     elif (len(set(data.formulas_nocharges))) == 1: 
-        messages.info("\tDetected formula:                                ... ", set(data.formulas_nocharges))
+        messages.info("\tDetected formula:                                ... ", ", ".join(sorted(set(map(str, data.formulas_nocharges)))))
         messages.info("\tSame formula for all logfiles:                   ...  Test OK")
     elif (len(set(data.formulas_nocharges))) == 0:
         raise ConformityError("No molecular formula could be read from the log files. " + REPORT_THE_BUG)
@@ -300,7 +300,8 @@ def test_theory(data: ExtractedData):
             "differ with the functional, dispersion correction and basis set of the others.")
     else:
         messages.info("\tDetected number of basis sets:                   ... ", len(set(data.basis_sets)))
-        messages.info("\tDetected functionals:                            ... ", data.functionals)
+        # one name per functional, not one per log (8 times PBE1PBE for h2co until 07/12/2026)
+        messages.info("\tDetected functionals:                            ... ", ", ".join(sorted(set(map(str, data.functionals)))))
         messages.info("\tSame functional and basis set for all logfiles:  ...  Test OK")
         
     
@@ -583,9 +584,10 @@ def run_selected_tests(data: ExtractedData, config: Config, verbose=False):
         if getattr(checks, attr, False):
             test_func(data)
         else:
-            if verbose:
-                messages.note(f"check {attr} not done (quality_control: checks: {attr}: false in the "
-                              "YAML file).")
+            # in quchemreport.log always, on the terminal with logging.level debug (until 07/12/2026
+            # a note behind a verbose flag set from logging.level: the same, written twice)
+            messages.debug(f"check {attr} not done (quality_control: checks: {attr}: false in the "
+                           "YAML file).")
 
 
 def check_emitting_states(list_data_models: List[LogData], config: Config) -> None:
@@ -740,8 +742,8 @@ def select_reference_data(data: ExtractedData, reference_id, verbose: bool = Fal
             if i != reference_id:
                 messages.note(f"the reference log has no MO coefficients or basis set; the grids use "
                       f"{models[i].metadata.log_file} (same charge, multiplicity, geometry, orientation and solvent).")
-            elif verbose:
-                messages.info("A reference data has been selected for the discretization process:", models[i].metadata.log_file)
+            else:
+                messages.debug("A reference data has been selected for the discretization process:", models[i].metadata.log_file)
             break
     if data_for_discretization is None:
         messages.warning("no log file with MO coefficients and basis set matches the reference "

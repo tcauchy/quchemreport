@@ -292,7 +292,7 @@ def TD(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4, verbose=F
     
     dx, dy, dz = (X[10,0,0] - X[9,0,0]), (Y[0,10,0] - Y[0,9,0]), (Z[0,0,10] - Z[0,0,9])
     d3r = dx*dy*dz
-    messages.info("Element of volume :", d3r)
+    messages.debug("Element of volume :", d3r)
 
     ## 2. Combine MOs according to info in `et_transitions`
     out = []

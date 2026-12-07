@@ -154,3 +154,21 @@ def test_without_log_file_nothing_is_kept():
     messages.stop_log_file()
     assert messages._buffer is None and messages._file is None
     assert not [h for h in messages.LOGGER.handlers if isinstance(h, logging.handlers.MemoryHandler)]
+
+
+def test_no_print_in_the_package():
+    """Every message goes through messages, so that it is in quchemreport.log with its level.
+    Two print calls were left on 07/12/2026 (audit point E4: the optimized excited state found by
+    the conformity tests, the charges of the Fukui single points): they reached the terminal only.
+    messages.py itself is left out (its docstrings speak of print)."""
+    import ast
+    from pathlib import Path
+    package = Path(messages.__file__).parents[1]
+    found = []
+    for path in sorted(package.rglob("*.py")):
+        if path.name == "messages.py":
+            continue
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "print":
+                found.append(f"{path.relative_to(package)}:{node.lineno}")
+    assert not found, "print outside messages: " + ", ".join(found)

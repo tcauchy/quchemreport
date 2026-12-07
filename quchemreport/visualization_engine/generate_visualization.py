@@ -380,7 +380,6 @@ def output_es_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: boo
         draw_cd = (do_cd and CD_spectrum is not None and len(CD_spectrum) != 0
                    and et_rotats is not None and computed_data.derived.excited_states.chiroptical[log_idx])
         if draw_cd:
-            messages.info(f"Generating Circular dichroism spectrum done for {log_file} ...")
             # Write both Absorption and Circular dichroism spectra in text file to compare with experimental data
             visu_txt.textfile_CD(xvalues, abso_spectrum, CD_spectrum, file_name=output_dir+f"log{log_idx + 1}-",)                        
             # IF CD plot CD spectrum 
@@ -393,7 +392,6 @@ def output_es_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: boo
             do_abso
             and et_oscs is not None
         ):
-            messages.info(f"Generating Absorption spectrum done for {log_file}.")
             # If no CD write only Absorption spectrum in text file to compare with experimental data
             # (no CD spectrum: none asked, none computed, or an achiral molecule)
             if not draw_cd:
@@ -461,7 +459,7 @@ def output_es_EDD_OIF_DIP(computed_data: ComputedData, images: ImageSettings) ->
             ):
                 continue
             
-            messages.info("Excited State EDD visualization in progress for the transition:", k+1)
+            messages.info(f"Excited State EDD visualization in progress for {state_label(et_sym, k)}")
             discretized_EDD_voxels = [TD_output[k][0]]
             excited_states.viz_EDD(
                 discretized_EDD_voxels,
@@ -479,7 +477,7 @@ def output_es_EDD_OIF_DIP(computed_data: ComputedData, images: ImageSettings) ->
             tdms = computed_data.derived.excited_states.transition_dipoles[log_idx]
             tdm = tdms[k] if tdms is not None else None
             if tdm is not None:
-                messages.info("Transition density visualization in progress for the transition:", k+1)
+                messages.info(f"Transition density visualization in progress for {state_label(et_sym, k)}")
                 excited_states.viz_TDEN([TD_output[k][3]], grid_X, grid_Y, grid_Z,
                                      elements_3D_coords, atom_pairs, atoms_Z,
                                      file_names=[output_dir + naming.transition_density_picture(
@@ -570,7 +568,7 @@ def output_optimized_es_absorption_and_CD_spectrum(computed_data: ComputedData, 
             # Plotting emiUV spectrum 
             visu_plots.emiUV([emi_energy], [emi_osc], xvalues, emi_spectrum,
                              file_name=output_dir + naming.emission_spectrum_picture(log_idx), spectra=spectra)
-            messages.info(f"Generating Emission spectrum done for {log_file}.")            
+            messages.info(f"Emission spectrum done for {log_file}.")
         
         if draw_cpl:
             # plot CPL spectrum 
@@ -649,7 +647,8 @@ def output_optimized_es_EDD_DIP(computed_data: ComputedData, config: Config, ima
         discretized_EDD_voxels = [-TD_output[0][0]]
         
         # file img-log<i+1>-emi-EDD-S<n>.png (T<n> for a triplet, <n> for other states), as in the report
-        messages.info(f"Optimized Excited State EDD visualization in progress for the state {emi_state}")
+        # S1, T1... as in the report: the number of the YAML (excited_state_number) is 1 for S1 and for T1
+        messages.info(f"Optimized Excited State EDD visualization in progress for {state_label(et_sym, emi_index)}")
         excited_states.viz_EDD(
             discretized_EDD_voxels,
             grid_X,

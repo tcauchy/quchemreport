@@ -135,7 +135,7 @@ def compute_all_MO_labels_and_indexes(computed_data: ComputedData, list_data_mod
             MO_labels is not None
             and MO_indexes is not None
         ):
-            messages.info(f"MO Labels and MO Indexes done for {log_file}")
+            messages.debug(f"MO Labels and MO Indexes done for {log_file}")
 
 
 # Orbitals closer than this in energy (eV) are degenerate (the programs print 5 decimals in
