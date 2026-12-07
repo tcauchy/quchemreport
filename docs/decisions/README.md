@@ -37,6 +37,8 @@ Literature, with DOI and verification status.
 
 - [2026-12-04-solvent-consistency.md](2026-12-04-solvent-consistency.md): log files computed in
   different media (`quality_control.checks.solvent`).
+- [2026-12-08-isovalues.md](2026-12-08-isovalues.md): iso-values of the 3D pictures
+  (`output.isovalues`).
 
 The decisions taken before 2026-12-04 are described in the code comments; moving their long
 descriptions here is a step of the review plan.

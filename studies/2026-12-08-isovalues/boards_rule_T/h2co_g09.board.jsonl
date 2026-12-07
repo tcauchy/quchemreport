@@ -1,0 +1,12 @@
+{"case": "h2co_g09", "picture": "img-log1-MO-lumo+1.png", "family": "orbital", "rule": "current", "iso": [0.13858700236606286, 0.07970259482983699], "share": 0.4438172426986979, "fallback": false}
+{"case": "h2co_g09", "picture": "img-log1-MO-lumo+1.png", "family": "orbital", "rule": "fixedA", "iso": 0.05, "share": 0.7527031004717887, "fallback": false}
+{"case": "h2co_g09", "picture": "img-log1-MO-lumo+1.png", "family": "orbital", "rule": "T", "iso": 0.05, "share": 0.7527031004717887, "fallback": false}
+{"case": "h2co_g09", "picture": "img-fukui-f_minus.png", "family": "density", "rule": "current", "iso": [0.021327224723823743, 0.06774203702324677], "share": 0.30001009118241084, "fallback": false}
+{"case": "h2co_g09", "picture": "img-fukui-f_minus.png", "family": "density", "rule": "fixedA", "iso": 0.0025, "share": 0.8192519979323716, "fallback": false}
+{"case": "h2co_g09", "picture": "img-fukui-f_minus.png", "family": "density", "rule": "T", "iso": 0.01075771126496898, "share": 0.5000004729603577, "fallback": "ceiling"}
+{"case": "h2co_g09", "picture": "img-log3-EDD-S1.png", "family": "density", "rule": "current", "iso": [0.03811860420496777, 0.06600628948012148], "share": 0.30001274054106075, "fallback": false}
+{"case": "h2co_g09", "picture": "img-log3-EDD-S1.png", "family": "density", "rule": "fixedA", "iso": 0.0025, "share": 0.878344195328159, "fallback": false}
+{"case": "h2co_g09", "picture": "img-log3-EDD-S1.png", "family": "density", "rule": "T", "iso": 0.02180251465579049, "share": 0.5000002776082091, "fallback": "ceiling"}
+{"case": "h2co_g09", "picture": "img-log3-TDEN-S1.png", "family": "density", "rule": "current", "iso": [0.030885848912795087, 0.03100440628277485], "share": 0.30001095420878826, "fallback": false}
+{"case": "h2co_g09", "picture": "img-log3-TDEN-S1.png", "family": "density", "rule": "fixedA", "iso": 0.0025, "share": 0.802431269450882, "fallback": false}
+{"case": "h2co_g09", "picture": "img-log3-TDEN-S1.png", "family": "density", "rule": "T", "iso": 0.012137995460423432, "share": 0.50000203811544, "fallback": "ceiling"}

@@ -1,0 +1,82 @@
+pictures: 442 {'MO': 60, 'EDD': 78, 'transition_density': 67, 'fukui': 22, 'dual_descriptor': 11, 'NTO': 204}
+
+=== MO (orbital), 60 pictures
+share of w enclosed at fixed c: min / 10th pct / median   (n empty sign)
+  c=0.01    0.93 / 0.96 / 0.98   empty sign: 0
+  c=0.02    0.71 / 0.86 / 0.93   empty sign: 0
+  c=0.03    0.42 / 0.75 / 0.86   empty sign: 0
+  c=0.04    0.18 / 0.62 / 0.80   empty sign: 0
+  c=0.05    0.09 / 0.50 / 0.74   empty sign: 0
+  c=0.08    0.02 / 0.22 / 0.54   empty sign: 0
+  common iso at 0.8: min 0.01659  median 0.0398  max 0.0969
+  common iso at 0.9: min 0.0118  median 0.0242  max 0.05641
+
+=== EDD (density), 78 pictures
+share of w enclosed at fixed c: min / 10th pct / median   (n empty sign)
+  c=0.0005  0.71 / 0.80 / 0.92   empty sign: 0
+  c=0.001   0.49 / 0.68 / 0.87   empty sign: 0
+  c=0.0025  0.32 / 0.43 / 0.75   empty sign: 0
+  c=0.005   0.13 / 0.23 / 0.64   empty sign: 0
+  c=0.01    0.02 / 0.07 / 0.45   empty sign: 1
+  common iso at 0.8: min 0.0002424  median 0.001809  max 0.005837
+  common iso at 0.9: min 0.0001201  median 0.000687  max 0.002218
+
+=== transition_density (density), 67 pictures
+share of w enclosed at fixed c: min / 10th pct / median   (n empty sign)
+  c=0.0005  0.00 / 0.78 / 0.90   empty sign: 1
+  c=0.001   0.00 / 0.64 / 0.83   empty sign: 1
+  c=0.0025  0.00 / 0.39 / 0.68   empty sign: 1
+  c=0.005   0.00 / 0.21 / 0.53   empty sign: 1
+  c=0.01    0.00 / 0.06 / 0.31   empty sign: 1
+  common iso at 0.8: min 6.505e-19  median 0.001241  max 0.007431
+  common iso at 0.9: min 2.168e-19  median 0.0004756  max 0.002712
+
+=== fukui (density), 22 pictures
+share of w enclosed at fixed c: min / 10th pct / median   (n empty sign)
+  c=0.0005  0.74 / 0.78 / 0.88   empty sign: 0
+  c=0.001   0.57 / 0.62 / 0.77   empty sign: 0
+  c=0.0025  0.30 / 0.35 / 0.54   empty sign: 0
+  c=0.005   0.10 / 0.16 / 0.35   empty sign: 0
+  c=0.01    0.01 / 0.03 / 0.18   empty sign: 0
+  common iso at 0.8: min 0.0003712  median 0.0008453  max 0.00427
+  common iso at 0.9: min 0.0001798  median 0.000427  max 0.002108
+
+=== dual_descriptor (density), 11 pictures
+share of w enclosed at fixed c: min / 10th pct / median   (n empty sign)
+  c=0.0005  0.78 / 0.81 / 0.90   empty sign: 0
+  c=0.001   0.65 / 0.69 / 0.82   empty sign: 0
+  c=0.0025  0.37 / 0.44 / 0.64   empty sign: 0
+  c=0.005   0.13 / 0.19 / 0.46   empty sign: 0
+  c=0.01    0.01 / 0.03 / 0.24   empty sign: 0
+  common iso at 0.8: min 0.0004431  median 0.001102  max 0.009286
+  common iso at 0.9: min 0.0001971  median 0.000501  max 0.003196
+
+=== NTO (orbital), 204 pictures
+share of w enclosed at fixed c: min / 10th pct / median   (n empty sign)
+  c=0.01    0.92 / 0.96 / 0.98   empty sign: 0
+  c=0.02    0.57 / 0.89 / 0.93   empty sign: 0
+  c=0.03    0.16 / 0.79 / 0.86   empty sign: 0
+  c=0.04    0.03 / 0.68 / 0.79   empty sign: 0
+  c=0.05    0.02 / 0.57 / 0.73   empty sign: 0
+  c=0.08    0.00 / 0.26 / 0.53   empty sign: 1
+  common iso at 0.8: min 0.01426  median 0.03835  max 0.08834
+  common iso at 0.9: min 0.01103  median 0.02385  max 0.05365
+
+=== fallback rate of c = min(fixed, iso_X) (pictures where the fixed c encloses less than X)
+orbital (264 pictures, zero fields left out)
+  fixed 0.02     X=0.5:    0%  X=0.7:    1%  X=0.8:    3%
+  fixed 0.03     X=0.5:    2%  X=0.7:    3%  X=0.8:   15%
+  fixed 0.04     X=0.5:    3%  X=0.7:   15%  X=0.8:   55%
+  fixed 0.05     X=0.5:    7%  X=0.7:   42%  X=0.8:   74%
+density (177 pictures, zero fields left out)
+  fixed 0.001    X=0.5:    2%  X=0.7:   17%  X=0.8:   36%
+  fixed 0.0025   X=0.5:   19%  X=0.7:   49%  X=0.8:   82%
+  fixed 0.005    X=0.5:   44%  X=0.7:   82%  X=0.8:   95%
+
+=== rule T: fixed within [lo, hi] (share at the fixed value), per kind
+  MO                  n= 60  floor (<30%):   5%   fixed:  65%   ceiling (>80%):  30%
+  EDD                 n= 78  floor (<15%):   0%   fixed:  15%   ceiling (>50%):  85%
+  transition_density  n= 66  floor (<15%):   2%   fixed:  15%   ceiling (>50%):  83%
+  fukui               n= 22  floor (<15%):   0%   fixed:  41%   ceiling (>50%):  59%
+  dual_descriptor     n= 11  floor (<15%):   0%   fixed:  18%   ceiling (>50%):  82%
+  NTO                 n=204  floor (<30%):   2%   fixed:  73%   ceiling (>80%):  25%

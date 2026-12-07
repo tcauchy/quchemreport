@@ -120,6 +120,7 @@ phase is a mixture). A log without solvation keyword is in the gas phase.
 | `spectrum_range` | automatic | Range of the spectra on the main axis, in its unit (cm⁻¹, eV or nm), for example `[200, 600]` in nm. Automatic: from the lowest computed state, even a dark one (shown as an open circle), to the last band that can be seen (curve or stick above 0.5 % of the largest), with a margin of 10 % of that range on each side. A dark state above the visible bands is left out: the states above the last computed one, which could cover it, are unknown. |
 | `camera_views` | `auto` | Views of the 3D pictures: `auto` (a second picture, at 60-90 degrees, only when one view is not enough, see [The report](report.md)), `1` (never a second picture) or `2` (always, for example to show a stereocentre from two sides; linear molecules keep one view, their side views being all the same). |
 | `colors` | see below | Colours of the iso-surfaces of the 3D pictures, below. |
+| `isovalues` | see below | Iso-values of the iso-surfaces of the 3D pictures, below. |
 | `renderer` | `vtk` | Renderer of the 3D pictures: `vtk`, or `povray` for ray-traced pictures (anti-aliased edges, soft shadows, ambient occlusion), about 4 s more per 1200 px picture with 16 threads. The scene and camera are those of VTK, so the framing and the labels are the same. Without POV-Ray, a warning is printed and VTK renders the pictures. |
 | `povray_executable` | none | Path of the POV-Ray executable, when it is neither in the `PATH` nor in the conda environment of quchemreport. |
 | `specular` | 0.5 | Specular reflections (white highlights, glossy look) of the atoms, bonds and iso-surfaces, 0 to 1; 0 is diffuse light only, as before November 2026. The MEP surface keeps diffuse light, so that no highlight hides its colour scale. |
@@ -159,6 +160,36 @@ light colour for the same reason; they also survive grey-scale printing. The lig
 cream rather than white, so that a small lobe is not taken for a hydrogen (white spheres); a
 paler cream such as `#FFF3F0` already looks white once shaded. The MEP colour scale (turbo) is
 not set here.
+
+### `output.isovalues`
+
+Iso-values of the iso-surfaces. Each picture is drawn at one value +/-c for both signs: the
+fixed `value`, unless the surfaces would then enclose less than `min_share` or more than
+`max_share` % of psi^2 (orbitals) or of |f| (densities); then the value enclosing that bound.
+The bound protects from nearly empty pictures (diffuse orbitals, weak densities) and from
+surfaces merging into one blob (small molecules); a bound whose value differs from the fixed
+one by less than 5 % is not applied. Every key is optional; an omitted one keeps its default:
+
+| Key | `value` (atomic units) | `min_share` | `max_share` |
+|---|---|---|---|
+| `MO` | 0.05 bohr^-3/2 | 30 | 80 |
+| `NTO` | 0.05 bohr^-3/2 | 30 | 80 |
+| `EDD` | 0.0025 e/bohr^3 | 15 | 50 |
+| `transition_density` | 0.0025 e/bohr^3 | 15 | 50 |
+| `fukui` (also the dual descriptor) | 0.0025 e/bohr^3 | 15 | 50 |
+
+```yaml
+output:
+  isovalues:
+    MO: {value: 0.03}                         # bounds 30-80 % kept
+    EDD: {min_share: 0, max_share: 100}       # always 0.0025, e.g. to compare a series
+```
+
+`min_share` and `max_share` are percentages, 0 to 100, with `min_share` not above `max_share`
+(after the defaults fill the omitted one). Unknown keys stop the program. Why these defaults
+(study of 442 pictures, picture boards, Thomas Cauchy's decision of 08/12/2026):
+[decisions/2026-12-08-isovalues.md](decisions/2026-12-08-isovalues.md). Until 08/12/2026 each
+sign was drawn at the value holding 20 % (orbitals) or 30 % (others) of the sum of its values.
 
 ### `output.include`
 

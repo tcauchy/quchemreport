@@ -1,0 +1,9 @@
+%Chk=SPminus
+%NProcShared=8
+%mem=12GB
+#p PBE1PBE/6-31G(d) pop=full gfprint geom=check
+
+SPminus pushpull_n3
+
+-1 2
+

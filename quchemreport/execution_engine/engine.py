@@ -10,7 +10,8 @@ import tempfile
 
 from quchemreport.config.config import Config
 from quchemreport.utility_services.parameters import DEFAULT_NPROC
-from quchemreport.utility_services.settings import ImageSettings, Settings, SpectrumSettings, surface_colors
+from quchemreport.utility_services.settings import (ImageSettings, Settings, SpectrumSettings, isovalue_rules,
+                                                    surface_colors)
 from quchemreport.utility_services.spectrum_units import spectrum_axes
 from quchemreport.data_enrichment.compute_flags import resolve_compute_flags
 from quchemreport.parser_engine.scanlog import process_logfile_list
@@ -56,6 +57,7 @@ def build_settings(config: Config) -> Settings:
         povray=scene_3d.renderer_executable(output.renderer, output.povray_executable),
         povray_threads=nproc,
         colors=surface_colors(output.colors.as_dict()),
+        isovalues=isovalue_rules(output.isovalues.as_dict()),
     )
     return Settings(nproc=nproc, images=images,
                     spectra=SpectrumSettings(axis=axis, secondary=secondary, range_cm=range_cm))

@@ -12,10 +12,10 @@ from numpy.typing import ArrayLike
 import os
 from quchemreport.utility_services import units
 from quchemreport.data_enrichment import mep_surface
+from quchemreport.data_enrichment.isovalues import cutoffs, isovalue
 from quchemreport.utility_services.settings import ImageSettings
 from quchemreport.visualization_engine.scene_3d import (
     AtomPairs,
-    iso_values,
     _init_scene,
     _iso_surfaces,
     _point_labels,
@@ -109,7 +109,8 @@ def viz_MO(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elemen
            size: tuple[int, int] | None = None, kind: str = "MO", *,
            images: ImageSettings) -> None:
     """Pictures of molecular orbitals (naming.mo_picture, nto_picture), positive and negative lobes at
-    the iso-values enclosing 20 % of each sign (iso_values).
+    the common iso-value +/-c of images.isovalues[kind] (data_enrichment.isovalues; until
+    08/12/2026 the iso-values enclosing 20 % of the sum of each sign).
 
     Parameters
     ----------
@@ -124,7 +125,8 @@ def viz_MO(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elemen
         04/12/2026 a path prefix and the labels of the orbitals (step 9 of the review).
     size : tuple of int, optional
     kind : str, optional
-        Colours of the lobes: those of "MO" (default) or "NTO" in images.colors (output.colors).
+        Colours and iso-value rule of the lobes: those of "MO" (default) or "NTO" in images.colors
+        and images.isovalues (output.colors, output.isovalues).
     images : ImageSettings
         Settings of the pictures (size, grid reduction, views, specular, renderer, colours).
     """
@@ -144,7 +146,7 @@ def viz_MO(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elemen
     lobes = images.colors.rgb[kind]
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     for i, series in enumerate(data):
-        Cutoffp, Cutoffn = iso_values(series,IsoContourPercent=20) 
+        Cutoffp, Cutoffn = cutoffs(series, isovalue(series, kind, images.isovalues[kind]))
         MO_data = mlab.pipeline.scalar_field(X, Y, Z, series, figure=figure)
         surfaces = _iso_surfaces(MO_data, figure, [(Cutoffp, lobes["positive"]), (Cutoffn, lobes["negative"])],
                                  images.specular)

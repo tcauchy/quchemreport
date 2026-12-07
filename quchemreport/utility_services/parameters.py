@@ -7,7 +7,8 @@ defaults of YAML options and the thresholds used by several modules are written 
 (review step 3c, 29/11/2026; before, each was repeated in two to four modules): SPECTRUM_FWHM,
 SELECTION_BAND_SHARE, SELECTION_MAX_STATES, DEFAULT_NPROC, IMAGE_SIZE, ISC_WINDOW_EV,
 CHIRAL_ROTATORY_STRENGTH, CHIRAL_MIRROR_RMSD, SAME_GEOMETRY_ATOL, SAME_CONFORMER_RMSD. DEFAULT_SURFACE_COLORS the default colours of the
-iso-surfaces (output.colors overrides them: settings.surface_colors), colors those of the dipole
+iso-surfaces (output.colors overrides them: settings.surface_colors), DEFAULT_ISOVALUES and
+ISOVALUE_TOLERANCE their iso-values (output.isovalues: settings.isovalue_rules), colors those of the dipole
 arrows, scale the scale factors of the arrows. The camera views are chosen from the
 geometry (utility_services/camera.py).
 """
@@ -134,6 +135,29 @@ DEFAULT_SURFACE_COLORS = {
     # pictures (Oif), with the cream of the other negative surfaces
     "transition_density": {"positive": ("#F28000", "orange"), "negative": ("#FFEBDC", "cream")},
 }
+
+# Iso-values of the iso-surfaces of the 3D pictures, per kind (the kinds of
+# DEFAULT_SURFACE_COLORS; the dual descriptor follows fukui): (value, min_share, max_share).
+# One common +/-value for both signs, kept while the surfaces enclose between min_share and
+# max_share (fractions) of psi^2 (orbitals: MO, NTO) or of |f| (densities: EDD, transition
+# density, Fukui functions, dual descriptor); beyond, the iso-value enclosing the bound
+# (data_enrichment.isovalues). Values in atomic units: bohr^-3/2 for the orbitals, e/bohr^3
+# for the densities. output.isovalues in the YAML overrides them (settings.isovalue_rules).
+# Thomas Cauchy's decision of 08/12/2026 from the iso-value study (442 pictures, picture
+# boards): docs/decisions/2026-12-08-isovalues.md.
+DEFAULT_ISOVALUES = {
+    "MO":                 (0.05, 0.30, 0.80),
+    "NTO":                (0.05, 0.30, 0.80),
+    "EDD":                (0.0025, 0.15, 0.50),
+    "transition_density": (0.0025, 0.15, 0.50),
+    "fukui":              (0.0025, 0.15, 0.50),
+}
+
+# A bound moves the iso-value only when the iso-value of the bound differs from the fixed value by
+# more than this fraction of it (5 %, Thomas Cauchy, 08/12/2026): the study had pictures moved
+# from 0.05 to 0.0495 or 0.0498 (acetone LUMO+1, push-pull n = 8 HOMO), an invisible change
+# that the caption would have flagged.
+ISOVALUE_TOLERANCE = 0.05
 
 
 def hex_to_rgb(value):

@@ -1,0 +1,12 @@
+{"case": "ferrocene", "picture": "img-log1-MO-homo.png", "family": "orbital", "rule": "current", "iso": [0.07391044141892655, 0.07353123629613957], "share": 0.7280142679662589, "fallback": false}
+{"case": "ferrocene", "picture": "img-log1-MO-homo.png", "family": "orbital", "rule": "fixedA", "iso": 0.05, "share": 0.7978749961386338, "fallback": false}
+{"case": "ferrocene", "picture": "img-log1-MO-homo.png", "family": "orbital", "rule": "T", "iso": 0.05, "share": 0.7978749961386338, "fallback": false}
+{"case": "ferrocene", "picture": "img-log1-MO-lumo.png", "family": "orbital", "rule": "current", "iso": [0.05642947668258314, 0.05642571392030582], "share": 0.6940364238401824, "fallback": false}
+{"case": "ferrocene", "picture": "img-log1-MO-lumo.png", "family": "orbital", "rule": "fixedA", "iso": 0.05, "share": 0.7293974599206446, "fallback": false}
+{"case": "ferrocene", "picture": "img-log1-MO-lumo.png", "family": "orbital", "rule": "T", "iso": 0.05, "share": 0.7293974599206446, "fallback": false}
+{"case": "ferrocene", "picture": "img-fukui-f_minus.png", "family": "density", "rule": "current", "iso": [0.005833532472132072, 0.07142292000796768], "share": 0.3000221855026841, "fallback": false}
+{"case": "ferrocene", "picture": "img-fukui-f_minus.png", "family": "density", "rule": "fixedA", "iso": 0.0025, "share": 0.5836014239685975, "fallback": false}
+{"case": "ferrocene", "picture": "img-fukui-f_minus.png", "family": "density", "rule": "T", "iso": 0.0034689809962972842, "share": 0.5000000942549062, "fallback": "ceiling"}
+{"case": "ferrocene", "picture": "img-log3-EDD-S1.png", "family": "density", "rule": "current", "iso": [0.06294664755350177, 0.09894844202797462], "share": 0.3000553129997857, "fallback": false}
+{"case": "ferrocene", "picture": "img-log3-EDD-S1.png", "family": "density", "rule": "fixedA", "iso": 0.0025, "share": 0.7166550055579392, "fallback": false}
+{"case": "ferrocene", "picture": "img-log3-EDD-S1.png", "family": "density", "rule": "T", "iso": 0.023347610538104607, "share": 0.5000054477540636, "fallback": "ceiling"}

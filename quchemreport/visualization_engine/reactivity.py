@@ -7,10 +7,10 @@ from collections.abc import Sequence
 from mayavi import mlab
 import numpy as np
 from numpy.typing import ArrayLike
+from quchemreport.data_enrichment.isovalues import cutoffs, isovalue
 from quchemreport.utility_services.settings import ImageSettings
 from quchemreport.visualization_engine.scene_3d import (
     AtomPairs,
-    iso_values,
     _init_scene,
     _iso_surfaces,
     _reduced_grid,
@@ -21,7 +21,9 @@ from quchemreport.visualization_engine.scene_3d import (
 def viz_fukui_function(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elements_3D_coords: ArrayLike,
               atom_pairs: AtomPairs, atoms_Z: Sequence[int], file_name: str | None = None,
               size: tuple[int, int] | None = None, *, images: ImageSettings) -> None:
-    """Picture of a Fukui function (naming.fukui_picture) at 30 % (iso_values).
+    """Picture of a Fukui function (naming.fukui_picture) at the common iso-value +/-c of
+    images.isovalues["fukui"] (data_enrichment.isovalues; until 08/12/2026 30 % of the sum of each
+    sign).
 
     Parameters
     ----------
@@ -38,7 +40,7 @@ def viz_fukui_function(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.nda
     """
 
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
-    Cutoffp, Cutoffn = iso_values(data,IsoContourPercent=30) 
+    Cutoffp, Cutoffn = cutoffs(data, isovalue(data, "fukui", images.isovalues["fukui"]))
     F_data = mlab.pipeline.scalar_field(X, Y, Z, data, figure=figure)
     _iso_surfaces(F_data, figure, [(Cutoffp, images.colors.rgb["fukui"]["positive"]),
                                     (Cutoffn, images.colors.rgb["fukui"]["negative"])], images.specular)
@@ -56,11 +58,11 @@ def viz_fukui_function(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.nda
 def viz_dual_descriptor(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elements_3D_coords: ArrayLike,
               atom_pairs: AtomPairs, atoms_Z: Sequence[int], file_name: str | None = None,
               size: tuple[int, int] | None = None, *, images: ImageSettings) -> None:
-    """Picture of the dual descriptor (naming.dual_descriptor_picture) at 30 % (iso_values);
-    parameters as viz_fukui_function.
+    """Picture of the dual descriptor (naming.dual_descriptor_picture) at the iso-value of the
+    Fukui functions (images.isovalues["fukui"]); parameters as viz_fukui_function.
     """
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
-    Cutoffp, Cutoffn = iso_values(data,IsoContourPercent=30) 
+    Cutoffp, Cutoffn = cutoffs(data, isovalue(data, "fukui", images.isovalues["fukui"]))
 
     F_data = mlab.pipeline.scalar_field(X, Y, Z, data, figure=figure)
     _iso_surfaces(F_data, figure, [(Cutoffp, images.colors.rgb["fukui"]["positive"]),

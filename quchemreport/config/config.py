@@ -373,6 +373,52 @@ class Colors(BaseModel):
                 for kind, c in ((k, getattr(self, k)) for k in ("MO", "EDD", "fukui", "NTO", "transition_density"))}
 
 
+class IsovalueSettings(BaseModel):
+    """Iso-value rule of one kind of iso-surface (``output.isovalues.MO``, ``NTO``, ``EDD``,
+    ``transition_density`` or ``fukui``, the dual descriptor following ``fukui``): the fixed
+    iso-value (atomic units: bohr^-3/2 for MO and NTO, e/bohr^3 for the others) and the bounds,
+    in %, of the share of psi^2 (orbitals) or |f| (densities) that the surfaces may enclose
+    with it; beyond, the iso-value enclosing the bound (data_enrichment.isovalues). Omitted:
+    the default (parameters.DEFAULT_ISOVALUES). min_share 0 and max_share 100 keep the fixed
+    value for every picture, e.g. to compare a series of molecules. Unknown keys are refused.
+    """
+    model_config = ConfigDict(extra="forbid")
+    value: Optional[float] = Field(default=None, gt=0)
+    min_share: Optional[float] = Field(default=None, ge=0, le=100)
+    max_share: Optional[float] = Field(default=None, ge=0, le=100)
+
+
+class Isovalues(BaseModel):
+    """``output.isovalues`` section: iso-values of the 3D pictures (see IsovalueSettings and
+    docs/configuration.md)."""
+    model_config = ConfigDict(extra="forbid")
+    MO: IsovalueSettings = Field(default_factory=IsovalueSettings)
+    NTO: IsovalueSettings = Field(default_factory=IsovalueSettings)
+    EDD: IsovalueSettings = Field(default_factory=IsovalueSettings)
+    transition_density: IsovalueSettings = Field(default_factory=IsovalueSettings)
+    fukui: IsovalueSettings = Field(default_factory=IsovalueSettings)
+
+    def as_dict(self):
+        """kind -> {"value", "min_share", "max_share"} (shares as fractions, None when omitted),
+        for settings.isovalue_rules."""
+        return {kind: {"value": rule.value,
+                       "min_share": None if rule.min_share is None else rule.min_share / 100,
+                       "max_share": None if rule.max_share is None else rule.max_share / 100}
+                for kind, rule in ((k, getattr(self, k)) for k in parameters.DEFAULT_ISOVALUES)}
+
+    @model_validator(mode="after")
+    def bounds_in_order(self):
+        """min_share <= max_share once the defaults fill the omitted bounds."""
+        for kind, rule in self.as_dict().items():
+            _, low, high = parameters.DEFAULT_ISOVALUES[kind]
+            low = low if rule["min_share"] is None else rule["min_share"]
+            high = high if rule["max_share"] is None else rule["max_share"]
+            if low > high:
+                raise ValueError(f"output.isovalues.{kind}: min_share ({100 * low:g}) is above "
+                                 f"max_share ({100 * high:g}).")
+        return self
+
+
 class Output(BaseModel):
     """``output`` section: output folder and molecule name, format and verbosity of the report
     (full, si or text), size of the 3D pictures and grid reduction used to draw them, spectra,
@@ -435,6 +481,9 @@ class Output(BaseModel):
     camera_views: Union[int, str] = "auto"
     # Colours of the iso-surfaces (MO, EDD, Fukui, NTO), see Colors; omitted: the defaults
     colors: Colors = Field(default_factory=Colors)
+    # Iso-values of the iso-surfaces (fixed value and bounds of the enclosed share), see
+    # Isovalues; omitted: the defaults (parameters.DEFAULT_ISOVALUES)
+    isovalues: Isovalues = Field(default_factory=Isovalues)
     # Intensity of the specular reflections (white highlights) of the atoms, bonds and
     # iso-surfaces, 0-1; 0 = diffuse light only (the pictures before November 2026). Not on
     # the MEP surface. See scene_3d.SPECULAR.

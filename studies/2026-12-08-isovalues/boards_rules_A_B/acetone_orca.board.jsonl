@@ -1,0 +1,10 @@
+{"case": "acetone_orca", "picture": "img-log1-MO-homo.png", "family": "orbital", "rule": "current", "iso": [0.10621018137315606, 0.10596588034721564], "share": 0.6352193124204013, "fallback": false}
+{"case": "acetone_orca", "picture": "img-log1-MO-homo.png", "family": "orbital", "rule": "fixedA", "iso": 0.05, "share": 0.8423399003653207, "fallback": false}
+{"case": "acetone_orca", "picture": "img-log1-MO-homo.png", "family": "orbital", "rule": "A", "iso": 0.05, "share": 0.8423399003653207, "fallback": false}
+{"case": "acetone_orca", "picture": "img-log1-MO-homo.png", "family": "orbital", "rule": "fixedB", "iso": 0.03, "share": 0.9197988031764435, "fallback": false}
+{"case": "acetone_orca", "picture": "img-log1-MO-homo.png", "family": "orbital", "rule": "B", "iso": 0.03, "share": 0.9197988031764435, "fallback": false}
+{"case": "acetone_orca", "picture": "img-log1-MO-lumo+1.png", "family": "orbital", "rule": "current", "iso": [0.04032119811548492, 0.08626024276291352], "share": 0.39564662217050744, "fallback": false}
+{"case": "acetone_orca", "picture": "img-log1-MO-lumo+1.png", "family": "orbital", "rule": "fixedA", "iso": 0.05, "share": 0.2910108398782066, "fallback": false}
+{"case": "acetone_orca", "picture": "img-log1-MO-lumo+1.png", "family": "orbital", "rule": "A", "iso": 0.03791918663683474, "share": 0.500000058768726, "fallback": true}
+{"case": "acetone_orca", "picture": "img-log1-MO-lumo+1.png", "family": "orbital", "rule": "fixedB", "iso": 0.03, "share": 0.6520719793882707, "fallback": false}
+{"case": "acetone_orca", "picture": "img-log1-MO-lumo+1.png", "family": "orbital", "rule": "B", "iso": 0.027493429773007443, "share": 0.700000213152543, "fallback": true}

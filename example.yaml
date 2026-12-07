@@ -96,6 +96,16 @@ output:
     fukui: {positive: "#008080", negative: "#FFEBDC"}  # blue / cream: F+, F- and dual descriptor
     NTO:   {positive: "#5B6A8F", negative: "#FFEBDC"}  # blue-grey / cream: orbital phases
     transition_density: {positive: "#F28000", negative: "#FFEBDC"}  # orange / cream: signs of the transition density
+  # Iso-values of the iso-surfaces: one common +/-value per picture (atomic units: bohr^-3/2 for
+  # MO and NTO, e/bohr^3 for the others), kept while the surfaces enclose min_share-max_share %
+  # of psi^2 (orbitals) or of |f| (densities); beyond, the iso-value enclosing the bound
+  # (diffuse orbitals, small molecules). min_share 0 and max_share 100: always the fixed value.
+  isovalues:
+    MO:    {value: 0.05, min_share: 30, max_share: 80}
+    NTO:   {value: 0.05, min_share: 30, max_share: 80}
+    EDD:   {value: 0.0025, min_share: 15, max_share: 50}
+    transition_density: {value: 0.0025, min_share: 15, max_share: 50}
+    fukui: {value: 0.0025, min_share: 15, max_share: 50}  # also the dual descriptor
   # Specular reflections (white highlights, glossy look) of the atoms, bonds and iso-surfaces:
   # intensity 0-1, 0 = diffuse light only. Default 0.5. Not applied to the MEP surface.
   specular: 0.5

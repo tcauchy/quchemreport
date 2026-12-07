@@ -6,8 +6,8 @@
 Every picture starts from the same scene (_init_scene: atoms as spheres, bonds as tubes, in bohr),
 adds iso-surfaces or a coloured surface, and is saved from the camera views chosen from the
 geometry (utility_services.camera, _save_views): one picture, plus ``_cam2`` for the
-molecules that need a second view. The iso-values are chosen so that the surfaces enclose a
-fixed share of the integrated values (iso_values). Grids are drawn on every k-th point
+molecules that need a second view. The iso-values are chosen by data_enrichment.isovalues
+(until 08/12/2026 by iso_values here: a share of the sum of each sign). Grids are drawn on every k-th point
 (output.image_grid_reduction, _reduced_grid); the numerical results keep the full grid.
 
 The choices of the MEP pictures (opaque surface with the skeleton drawn over it, fixed colour
@@ -506,53 +506,10 @@ def _save_views(figure: Scene, file_name: str, elements_3D_coords: ArrayLike, at
         _savefig(figure, file_name if k == 0 else second_view(file_name), size, images=images)
     return figure
 
-## Set the Iso contour value for mayavi from a percent
-# Choose the % (between 0 to 100) of the positive values to show in picture.
-def iso_values(data,IsoContourPercent=30):
-    """Positive and negative iso-values that enclose IsoContourPercent % of the integrated
-    positive (and negative) values of the data.
-
-    The values of each sign are sorted and accumulated; the iso-value is the one above which
-    the largest values hold the requested share. A sign absent from the data (e.g. a 1s
-    orbital, the sigma_g orbital of H2) gives None: no surface is drawn for it.
-
-    Parameters
-    ----------
-    data : numpy.ndarray
-    IsoContourPercent : float, optional
-
-    Returns
-    -------
-    cut_p : float or None
-    cut_n : float or None
-        Negative iso-value.
-    """
-    #data are the function values for each voxels. Transforma as a list, sort and select the positive values
-    datar = np.asarray(data).ravel()
-
-    def cutoff(values):
-        """Iso-value of one sign (absolute values), or None for no values."""
-        if values.size == 0:
-            return None
-        datasort = np.sort(values)
-        #cumulative sum of function values, normalize
-        cumdatasort = np.cumsum(datasort)
-        cumdatasortnorm = cumdatasort/cumdatasort[-1]*100.
-        return datasort[cumdatasortnorm>=(100.-IsoContourPercent)][0]
-
-    cut_p = cutoff(datar[datar>0])
-    cut_n = cutoff(np.abs(datar[datar<0]))
-    # in quchemreport.log (audit point E4, 07/12/2026; the commented print(Cutoffp) before it)
-    messages.debug(f"Iso-values enclosing {IsoContourPercent} % of each sign: "
-                   + ("none" if cut_p is None else f"+{cut_p:.4g}") + " / "
-                   + ("none" if cut_n is None else f"-{cut_n:.4g}"))
-    return cut_p, (-cut_n if cut_n is not None else None)
-
-
 def _iso_surfaces(source: Source, figure: Scene,
                   cutoffs_and_colors: Sequence[tuple[float | None, tuple[float, float, float]]],
                   specular: float) -> list[Module]:
-    """Iso-surfaces of source at each (cutoff, color), skipping the None cutoffs (see iso_values),
+    """Iso-surfaces of source at each (cutoff, color), skipping the None cutoffs (see isovalues.cutoffs),
     with the specular intensity of the settings (ImageSettings.specular)."""
     return [_shine(mlab.pipeline.iso_surface(source, figure=figure, contours=[cut], color=color, opacity=surf_opacity),
                    specular)

@@ -1,0 +1,12 @@
+{"case": "camphor_orca", "picture": "img-log1-MO-homo.png", "family": "orbital", "rule": "current", "iso": [0.07864198287859822, 0.07973143228800608], "share": 0.6539767161193609, "fallback": false}
+{"case": "camphor_orca", "picture": "img-log1-MO-homo.png", "family": "orbital", "rule": "fixedA", "iso": 0.05, "share": 0.7737533636886046, "fallback": false}
+{"case": "camphor_orca", "picture": "img-log1-MO-homo.png", "family": "orbital", "rule": "T", "iso": 0.05, "share": 0.7737533636886046, "fallback": false}
+{"case": "camphor_orca", "picture": "img-log1-MO-lumo+1.png", "family": "orbital", "rule": "current", "iso": [0.05295381910930437, 0.02874397348406673], "share": 0.38572319264851884, "fallback": false}
+{"case": "camphor_orca", "picture": "img-log1-MO-lumo+1.png", "family": "orbital", "rule": "fixedA", "iso": 0.05, "share": 0.08975544584125106, "fallback": false}
+{"case": "camphor_orca", "picture": "img-log1-MO-lumo+1.png", "family": "orbital", "rule": "T", "iso": 0.034154723753751434, "share": 0.300000005302371, "fallback": "floor"}
+{"case": "camphor_orca", "picture": "img-log2-EDD-S3.png", "family": "density", "rule": "current", "iso": [0.0011100703602112908, 0.03649775348951242], "share": 0.3000075568429829, "fallback": false}
+{"case": "camphor_orca", "picture": "img-log2-EDD-S3.png", "family": "density", "rule": "fixedA", "iso": 0.0025, "share": 0.45521992977794545, "fallback": false}
+{"case": "camphor_orca", "picture": "img-log2-EDD-S3.png", "family": "density", "rule": "T", "iso": 0.0025, "share": 0.45521992977794545, "fallback": false}
+{"case": "camphor_orca", "picture": "img-log2-TDEN-S3.png", "family": "density", "rule": "current", "iso": [0.0011250440126737682, 0.0017117654032694778], "share": 0.3000027002727052, "fallback": false}
+{"case": "camphor_orca", "picture": "img-log2-TDEN-S3.png", "family": "density", "rule": "fixedA", "iso": 0.0025, "share": 0.20638195087582561, "fallback": false}
+{"case": "camphor_orca", "picture": "img-log2-TDEN-S3.png", "family": "density", "rule": "T", "iso": 0.0025, "share": 0.20638195087582561, "fallback": false}

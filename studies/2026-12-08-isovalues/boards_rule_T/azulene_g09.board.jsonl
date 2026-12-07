@@ -1,0 +1,12 @@
+{"case": "azulene_g09", "picture": "img-log1-MO-homo.png", "family": "orbital", "rule": "current", "iso": [0.06625904189711065, 0.06625894228202103], "share": 0.5088883960238334, "fallback": false}
+{"case": "azulene_g09", "picture": "img-log1-MO-homo.png", "family": "orbital", "rule": "fixedA", "iso": 0.05, "share": 0.6503277187504748, "fallback": false}
+{"case": "azulene_g09", "picture": "img-log1-MO-homo.png", "family": "orbital", "rule": "T", "iso": 0.05, "share": 0.6503277187504748, "fallback": false}
+{"case": "azulene_g09", "picture": "img-log3-EDD-S5.png", "family": "density", "rule": "current", "iso": [0.000667787993038788, 0.008705282451937548], "share": 0.300000735731924, "fallback": false}
+{"case": "azulene_g09", "picture": "img-log3-EDD-S5.png", "family": "density", "rule": "fixedA", "iso": 0.0025, "share": 0.36739780168859265, "fallback": false}
+{"case": "azulene_g09", "picture": "img-log3-EDD-S5.png", "family": "density", "rule": "T", "iso": 0.0025, "share": 0.36739780168859265, "fallback": false}
+{"case": "azulene_g09", "picture": "img-log3-TDEN-S5.png", "family": "density", "rule": "current", "iso": [0.000783657506575822, 0.0007827491859511927], "share": 0.3000005544962127, "fallback": false}
+{"case": "azulene_g09", "picture": "img-log3-TDEN-S5.png", "family": "density", "rule": "fixedA", "iso": 0.0025, "share": 0.10523063638444326, "fallback": false}
+{"case": "azulene_g09", "picture": "img-log3-TDEN-S5.png", "family": "density", "rule": "T", "iso": 0.0017943978722111554, "share": 0.1500011648448252, "fallback": "floor"}
+{"case": "azulene_g09", "picture": "img-log3-NTO-S5-pair1-MO-electron.png", "family": "orbital", "rule": "current", "iso": [0.024606459775357834, 0.03932138137332843], "share": 0.34533041326732594, "fallback": false}
+{"case": "azulene_g09", "picture": "img-log3-NTO-S5-pair1-MO-electron.png", "family": "orbital", "rule": "fixedA", "iso": 0.05, "share": 0.018120292765693956, "fallback": false}
+{"case": "azulene_g09", "picture": "img-log3-NTO-S5-pair1-MO-electron.png", "family": "orbital", "rule": "T", "iso": 0.026210095270771783, "share": 0.30000198389097793, "fallback": "floor"}

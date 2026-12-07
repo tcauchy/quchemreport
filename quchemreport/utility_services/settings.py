@@ -21,8 +21,8 @@ or computed silently with the defaults). The values of a report always come from
 from dataclasses import dataclass, field
 from typing import Optional, Tuple
 
-from quchemreport.utility_services.parameters import (DEFAULT_NPROC, DEFAULT_SURFACE_COLORS, IMAGE_SIZE,
-                                                      color_name, hex_to_rgb)
+from quchemreport.utility_services.parameters import (DEFAULT_ISOVALUES, DEFAULT_NPROC, DEFAULT_SURFACE_COLORS,
+                                                      IMAGE_SIZE, color_name, hex_to_rgb)
 
 
 @dataclass(frozen=True)
@@ -71,6 +71,36 @@ DEFAULT_COLORS = surface_colors()
 
 
 @dataclass(frozen=True)
+class IsovalueRule:
+    """Fixed iso-value and bounds of the enclosed share (fractions 0-1) of one kind of picture
+    (data_enrichment.isovalues.isovalue)."""
+    value: float
+    min_share: float
+    max_share: float
+
+
+def isovalue_rules(user: dict | None = None) -> dict:
+    """Iso-value rule of each kind of picture (MO, NTO, EDD, transition_density, fukui): the
+    defaults (parameters.DEFAULT_ISOVALUES) with the values given in the YAML.
+
+    user : dict, optional
+        kind -> {"value", "min_share", "max_share"} (shares as fractions), as given by config
+        Output.isovalues (which checks min_share <= max_share after this merge); a missing or
+        None entry keeps its default.
+    """
+    user = user or {}
+    rules = {}
+    for kind, (value, low, high) in DEFAULT_ISOVALUES.items():
+        given = {k: v for k, v in (user.get(kind) or {}).items() if v is not None}
+        rules[kind] = IsovalueRule(given.get("value", value), given.get("min_share", low),
+                                   given.get("max_share", high))
+    return rules
+
+
+DEFAULT_ISOVALUE_RULES = isovalue_rules()
+
+
+@dataclass(frozen=True)
 class ImageSettings:
     """Settings of the 3D pictures (scene_3d).
 
@@ -83,6 +113,7 @@ class ImageSettings:
     povray : POV-Ray executable, or None for the VTK pictures (output.renderer)
     povray_threads : threads of POV-Ray (resources.nproc)
     colors : colours of the iso-surfaces (output.colors)
+    isovalues : iso-value rule of each kind of picture (output.isovalues, isovalue_rules)
     reference : geometry of the reference log, (coordinates, atom pairs, atomic numbers), whose
         views are used for every geometry of the same molecule (scene_3d.views_of); None:
         each geometry gets its own views. Set by generate_visualization, not by the YAML.
@@ -95,6 +126,7 @@ class ImageSettings:
     povray: Optional[str] = None
     povray_threads: int = 4
     colors: SurfaceColors = DEFAULT_COLORS
+    isovalues: dict = field(default_factory=lambda: dict(DEFAULT_ISOVALUE_RULES))
     reference: Optional[tuple] = None
 
     def __post_init__(self) -> None:

@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from mayavi import mlab
 import numpy as np
 from numpy.typing import ArrayLike
+from quchemreport.data_enrichment.isovalues import cutoffs, isovalue
 from quchemreport.utility_services import units
 from quchemreport.utility_services.naming import second_view
 from quchemreport.utility_services.parameters import colors
@@ -15,7 +16,6 @@ from quchemreport.utility_services.settings import ImageSettings
 from quchemreport.utility_services import camera
 from quchemreport.visualization_engine.scene_3d import (
     AtomPairs,
-    iso_values,
     LABEL_HALO,
     _init_scene,
     _iso_surfaces,
@@ -32,7 +32,8 @@ def viz_EDD(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.ndar
             file_names: Sequence[str] | None = None,
             size: tuple[int, int] | None = None, *, images: ImageSettings) -> None:
     """Pictures of electron density differences of excited states (naming.edd_picture):
-    electron gain and loss at 30 % (iso_values).
+    electron gain and loss at the common iso-value +/-c of images.isovalues["EDD"]
+    (data_enrichment.isovalues; until 08/12/2026 30 % of the sum of each sign).
 
     Parameters
     ----------
@@ -51,7 +52,7 @@ def viz_EDD(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.ndar
 
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     for i, series in enumerate(data):
-        Cutoffp, Cutoffn = iso_values(series,IsoContourPercent=30) 
+        Cutoffp, Cutoffn = cutoffs(series, isovalue(series, "EDD", images.isovalues["EDD"]))
         D_data = mlab.pipeline.scalar_field(X, Y, Z, series, figure=figure)
         surfaces = _iso_surfaces(D_data, figure, [(Cutoffp, images.colors.rgb["EDD"]["positive"]),
                                                   (Cutoffn, images.colors.rgb["EDD"]["negative"])], images.specular)
@@ -119,7 +120,9 @@ def viz_transition_density(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndar
              file_names: Sequence[str] | None = None,
              size: tuple[int, int] | None = None, vectors: Sequence | None = None, *, images: ImageSettings) -> None:
     """Pictures of the charge transition density of excited states (naming.transition_density_picture):
-    its positive and negative regions at 30 % (iso_values). The transition dipole is drawn
+    its positive and negative regions at the common iso-value +/-c of
+    images.isovalues["transition_density"] (data_enrichment.isovalues; until 08/12/2026 30 % of
+    the sum of each sign). The transition dipole is drawn
     beside it (viz_transition_dipole).
 
     Parameters
@@ -143,7 +146,8 @@ def viz_transition_density(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndar
     """
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     for i, series in enumerate(data):
-        Cutoffp, Cutoffn = iso_values(series, IsoContourPercent=30)
+        Cutoffp, Cutoffn = cutoffs(series, isovalue(series, "transition_density",
+                                                    images.isovalues["transition_density"]))
         T_data = mlab.pipeline.scalar_field(X, Y, Z, series, figure=figure)
         surfaces = _iso_surfaces(T_data, figure, [(Cutoffp, images.colors.rgb["transition_density"]["positive"]),
                                                   (Cutoffn, images.colors.rgb["transition_density"]["negative"])],
