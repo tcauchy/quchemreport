@@ -230,8 +230,9 @@ def CDFT_indices(data_model_opt: LogData, data_model_spplus: LogData, data_model
 
     A and I come from the single points with one more and one less electron; when both
     exist: electronegativity Chi = (I + A)/2, hardness Eta = I - A, electrophilicity
-    Omega = Chi^2 / (2 Eta), electron flow DeltaN = Chi / Eta (eV), and the condensed dual
-    descriptor f+ - f-.
+    Omega = Chi^2 / (2 Eta) (A, I, Chi, Eta, Omega in eV), electron flow DeltaN = Chi / Eta (a
+    number of electrons, no unit; "(eV)" here until 07/12/2026 read as its unit), and the
+    condensed dual descriptor f+ - f-.
 
     Parameters
     ----------

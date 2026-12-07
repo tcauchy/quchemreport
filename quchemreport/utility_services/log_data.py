@@ -3,9 +3,18 @@
 scanlog.logfile_to_obj fills one LogData per step of a log file, from cclib and RDKit.
 The model has four sections: ``metadata`` (file, parser), ``molecule`` (composition, charge,
 connectivity, starting geometry), ``comp_details`` (program, method, basis set, options) and
-``results`` (wavefunction, geometry, frequencies, excited states). Units are those of cclib:
-Angstrom for the coordinates, hartree for the energies (eV values of cclib are converted),
-cm-1 for the frequencies. Every field defaults to None: a value missing in a log stays None.
+``results`` (wavefunction, geometry, frequencies, excited states). Every field defaults to None:
+a value missing in a log stays None.
+
+Units: given beside each field. They are those of cclib, except the total, starting and
+thermochemical energies, converted to hartree by scanlog; the MO energies stay in eV and the
+excitation energies in cm-1, as cclib gives them. Checked on 07/12/2026 (audit point E4) on the
+H2CO and HCFClBr test logs of Gaussian 09 and ORCA 6.1, each value against the line of the log
+that prints it (validation/audits_20261206/point_E4/units/measure.py and .out). Where the value
+contradicts cclib's documentation (cclib/parser/data.py), the comment gives the unit of the
+value and says so. Until then this docstring said "hartree for the energies", which was wrong
+for the MO and excitation energies, and utility_services/JSON_units.txt (read by no code, removed the same day) gave
+about ten units.
 Assignments are validated (``validate_assignment``), so a value of the wrong type is refused.
 """
 
@@ -81,14 +90,18 @@ class Molecule(CustomModel):
     nb_heavy_atoms: int = None
     charge: int = None
     multiplicity: int = None
+    # atomic numbers
     atoms_Z: List[int] = None
     # atoms_masses: List[float] = None # TODO: TO CHECK (Value unused / Maybe later)
     # nuclear_spins: List[float] = None # TODO: TO CHECK (Value unused / Maybe later)
     # atoms_Zeff: List[float] = None # TODO: TO CHECK (Value unused / Maybe later)
     # nuclear_QMom: List[float] = None # TODO: TO CHECK (Value unused / Maybe later)
     # nuclear_gfactors: List[float] = None # TODO: TO CHECK (Value unused / Maybe later)
+    # Angstrom, first geometry of the step (cclib atomcoords[0])
     starting_geometry: List[List[float]] = None
+    # hartree, first SCF energy of the step (cclib scfenergies in eV, converted by scanlog)
     starting_energy: float = None
+    # hartree, computed from the first geometry (scanlog.nuclear_repulsion_energy)
     starting_nuclear_repulsion: float = None
 
 class CompDetailsGeneral(CustomModel):
@@ -114,23 +127,34 @@ class CompDetailsGeneral(CustomModel):
     integration_grid: str = None
     solvent: str = None
     solvent_reaction_field: Optional[str] = None   # implicit solvent model (None: gas phase; "unknown": asked in the input, not read)
+    # SCF convergence criteria of the program, in its order (cclib scftargets): energy changes in
+    # hartree, density changes and DIIS errors in atomic units (Gaussian: RMS density, max density,
+    # energy; ORCA: energy first)
     scf_targets: List[List[float]] = None
+    # electrons replaced by an ECP, per atom
     core_electrons_per_atoms: List[int] = None
     job_type: List[str] = None
 
 class CompDetailsGeometry(CustomModel):
     """Convergence targets of the geometry optimization."""
+    # geometry convergence criteria of the program, in its order (cclib geotargets): forces or
+    # gradients in hartree/bohr, displacements in bohr, ORCA's energy change in hartree (Gaussian:
+    # max force, RMS force, max displacement, RMS displacement; ORCA: energy, max gradient, RMS
+    # gradient, max step, RMS step)
     geometric_targets: List[float] = None
 
 
 class CompDetailsFreq(CustomModel):
     """Temperature and anharmonicity options of the frequency calculation."""
+    # kelvin
     temperature: Union[float, List[float]] = None # TODO : TO CHECK (DATA NOT FOUND IN SCANLOG & NOT SURE FOR TYPE)
+    # cm-1 (cclib vibanharms)
     anharmonicity: List[List[float]] = None # TODO : TO CHECK (NOT SURE FOR TYPE)
 
 
 class CompDetailsExcitedStates(CustomModel):
     """Number of computed excited states."""
+    # number of excited states computed
     nb_et_states: int = None
     # TDA: str = None # TODO: Maybe Later
     # et_sym_constraints: str = None # TODO: Maybe Later
@@ -151,19 +175,34 @@ class ResultsWaveFunction(CustomModel):
     DeltaN, condensed Fukui functions) are not filled by the parser.
     """
     homo_indexes: List[int] = None
+    # eV (cclib moenergies), one list per spin; NOT hartree: HOMO of H2CO -7.574 eV = -0.27835
+    # hartree printed by Gaussian
     MO_energies: List[List[float]] = None
     MO_sym: List[List[str]] = None
     MO_number: int = None
     MO_number_kept: int = None
+    # coefficients of the MO on the basis functions (no unit), kept up to a cutoff
     MO_coefs: List[List[List[float]]] = None
+    # hartree (cclib gives eV, converted by scanlog._hartree)
     total_molecular_energy: float = None
     # method of total_molecular_energy: SCF, MP2..MP5, double hybrid, CCSD, CCSD(T) (scanlog._total_energy)
     total_energy_method: str = None
+    # e, per atom
     Mulliken_partial_charges: List[float] = None
+    # no unit, -V/T
     virial_ratio: float = None
+    # [origin (Angstrom), dipole (debye), quadrupole XX XY XZ YY YZ ZZ (debye.Angstrom, not
+    # traceless), octupole (debye.Angstrom^2),
+    # hexadecapole (debye.Angstrom^3)] (cclib moments). cclib's documentation says atomic units, but
+    # the values are in debye: dipole of H2CO -2.2237 = the "Debye" line of Gaussian, 2.178 = the
+    # "Magnitude (Debye)" of ORCA; ORCA origin 0.0763 = 0.144222 bohr printed, converted to Angstrom
     moments: List[List[float]] = None # List[List[float]]
+    # last SCF convergence values, as scf_targets (cclib scfvalues)
     SCF_values: List[float] = None
+    # e, per atom
     Hirshfeld_partial_charges: List[float] = None # TODO : TO CHECK (Not sure for the type) + COMMENTED IN SCANLOG BUT USED IN CALC_ORB
+    # conceptual DFT (data_enrichment.conceptual_dft): A, I, Chi, Eta, Omega in eV; DeltaN in
+    # electrons (no unit, Chi / Eta); condensed Fukui indices in e per atom (charge differences)
     A: float = None # TODO : TO CHECK (Not sure for the type)
     I: float = None # TODO : TO CHECK (Not sure for the type)
     Chi: float = None # TODO : TO CHECK (Not sure for the type)
@@ -176,15 +215,19 @@ class ResultsWaveFunction(CustomModel):
     condensed_fplus_hirshfeld: List[Any] = None # TODO : TO CHECK (Not sure for the type)
     condensed_fminus_hirshfeld: List[Any] = None # TODO : TO CHECK (Not sure for the type)
     condensed_dual_hirshfeld: List[Any] = None # TODO : TO CHECK (Not sure for the type)
+    # e, per atom
     CM5_partial_charges: List[float] = None  # TODO : TO CHECK (Not found in scanlong & Not sure for the type)
 
 class ResultsGeometry(CustomModel):
     """Geometry results: coordinates (Angstrom, flat list), nuclear repulsion energy,
     optimization status and convergence values.
     """
+    # hartree, from the last geometry (scanlog.nuclear_repulsion_energy)
     nuclear_repulsion_energy_from_xyz: float = None
     OPT_DONE: bool = None
+    # Angstrom, last geometry, flat list x1, y1, z1, x2...
     elements_3D_coords: List[float] = None
+    # geometry convergence values of each step, as geometric_targets (cclib geovalues)
     geometric_values: List[List[float]] = None
 
 
@@ -192,17 +235,28 @@ class ResultsFreq(CustomModel):
     """Frequency results: thermochemistry (hartree), frequencies (cm-1), IR and Raman
     intensities, symmetries, displacements, polarizabilities, anharmonicity.
     """
+    # hartree/(particle.K) (cclib entropy): 8.3227e-05 for H2CO = the 52.224 cal/(mol.K) of
+    # Gaussian, and T S = 0.02481778 hartree printed by ORCA at 298.15 K
     entropy: float = None
+    # enthalpy, free energy, zero-point energy, electronic + thermal energy: hartree/particle;
+    # all but the zero-point correction include the electronic energy, as printed by the program
     enthalpy: float = None # TODO : TO CHECK (Not sure for the type)
     free_energy: float = None # TODO : TO CHECK (Not sure for the type)
     zero_point_energy: float = None # TODO : TO CHECK (Not sure for the type)
     electronic_thermal_energy: float = None # TODO : TO CHECK (Not sure for the type)
+    # cm-1 (negative: imaginary)
     vibrational_freq: List[float] = None # TODO : TO CHECK (Not sure for the type)
+    # bohr^3 (atomic units; H2CO 6.78, 14.09, 18.29: in Angstrom^3 they would be 7 times too large)
     polarizabilities: List[List[float]] = None # TODO : TO CHECK (Not sure for the type)
+    # IR intensities, km/mol (Gaussian "IR Inten", ORCA "Int" column)
     vibrational_int: List[float] = None # TODO : TO CHECK (Not sure for the type)
     vibrational_sym: List[str] = None # TODO : TO CHECK (Not sure for the type)
+    # normal modes as printed by the program: normalized Cartesian displacements, per atom (no
+    # unit; cclib documents delta Angstrom)
     vibration_disp: List[List[List[float]]] = None # TODO : TO CHECK (Not sure for the type)
+    # cm-1
     vibrational_anharms: List[List[float]] = None # TODO : TO CHECK (Not sure for the type)
+    # Raman activities, Angstrom^4/Da (cclib vibramans)
     vibrational_raman: List[float] = None # TODO : TO CHECK (Not sure for the type)
 
 
@@ -211,19 +265,31 @@ class ResultsExcitedStates(CustomModel):
     excitation amplitudes and transition dipoles. The charge-transfer fields (Tozer lambda,
     d_ct, q_ct...) are not filled by the parser.
     """
+    # cm-1 (cclib etenergies), NOT hartree: 33102.6 for the 4.1042 eV of the first state of H2CO
     et_energies: Union[List[float], Dict[str, Any]] = None # TODO : TO CHECK (Not sure for the type)
+    # oscillator strengths, no unit
     et_oscs: List[float] = None # TODO : TO CHECK (Not sure for the type)
     et_sym : List[str] = None # TODO : TO CHECK (Not sure for the type)
     # <S^2> of the excited states of an open-shell reference (scanlog._unrestricted_states)
     et_s2: List[float] = None
+    # ((occupied MO, spin), (virtual MO, spin), amplitude X, no unit)
     et_transitions: List[List[Tuple[Tuple[int, int], Tuple[int, int], float]]] = None # TODO : TO CHECK (Not sure for the type)
     # de-excitation amplitudes Y as (occupied, virtual, Y), when the log prints them
     # (Gaussian IOp(9/40)); empty lists otherwise (scanlog.split_deexcitations)
     et_deexcitations: List[List[Tuple[Tuple[int, int], Tuple[int, int], float]]] = None
+    # rotatory strengths R(length), 10^-40 cgs (erg.esu.cm/gauss) as printed by Gaussian
+    # (R(length) column) and ORCA ("1e40*cgs"); cclib documents "??"
     et_rot: List[float] = None # TODO : TO CHECK (Not sure for the type)
+    # electric transition dipoles, e.bohr (Gaussian and ORCA "au")
     et_eldips: List[List[float]] = None # TODO : TO CHECK (Not sure for the type)
+    # velocity transition dipoles <0|del|n>, atomic units (bohr^-1)
     et_veldips: List[List[float]] = None # TODO : TO CHECK (Not sure for the type)
+    # magnetic transition dipoles, Bohr magnetons, with the sign printed by Gaussian (opposite of
+    # the physical m: see data_enrichment.chiroptics.transition_dipole); R(length) =
+    # -ROTATORY_STRENGTH_PER_EBOHR_BOHR_MAGNETON et_eldips.et_magdips (HCFClBr, both programs)
     et_magdips: List[List[float]] = None # TODO : TO CHECK (Not sure for the type)
+    # charge-transfer fields, not filled by the parser (computed in ComputedData: Lambda no unit,
+    # d_CT pm, q_CT e)
     Tozer_lambda: List[Any] = None # TODO : TO CHECK (Not sure for the type)
     d_ct: List[Any] = None # TODO : TO CHECK (Not sure for the type)
     q_ct: List[Any] = None # TODO : TO CHECK (Not sure for the type)

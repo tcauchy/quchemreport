@@ -8,6 +8,10 @@ indices), most of it for the reference only.
 
 init_computed_data(n) builds an empty ComputedData for n models: list fields become
 ``[None] * n`` and the other fields None.
+
+Units: the fields copied from LogData have the units given in utility_services.log_data (MO
+energies in eV, excitation energies in cm-1, other energies in hartree...); the units of the
+fields computed here are given beside them (audit point E4, 07/12/2026). Grids are in bohr.
 """
 
 from dataclasses import dataclass, fields, is_dataclass
@@ -44,6 +48,7 @@ class Molecule:
     charges: List[Optional[int]]
     multiplicity: List[Optional[int]]
     atoms_Z: List[Optional[List[int]]]
+    # u (Da), most abundant isotope of each atom, electrons of an ion removed
     monoisotopic_mass: Optional[float]
     inchi: Optional[str]
     smiles: Optional[str]
@@ -153,10 +158,13 @@ class WavefunctionResults:
     optimized_state_energy: List[Optional[float]]
     homo_indexes: List[Optional[List[int]]]
     MO_energies: List[Optional[List[List[float]]]]
+    # Mulliken, Hirshfeld and CM5 charges of the reference, e per atom
     Mulliken_partial_charges: Optional[List[float]]
     Hirshfeld_partial_charges: Optional[List[float]]
     CM5_partial_charges: Optional[List[float]]
     moments: List[Optional[List[List[float]]]]
+    # conceptual DFT of the reference (data_enrichment.conceptual_dft): A, I, Chi, Eta, Omega in
+    # eV; DeltaN in electrons (no unit, Chi / Eta); condensed Fukui indices in e per atom
     A: Optional[float]
     I: Optional[float]
     Chi: Optional[float]
@@ -191,6 +199,7 @@ class MODiagramsComputedData:
     """MO grids of one spin (alpha, beta or restricted): labels, voxels and grid axes (bohr)."""
     spin: str
     labels: List[str]
+    # MO values on the grid, bohr^-3/2
     discretized_MO_voxels: Any
     grid_X: Any
     grid_Y: Any
@@ -219,12 +228,14 @@ class MEPMapsDerivedData:
     atomic units), extrema of the MEP on the density isosurface (mep_surface), isovalue of
     that surface, and half-width of the colour scale of the picture (from the charge).
     """
+    # electron density, e/bohr^3; MEP, hartree/e; grid axes, bohr
     rho_voxels: Optional[Any]
     MEP_voxels: Optional[Any]
     grid_X: Optional[Any]
     grid_Y: Optional[Any]
     grid_Z: Optional[Any]
-    # Local extrema of the MEP on the density isosurface (data_enrichment.mep_surface)
+    # Local extrema of the MEP on the density isosurface (data_enrichment.mep_surface): isovalue
+    # in e/bohr^3; extrema with value and prominence in hartree/e, positions in bohr
     surface_isovalue: Optional[float]
     surface_extrema: Optional[Any]
     # Half-width of the fixed colour scale of the MEP picture (hartree/e), from the charge
@@ -234,6 +245,7 @@ class MEPMapsDerivedData:
 @dataclass
 class PopAnalysisDerivedData:
     """Mean and standard deviation of each charge model, and atoms whose charge deviates."""
+    # e
     Mulliken_mean: Optional[float]
     Mulliken_std: Optional[float]
     Hirshfeld_mean: Optional[float]
@@ -254,6 +266,8 @@ class WavefunctionDerivedData:
 @dataclass
 class FukuiData:
     """Grid of one Fukui function (f+, f- or dual descriptor) and its axes."""
+    # density difference, e/bohr^3 (f+ = rho(N+1) - rho(N), f- = rho(N) - rho(N-1), dual
+    # descriptor = f+ - f-); grid axes, bohr
     voxels: Any
     grid_X: Any
     grid_Y: Any
@@ -291,6 +305,8 @@ class ExcitedStatesDerivedData:
     # 04/12/2026: before, the table showed the states that had a Lambda index, which only the
     # selected states with amplitudes and MO coefficients get (review finding 1.3)
     selected_indices: List[Optional[List[int]]]
+    # per state: Lambda (no unit, 0 to 1), d_CT (pm), q_CT (e); ES_densities: output of
+    # transition_densities.ES_densities (densities in e/bohr^3, see there); grid axes, bohr
     Tozer_lambda: List[Optional[List[float]]]
     d_ct: List[Optional[List[float]]]
     q_ct: List[Optional[List[float]]]
@@ -311,6 +327,8 @@ class ExcitedStatesDerivedData:
     # dissymmetry factors are given (chiral geometry and one |R| above CHIRAL_ROTATORY_STRENGTH)
     mirror_distance: List[Optional[float]]
     chiroptical: List[Optional[bool]]
+    # spectra on the wavenumbers xvalues (cm-1): absorption as the molar absorption coefficient
+    # epsilon, CD as Delta epsilon, both L mol-1 cm-1 (data_enrichment.spectra)
     absorption_spectrum: List[Optional[Any]]
     CD_spectrum: List[Optional[Any]]
     xvalues: List[Optional[Any]]
@@ -322,6 +340,8 @@ class OptimizedExcitedStatesDerivedData:
     difference grids, emission and CPL spectra, and the model whose orbitals gave the
     density differences (``orbitals_log_idx``).
     """
+    # per state: Lambda (no unit, 0 to 1), d_CT (pm), q_CT (e); ES_densities: output of
+    # transition_densities.ES_densities (densities in e/bohr^3, see there); grid axes, bohr
     Tozer_lambda: List[Optional[List[float]]]
     d_ct: List[Optional[List[float]]]
     q_ct: List[Optional[List[float]]]
@@ -332,6 +352,8 @@ class OptimizedExcitedStatesDerivedData:
     # transition density and dipole of the emitting state (chiroptics.transition_dipole), with
     # "dissymmetry" (g) for a chiral molecule
     transition_dipoles: List[Optional[List[Any]]]
+    # spectra on the wavenumbers xvalues (cm-1), with the band shapes of the absorption: emission
+    # as epsilon of the emitting transition, CPL as Delta epsilon, L mol-1 cm-1
     emission_spectrum: List[Optional[Any]]
     CPL_spectrum: List[Optional[Any]]
     xvalues: List[Optional[Any]]
