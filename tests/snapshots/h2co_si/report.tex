@@ -176,7 +176,7 @@ Wavenumber (cm$^{-1}$)&Intensity (km/mol)&Symmetry\\%
 \label{sec:REACTIVITY}%
 \begin{center}%
 \begin{tabular}{lccc}%
-\multicolumn{4}{c}{Table. Condensed Fukui functions based on Mulliken charges.}\\%
+\multicolumn{4}{c}{Table. Condensed Fukui functions based on Mulliken charges (Yang and Mortier, J. Am. Chem. Soc. 1986, 108, 5708, doi:10.1021/ja00279a008).}\\%
 \hline%
 Atom&Dual descriptor $f^+ - f^-$&Electrophilicity $f^+$&Nucleophilicity $f^-$\\%
 \hline%
@@ -203,7 +203,7 @@ S2&B1&133&74993&0.001&0.00&0.00&0.58&99.17&0.68&H-2$\to$L (99)\\%
 S3&B2&132&75669&0.177&0.00&0.00&0.49&172.39&0.77&H$\to$L+1 (99)\\%
 S4&A1&124&80379&0.050&0.00&0.00&0.83&140.82&0.40&H-1$\to$L (79), H$\to$L+2 (18)\\%
 \hline%
-\multicolumn{11}{>{\raggedright\arraybackslash}p{0.95\textwidth}}{\footnotesize H: HOMO (orbital 8), L: LUMO. \textit{f}: oscillator strength; R: rotatory strength ($10^{-40}$ erg.esu.cm/G) in the length and velocity gauges (velocity: computed from the printed velocity and magnetic transition dipoles, within 0.04); R(length) depends on the origin of the program, R(velocity) does not. $\Lambda$: hole-electron overlap (0 to 1, small for charge transfer); d$_{CT}$, q$_{CT}$: charge-transfer distance and charge. States shown (4 of 5): S1, S2: lowest; S3: lowest, absorption band 132 nm; S4: absorption band 124 nm.}\\%
+\multicolumn{11}{>{\raggedright\arraybackslash}p{0.95\textwidth}}{\footnotesize H: HOMO (orbital 8), L: LUMO. \textit{f}: oscillator strength; R: rotatory strength ($10^{-40}$ erg.esu.cm/G) in the length and velocity gauges (velocity: computed from the printed velocity and magnetic transition dipoles, within 0.04); R(length) depends on the origin of the program, R(velocity) does not. $\Lambda$: hole-electron overlap (0 to 1, small for charge transfer; Peach et al., J. Chem. Phys. 2008, 128, 044118, doi:10.1063/1.2831900); d$_{CT}$, q$_{CT}$: charge-transfer distance and charge (Le Bahers et al., J. Chem. Theory Comput. 2011, 7, 2498, doi:10.1021/ct200308m), from the unrelaxed density difference (Furche and Ahlrichs, J. Chem. Phys. 2002, 117, 7433, doi:10.1063/1.1508368); beyond about 400-500 pm the relaxed density can give a markedly different d$_{CT}$ (Maschietto et al., J. Comput. Chem. 2018, 39, 735, doi:10.1002/jcc.25144). States shown (4 of 5): S1, S2: lowest; S3: lowest, absorption band 132 nm; S4: absorption band 124 nm.}\\%
 \end{tabular}%
 \end{center}%
 \begin{center}%
@@ -217,7 +217,7 @@ T1&A2&375&26664&0.000&0.00&0.00&0.51&41.73&0.74&H$\to$L (100)\\%
 T2&A1&232&42945&0.000&0.00&0.00&0.88&117.99&0.39&H-1$\to$L (103)\\%
 T3&B1&156&64096&0.000&0.00&0.00&0.58&99.17&0.68&H-2$\to$L (99)\\%
 \hline%
-\multicolumn{11}{>{\raggedright\arraybackslash}p{0.95\textwidth}}{\footnotesize H: HOMO (orbital 8), L: LUMO. \textit{f}: oscillator strength; R: rotatory strength ($10^{-40}$ erg.esu.cm/G) in the length and velocity gauges (velocity: computed from the printed velocity and magnetic transition dipoles, within 0.04); R(length) depends on the origin of the program, R(velocity) does not. $\Lambda$: hole-electron overlap (0 to 1, small for charge transfer); d$_{CT}$, q$_{CT}$: charge-transfer distance and charge. States shown (3 of 5): T1, T2, T3: lowest.}\\%
+\multicolumn{11}{>{\raggedright\arraybackslash}p{0.95\textwidth}}{\footnotesize H: HOMO (orbital 8), L: LUMO. \textit{f}: oscillator strength; R: rotatory strength ($10^{-40}$ erg.esu.cm/G) in the length and velocity gauges (velocity: computed from the printed velocity and magnetic transition dipoles, within 0.04); R(length) depends on the origin of the program, R(velocity) does not. $\Lambda$: hole-electron overlap (0 to 1, small for charge transfer; Peach et al., J. Chem. Phys. 2008, 128, 044118, doi:10.1063/1.2831900); d$_{CT}$, q$_{CT}$: charge-transfer distance and charge (Le Bahers et al., J. Chem. Theory Comput. 2011, 7, 2498, doi:10.1021/ct200308m), from the unrelaxed density difference (Furche and Ahlrichs, J. Chem. Phys. 2002, 117, 7433, doi:10.1063/1.1508368); beyond about 400-500 pm the relaxed density can give a markedly different d$_{CT}$ (Maschietto et al., J. Comput. Chem. 2018, 39, 735, doi:10.1002/jcc.25144). States shown (3 of 5): T1, T2, T3: lowest.}\\%
 \end{tabular}%
 \end{center}%
 \begin{figure}[H]%
@@ -225,7 +225,7 @@ T3&B1&156&64096&0.000&0.00&0.00&0.58&99.17&0.68&H-2$\to$L (99)\\%
 \includegraphics[width=10cm,trim=1.0bp 3.4bp 0.0bp 0.0bp,clip]{img-log3-UV-Abso-Spectrum.png}%
 \end{center}%
 \vspace{-5mm}%
-\caption{Calculated UV{-}visible absorption spectrum with a Gaussian broadening (FWHM = 3000 cm{-}1). Open circles: states too weak to be seen (below 0.5 \% of the largest stick); the axis reaches the lowest computed state, even a dark one. (Source: TD.log)}%
+\caption{Calculated UV{-}visible absorption spectrum with a Gaussian broadening (FWHM = 3000 cm{-}1). Band heights from the oscillator strengths as in the Gaussian, Inc. technical note "Creating UV/Visible Plots from the Results of Excited States Calculations" (gaussian.com/uvvisplot). Open circles: states too weak to be seen (below 0.5 \% of the largest stick); the axis reaches the lowest computed state, even a dark one. (Source: TD.log)}%
 \end{figure}%
 \begin{figure}[H]%
 \centering%
@@ -306,7 +306,7 @@ State&Sym.&nm&cm$^{-1}$&\textit{f}&R (len.)&R (vel.)&$\Lambda$&d$_{CT}$ (pm)&q$_
 \hline%
 S1&A2&360&27731&0.000&0.00&0.00&0.50&70.82&0.75&H$\to$L (100)\\%
 \hline%
-\multicolumn{11}{>{\raggedright\arraybackslash}p{0.95\textwidth}}{\footnotesize H: HOMO (orbital 8), L: LUMO. \textit{f}: oscillator strength; R: rotatory strength ($10^{-40}$ erg.esu.cm/G) in the length and velocity gauges (velocity: computed from the printed velocity and magnetic transition dipoles, within 0.04); R(length) depends on the origin of the program, R(velocity) does not. $\Lambda$: hole-electron overlap (0 to 1, small for charge transfer); d$_{CT}$, q$_{CT}$: charge-transfer distance and charge.}\\%
+\multicolumn{11}{>{\raggedright\arraybackslash}p{0.95\textwidth}}{\footnotesize H: HOMO (orbital 8), L: LUMO. \textit{f}: oscillator strength; R: rotatory strength ($10^{-40}$ erg.esu.cm/G) in the length and velocity gauges (velocity: computed from the printed velocity and magnetic transition dipoles, within 0.04); R(length) depends on the origin of the program, R(velocity) does not. $\Lambda$: hole-electron overlap (0 to 1, small for charge transfer; Peach et al., J. Chem. Phys. 2008, 128, 044118, doi:10.1063/1.2831900); d$_{CT}$, q$_{CT}$: charge-transfer distance and charge (Le Bahers et al., J. Chem. Theory Comput. 2011, 7, 2498, doi:10.1021/ct200308m), from the unrelaxed density difference (Furche and Ahlrichs, J. Chem. Phys. 2002, 117, 7433, doi:10.1063/1.1508368); beyond about 400-500 pm the relaxed density can give a markedly different d$_{CT}$ (Maschietto et al., J. Comput. Chem. 2018, 39, 735, doi:10.1002/jcc.25144).}\\%
 \end{tabular}%
 \end{center}%
 \begin{center}%
@@ -318,7 +318,7 @@ State&Sym.&nm&cm$^{-1}$&\textit{f}&R (len.)&R (vel.)&$\Lambda$&d$_{CT}$ (pm)&q$_
 \hline%
 T1&A2&492&20325&0.000&0.00&0.00&0.50&73.78&0.75&H$\to$L (100)\\%
 \hline%
-\multicolumn{11}{>{\raggedright\arraybackslash}p{0.95\textwidth}}{\footnotesize H: HOMO (orbital 8), L: LUMO. \textit{f}: oscillator strength; R: rotatory strength ($10^{-40}$ erg.esu.cm/G) in the length and velocity gauges (velocity: computed from the printed velocity and magnetic transition dipoles, within 0.04); R(length) depends on the origin of the program, R(velocity) does not. $\Lambda$: hole-electron overlap (0 to 1, small for charge transfer); d$_{CT}$, q$_{CT}$: charge-transfer distance and charge.}\\%
+\multicolumn{11}{>{\raggedright\arraybackslash}p{0.95\textwidth}}{\footnotesize H: HOMO (orbital 8), L: LUMO. \textit{f}: oscillator strength; R: rotatory strength ($10^{-40}$ erg.esu.cm/G) in the length and velocity gauges (velocity: computed from the printed velocity and magnetic transition dipoles, within 0.04); R(length) depends on the origin of the program, R(velocity) does not. $\Lambda$: hole-electron overlap (0 to 1, small for charge transfer; Peach et al., J. Chem. Phys. 2008, 128, 044118, doi:10.1063/1.2831900); d$_{CT}$, q$_{CT}$: charge-transfer distance and charge (Le Bahers et al., J. Chem. Theory Comput. 2011, 7, 2498, doi:10.1021/ct200308m), from the unrelaxed density difference (Furche and Ahlrichs, J. Chem. Phys. 2002, 117, 7433, doi:10.1063/1.1508368); beyond about 400-500 pm the relaxed density can give a markedly different d$_{CT}$ (Maschietto et al., J. Comput. Chem. 2018, 39, 735, doi:10.1002/jcc.25144).}\\%
 \end{tabular}%
 \end{center}%
 \begin{figure}[H]%

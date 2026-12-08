@@ -161,7 +161,7 @@ OPT\_ES1\_TDA.log&unrestricted, $\alpha$&{-}150.10180&{-}150.00696 (T1)&9&{-}10.
 \includegraphics[width=9cm]{img-log1-MEP_colorbar.png}%
 \end{center}%
 \vspace{-5mm}%
-\caption{Molecular Electrostatic Potential (MEP) mapped on the electron density isosurface (0.001 e{-}/bohr3). Red: negative MEP (electron{-}rich regions), blue: positive MEP (electron{-}poor regions), green: close to zero; fixed colour scale from {-}31 to +31 kcal/mol ({-}0.05 to +0.05 a.u.), the same for the compounds of the same charge. Numbered spheres: local minima (white) and maxima (black) of the MEP on this surface (see the table below; equivalent extrema share a number; extrema separated from a stronger one by a saddle less than 0.5 kcal/mol deep are not shown; the numbers on the hidden side are not written).}%
+\caption{Molecular Electrostatic Potential (MEP) mapped on the electron density isosurface (0.001 e{-}/bohr3 of Bader et al., J. Am. Chem. Soc. 1987, 109, 7968, doi:10.1021/ja00260a006, as in Politzer and Murray, Theor. Chem. Acc. 2002, 108, 134, doi:10.1007/s00214{-}002{-}0363{-}9). Red: negative MEP (electron{-}rich regions), blue: positive MEP (electron{-}poor regions), green: close to zero; fixed colour scale from {-}31 to +31 kcal/mol ({-}0.05 to +0.05 a.u.), the same for the compounds of the same charge. Numbered spheres: local minima (white) and maxima (black) of the MEP on this surface (see the table below; equivalent extrema share a number; extrema separated from a stronger one by a saddle less than 0.5 kcal/mol deep are not shown; the numbers on the hidden side are not written).}%
 \end{figure}%
 \begin{longtable}{p{0.06\textwidth}>{\centering\arraybackslash}p{0.12\textwidth}>{\centering\arraybackslash}p{0.16\textwidth}>{\centering\arraybackslash}p{0.16\textwidth}>{\centering\arraybackslash}p{0.2\textwidth}>{\centering\arraybackslash}p{0.16\textwidth}}%
 \multicolumn{6}{p{0.95\textwidth}}{Table. Local minima and maxima of the MEP on the 0.001 e-/bohr3 isosurface ($V_\mathrm{S,min}$ and $V_\mathrm{S,max}$, the most negative and most positive values, in bold). Source: OPT.log}\\%
@@ -206,11 +206,12 @@ Hardness ($\eta$)&14.175 eV\\%
 Electrophilicity ($\omega$)&1.197 eV\\%
 Electron flow ($\Delta N$)&0.4109 e\\%
 \hline%
+\multicolumn{2}{>{\raggedright\arraybackslash}p{0.6\textwidth}}{\footnotesize $A = E(N) - E(N+1)$, $I = E(N-1) - E(N)$; $\chi = (I + A)/2$, $\eta = I - A$, $\omega = \chi^2/2\eta$, $\Delta N = \chi/\eta$: Parr, Szentp\'aly, Liu, J. Am. Chem. Soc. 1999, 121, 1922, doi:10.1021/ja983494x (Parr and Pearson, J. Am. Chem. Soc. 1983, 105, 7512, doi:10.1021/ja00364a005, define $\eta = (I - A)/2$).}\\%
 \end{tabular}%
 \end{center}%
 \begin{center}%
 \begin{tabular}{lccc}%
-\multicolumn{4}{c}{Table. Condensed Fukui functions based on Mulliken charges.}\\%
+\multicolumn{4}{c}{Table. Condensed Fukui functions based on Mulliken charges (Yang and Mortier, J. Am. Chem. Soc. 1986, 108, 5708, doi:10.1021/ja00279a008).}\\%
 \hline%
 Atom&Dual descriptor $f^+ - f^-$&Electrophilicity $f^+$&Nucleophilicity $f^-$\\%
 \hline%
@@ -235,7 +236,7 @@ O2&0.00&0.50&0.50\\%
 \includegraphics[width=1.000\linewidth,trim=7.0bp 43.0bp 7.0bp 44.0bp,clip]{img-dual_descriptor.png}%%
 \\[-1mm]{\footnotesize Dual descriptor ($\pm$0.0471, 50\,\%)}%
 \end{minipage}%%
-\caption{Fukui functions and dual descriptor. F+ and F{-}: the blue regions are the most electrophilic (F+) and the most nucleophilic (F{-}) sites. Dual descriptor: electrophilic and nucleophilic regions correspond to blue and cream surfaces. Surfaces at $\pm$0.0025 e/bohr$^{3}$, or at the value enclosing 15\,\% (50\,\%) of $|f|$ when 0.0025 encloses less (more); under each picture, its iso-value and the share of $|f|$ it encloses.}%
+\caption{Fukui functions and dual descriptor. F+ and F{-}: the blue regions are the most electrophilic (F+) and the most nucleophilic (F{-}) sites. Dual descriptor: electrophilic and nucleophilic regions correspond to blue and cream surfaces. Fukui functions: finite differences of the densities of the ions (Parr and Yang, J. Am. Chem. Soc. 1984, 106, 4049, doi:10.1021/ja00326a036); dual descriptor f+ {-} f{-} (Morell et al., J. Phys. Chem. A 2005, 109, 205, doi:10.1021/jp046577a). Surfaces at $\pm$0.0025 e/bohr$^{3}$, or at the value enclosing 15\,\% (50\,\%) of $|f|$ when 0.0025 encloses less (more); under each picture, its iso-value and the share of $|f|$ it encloses.}%
 \end{figure}
 
 %
@@ -253,7 +254,7 @@ T2&&201&49534&0.000&0.00&0.00&2.003&0.94&0.00&0.24&H-1$\beta$$\to$L$\beta$ (50),
 T3&&187&53325&0.000&0.00&0.00&2.006&0.60&0.00&0.23&H-1$\beta$$\to$L+1$\beta$ (50), H$\beta$$\to$L$\beta$ (50)\\%
 T6&$\Sigma_{u}$&134&74225&0.163&0.00&0.00&2.003&0.93&0.00&0.21&H-1$\beta$$\to$L$\beta$ (46), H$\beta$$\to$L+1$\beta$ (46)\\%
 \hline%
-\multicolumn{12}{>{\raggedright\arraybackslash}p{0.95\textwidth}}{\footnotesize H: HOMO (orbital 9/7 for $\alpha$/$\beta$), L: LUMO. \textit{f}: oscillator strength; R: rotatory strength ($10^{-40}$ erg.esu.cm/G) in the length and velocity gauges (velocity: computed from the printed velocity and magnetic transition dipoles, within 0.04); R(length) depends on the origin of the program, R(velocity) does not. $\langle S^2\rangle$: 2.00 for a pure triplet state; in bold, more than 0.1 away (spin contamination). $\Lambda$: hole-electron overlap (0 to 1, small for charge transfer); d$_{CT}$, q$_{CT}$: charge-transfer distance and charge. States shown (4 of 10): T1, T2, T3: lowest; T6: absorption band 135 nm.}\\%
+\multicolumn{12}{>{\raggedright\arraybackslash}p{0.95\textwidth}}{\footnotesize H: HOMO (orbital 9/7 for $\alpha$/$\beta$), L: LUMO. \textit{f}: oscillator strength; R: rotatory strength ($10^{-40}$ erg.esu.cm/G) in the length and velocity gauges (velocity: computed from the printed velocity and magnetic transition dipoles, within 0.04); R(length) depends on the origin of the program, R(velocity) does not. $\langle S^2\rangle$: 2.00 for a pure triplet state; in bold, more than 0.1 away (spin contamination). $\Lambda$: hole-electron overlap (0 to 1, small for charge transfer; Peach et al., J. Chem. Phys. 2008, 128, 044118, doi:10.1063/1.2831900); d$_{CT}$, q$_{CT}$: charge-transfer distance and charge (Le Bahers et al., J. Chem. Theory Comput. 2011, 7, 2498, doi:10.1021/ct200308m), from the unrelaxed density difference (Furche and Ahlrichs, J. Chem. Phys. 2002, 117, 7433, doi:10.1063/1.1508368); beyond about 400-500 pm the relaxed density can give a markedly different d$_{CT}$ (Maschietto et al., J. Comput. Chem. 2018, 39, 735, doi:10.1002/jcc.25144). States shown (4 of 10): T1, T2, T3: lowest; T6: absorption band 135 nm.}\\%
 \end{tabular}%
 \end{center}%
 \begin{figure}[H]%
@@ -261,7 +262,7 @@ T6&$\Sigma_{u}$&134&74225&0.163&0.00&0.00&2.003&0.93&0.00&0.21&H-1$\beta$$\to$L$
 \includegraphics[width=10cm,trim=1.0bp 3.4bp 0.0bp 0.0bp,clip]{img-log3-UV-Abso-Spectrum.png}%
 \end{center}%
 \vspace{-5mm}%
-\caption{Calculated UV{-}visible absorption spectrum with a Gaussian broadening (FWHM = 3000 cm{-}1). Open circles: states too weak to be seen (below 0.5 \% of the largest stick); the axis reaches the lowest computed state, even a dark one. (Source: TD.log)}%
+\caption{Calculated UV{-}visible absorption spectrum with a Gaussian broadening (FWHM = 3000 cm{-}1). Band heights from the oscillator strengths as in the Gaussian, Inc. technical note "Creating UV/Visible Plots from the Results of Excited States Calculations" (gaussian.com/uvvisplot). Open circles: states too weak to be seen (below 0.5 \% of the largest stick); the axis reaches the lowest computed state, even a dark one. (Source: TD.log)}%
 \end{figure}%
 \begin{figure}[H]%
 \centering%
@@ -323,7 +324,7 @@ State&nm&cm$^{-1}$&\textit{f}&R (len.)&R (vel.)&$\langle S^2\rangle$&$\Lambda$&d
 \hline%
 T1&480&20813&0.000&0.00&0.00&2.006&0.61&0.00&0.17&H-1$\beta$$\to$L+1$\beta$ (49), H$\beta$$\to$L$\beta$ (49)\\%
 \hline%
-\multicolumn{11}{>{\raggedright\arraybackslash}p{0.95\textwidth}}{\footnotesize H: HOMO (orbital 9/7 for $\alpha$/$\beta$), L: LUMO. \textit{f}: oscillator strength; R: rotatory strength ($10^{-40}$ erg.esu.cm/G) in the length and velocity gauges (velocity: computed from the printed velocity and magnetic transition dipoles, within 0.04); R(length) depends on the origin of the program, R(velocity) does not. $\langle S^2\rangle$: 2.00 for a pure triplet state; in bold, more than 0.1 away (spin contamination). $\Lambda$: hole-electron overlap (0 to 1, small for charge transfer); d$_{CT}$, q$_{CT}$: charge-transfer distance and charge.}\\%
+\multicolumn{11}{>{\raggedright\arraybackslash}p{0.95\textwidth}}{\footnotesize H: HOMO (orbital 9/7 for $\alpha$/$\beta$), L: LUMO. \textit{f}: oscillator strength; R: rotatory strength ($10^{-40}$ erg.esu.cm/G) in the length and velocity gauges (velocity: computed from the printed velocity and magnetic transition dipoles, within 0.04); R(length) depends on the origin of the program, R(velocity) does not. $\langle S^2\rangle$: 2.00 for a pure triplet state; in bold, more than 0.1 away (spin contamination). $\Lambda$: hole-electron overlap (0 to 1, small for charge transfer; Peach et al., J. Chem. Phys. 2008, 128, 044118, doi:10.1063/1.2831900); d$_{CT}$, q$_{CT}$: charge-transfer distance and charge (Le Bahers et al., J. Chem. Theory Comput. 2011, 7, 2498, doi:10.1021/ct200308m), from the unrelaxed density difference (Furche and Ahlrichs, J. Chem. Phys. 2002, 117, 7433, doi:10.1063/1.1508368); beyond about 400-500 pm the relaxed density can give a markedly different d$_{CT}$ (Maschietto et al., J. Comput. Chem. 2018, 39, 735, doi:10.1002/jcc.25144).}\\%
 \end{tabular}%
 \end{center}%
 \begin{figure}[H]%

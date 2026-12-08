@@ -147,7 +147,7 @@ OPT\_ES1.out&restricted&{-}465.02244&{-}464.90732 (S1)&42&{-}8.38&{-}6.65&{-}1.3
 \includegraphics[width=9cm]{img-log1-MEP_colorbar.png}%
 \end{center}%
 \vspace{-5mm}%
-\caption{Molecular Electrostatic Potential (MEP) mapped on the electron density isosurface (0.001 e{-}/bohr3). Red: negative MEP (electron{-}rich regions), blue: positive MEP (electron{-}poor regions), green: close to zero; fixed colour scale from {-}31 to +31 kcal/mol ({-}0.05 to +0.05 a.u.), the same for the compounds of the same charge. Numbered spheres: local minima (white) and maxima (black) of the MEP on this surface (see the table below; equivalent extrema share a number; extrema separated from a stronger one by a saddle less than 0.5 kcal/mol deep are not shown; the numbers on the hidden side are not written). Two points of view.}%
+\caption{Molecular Electrostatic Potential (MEP) mapped on the electron density isosurface (0.001 e{-}/bohr3 of Bader et al., J. Am. Chem. Soc. 1987, 109, 7968, doi:10.1021/ja00260a006, as in Politzer and Murray, Theor. Chem. Acc. 2002, 108, 134, doi:10.1007/s00214{-}002{-}0363{-}9). Red: negative MEP (electron{-}rich regions), blue: positive MEP (electron{-}poor regions), green: close to zero; fixed colour scale from {-}31 to +31 kcal/mol ({-}0.05 to +0.05 a.u.), the same for the compounds of the same charge. Numbered spheres: local minima (white) and maxima (black) of the MEP on this surface (see the table below; equivalent extrema share a number; extrema separated from a stronger one by a saddle less than 0.5 kcal/mol deep are not shown; the numbers on the hidden side are not written). Two points of view.}%
 \end{figure}%
 \begin{longtable}{p{0.06\textwidth}>{\centering\arraybackslash}p{0.12\textwidth}>{\centering\arraybackslash}p{0.16\textwidth}>{\centering\arraybackslash}p{0.16\textwidth}>{\centering\arraybackslash}p{0.2\textwidth}>{\centering\arraybackslash}p{0.16\textwidth}}%
 \multicolumn{6}{p{0.95\textwidth}}{Table. Local minima and maxima of the MEP on the 0.001 e-/bohr3 isosurface ($V_\mathrm{S,min}$ and $V_\mathrm{S,max}$, the most negative and most positive values, in bold). Source: OPT\_FREQ.out}\\%
@@ -229,7 +229,7 @@ S3&174&57239&0.002&{-}2.74&{-}3.04&0.29&291.05&0.87&H$\to$L+1 (96)\\%
 S4&165&60493&0.025&{-}9.79&{-}0.12&0.49&200.86&0.75&H-2$\to$L (84)\\%
 S6&157&63453&0.023&9.53&5.14&0.27&220.27&0.83&H$\to$L+2 (74), H$\to$L+3 (18)\\%
 \hline%
-\multicolumn{10}{>{\raggedright\arraybackslash}p{0.95\textwidth}}{\footnotesize H: HOMO (orbital 42), L: LUMO. \textit{f}: oscillator strength; R: rotatory strength ($10^{-40}$ erg.esu.cm/G) in the length and velocity gauges (velocity: computed from the printed velocity and magnetic transition dipoles, within 0.04); R(length) depends on the origin of the program, R(velocity) does not. $\Lambda$: hole-electron overlap (0 to 1, small for charge transfer); d$_{CT}$, q$_{CT}$: charge-transfer distance and charge. States shown (5 of 10): S1: lowest, CD + band 285 nm; S2: lowest, CD {-} band 175 nm, absorption band 176 nm; S3: lowest; S4: CD {-} band 166 nm; S6: absorption band 157 nm, CD + band 158 nm.}\\%
+\multicolumn{10}{>{\raggedright\arraybackslash}p{0.95\textwidth}}{\footnotesize H: HOMO (orbital 42), L: LUMO. \textit{f}: oscillator strength; R: rotatory strength ($10^{-40}$ erg.esu.cm/G) in the length and velocity gauges (velocity: computed from the printed velocity and magnetic transition dipoles, within 0.04); R(length) depends on the origin of the program, R(velocity) does not. $\Lambda$: hole-electron overlap (0 to 1, small for charge transfer; Peach et al., J. Chem. Phys. 2008, 128, 044118, doi:10.1063/1.2831900); d$_{CT}$, q$_{CT}$: charge-transfer distance and charge (Le Bahers et al., J. Chem. Theory Comput. 2011, 7, 2498, doi:10.1021/ct200308m), from the unrelaxed density difference (Furche and Ahlrichs, J. Chem. Phys. 2002, 117, 7433, doi:10.1063/1.1508368); beyond about 400-500 pm the relaxed density can give a markedly different d$_{CT}$ (Maschietto et al., J. Comput. Chem. 2018, 39, 735, doi:10.1002/jcc.25144). States shown (5 of 10): S1: lowest, CD + band 285 nm; S2: lowest, CD {-} band 175 nm, absorption band 176 nm; S3: lowest; S4: CD {-} band 166 nm; S6: absorption band 157 nm, CD + band 158 nm.}\\%
 \end{tabular}%
 \end{center}%
 \begin{figure}[H]%
@@ -237,14 +237,14 @@ S6&157&63453&0.023&9.53&5.14&0.27&220.27&0.83&H$\to$L+2 (74), H$\to$L+3 (18)\\%
 \includegraphics[width=10cm,trim=1.0bp 3.4bp 0.0bp 0.0bp,clip]{img-log2-UV-Abso-Spectrum.png}%
 \end{center}%
 \vspace{-5mm}%
-\caption{Calculated UV{-}visible absorption spectrum with a Gaussian broadening (FWHM = 3000 cm{-}1). (Source: TD.out)}%
+\caption{Calculated UV{-}visible absorption spectrum with a Gaussian broadening (FWHM = 3000 cm{-}1). Band heights from the oscillator strengths as in the Gaussian, Inc. technical note "Creating UV/Visible Plots from the Results of Excited States Calculations" (gaussian.com/uvvisplot). (Source: TD.out)}%
 \end{figure}%
 \begin{figure}[H]%
 \begin{center}%
 \includegraphics[width=10cm,trim=0.0bp 3.4bp 0.0bp 0.0bp,clip]{img-log2-UV-CD-Spectrum.png}%
 \end{center}%
 \vspace{-5mm}%
-\caption{Calculated circular dichroism spectrum with a Gaussian broadening (FWHM = 3000 cm{-}1). (Source: TD.out)}%
+\caption{Calculated circular dichroism spectrum with a Gaussian broadening (FWHM = 3000 cm{-}1). Band heights from the rotatory strengths: Stephens and Harada, Chirality 2010, 22, 229, doi:10.1002/chir.20733. (Source: TD.out)}%
 \end{figure}%
 \begin{figure}[H]%
 \centering%
@@ -320,7 +320,7 @@ State&nm&cm$^{-1}$&\textit{f}&R (len.)&R (vel.)&$\Lambda$&d$_{CT}$ (pm)&q$_{CT}$
 \hline%
 S1&395&25265&0.002&3.11&{-}3.73&0.56&52.07&0.69&H$\to$L (97)\\%
 \hline%
-\multicolumn{10}{>{\raggedright\arraybackslash}p{0.95\textwidth}}{\footnotesize H: HOMO (orbital 42), L: LUMO. \textit{f}: oscillator strength; R: rotatory strength ($10^{-40}$ erg.esu.cm/G) in the length and velocity gauges (velocity: computed from the printed velocity and magnetic transition dipoles, within 0.04); R(length) depends on the origin of the program, R(velocity) does not. $\Lambda$: hole-electron overlap (0 to 1, small for charge transfer); d$_{CT}$, q$_{CT}$: charge-transfer distance and charge.}\\%
+\multicolumn{10}{>{\raggedright\arraybackslash}p{0.95\textwidth}}{\footnotesize H: HOMO (orbital 42), L: LUMO. \textit{f}: oscillator strength; R: rotatory strength ($10^{-40}$ erg.esu.cm/G) in the length and velocity gauges (velocity: computed from the printed velocity and magnetic transition dipoles, within 0.04); R(length) depends on the origin of the program, R(velocity) does not. $\Lambda$: hole-electron overlap (0 to 1, small for charge transfer; Peach et al., J. Chem. Phys. 2008, 128, 044118, doi:10.1063/1.2831900); d$_{CT}$, q$_{CT}$: charge-transfer distance and charge (Le Bahers et al., J. Chem. Theory Comput. 2011, 7, 2498, doi:10.1021/ct200308m), from the unrelaxed density difference (Furche and Ahlrichs, J. Chem. Phys. 2002, 117, 7433, doi:10.1063/1.1508368); beyond about 400-500 pm the relaxed density can give a markedly different d$_{CT}$ (Maschietto et al., J. Comput. Chem. 2018, 39, 735, doi:10.1002/jcc.25144).}\\%
 \end{tabular}%
 \end{center}%
 \begin{figure}[H]%
@@ -328,14 +328,14 @@ S1&395&25265&0.002&3.11&{-}3.73&0.56&52.07&0.69&H$\to$L (97)\\%
 \includegraphics[width=10cm,trim=0.0bp 3.4bp 0.0bp 0.0bp,clip]{img-log3-UV-Emi-Spectrum.png}%
 \end{center}%
 \vspace{-5mm}%
-\caption{Calculated UV{-}visible emission spectrum with a Gaussian broadening (FWHM = 3000 cm{-}1). (Source: OPT\_ES1.out)}%
+\caption{Calculated UV{-}visible emission spectrum with a Gaussian broadening (FWHM = 3000 cm{-}1). Band heights from the oscillator strengths as in the Gaussian, Inc. technical note "Creating UV/Visible Plots from the Results of Excited States Calculations" (gaussian.com/uvvisplot). (Source: OPT\_ES1.out)}%
 \end{figure}%
 \begin{figure}[H]%
 \begin{center}%
 \includegraphics[width=10cm,trim=0.7bp 3.4bp 0.0bp 0.0bp,clip]{img-log3-UV-CD-Emi-Spectrum.png}%
 \end{center}%
 \vspace{-5mm}%
-\caption{Calculated circularly polarized luminescence spectrum with a Gaussian broadening (FWHM = 3000 cm{-}1).}%
+\caption{Calculated circularly polarized luminescence spectrum with a Gaussian broadening (FWHM = 3000 cm{-}1). Band heights from the rotatory strengths: Stephens and Harada, Chirality 2010, 22, 229, doi:10.1002/chir.20733.}%
 \end{figure}%
 \begin{figure}[H]%
 \centering%
