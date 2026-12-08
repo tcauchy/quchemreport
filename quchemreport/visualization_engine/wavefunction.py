@@ -219,7 +219,7 @@ EXTREMA_MARKER_SIZE = 0.45
 
 def _marker_position(ext):
     """Position (bohr) of the marker of an extremum, outside the surface."""
-    return np.asarray(ext["position"], dtype=float) + EXTREMA_OFFSET * np.asarray(ext["direction"], dtype=float)
+    return np.asarray(ext.position, dtype=float) + EXTREMA_OFFSET * np.asarray(ext.direction, dtype=float)
 
 
 # A marker is numbered when it is seen: the picture shows its colour (black, white or grey,
@@ -250,7 +250,7 @@ def _extrema_labels(figure, size, extrema, picture):
     if not seen:
         return [], []
     # equivalent extrema (mep_surface) share the number of their group, that of the table
-    texts = [str(extrema[k].get("group", k + 1)) for k in seen]
+    texts = [str(extrema[k].group) for k in seen]
     return _point_labels(figure, size, points[seen], texts, EXTREMA_MARKER_SIZE / 2)
 
 
@@ -262,7 +262,7 @@ def _draw_extrema(figure, extrema):
         return
     for number, ext in enumerate(extrema, start=1):
         p = _marker_position(ext)
-        color = (1.0, 1.0, 1.0) if ext["kind"] == "min" else (0.0, 0.0, 0.0)
+        color = (1.0, 1.0, 1.0) if ext.kind == "min" else (0.0, 0.0, 0.0)
         mlab.points3d(p[0], p[1], p[2], figure=figure, mode="sphere", color=color,
                       resolution=12, scale_factor=EXTREMA_MARKER_SIZE)
 

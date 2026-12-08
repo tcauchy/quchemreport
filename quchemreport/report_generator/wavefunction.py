@@ -449,22 +449,22 @@ def render_MEP_extrema_table(section, computed_data: ComputedData, isovalue, ext
         # the value of its most extreme member (the first one), its atoms and range of distances
         groups = {}
         for number, ext in enumerate(extrema, start=1):
-            groups.setdefault(ext.get("group", number), []).append(ext)
-        first = {"min": extrema[0] if extrema[0]["kind"] == "min" else None,
-                 "max": next((e for e in extrema if e["kind"] == "max"), None)}
+            groups.setdefault(ext.group, []).append(ext)
+        first = {"min": extrema[0] if extrema[0].kind == "min" else None,
+                 "max": next((e for e in extrema if e.kind == "max"), None)}
         for number, members in groups.items():
             ext = members[0]
-            indices = sorted({m["atom"] for m in members})
-            atom = (f"{PeriodicTable().element[atoms_Z[ext['atom']]]} "
+            indices = sorted({m.atom for m in members})
+            atom = (f"{PeriodicTable().element[atoms_Z[ext.atom]]} "
                     f"(N°{', '.join(str(i + 1) for i in indices)})")
-            kcal = f"{ext['value'] * KCAL_MOL_PER_HARTREE:+.1f}"
-            au = f"{ext['value']:+.4f}"
-            if ext is first[ext["kind"]]:
+            kcal = f"{ext.value * KCAL_MOL_PER_HARTREE:+.1f}"
+            au = f"{ext.value:+.4f}"
+            if ext is first[ext.kind]:
                 kcal, au = bold(kcal), bold(au)
-            kind = ("minimum" if ext["kind"] == "min" else "maximum") + (" (ring)" if ext.get("ring") else "")
+            kind = ("minimum" if ext.kind == "min" else "maximum") + (" (ring)" if ext.ring else "")
             if len(members) > 1:
                 kind = NoEscape(escape_latex(kind) + rf" $\times${len(members)}")
-            pm = sorted({round(m["distance"] * PM_PER_BOHR) for m in members})
+            pm = sorted({round(m.distance * PM_PER_BOHR) for m in members})
             distance = f"{pm[0]}" if len(pm) == 1 else f"{pm[0]}-{pm[-1]}"
             table.add_row([str(number), kind, kcal, au, atom, distance])
         table.add_hline()
@@ -473,7 +473,7 @@ def render_MEP_extrema_table(section, computed_data: ComputedData, isovalue, ext
                 r"\footnotesize $\times n$: n equivalent extrema (atoms equivalent in the molecular graph, values within "
                 f"{mep_surface.EQUIVALENT_TOL * KCAL_MOL_PER_HARTREE:.1f} kcal/mol), with the same number in the picture; "
                 r"the value is that of the most extreme one."))])
-        if any(ext.get("ring") for ext in extrema):
+        if any(ext.ring for ext in extrema):
             table.add_row([MultiColumn(6, align='l', data=NoEscape(
                 r"\footnotesize Ring: the same value all around the axis of the linear molecule "
                 r"(marker at the top of the picture)."))])

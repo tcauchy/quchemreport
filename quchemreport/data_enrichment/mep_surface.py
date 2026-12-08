@@ -24,10 +24,13 @@ Equivalent extrema are grouped and the weak ones left out by their topological p
 (decision of Thomas Cauchy, 27/11/2026, see PROMINENCE_MIN and EQUIVALENT_TOL): the members of a
 group share one number in the picture and one line in the table.
 """
+import dataclasses
+
 import numpy as np
 
 from quchemreport.utility_services import units
 from quchemreport.utility_services.molecule_graph import symmetry_classes
+from quchemreport.utility_services.computed_data import MEPExtremum
 
 # Isovalue of the electron density (e-/bohr3) for the surface of the MEP maps and extrema
 MEP_SURFACE_ISOVALUE = 0.001
@@ -235,6 +238,19 @@ def number_groups(extrema):
         e["multiplicity"] = counts[e["group"]]
         e.pop("_group", None)
     return extrema
+
+
+def as_extrema(extrema):
+    """The extrema of mep_surface_extrema / merge_rings (dicts, the form of the computation, with its
+    temporary keys) as MEPExtremum, the form stored in ComputedData (audit point E2, 08/12/2026)."""
+    names = {f.name for f in dataclasses.fields(MEPExtremum)}
+    out = []
+    for e in extrema:
+        unknown = set(e) - names
+        if unknown:
+            raise ValueError(f"MEP extremum with unexpected keys {sorted(unknown)}")
+        out.append(MEPExtremum(**e))
+    return out
 
 
 def mep_surface_extrema(rho, MEP, X, Y, Z, coords, isovalue=MEP_SURFACE_ISOVALUE,

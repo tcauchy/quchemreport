@@ -225,6 +225,46 @@ class MOAnalysisDerivedData:
 
 
 @dataclass
+class MEPExtremum:
+    """One local minimum or maximum of the MEP on the molecular surface (data_enrichment.mep_surface:
+    computed as dicts, stored as MEPExtremum by mep_surface.as_extrema; a dict until 08/12/2026, audit
+    point E2).
+
+    Attributes
+    ----------
+    kind : str
+        "min" or "max".
+    value : float
+        MEP at the extremum (hartree/e).
+    position : list of float
+        Point of the surface (bohr).
+    atom : int
+        Index of the nearest nucleus (0-based).
+    distance : float
+        Distance to that nucleus (bohr).
+    direction : list of float
+        Unit vector from that nucleus (to place the marker outside the surface).
+    prominence : float
+        Topological prominence of its group (hartree/e).
+    group, multiplicity : int
+        Number of its group of equivalent extrema (shared by its members, as in the table and the
+        picture) and number of members.
+    ring : bool
+        An extremum all around the axis of a linear molecule (mep_surface.merge_rings).
+    """
+    kind: str
+    value: float
+    position: List[float]
+    atom: int
+    distance: float
+    direction: List[float]
+    prominence: float
+    group: int
+    multiplicity: int
+    ring: bool = False
+
+
+@dataclass
 class MEPMapsDerivedData:
     """Molecular electrostatic potential of the reference: density and MEP on the grid (bohr,
     atomic units), extrema of the MEP on the density isosurface (mep_surface), isovalue of
@@ -239,7 +279,7 @@ class MEPMapsDerivedData:
     # Local extrema of the MEP on the density isosurface (data_enrichment.mep_surface): isovalue
     # in e/bohr^3; extrema with value and prominence in hartree/e, positions in bohr
     surface_isovalue: Optional[float]
-    surface_extrema: Optional[Any]
+    surface_extrema: Optional[List[MEPExtremum]]
     # Half-width of the fixed colour scale of the MEP picture (hartree/e), from the charge
     color_range: Optional[float]
 
