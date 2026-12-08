@@ -1,0 +1,47 @@
+# Python environment of QuChemReport (audit point C1, 08/12/2026): the direct dependencies, pinned to the
+# versions of the environment the reference reports and the snapshot tests were made with
+# (/applis/conda_envs/quchemreport, linux-64). environment-lock-linux-64.txt gives every package of that
+# environment, exactly (conda create --file); this file is the readable version, which conda solves.
+#
+#   conda env create -f environment.yml          (then see docs/running.md, "Installing elsewhere":
+#   conda activate quchemreport                   QMCkl and TREXIO are built from source, LaTeX and
+#                                                 Xvfb come from the system)
+#
+# The results depend on these versions (CONTRIBUTING.md section 5): a report made with other versions
+# is compared with the references before it is trusted.
+name: quchemreport
+channels:
+  - conda-forge
+  - nodefaults                    # every package from conda-forge, as in /applis (without it, RDKit came from Anaconda's channel)
+dependencies:
+  - python=3.12.12
+  - numpy=2.3.5
+  - pydantic=2.12.3
+  - pyyaml=6.0.3
+  - rdkit=2025.03.6               # bonds, formula, InChI, SMILES, equivalent atoms (utility_services)
+  - vtk=9.3.1=qt_*                # 3D pictures, with Mayavi (Qt build: off-screen rendering under Xvfb)
+  - mayavi=4.8.2
+  - pyqt=5.15.11
+  - matplotlib=3.10.7             # spectra
+  - pylatex=1.4.2                 # LaTeX document (pdflatex itself comes from the system)
+  - povray=3.7.0.8                # optional renderer (output.renderer: povray)
+  - pillow=11.3.0
+  - threadpoolctl=3.6.0           # threads of the grid computations (resources.nproc)
+  - h5py=3.13.0
+  - hdf5=1.14.3                   # TREXIO and QMCkl are built against this HDF5
+  # Open Babel is not used by QuChemReport (RDKit since 28/11/2026), but cclib imports it when it is
+  # installed, which changes the numeric locale and prints the "Open Babel Warning in InChI code" lines
+  # of the runs (tests/test_numeric_locale.py): kept, so that the runs are those of the references.
+  - openbabel=3.1.1
+  - swig                          # to build the Python bindings of QMCkl
+  - pip=25.2
+  - setuptools=80.9.0
+  - pip:
+      - scipy==1.16.3
+      - networkx==3.7
+      - periodictable==2.0.2
+      - pytest==9.2.0
+      # cclib: the fork of the maintainer, tag of the version installed in /applis (the release of cclib
+      # lacks fixes that QuChemReport needs: core electrons of ECPs, dispersion models, ORCA moment
+      # origin...; same package code as /applis/cclib 1f762ac7, 08/12/2026)
+      - "cclib @ git+https://github.com/tcauchy/cclib.git@quchemreport-2026-12-06"

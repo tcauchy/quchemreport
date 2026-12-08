@@ -75,7 +75,49 @@ gives its reason there (`Error: ...`). Without `--error`, Slurm writes both in t
 
 ## Installing elsewhere
 
-QuChemReport needs Python 3.12 with NumPy, SciPy, pydantic, PyYAML, cclib (with the two
-changes not yet released: core electrons of effective core potentials, PR #1972, and dispersion
-model, PR #1973), RDKit, QMCkl (Python bindings), Mayavi with
-VTK, matplotlib, pylatex, and a LaTeX distribution with `pdflatex`.
+The results depend on the versions of the libraries (CONTRIBUTING.md section 5): the files below
+reproduce the environment of the reference reports and of the snapshot tests (linux-64, checked on
+08/12/2026 by a solve of `environment.yml` and an installation of QuChemReport in a separate
+environment; a full installation on a clean machine is still to be done, audit point C1 d).
+
+1. **Python environment** (conda, conda-forge only):
+
+       conda env create -f environment.yml        # direct dependencies, pinned
+       conda activate quchemreport
+
+   or, for exactly the packages of the laboratory: `conda create -n quchemreport --file
+   environment-lock-linux-64.txt`, then the `pip` lines of `environment.yml`. cclib is installed from
+   the fork of the maintainer, tag `quchemreport-2026-12-06` (the release of cclib lacks fixes that
+   QuChemReport needs; the code is that of the cluster's cclib). Open Babel is in the environment
+   although QuChemReport does not use it: cclib imports it when present, which changes the runs (see
+   the comment in `environment.yml`).
+
+2. **TREXIO 2.6.1 and QMCkl 1.1.0** (C libraries, built from source, as on the cluster):
+
+       ./configure --prefix=$HOME/opt/trexio && make && make install                 # trexio-2.6.1
+       ./configure --prefix=$HOME/opt/qmckl --enable-hpc --enable-python && make && make install   # qmckl-1.1.0
+
+   with the HDF5 of the conda environment (1.14.3) and TREXIO found by the configure of QMCkl. Then
+   the Python bindings, from `qmckl-1.1.0/python` (needs `swig`, in the environment), installed into the
+   conda environment. On the cluster they are linked with an rpath to the environment, QMCkl and
+   TREXIO libraries; otherwise `LD_LIBRARY_PATH` must contain `$HOME/opt/qmckl/lib` and
+   `$HOME/opt/trexio/lib`. *(To be confirmed by the first installation on a clean machine: the exact
+   commands of the bindings were not recorded.)*
+
+3. **From the system**: a TeX Live with `pdflatex` and the packages lmodern, geometry, xcolor, array,
+   longtable, xltabular, tabularx, float, placeins, graphicx, lastpage, titlesec, datetime,
+   extramarks, fancyhdr (Debian / Ubuntu: `texlive-latex-extra`, `texlive-fonts-recommended`); `Xvfb`
+   (`xvfb-run`) to draw the pictures without a display.
+
+4. **QuChemReport**, from the repository:
+
+       pip install --no-deps -e .                 # the command quchemreport (pyproject.toml)
+       xvfb-run -a quchemreport -c example.yaml   # from the root of the repository: formaldehyde, 7 pages
+
+   Even `quchemreport --help` needs a display (Mayavi is imported at start): run it under `xvfb-run`.
+
+5. **Check** the installation: `QUCHEMREPORT_PYTHON=$(which python) tests/run_tests.sh` (fast tests;
+   the script defaults to the Python of the cluster), then the same with `all` (with the
+   snapshot tests, which compare 11 full reports with those of the laboratory: values exactly, pictures
+   to the pixel). A difference means that the environment differs: compare `env.json` of a snapshot
+   (`tests/snapshots/<case>/`) with the versions installed.

@@ -212,8 +212,10 @@ algebra library.
   previous ones, before any change of the code is checked against them.
 - The installation guide (`docs/running.md`, "Installing elsewhere") must let someone install
   QuChemReport on another machine and get the reference results within the tolerances of
-  section 1.3 *(to be written: a file listing the exact environment, and a script that checks
-  it)*.
+  section 1.3: `environment.yml` (direct dependencies, pinned) and
+  `environment-lock-linux-64.txt` (every package, exactly) since 2026-12-08; the snapshot tests
+  compare a new installation with the references *(to be written: a script that checks the
+  installed versions against these files)*.
 
 ---
 
