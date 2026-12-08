@@ -31,9 +31,14 @@ Status of each entry:
   Used for: the unrelaxed density difference,
   attachment minus detachment, `transition_densities.attachment_detachment`.
 - R. L. Martin, "Natural transition orbitals", *J. Chem. Phys.* **2003**, 118, 4775-4777.
-  DOI [10.1063/1.1558471](https://doi.org/10.1063/1.1558471). DOI checked; equation to be confirmed;
-  not cited in the code yet. Used for: the NTO (singular value decomposition of the amplitudes),
-  `nto.build_nto_pairs`, `transition_densities.transition_orbital_pairs`.
+  DOI [10.1063/1.1558471](https://doi.org/10.1063/1.1558471). DOI checked; eqs. 1-8 checked
+  (08/12/2026): CIS/TDA, the matrix X. Used for: the NTO (singular value decomposition of the
+  amplitudes), `nto.build_nto_pairs`, `transition_densities.transition_orbital_pairs`.
+- F. Plasser, M. Wormit, A. Dreuw, "New tools for the systematic analysis and visualization of
+  electronic excitations. I. Formalism", *J. Chem. Phys.* **2014**, 141, 024106.
+  DOI [10.1063/1.4885819](https://doi.org/10.1063/1.4885819). DOI checked; eq. 53 checked
+  (08/12/2026): NTO = SVD of the transition density matrix, any method (X + Y in full TD-DFT). Used
+  for: `nto.build_nto_pairs` (X + Y since 08/12/2026), `transition_densities.transition_orbital_pairs`.
 - S. J. Strickler, R. A. Berg, "Relationship between Absorption Intensity and Fluorescence Lifetime
   of Molecules", *J. Chem. Phys.* **1962**, 37, 814-822.
   DOI [10.1063/1.1733166](https://doi.org/10.1063/1.1733166). DOI checked; the factor

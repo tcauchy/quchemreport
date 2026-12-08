@@ -483,8 +483,10 @@ def compute_nto_states(computed_data, log, ref_data, log_idx, config):
     states = []
     for i in indices:
         try:
+            deexcitations = log.results.excited_states.et_deexcitations
             pairs, norm = build_nto_pairs(transitions[i], ref_wf.MO_coefs, ref_wf.homo_indexes,
-                                          options.max_pairs, options.min_weight)
+                                          options.max_pairs, options.min_weight,
+                                          deexcitations[i] if deexcitations and i < len(deexcitations) else ())
             complete = norm >= X_NORM_COMPLETE_THRESHOLD
             states.append({"state": i + 1, "pairs": pairs, "x_norm": norm,
                            "n_amplitudes": len(transitions[i]), "complete": complete})

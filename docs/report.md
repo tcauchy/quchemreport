@@ -201,8 +201,10 @@ pairs only until 08/12/2026: at most 0.03 lower or higher).
 
 **Natural transition orbitals** (option `natural_transition_orbitals.enabled`): for each
 selected state, the hole and electron orbitals of its main pairs, blue-grey and cream for
-the two phases (absolute signs are arbitrary), with their weights. They are computed from the printed
-excitation amplitudes X (the de-excitation amplitudes Y of TD-DFT are left out); the squared
+the two phases (absolute signs are arbitrary), with their weights. They are the singular vectors of the printed
+amplitudes X + Y (Plasser et al. 2014, eq. 53; X alone when the log prints no de-excitation Y: TDA,
+default printing; until 08/12/2026 X alone in every case, which changed the weights by up to 0.23 when
+Y was printed, not the orbitals); the squared
 singular values are normalized over all the printed amplitudes of the state, alpha and beta
 blocks of open-shell states being decomposed separately with a common normalization. Missing
 or truncated amplitudes change both the orbitals and the weights (with Gaussian, `IOp(9/40=4)`

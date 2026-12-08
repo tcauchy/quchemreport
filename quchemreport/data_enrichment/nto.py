@@ -1,7 +1,8 @@
-"""NTOs from the printed excitation amplitudes (X-only convention).
+"""NTOs from the printed excitation amplitudes: singular value decomposition of X + Y (X alone
+without de-excitations: TDA, default printing).
 
 Indices in cclib transitions are zero-based. Missing printed amplitudes are
-unknown, not evidence of zero; weights are relative to the available X data.
+unknown, not evidence of zero; weights are relative to the available amplitudes.
 """
 import numpy as np
 
@@ -18,11 +19,32 @@ import numpy as np
 X_NORM_COMPLETE_THRESHOLD = 0.99
 
 
-def build_nto_pairs(transitions, mo_coefficients, homos, max_pairs=2, min_weight=0.01):
-    """Return globally weighted, spin-resolved NTO pairs in AO coefficients."""
+def build_nto_pairs(transitions, mo_coefficients, homos, max_pairs=2, min_weight=0.01, deexcitations=()):
+    """Globally weighted, spin-resolved NTO pairs in AO coefficients, and the sum of the printed X^2.
+
+    The pairs are the singular vectors of the transition density matrix X + Y of each spin
+    (Martin, J. Chem. Phys. 2003, 118, 4775, doi:10.1063/1.1558471, eqs. 4-5, for CIS/TDA where it
+    is X; Plasser, Wormit, Dreuw, J. Chem. Phys. 2014, 141, 024106, doi:10.1063/1.4885819, eq. 53, for
+    any method), weighted by sigma^2 over the sum for all spins; deexcitations (occupied, virtual, Y)
+    as scanlog.split_deexcitations gives them, empty in TDA or with the default printing.
+
+    Why (Thomas Cauchy, 08/12/2026): until then X alone, also when the log printed Y. Measured on 74
+    state-spins of Gaussian 09 logs printed with every amplitude (validation/revue_complete_20261128/
+    point_formulas): the hole and electron NTO are the same (overlap >= 0.98 for the non-degenerate
+    states), but the weight of the first pair differs by up to 0.23 (O2 S9: 0.760 with X, 0.527 with
+    X + Y). The same matrix as transition_densities.transition_orbital_pairs.
+
+    Returns
+    -------
+    pairs : list of dict
+        At most max_pairs, by decreasing weight: spin, weight, hole and electron (AO coefficients).
+    x_norm : float
+        Sum of the squared printed X (the completeness of the amplitudes, X_NORM_COMPLETE_THRESHOLD),
+        whatever Y is.
+    """
     matrices = {}
     coefficient_arrays = [np.asarray(coefficients, dtype=float) for coefficients in mo_coefficients]
-    for (occupied, spin_i), (virtual, spin_a), amplitude in transitions:
+    for (occupied, spin_i), (virtual, spin_a), amplitude in list(transitions) + list(deexcitations or ()):
         if spin_i != spin_a or spin_i not in (0, 1):
             raise ValueError("Spin-changing or unknown-spin transitions are not supported")
         if spin_i >= len(mo_coefficients) or spin_i >= len(homos):
@@ -37,6 +59,7 @@ def build_nto_pairs(transitions, mo_coefficients, homos, max_pairs=2, min_weight
         matrices.setdefault(spin_i, {})[(occupied, virtual)] = (
             matrices.setdefault(spin_i, {}).get((occupied, virtual), 0.0) + float(amplitude)
         )
+    x_norm = float(sum(amplitude * amplitude for _, _, amplitude in transitions))
 
     decompositions = []
     total = 0.0
@@ -68,4 +91,4 @@ def build_nto_pairs(transitions, mo_coefficients, homos, max_pairs=2, min_weight
                 "electron": vh[k, :] @ coefficients[vir],
             })
     pairs.sort(key=lambda pair: pair["weight"], reverse=True)
-    return pairs[:max_pairs], total
+    return pairs[:max_pairs], x_norm

@@ -739,10 +739,11 @@ def render_ES_NTO(section: Container, output_dir: str, computed_data: ComputedDa
                 else:
                     text_lines.append(NoEscape(f"NTO {cell}."))
         added = True
-        section.append(f"Natural transition orbitals (NTO) of {log_file}. The weights are normalized "
-                       "over the printed excitation amplitudes X; the de-excitation amplitudes Y are "
-                       "excluded, and the canonical orbitals of the reference must match the TD "
-                       "calculation. ")
+        section.append(f"Natural transition orbitals (NTO) of {log_file}. The pairs are the singular vectors of "
+                       "the printed amplitudes X + Y (X alone when the log prints no de-excitation Y: TDA, "
+                       "default printing; Plasser et al., J. Chem. Phys. 2014, 141, 024106, "
+                       "doi:10.1063/1.4885819), and their weights are normalized over them; the canonical "
+                       "orbitals of the reference must match the TD calculation. ")
         if norms:
             section.append("Sum of the squared printed amplitudes X (about 1, or slightly above for "
                            "full TD-DFT, when all amplitudes are printed): " + "; ".join(norms) + ". ")
