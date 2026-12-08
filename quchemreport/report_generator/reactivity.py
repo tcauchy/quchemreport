@@ -13,7 +13,7 @@ from quchemreport.data_enrichment.isovalues import PictureIsovalues
 from quchemreport.config.config import OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.utility_services.settings import SurfaceColors
-from quchemreport.report_generator.layout import (color_of, figure_grid, fmt_signed, isovalue_label,
+from quchemreport.report_generator.layout import (RAGGED, color_of, figure_grid, fmt_signed, isovalue_label,
                                                   isovalue_rule_text)
 from quchemreport.utility_services.naming import dual_descriptor_picture, fukui_picture, second_view
 
@@ -60,6 +60,13 @@ def render_CDFT_global_indices(section, computed_data: ComputedData, report_type
             if value is not None:
                 CDFT_indicies_table.add_row([NoEscape(label), form % value])
         CDFT_indicies_table.add_hline()
+        # The convention of the hardness differs between papers by a factor 2 (audit point A4 b,
+        # Thomas Cauchy, 08/12/2026): named here with the references
+        CDFT_indicies_table.add_row([MultiColumn(2, align=NoEscape(RAGGED + '{0.6\\textwidth}'), data=NoEscape(
+            r"\footnotesize $A = E(N) - E(N+1)$, $I = E(N-1) - E(N)$; $\chi = (I + A)/2$, $\eta = I - A$, "
+            r"$\omega = \chi^2/2\eta$, $\Delta N = \chi/\eta$: Parr, Szentp\'aly, Liu, J. Am. Chem. Soc. 1999, "
+            r"121, 1922, doi:10.1021/ja983494x (Parr and Pearson, J. Am. Chem. Soc. 1983, 105, 7512, "
+            r"doi:10.1021/ja00364a005, define $\eta = (I - A)/2$)."))])
     section.append(NoEscape(r'\end{center}'))
     return True
 
@@ -106,7 +113,8 @@ def render_fukui_table(doc, atoms_Z, fplus, fminus, fdual, title):
     doc.append(NoEscape(r'\begin{center}'))
     # No empty p{0cm} side columns: their width made the header cells overlap
     with doc.create(Tabular('lccc')) as fukui_table:
-        row_cells = [MultiColumn(4, align='c', data=f"Table. Condensed Fukui functions based on {title} charges.")]
+        row_cells = [MultiColumn(4, align='c', data=f"Table. Condensed Fukui functions based on {title} charges "
+                                 "(Yang and Mortier, J. Am. Chem. Soc. 1986, 108, 5708, doi:10.1021/ja00279a008).")]
         fukui_table.add_row(row_cells)
         fukui_table.add_hline()
         fukui_table.add_row(["Atom", NoEscape(r"Dual descriptor $f^+ - f^-$"),
@@ -222,7 +230,11 @@ def render_fukui_functions(section: Container, output_dir: str, computed_data: C
                                          + (", from two points of view" if two_views else "") + ". "
                                          f"F+ and F-: the {positive} regions are the most electrophilic (F+) and the "
                                          f"most nucleophilic (F-) sites. Dual descriptor: electrophilic and nucleophilic "
-                                         f"regions correspond to {positive} and {negative} surfaces. ")
+                                         f"regions correspond to {positive} and {negative} surfaces. "
+                                         "Fukui functions: finite differences of the densities of the ions (Parr and "
+                                         "Yang, J. Am. Chem. Soc. 1984, 106, 4049, doi:10.1021/ja00326a036); dual "
+                                         "descriptor f+ - f- (Morell et al., J. Phys. Chem. A 2005, 109, 205, "
+                                         "doi:10.1021/jp046577a). ")
                     + isovalue_rule_text("fukui", isovalues), output_dir=output_dir)
         isContentAdded = True
     

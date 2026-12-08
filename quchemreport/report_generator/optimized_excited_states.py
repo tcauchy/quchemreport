@@ -18,6 +18,8 @@ from quchemreport.utility_services.naming import (cpl_spectrum_picture, edd_pict
                                                   phosphorescence_spectrum_picture, second_view,
                                                   state_caption, state_name)
 from quchemreport.report_generator.excited_states import (
+    ABSORPTION_BANDS_SOURCE,
+    CD_BANDS_SOURCE,
     chiroptical_note,
     fwhm_text,
     incomplete_amplitudes_warning,
@@ -50,7 +52,9 @@ def render_phosphorescence(section, output_dir, computed_data: ComputedData, rep
                 f"Table. Phosphorescence from the sublevels of {phospho['state']} at its optimized "
                 "geometry (vertical emission, spin-orbit coupled states). Radiative rates "
                 f"$k_r = {RADIATIVE_RATE_PER_F_CM1_SQUARED:.4f}\\,f\\,\\tilde\\nu^2$ s$^{{-1}}$, "
-                r"$\tilde\nu$ in cm$^{-1}$ (Strickler-Berg). "
+                r"$\tilde\nu$ in cm$^{-1}$: Strickler and Berg, J. Chem. Phys. 1962, 37, 814, "
+                r"doi:10.1063/1.1733166, eq. 1 for a narrow band, with the refractive index $n = 1$ "
+                r"(vacuum; in a medium of index $n$ the rate is $n^2$ times larger). "
                 f"Source: {escape_latex(log_file)}"))])
             table.add_hline()
             table.add_row(["Sublevel", NoEscape(r"cm$^{-1}$"), "nm", "f", NoEscape(r"$k_r$ (s$^{-1}$)")])
@@ -67,7 +71,7 @@ def render_phosphorescence(section, output_dir, computed_data: ComputedData, rep
         if os.path.isfile(output_dir + picture):
             figure_one_col(section, picture, taillePng="10cm", caption=(
                 f"Calculated phosphorescence spectrum: one Gaussian band (FWHM = {fwhm_text(computed_data)}) per sublevel "
-                "of the triplet, weighted by its oscillator strength."), output_dir=output_dir)
+                "of the triplet, weighted by its oscillator strength." + ABSORPTION_BANDS_SOURCE), output_dir=output_dir)
         render_soc_couplings(section, output_dir, computed_data, log_idx, report_type)
         added = True
     return added
@@ -151,8 +155,8 @@ def render_optimized_ES_emission_spectrum(section, output_dir, computed_data: Co
             continue
         
         figure_one_col(section, imgNamePng, taillePng="10cm", 
-            caption=(f"Calculated UV-visible emission spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)}). "
-                     f"(Source: {log_files[log_idx]})"), output_dir=output_dir)
+            caption=(f"Calculated UV-visible emission spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)})."
+                     + ABSORPTION_BANDS_SOURCE + f" (Source: {log_files[log_idx]})"), output_dir=output_dir)
         
         if (isContentAdded == False):
             isContentAdded = True
@@ -203,6 +207,7 @@ def render_optimized_ES_CPL_spectrum(section, output_dir, computed_data: Compute
         
         figure_one_col(section, imgNamePng, taillePng="10cm", 
             caption=f"Calculated circularly polarized luminescence spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)})."
+                    + CD_BANDS_SOURCE
         , output_dir=output_dir)
         
         if (isContentAdded == False):

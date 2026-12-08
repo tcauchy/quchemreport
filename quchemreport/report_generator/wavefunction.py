@@ -369,8 +369,13 @@ def render_reference_MEP_maps(section, output_dir, computed_data: ComputedData, 
     nomPng = mep_picture(ref_id)
     nomBar = mep_colorbar_picture(ref_id)
     color_range = maps.color_range
+    # The contour of the electron density proposed by Bader et al. and used by Politzer and Murray
+    # (audit point A4 e, 08/12/2026): cited when the picture uses it
+    source = (" of Bader et al., J. Am. Chem. Soc. 1987, 109, 7968, doi:10.1021/ja00260a006, as in Politzer and "
+              "Murray, Theor. Chem. Acc. 2002, 108, 134, doi:10.1007/s00214-002-0363-9"
+              if abs(isovalue - 0.001) < 1e-12 else "")
     caption = ("Molecular Electrostatic Potential (MEP) mapped on the electron density isosurface "
-               f"({isovalue:g} e-/bohr3). Red: negative MEP (electron-rich regions), blue: positive MEP "
+               f"({isovalue:g} e-/bohr3{source}). Red: negative MEP (electron-rich regions), blue: positive MEP "
                "(electron-poor regions), green: close to zero")
     if color_range:
         caption += (f"; fixed colour scale from {-color_range * KCAL_MOL_PER_HARTREE:.0f} to "

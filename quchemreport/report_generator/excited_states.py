@@ -126,6 +126,15 @@ def dark_states_note(heights):
             "the axis reaches the lowest computed state, even a dark one.")
 
 
+# Sources of the band shapes of the spectra (data_enrichment.spectra), cited in their captions with
+# their DOI (Thomas Cauchy, 08/12/2026: the references of the report carry their DOI)
+ABSORPTION_BANDS_SOURCE = (" Band heights from the oscillator strengths as in the Gaussian, Inc. technical note "
+                           "\"Creating UV/Visible Plots from the Results of Excited States Calculations\" "
+                           "(gaussian.com/uvvisplot).")
+CD_BANDS_SOURCE = (" Band heights from the rotatory strengths: Stephens and Harada, Chirality 2010, 22, 229, "
+                   "doi:10.1002/chir.20733.")
+
+
 def fwhm_text(computed_data: ComputedData):
     """FWHM of the spectra for the captions, e.g. '3000 cm-1' (output.spectrum_fwhm)."""
     from quchemreport.utility_services.parameters import SPECTRUM_FWHM
@@ -312,8 +321,13 @@ def render_excited_state_transitions_table(doc, computed_data: ComputedData, log
             note += (r"$\langle S^2\rangle$: " + f"{s2_pure:.2f} for a pure {MULTIPLICITY_WORDS.get(mult, 'spin')} state; "
                      f"in bold, more than {S2_CONTAMINATION} away (spin contamination). ")
         if has_ct:
-            note += (r"$\Lambda$: hole-electron overlap (0 to 1, small for charge transfer); "
-                     r"d$_{CT}$, q$_{CT}$: charge-transfer distance and charge.")
+            note += (r"$\Lambda$: hole-electron overlap (0 to 1, small for charge transfer; Peach et al., "
+                     r"J. Chem. Phys. 2008, 128, 044118, doi:10.1063/1.2831900); "
+                     r"d$_{CT}$, q$_{CT}$: charge-transfer distance and charge (Le Bahers et al., J. Chem. Theory "
+                     r"Comput. 2011, 7, 2498, doi:10.1021/ct200308m), from the unrelaxed density difference "
+                     r"(Furche and Ahlrichs, J. Chem. Phys. 2002, 117, 7433, doi:10.1063/1.1508368); beyond "
+                     r"about 400-500 pm the relaxed density can give a markedly different d$_{CT}$ (Maschietto "
+                     r"et al., J. Comput. Chem. 2018, 39, 735, doi:10.1002/jcc.25144).")
         if no_coefficients:
             note += (" N/A: the log gives the weights of the excitations without their coefficients "
                      "(ORCA without TDA), which are not read: no main excitations, "
@@ -411,7 +425,7 @@ def render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data: Com
         if (os.path.isfile(output_dir + imgNameAbso)) :
             figure_one_col(section, imgNameAbso, taillePng="10cm", 
                 caption=(f"Calculated UV-visible absorption spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)})."
-                         + dark_states_note(computed_data.results.excited_states.et_oscs[log_idx])
+                         + ABSORPTION_BANDS_SOURCE + dark_states_note(computed_data.results.excited_states.et_oscs[log_idx])
                          + f" (Source: {log_file})")
             , output_dir=output_dir)
             content_added = True
@@ -422,7 +436,7 @@ def render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data: Com
         if (os.path.isfile(output_dir + imgNameCD)) :
             figure_one_col(section, imgNameCD, taillePng="10cm", 
                 caption=(f"Calculated circular dichroism spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)})."
-                         + dark_states_note(computed_data.results.excited_states.et_rot[log_idx])
+                         + CD_BANDS_SOURCE + dark_states_note(computed_data.results.excited_states.et_rot[log_idx])
                          + f" (Source: {log_file})")
             , output_dir=output_dir)
             content_added = True

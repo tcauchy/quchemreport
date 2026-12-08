@@ -151,7 +151,9 @@ an orbital (until November 2026 the diagonal sum C^2 (phi_a^2 - phi_i^2) left th
 50 % of the map off for the mixed states of HCFClBr). When the printed amplitudes of a state are
 incomplete (sum X^2 below 0.99), the report says that its density difference, d_CT and q_CT are
 approximate: up to about 20 % of the map and 35 pm of d_CT on acetone and HCFClBr; print all
-the amplitudes (`IOp(9/40=4)`) for exact ones.
+the amplitudes (`IOp(9/40=4)`) for complete ones. These are unrelaxed density differences (Furche
+and Ahlrichs 2002, eq. 19): the relaxation of the orbitals is not included, and beyond about 400-500
+pm of d_CT the relaxed density can give a markedly different value (Maschietto et al. 2018).
 The density differences of the optimized excited states are drawn for the emission (ground
 state minus excited state, at the excited-state geometry): blue where the electron goes back to
 when the molecule returns to the ground state, cream where it comes from, so the colours are
@@ -193,7 +195,7 @@ log (Gaussian, ORCA), and the density is given the sign that matches it (the sig
 transition density is arbitrary). By default the programs print only the amplitudes X above
 0.1 and no Y: the shape is then approximate, and the report lists the states whose density
 gives a dipole more than 35 % away from that of the log. With Gaussian, `IOp(9/40=4)` in the TD
-route prints all the amplitudes, X and Y, and the densities are exact (dipoles of the log found
+route prints all the amplitudes, X and Y, and the densities use them all (dipoles of the log found
 within 2 %); with ORCA (TDA by default: no Y), `tprint 1e-6` in `%tddft`. The same picture is
 drawn for the emitting state of an optimized excited state. The restricted triplets have no
 charge transition density (spin-forbidden). Lambda uses every printed pair with k = X + Y
@@ -227,7 +229,10 @@ points of view). Blue regions are the most electrophilic (F+) or nucleophilic (F
 dual descriptor: blue electrophilic, cream nucleophilic.
 
 **Molecular electrostatic potential.** The MEP is mapped on the 0.001 e-/bohr3 electron density
-surface (the van der Waals surface of Bader, as in the work of Murray and Politzer). Red is
+surface (the contour of Bader et al. 1987, used by Politzer and Murray 2002, who note that 0.002
+e/bohr3 "would serve equally well"; references in [references.md](references.md)). The potential
+itself was checked against Gaussian's cubegen on the 0.002 surface (RMS below 0.002 a.u.,
+`electrostatic_potential.py`); the extrema of the table are those of the 0.001 surface. Red is
 negative (lone pairs, pi systems: electron-rich), blue positive (acidic hydrogens, sigma-holes
 of halogens: electron-poor), green near zero. The colour scale is fixed and symmetric, the same
 for all compounds of the same charge, so that pictures of different compounds can be compared:
@@ -275,7 +280,9 @@ shows which channels are allowed by the couplings and the energies, not their ra
 **Phosphorescence.** For a triplet optimized with `dosoc true`, SOC splits T1 into three
 sublevels, which borrow intensity from the singlets. The table gives, for each sublevel, its
 energy, wavelength, oscillator strength f to S0 and radiative rate (Strickler-Berg,
-k_r = 0.6670 f nu^2 s-1 with nu in cm-1, i.e. f nu^2 / 1.4992; 1.499 until 29/11/2026). The three sublevels being in thermal equilibrium at room
+k_r = 0.6670 f nu^2 s-1 with nu in cm-1, i.e. f nu^2 / 1.4992; 1.499 until 29/11/2026; eq. 1 of
+Strickler and Berg 1962 for a narrow band with the refractive index n = 1: in a medium of index n
+the rate is n^2 times larger, which the report does not apply, the logs giving no refractive index). The three sublevels being in thermal equilibrium at room
 temperature (their splitting, 0.3 cm-1 for acetone and rarely more than a few tens of cm-1, is
 much smaller than kT = 207 cm-1 at 298 K), the radiative rate of the triplet is their mean and
 the radiative lifetime its inverse. This is a radiative lifetime: the measured lifetime is
