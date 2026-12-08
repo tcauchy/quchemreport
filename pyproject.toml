@@ -1,0 +1,37 @@
+# Packaging of QuChemReport (audit point C1, 08/12/2026): the command "quchemreport -c report.yaml".
+# The dependencies are installed by conda (environment.yml: VTK, Mayavi, RDKit, Open Babel are conda
+# packages; QMCkl and TREXIO are built from source), so none is declared here: install with
+#
+#   pip install --no-deps -e .
+#
+# inside the environment of environment.yml. The version comes from the git tags (setuptools-scm); until
+# the maintainer sets the first tag it is 0.1.devN+g<commit>, and the report records the commit itself
+# (utility_services.provenance).
+[build-system]
+requires = ["setuptools>=80", "setuptools-scm>=8"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quchemreport"
+dynamic = ["version"]
+description = "Checks a set of Gaussian / ORCA calculations on one molecule and writes a PDF report with tables and pictures."
+readme = "README.md"
+requires-python = ">=3.12"
+license = {file = "LICENSE"}
+dependencies = []
+
+[project.scripts]
+quchemreport = "cli:main"
+
+[tool.setuptools]
+py-modules = ["cli"]
+
+[tool.setuptools.packages.find]
+include = ["quchemreport*"]
+namespaces = true
+
+[tool.setuptools.package-data]
+"quchemreport.utility_services" = ["Atoms_properties.csv"]
+
+[tool.setuptools_scm]
+fallback_version = "0.0.0"
