@@ -156,6 +156,9 @@ class CompDetailsExcitedStates(CustomModel):
     """Number of computed excited states."""
     # number of excited states computed
     nb_et_states: int = None
+    # printing cutoff of the excitation amplitudes, read from the input echo
+    # (scanlog.amplitude_print_cutoff): {"quantity": "abs" | "weight", "value", "source"}
+    amplitude_print_cutoff: Dict[str, Any] = None
     # TDA: str = None # TODO: Maybe Later
     # et_sym_constraints: str = None # TODO: Maybe Later
 

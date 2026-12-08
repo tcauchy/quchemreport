@@ -34,6 +34,7 @@ from quchemreport.utility_services.validated_data import ValidatedData
 from quchemreport.utility_services.settings import Settings
 from quchemreport.utility_services.parameters import (GRID_STEP)
 from quchemreport.data_enrichment.excited_states import (
+    checked_print_cutoff,
     compute_excited_states,
     compute_velocity_rotatory_strengths)
 from quchemreport.data_enrichment.chiroptics import compute_chirality
@@ -185,6 +186,9 @@ def extract_simple_data(list_data_models: List[LogData], ref_data:LogData, compu
         computed_data.results.excited_states.et_transitions[i] = log.results.excited_states.et_transitions
         computed_data.results.excited_states.et_deexcitations[i] = log.results.excited_states.et_deexcitations
         computed_data.results.excited_states.soc[i] = log.results.excited_states.soc
+        computed_data.comp_details.excited_states.amplitude_print_cutoff[i] = checked_print_cutoff(
+            log.comp_details.excited_states.amplitude_print_cutoff, log.results.excited_states.et_transitions,
+            log.results.excited_states.et_deexcitations, log.comp_details.general.package, log.metadata.log_file)
         
         # Extract Wavefunction Results
         computed_data.results.wavefunction.total_molecular_energy[i] = log.results.wavefunction.total_molecular_energy

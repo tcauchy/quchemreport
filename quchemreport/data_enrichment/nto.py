@@ -13,7 +13,8 @@ import numpy as np
 # threshold.md): no value separates good from bad pictures. Against all the amplitudes, the
 # transition density from those printed by default is off by up to 38 % (X alone; 79 % for Gaussian
 # full TD-DFT, whose default log also lacks the de-excitations Y) on states between 0.99 and 0.999,
-# and 0.999 would warn on every log printed by default.
+# and 0.999 would warn on every log printed by default. The computational details give instead the
+# printing cutoff of each log (scanlog.amplitude_print_cutoff).
 X_NORM_COMPLETE_THRESHOLD = 0.99
 
 

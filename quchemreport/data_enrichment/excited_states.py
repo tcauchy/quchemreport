@@ -23,6 +23,46 @@ from quchemreport.utility_services import messages
 from quchemreport.utility_services import naming
 
 
+def smallest_printed_amplitude(transitions, deexcitations, package):
+    """Smallest |amplitude| of a log (excitations X and de-excitations Y, every state) as the log
+    prints it, or None without a finite amplitude (ORCA full TD-DFT: cclib gives NaN).
+
+    cclib multiplies the amplitudes of a restricted Gaussian calculation by sqrt(2), so that the
+    sum of X^2 of a state is 1 (nto.X_NORM_COMPLETE_THRESHOLD); Gaussian applies its cutoff to the
+    printed value: h2co S4, 5->11 printed 0.07329 with IOp(9/40=4), 0.1036 in cclib, not printed by
+    default (studies/2026-12-08-amplitude-completeness). ORCA and unrestricted Gaussian amplitudes
+    are as printed."""
+    states = list(transitions or []) + list(deexcitations or [])
+    values = [abs(c) for state in states for _, _, c in (state or []) if np.isfinite(c)]
+    if not values:
+        return None
+    restricted = all(start[1] == 0 and end[1] == 0 for state in states for start, end, _ in (state or []))
+    scale = np.sqrt(2.0) if (package == "gaussian" and restricted) else 1.0
+    return float(min(values) / scale)
+
+
+def checked_print_cutoff(cutoff, transitions, deexcitations, package, log_name):
+    """Printing cutoff of the amplitudes of a log (scanlog.amplitude_print_cutoff), checked against
+    its amplitudes; None when the log has no finite amplitude or the program is not known.
+
+    A printed amplitude below the cutoff read from the input means that the input was not read
+    as the program did (a keyword spelled otherwise): a warning, and the smallest printed amplitude
+    instead, as ``{"quantity": "abs", "value": smallest, "source": "smallest printed amplitude"}``.
+    The cutoff is given in the computational details (Thomas Cauchy, 08/12/2026,
+    docs/decisions/2026-12-08-amplitude-threshold.md)."""
+    smallest = smallest_printed_amplitude(transitions, deexcitations, package)
+    if smallest is None or not cutoff:
+        return None
+    # the log prints 5 decimals (Gaussian) or 6 (ORCA): 1e-5 of rounding allowed
+    printed = smallest * smallest if cutoff["quantity"] == "weight" else smallest
+    if printed < cutoff["value"] - 1e-5:
+        messages.warning(f"{log_name}: an excitation amplitude ({smallest:.5f}) is below the printing cutoff "
+                         f"read from the input ({cutoff['source'] or 'default'}: {cutoff['value']:g}); the "
+                         "computational details give the smallest printed amplitude instead.")
+        return {"quantity": "abs", "value": smallest, "source": "smallest printed amplitude"}
+    return dict(cutoff)
+
+
 def add_dissymmetry(tdm, et_rot, k):
     """Dissymmetry factor g = 4 R(length) / D of state k (chiroptics.dissymmetry_factor), stored
     in its transition dipole dict as "dissymmetry" when the molecule is chiral (magnetic dipole

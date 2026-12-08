@@ -26,7 +26,16 @@ pictures are left out; with `verbosity: text` there are no orbital, MEP or densi
    4). A value that
    differs between calculations is given with the log files concerned. A second table gives
    what is specific to each log file: convergence of the optimization (with the thresholds
-   once when they are the same), nuclear repulsion energy, temperature, excited states read.
+   once when they are the same), nuclear repulsion energy, temperature, excited states read
+   and, for a log with excitation amplitudes, the cutoff below which the program did not print
+   them, read from the input: Gaussian `|c| > 0.1` by default, `10^-N` with `IOp(9/40=N)`;
+   ORCA the weight `c^2 > 0.01` by default, or the `tprint` value of `%tddft`. The density
+   differences, transition densities and NTO use the printed amplitudes only: with the default
+   cutoffs their pictures can be off by tens of % even when the printed amplitudes of a state
+   sum to more than 0.99 (docs/decisions/2026-12-08-amplitude-threshold.md); print every
+   amplitude (`IOp(9/40=4)`, `tprint 1e-6`) for quantitative pictures. When an amplitude of the
+   log is below the cutoff read (an input spelled otherwise), a warning is given and the smallest
+   printed amplitude is shown instead.
 4. **Wavefunction**: one table of the total energies and of the energies of the requested
    orbitals (one row per group of identical calculations, alpha and beta rows for unrestricted
    ones). For an excited-state optimization (`opt_es`, `freq_es`), Energy is the ground state at

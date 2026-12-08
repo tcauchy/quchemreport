@@ -5,7 +5,7 @@ Moved from generate_report.py, unchanged (step 6 of the review, 04/12/2026).
 
 import re
 from pylatex import Section, MultiColumn,Tabular, LongTable
-from pylatex.utils import italic, NoEscape
+from pylatex.utils import italic, NoEscape, escape_latex
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.utility_services.log_data import functional_label
 from quchemreport.utility_services.naming import states_summary
@@ -35,6 +35,37 @@ GEOMETRY_CRITERIA = {
     "gaussian": ["Max force", "RMS force", "Max displ.", "RMS displ."],
     "gamess": ["Max force", "RMS force"],
 }
+
+
+def latex_number(value):
+    """0.1, 0.01, 0.001 as decimals; smaller values as powers of ten ($10^{-6}$, $2 \\times 10^{-5}$)."""
+    if value >= 1e-3:
+        return f"{value:g}"
+    mantissa, exponent = f"{value:.0e}".split("e")
+    power = f"10^{{{int(exponent)}}}"
+    return f"${power}$" if mantissa == "1" else f"${mantissa} \\times {power}$"
+
+
+def print_cutoff_label(cutoff):
+    """LaTeX of the printing cutoff of the amplitudes of a log (data_enrichment.excited_states.
+    checked_print_cutoff): "amplitudes printed: $|c| > 0.1$ (default)", "amplitudes printed: weight
+    $c^2 > 10^{-6}$ (tprint 1e-6)"; None without a cutoff.
+
+    Why (Thomas Cauchy, 08/12/2026, docs/decisions/2026-12-08-amplitude-threshold.md): the pictures
+    of the excited states use the printed amplitudes only; the reader sees how complete they are
+    for every log (the warning on the states whose printed X^2 sum to less than 0.99 is kept)."""
+    if not cutoff:
+        return None
+    value = latex_number(cutoff["value"])
+    if cutoff["source"] == "smallest printed amplitude":
+        return f"smallest printed amplitude $|c| = {value.strip('$')}$"
+    if cutoff["quantity"] == "weight":
+        text = f"amplitudes printed: weight $c^2 > {value.strip('$')}$"
+        default = "default tprint"
+    else:
+        text = f"amplitudes printed: $|c| > {value.strip('$')}$"
+        default = "default"
+    return text + f" ({escape_latex(cutoff['source']) if cutoff['source'] else default})"
 
 
 def fill_computational_details_section(doc, computed_data: ComputedData):
@@ -97,6 +128,7 @@ def render_log_specific_table(doc, computed_data: ComputedData, software):
     anharmonicity = computed_data.comp_details.freq.anharmonicity
     nre = computed_data.results.geometry.nuclear_repulsion_energy_from_xyz
     et_sym = computed_data.results.excited_states.et_sym
+    print_cutoffs = computed_data.comp_details.excited_states.amplitude_print_cutoff
 
     criteria = GEOMETRY_CRITERIA.get(software, [])
     n_crit = len(criteria)
@@ -112,13 +144,17 @@ def render_log_specific_table(doc, computed_data: ComputedData, software):
     rows = []
     for i in order:
         other = []
+        # LaTeX fragments (the printing cutoff has a formula): the text is escaped here
         if temperature[i] is not None:
-            other.append(f"T = {temperature[i]:.2f} K")
+            other.append(escape_latex(f"T = {temperature[i]:.2f} K"))
         if anharmonicity[i] is not None:
             other.append("anharmonic")
         states = states_summary(et_sym[i])
         if states:
-            other.append(states)
+            other.append(escape_latex(states))
+        cutoff = print_cutoff_label(print_cutoffs[i])
+        if cutoff:
+            other.append(cutoff)
         if i not in geo and nre[i] is None and not other:
             continue
         cells = [log_files[i]]
@@ -129,7 +165,7 @@ def render_log_specific_table(doc, computed_data: ComputedData, software):
             else:
                 cells += [""] * n_crit
         cells.append(f"{nre[i]:.5f}" if nre[i] is not None else "")
-        cells.append("; ".join(other))
+        cells.append(NoEscape("; ".join(other)))
         rows.append(cells)
     if not rows:
         return

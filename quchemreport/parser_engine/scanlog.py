@@ -499,6 +499,66 @@ def solvation_request(metadata):
     return None
 
 
+# Printing cutoff of the excitation amplitudes (see amplitude_print_cutoff). Gaussian: IOp(9/40=N) in
+# the route (one IOp(...) may set several overlays: IOp(9/40=4,9/41=5)); ORCA: tprint in the %tddft
+# block (%cis is the older name of the same block), on one or several lines.
+GAUSSIAN_IOP = re.compile(r"\biop\s*\(([^)]*)\)", re.IGNORECASE)
+GAUSSIAN_IOP_9_40 = re.compile(r"\b9/40\s*=\s*(\d+)")
+ORCA_TDDFT_BLOCK = re.compile(r"%\s*(?:tddft|cis)\b(.*?)\bend\b", re.IGNORECASE | re.DOTALL)
+ORCA_TPRINT = re.compile(r"\btprint\s+([-+0-9.eEdD]+)", re.IGNORECASE)
+# Default cutoffs, absent any keyword: Gaussian prints |c| > 0.1, ORCA the weights c^2 > 0.01.
+# Measured on the logs of studies/2026-12-08-amplitude-completeness (smallest printed amplitude
+# 0.1001 for Gaussian, |c| 0.101 for ORCA; with IOp(9/40=4) down to 0.0001, with tprint 1e-6 down to
+# |c| 0.0010); the manuals of Gaussian and ORCA are still to be checked (to be confirmed).
+GAUSSIAN_DEFAULT_PRINT_CUTOFF = 0.1
+ORCA_DEFAULT_TPRINT = 0.01
+
+
+def amplitude_print_cutoff(metadata):
+    """Cutoff below which the program does not print the excitation amplitudes, read from the input
+    echo that cclib stores, or None for another program.
+
+    Why (Thomas Cauchy, 08/12/2026, docs/decisions/2026-12-08-amplitude-threshold.md): the pictures
+    of the excited states (density differences, transition densities, NTO) use the printed
+    amplitudes only; how complete they are depends on this cutoff, which the computational details
+    give for every log with amplitudes.
+
+    Parameters
+    ----------
+    metadata : dict
+        cclib metadata (package, keywords, input_file_contents).
+
+    Returns
+    -------
+    dict or None
+        ``{"quantity": "abs", "value": 0.1, "source": None}`` (Gaussian: |c| as printed in the log;
+        source the keyword that sets it, None for the default), ``{"quantity": "weight",
+        "value": 1e-06, "source": "tprint 1e-6"}`` (ORCA: the weight c^2).
+    """
+    package = metadata.get("package")
+    if package == "Gaussian":
+        for route in metadata.get("keywords") or []:
+            for iop in GAUSSIAN_IOP.finditer(route):
+                match = GAUSSIAN_IOP_9_40.search(iop.group(1))
+                # N = 0 is the default of every Gaussian IOp
+                if match and int(match.group(1)) > 0:
+                    n = int(match.group(1))
+                    return {"quantity": "abs", "value": 10.0 ** -n, "source": f"IOp(9/40={n})"}
+        return {"quantity": "abs", "value": GAUSSIAN_DEFAULT_PRINT_CUTOFF, "source": None}
+    if package == "ORCA":
+        for block in ORCA_TDDFT_BLOCK.finditer(metadata.get("input_file_contents") or ""):
+            match = ORCA_TPRINT.search(block.group(1))
+            if match:
+                text = match.group(1)
+                try:
+                    value = float(text.lower().replace("d", "e"))
+                except ValueError:
+                    continue
+                return {"quantity": "weight", "value": value, "source": f"tprint {text}"}
+        return {"quantity": "weight", "value": ORCA_DEFAULT_TPRINT, "source": None}
+    return None
+
+
 def solvent_description(metadata):
     """(description, model) of the implicit solvent read by cclib.
 
@@ -546,6 +606,10 @@ def td_param_subsection(data_model: LogData, data_json, data):
     etenergies = getattr(data, "etenergies", None)
     if etenergies is not None and len(etenergies):
         data_model.comp_details.excited_states.nb_et_states = len(etenergies)
+    # Printing cutoff of the amplitudes, for the logs that have some (checked against them in
+    # data_enrichment.excited_states.checked_print_cutoff)
+    if getattr(data, "etsecs", None):
+        data_model.comp_details.excited_states.amplitude_print_cutoff = amplitude_print_cutoff(data.metadata)
     ## TODO:
     # data_model.comp_details.excited_states.TDA = 'N/A' # TODO: test Tamm Damcoff approx.
     # data_model.comp_details.excited_states.et_sym_constraints = 'N/A/'

@@ -90,8 +90,10 @@ class FrequencyCompDetails:
 
 @dataclass
 class ExcitedStatesCompDetails:
-    """Number of excited states of each model."""
+    """Number of excited states of each model, and the printing cutoff of their amplitudes
+    (data_enrichment.excited_states.checked_print_cutoff)."""
     nb_et_states: List[Optional[int]]
+    amplitude_print_cutoff: List[Optional[Any]]
 
 
 @dataclass
