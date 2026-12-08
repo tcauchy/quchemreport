@@ -727,24 +727,23 @@ def render_ES_NTO(section: Container, output_dir: str, computed_data: ComputedDa
     for log_idx, states in enumerate(computed_data.derived.excited_states.nto_pairs):
         et_sym = computed_data.results.excited_states.et_sym[log_idx]
         log_file = computed_data.metadata.log_files[log_idx]
-        states = [state for state in states or [] if state["pairs"]]
+        states = [state for state in states or [] if state.pairs]
         if not states:
             continue
         cells, norms, incomplete, text_lines = [], [], [], []
         for state in states:
             # S<n> / T<n> as for the EDD (utility_services.naming); <n> for other states
-            label = state_name(et_sym, state["state"] - 1)
-            name = state_caption(et_sym, state["state"] - 1)
-            if "x_norm" in state:
-                n = state.get("n_amplitudes", "?")
-                norms.append(f"{name} {state['x_norm']:.3f} ({n} amplitude{'s' if n != 1 else ''})")
-                if not state.get("complete", True):
-                    incomplete.append(name)
-            single = len(state["pairs"]) == 1
-            for pair_idx, pair in enumerate(state["pairs"], 1):
-                spin = {"alpha": r", $\alpha$", "beta": r", $\beta$"}.get(pair["spin"], "")
+            label = state_name(et_sym, state.state - 1)
+            name = state_caption(et_sym, state.state - 1)
+            n = state.n_amplitudes
+            norms.append(f"{name} {state.x_norm:.3f} ({n} amplitude{'s' if n != 1 else ''})")
+            if not state.complete:
+                incomplete.append(name)
+            single = len(state.pairs) == 1
+            for pair_idx, pair in enumerate(state.pairs, 1):
+                spin = {"alpha": r", $\alpha$", "beta": r", $\beta$"}.get(pair.spin, "")
                 cell = (escape_latex(f"{name}{'' if single else f', pair {pair_idx}'}") + spin
-                        + escape_latex(f": {100 * pair['weight']:.1f}%"))
+                        + escape_latex(f": {100 * pair.weight:.1f}%"))
                 hole = nto_picture(log_idx, label, pair_idx, "hole")
                 electron = nto_picture(log_idx, label, pair_idx, "electron")
                 if report_type != "text" and os.path.isfile(output_dir + hole) and os.path.isfile(output_dir + electron):

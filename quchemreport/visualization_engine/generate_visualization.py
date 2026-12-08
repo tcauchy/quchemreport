@@ -704,13 +704,13 @@ def output_nto_images(computed_data: ComputedData, config: Config, settings: Set
         et_sym = computed_data.results.excited_states.et_sym[log_idx]
         for state in states or []:
             # file img-log<i+1>-NTO-S<n>-pair<p> (T<n> for a triplet), as in the report
-            label = naming.state_name(et_sym, state["state"] - 1)
-            for pair_idx, pair in enumerate(state["pairs"], 1):
+            label = naming.state_name(et_sym, state.state - 1)
+            for pair_idx, pair in enumerate(state.pairs, 1):
                 names = [computed_data.metadata.output_dir + naming.nto_picture(log_idx, label, pair_idx, part)
                          for part in ("hole", "electron")]
-                messages.info(f"Generating NTO images: log {log_idx+1}, state {state['state']}, pair {pair_idx}")
+                messages.info(f"Generating NTO images: log {log_idx+1}, state {state.state}, pair {pair_idx}")
                 # Common grid, every k-th point (smooth images, like the MOs), evaluated directly
-                data, x, y, z = orbitals_on_grid.nto_pair(ref, pair["hole"], pair["electron"],
+                data, x, y, z = orbitals_on_grid.nto_pair(ref, pair.hole, pair.electron,
                                                   grid_step=GRID_STEP,
                                                   nproc=settings.nproc,
                                                   reduction=images.reduction_smooth)

@@ -291,6 +291,50 @@ class ReactivityDerivedData:
 
 
 @dataclass
+class NTOPair:
+    """One pair of natural transition orbitals (data_enrichment.nto.build_nto_pairs; a dict until
+    08/12/2026, audit point E2).
+
+    Attributes
+    ----------
+    spin : str
+        "restricted", "alpha" or "beta".
+    weight : float
+        sigma^2 over the sum of all the pairs of the state (0 to 1).
+    hole, electron : numpy.ndarray
+        AO coefficients of the hole and electron orbitals (basis of the reference).
+    """
+    spin: str
+    weight: float
+    hole: Any
+    electron: Any
+
+
+@dataclass
+class NTOState:
+    """NTO of one excited state (data_enrichment.excited_states; a dict until 08/12/2026).
+
+    Attributes
+    ----------
+    state : int
+        Number of the state in the log (1-based).
+    pairs : list of NTOPair
+        By decreasing weight.
+    x_norm : float
+        Sum of the squared printed X (completeness, nto.X_NORM_COMPLETE_THRESHOLD).
+    n_amplitudes : int
+        Number of printed excitation amplitudes.
+    complete : bool
+        x_norm at least nto.X_NORM_COMPLETE_THRESHOLD.
+    """
+    state: int
+    pairs: List[NTOPair]
+    x_norm: float
+    n_amplitudes: int
+    complete: bool
+
+
+@dataclass
 class CDFTIndices:
     """Conceptual DFT indices of the reference (data_enrichment.conceptual_dft.CDFT_indices; a tuple of
     12 values until 08/12/2026, audit point E2). None for what cannot be computed.
@@ -368,7 +412,7 @@ class ExcitedStatesDerivedData:
     indices (Tozer lambda, d_ct, q_ct), density difference grids, transition dipoles,
     absorption and CD spectra, NTO pairs.
     """
-    nto_pairs: List[Optional[Any]]
+    nto_pairs: List[Optional[List[NTOState]]]
     nto_reference: Optional[Any]
     # selected states (selection.mode relevant): {state index: [reasons]}, and the states that
     # the cap (max_selected_states) left out

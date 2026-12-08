@@ -6,6 +6,8 @@ unknown, not evidence of zero; weights are relative to the available amplitudes.
 """
 import numpy as np
 
+from quchemreport.utility_services.computed_data import NTOPair
+
 # With cclib's conventions (Gaussian restricted amplitudes already scaled by
 # sqrt(2)), sum(X^2) is 1 for TDA/CIS and slightly above 1 for full TD-DFT
 # (X^2 - Y^2 = 1) when every amplitude is printed. A lower value means that
@@ -36,7 +38,7 @@ def build_nto_pairs(transitions, mo_coefficients, homos, max_pairs=2, min_weight
 
     Returns
     -------
-    pairs : list of dict
+    pairs : list of NTOPair
         At most max_pairs, by decreasing weight: spin, weight, hole and electron (AO coefficients).
     x_norm : float
         Sum of the squared printed X (the completeness of the amplitudes, X_NORM_COMPLETE_THRESHOLD),
@@ -84,11 +86,8 @@ def build_nto_pairs(transitions, mo_coefficients, homos, max_pairs=2, min_weight
             weight = float(value * value / total)
             if weight < min_weight or value <= 1e-12:
                 continue
-            pairs.append({
-                "spin": "restricted" if len(homos) == 1 else ("alpha" if spin == 0 else "beta"),
-                "weight": weight,
-                "hole": u[:, k] @ coefficients[occ],
-                "electron": vh[k, :] @ coefficients[vir],
-            })
-    pairs.sort(key=lambda pair: pair["weight"], reverse=True)
+            pairs.append(NTOPair(spin="restricted" if len(homos) == 1 else ("alpha" if spin == 0 else "beta"),
+                                 weight=weight, hole=u[:, k] @ coefficients[occ],
+                                 electron=vh[k, :] @ coefficients[vir]))
+    pairs.sort(key=lambda pair: pair.weight, reverse=True)
     return pairs[:max_pairs], x_norm

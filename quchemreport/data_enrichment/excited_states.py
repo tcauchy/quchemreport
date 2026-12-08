@@ -10,7 +10,7 @@ from quchemreport.config.config import Config
 from quchemreport.data_enrichment import spectra, transition_densities
 from quchemreport.data_enrichment.nto import build_nto_pairs, X_NORM_COMPLETE_THRESHOLD
 from quchemreport.data_enrichment.compute_flags import ComputeFlags
-from quchemreport.utility_services.computed_data import ComputedData
+from quchemreport.utility_services.computed_data import ComputedData, NTOState
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services.settings import Settings
 from quchemreport.utility_services.parameters import (SPECTRUM_FWHM, SELECTION_BAND_SHARE,
@@ -488,8 +488,8 @@ def compute_nto_states(computed_data, log, ref_data, log_idx, config):
                                           options.max_pairs, options.min_weight,
                                           deexcitations[i] if deexcitations and i < len(deexcitations) else ())
             complete = norm >= X_NORM_COMPLETE_THRESHOLD
-            states.append({"state": i + 1, "pairs": pairs, "x_norm": norm,
-                           "n_amplitudes": len(transitions[i]), "complete": complete})
+            states.append(NTOState(state=i + 1, pairs=pairs, x_norm=norm, n_amplitudes=len(transitions[i]),
+                                   complete=complete))
             if not complete:
                 messages.warning(f"NTO for {name}, state {i + 1}: printed X amplitudes are incomplete "
                       f"(sum X^2 = {norm:.3f} < {X_NORM_COMPLETE_THRESHOLD}); weights and shapes are approximate.")

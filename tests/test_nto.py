@@ -8,33 +8,33 @@ class NTOTests(unittest.TestCase):
     def test_two_independent_transitions_are_two_pairs(self):
         transitions = [((0, 0), (2, 0), .8), ((1, 0), (3, 0), .6)]
         pairs, norm = build_nto_pairs(transitions, [np.eye(4)], [1], min_weight=0)
-        np.testing.assert_allclose([p["weight"] for p in pairs], [.64, .36])
+        np.testing.assert_allclose([p.weight for p in pairs], [.64, .36])
         self.assertAlmostEqual(norm, 1)
-        np.testing.assert_allclose(np.abs(pairs[0]["hole"]), [1, 0, 0, 0])
-        np.testing.assert_allclose(np.abs(pairs[0]["electron"]), [0, 0, 1, 0])
+        np.testing.assert_allclose(np.abs(pairs[0].hole), [1, 0, 0, 0])
+        np.testing.assert_allclose(np.abs(pairs[0].electron), [0, 0, 1, 0])
 
     def test_shared_final_orbital_produces_one_pair(self):
         transitions = [((0, 0), (2, 0), .8), ((1, 0), (2, 0), -.6)]
         pairs, _ = build_nto_pairs(transitions, [np.eye(3)], [1], min_weight=0)
         self.assertEqual(len(pairs), 1)
-        np.testing.assert_allclose(np.abs(pairs[0]["hole"]), [.8, .6, 0])
-        self.assertLess(pairs[0]["hole"][0] * pairs[0]["hole"][1], 0)
+        np.testing.assert_allclose(np.abs(pairs[0].hole), [.8, .6, 0])
+        self.assertLess(pairs[0].hole[0] * pairs[0].hole[1], 0)
 
     def test_open_shell_weights_share_one_normalization(self):
         transitions = [((0, 0), (1, 0), .8), ((0, 1), (1, 1), .6)]
         pairs, _ = build_nto_pairs(transitions, [np.eye(2), np.eye(2)], [0, 0])
-        self.assertEqual([p["spin"] for p in pairs], ["alpha", "beta"])
-        np.testing.assert_allclose([p["weight"] for p in pairs], [.64, .36])
+        self.assertEqual([p.spin for p in pairs], ["alpha", "beta"])
+        np.testing.assert_allclose([p.weight for p in pairs], [.64, .36])
 
     def test_deexcitations_enter_the_matrix_but_not_the_completeness(self):
         """[science] 08/12/2026: NTO = SVD of X + Y (Plasser et al. 2014, eq. 53); x_norm stays sum X^2."""
         transitions = [((0, 0), (2, 0), .8), ((1, 0), (3, 0), .6)]
         deexcitations = [((1, 0), (3, 0), .2)]
         pairs, norm = build_nto_pairs(transitions, [np.eye(4)], [1], min_weight=0, deexcitations=deexcitations)
-        np.testing.assert_allclose([p["weight"] for p in pairs], [.64 / 1.28, .64 / 1.28])
+        np.testing.assert_allclose([p.weight for p in pairs], [.64 / 1.28, .64 / 1.28])
         self.assertAlmostEqual(norm, 1)
         pairs, _ = build_nto_pairs(transitions, [np.eye(4)], [1], min_weight=0)      # TDA: X alone
-        np.testing.assert_allclose([p["weight"] for p in pairs], [.64, .36])
+        np.testing.assert_allclose([p.weight for p in pairs], [.64, .36])
 
     def test_real_log_with_every_amplitude(self):
         """H2CO S4, Gaussian 09 IOp(9/40=4): first pair 0.6985 with X + Y (independent SVD,
@@ -44,10 +44,10 @@ class NTOTests(unittest.TestCase):
         es, wf = m.results.excited_states, m.results.wavefunction
         pairs, norm = build_nto_pairs(es.et_transitions[3], wf.MO_coefs, wf.homo_indexes, min_weight=0,
                                       deexcitations=es.et_deexcitations[3])
-        self.assertAlmostEqual(pairs[0]["weight"], 0.69850, delta=1e-4)
+        self.assertAlmostEqual(pairs[0].weight, 0.69850, delta=1e-4)
         self.assertAlmostEqual(norm, sum(c * c for _, _, c in es.et_transitions[3]))
         pairs, _ = build_nto_pairs(es.et_transitions[3], wf.MO_coefs, wf.homo_indexes, min_weight=0)
-        self.assertAlmostEqual(pairs[0]["weight"], 0.78233, delta=1e-4)
+        self.assertAlmostEqual(pairs[0].weight, 0.78233, delta=1e-4)
 
     def test_rejects_missing_or_incompatible_orbitals(self):
         with self.assertRaises(ValueError):
