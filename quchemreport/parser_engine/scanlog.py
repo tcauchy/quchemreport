@@ -507,9 +507,14 @@ GAUSSIAN_IOP_9_40 = re.compile(r"\b9/40\s*=\s*(\d+)")
 ORCA_TDDFT_BLOCK = re.compile(r"%\s*(?:tddft|cis)\b(.*?)\bend\b", re.IGNORECASE | re.DOTALL)
 ORCA_TPRINT = re.compile(r"\btprint\s+([-+0-9.eEdD]+)", re.IGNORECASE)
 # Default cutoffs, absent any keyword: Gaussian prints |c| > 0.1, ORCA the weights c^2 > 0.01.
-# Measured on the logs of studies/2026-12-08-amplitude-completeness (smallest printed amplitude
-# 0.1001 for Gaussian, |c| 0.101 for ORCA; with IOp(9/40=4) down to 0.0001, with tprint 1e-6 down to
-# |c| 0.0010); the manuals of Gaussian and ORCA are still to be checked (to be confirmed).
+# Gaussian manual, Overlay 9 (gaussian.com/?p=3309, G16 Rev. C.01, read 08/12/2026): IOp(9/40)
+# "L913, L914: Threshold for printing eigenvector components", 0 -> ITHR = 1, N -> ITHR = N,
+# threshold 10^-ITHR. ORCA 6.1 manual, TD-DFT section: "TPrint 0.0001 # cut-off for the wave function
+# printing, default= 0.01"; its prose says "coefficients smaller than 0.01 are omitted" but its SF-CIS
+# example prints "the weight ... if larger than 1.0e-02" (weight = c^2): the logs decide for the weight.
+# Logs of studies/2026-12-08-amplitude-completeness (Gaussian 09 D.01, ORCA 6.1): smallest printed
+# amplitude 0.1001 for Gaussian, |c| 0.101 (c^2 0.0102) for ORCA by default, never |c| 0.01-0.1;
+# with IOp(9/40=4) down to 0.0001, with tprint 1e-6 down to |c| 0.0010 (c^2 1e-6).
 GAUSSIAN_DEFAULT_PRINT_CUTOFF = 0.1
 ORCA_DEFAULT_TPRINT = 0.01
 

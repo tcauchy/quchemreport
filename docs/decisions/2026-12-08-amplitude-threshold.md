@@ -63,6 +63,14 @@ of every log are.
 
 ## References
 
-The meaning of `IOp(9/40=N)` (cutoff 10^-N on the printed amplitude) and of ORCA `tprint` (cutoff on
-the weight) is inferred from the logs of the study (N = 4: amplitudes down to 0.0001; tprint 1e-6:
-|c| down to 0.0010; default: smallest 0.1001 and 0.101): manuals to be checked (to be confirmed).
+- Gaussian manual, "Overlay 9" (https://gaussian.com/?p=3309, G16 Rev. C.01, read 08/12/2026): IOp(9/40)
+  "L913, L914: Threshold for printing eigenvector components", 0 -> ITHR = 1, N -> ITHR = N, threshold
+  10^-ITHR (default 0.1). The logs of the study are Gaussian 09 D.01 and agree (N = 4: amplitudes down to
+  0.0001; default: smallest 0.1001).
+- ORCA 6.1 manual, "Excited States via RPA, CIS, TD-DFT and SF-TDA"
+  (https://www.faccts.de/docs/orca/6.1/manual/contents/spectroscopyproperties/tddft.html, read 08/12/2026):
+  "TPrint 0.0001 # cut-off for the wave function printing, default= 0.01". The manual does not say whether
+  the cutoff applies to the coefficient or to its square: its prose says "coefficients smaller than 0.01
+  are omitted", its SF-CIS example "the weight of the individual excitations are printed if larger than
+  1.0e-02" (weight = c^2). The ORCA 6.1 logs of the study decide for the weight: by default the smallest
+  printed |c| is 0.101 (c^2 0.0102), no |c| between 0.01 and 0.1; with tprint 1e-6, |c| down to 0.0010.
