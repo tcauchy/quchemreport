@@ -21,7 +21,7 @@ def _mep_maps():
     """compute_MEP_maps arguments with a 2x2x2 grid and the grid computation replaced."""
     maps = types.SimpleNamespace()
     computed = types.SimpleNamespace(derived=types.SimpleNamespace(
-        wavefunction=types.SimpleNamespace(MEP_maps=maps)))
+        wavefunction=types.SimpleNamespace(MEP_maps=maps), section_status=None))
     ref = types.SimpleNamespace(
         results=types.SimpleNamespace(geometry=types.SimpleNamespace(elements_3D_coords=[0.0, 0.0, 0.0])),
         molecule=types.SimpleNamespace(charge=0, atoms_Z=[1]))
@@ -43,6 +43,9 @@ def test_bug_in_the_mep_extrema_skips_them_with_the_traceback(monkeypatch, capsy
     err = capsys.readouterr().err
     assert "Warning: the MEP surface extrema is skipped because of an unexpected error" in err
     assert "Traceback" in err and "KeyError: 'vertex'" in err
+    # and the status of the section says so (audit point B3)
+    [status] = computed.derived.section_status
+    assert (status.section, status.status) == ("mep", "failed")
 
 
 @pytest.mark.parametrize("failure, bug", [(RuntimeError("Parse Error"), False),

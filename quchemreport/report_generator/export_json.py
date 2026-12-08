@@ -183,6 +183,9 @@ def results(cd: ComputedData, warnings=()):
         "natural_transition_orbitals": _nto(cd),
         "phosphorescence": _phosphorescence(cd),
         "spectrum_fwhm_cm1": cd.metadata.spectrum_fwhm,
+        # status of each section with its reason (data_enrichment.section_status, audit point B3)
+        "section_status": [{"section": s.section, "status": s.status, "reason": s.reason, "log_file": s.log_file}
+                           for s in cd.derived.section_status or []],
         "warnings": list(warnings),
         "provenance": cd.metadata.provenance,
     }

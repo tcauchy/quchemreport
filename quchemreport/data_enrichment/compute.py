@@ -38,6 +38,7 @@ from quchemreport.data_enrichment.excited_states import (
     compute_excited_states,
     compute_velocity_rotatory_strengths)
 from quchemreport.data_enrichment.chiroptics import compute_chirality
+from quchemreport.data_enrichment import section_status
 from quchemreport.data_enrichment.molecule import compute_molecule_representations
 from quchemreport.data_enrichment.optimized_excited_states import (
     compute_optimized_excited_states,
@@ -293,6 +294,9 @@ def compute_data(list_data_models: List[LogData], validated_data: ValidatedData,
     with messages.timed("the optimized excited states"):
         compute_optimized_excited_states(computed_data, list_data_models, ref_data, config, report_type, compute_flags, step,
                                          settings)
+
+    # Status of each section, with its reason (JSON export and last table of the report; audit point B3)
+    section_status.finalize(computed_data, compute_flags, config)
         
     
     return computed_data

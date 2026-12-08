@@ -60,16 +60,25 @@ def test_bug_warning_prints_the_traceback(capsys):
     assert "Traceback (most recent call last)" in err and "ZeroDivisionError: division by zero" in err
 
 
-def _mep_without_grid(monkeypatch, worker):
+def _mep_without_grid(monkeypatch, worker, computed=None):
     """compute_MEP_maps with the electron count check passed and the grid computation replaced."""
     monkeypatch.setattr(electron_count, "electron_count_error", lambda ref_data: None)
     monkeypatch.setattr(wavefunction, "compute_MEP_worker_direct", worker)
-    return wavefunction.compute_MEP_maps(None, types.SimpleNamespace(), 2, 0.075)
+    computed = computed or types.SimpleNamespace(derived=types.SimpleNamespace(section_status=None))
+    return wavefunction.compute_MEP_maps(computed, types.SimpleNamespace(), 2, 0.075)
+
+
+def _status(computed):
+    """(section, status) of the only status recorded (audit point B3)."""
+    [status] = computed.derived.section_status
+    return status.section, status.status
 
 
 def test_mep_lack_of_memory_is_a_warning_and_skips_the_mep(monkeypatch, capsys):
     # compute_MEP_worker_direct turns the MemoryError of Potential into None
-    assert _mep_without_grid(monkeypatch, lambda ref_data, nproc, step: None) is None
+    computed = types.SimpleNamespace(derived=types.SimpleNamespace(section_status=None))
+    assert _mep_without_grid(monkeypatch, lambda ref_data, nproc, step: None, computed) is None
+    assert _status(computed) == ("mep", "unavailable")
     err = capsys.readouterr().err
     assert ("Warning: not enough memory for the MEP map (grid step 0.075 bohr): no MEP in the report. "
             "Run the report on a node with more memory.") in err
@@ -80,7 +89,9 @@ def test_mep_bug_skips_the_mep_with_its_traceback(monkeypatch, capsys):
     def worker(ref_data, nproc, step):
         raise IndexError("index 3 is out of bounds")
 
-    assert _mep_without_grid(monkeypatch, worker) is None          # the report goes on
+    computed = types.SimpleNamespace(derived=types.SimpleNamespace(section_status=None))
+    assert _mep_without_grid(monkeypatch, worker, computed) is None          # the report goes on
+    assert _status(computed) == ("mep", "failed")
     err = capsys.readouterr().err
     assert "Warning: the MEP map is skipped because of an unexpected error: this is a bug" in err
     assert "IndexError: index 3 is out of bounds" in err and "Traceback" in err

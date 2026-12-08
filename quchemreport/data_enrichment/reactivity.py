@@ -13,6 +13,7 @@ from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services.validated_data import ValidatedData
 from quchemreport.utility_services.geometry import same_geometry
 from quchemreport.utility_services import messages
+from quchemreport.data_enrichment.section_status import mark
 
 
 def compute_CDFT_global_indices(computed_data: ComputedData, ref_data: LogData, log_SP_plus: LogData, log_SP_minus: LogData):
@@ -93,11 +94,13 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
     
     if ref_data is None:
         messages.warning("Fukui functions skipped: no log file with MO coefficients for the reference.")
+        mark(computed_data, "fukui_functions", "unavailable", "no log file with MO coefficients for the reference")
         return
     for model in (ref_data, log_SP_plus, log_SP_minus):
         problem = electron_count.electron_count_error(model) if model is not None else None
         if problem:
             messages.warning(f"Fukui functions skipped ({model.metadata.log_file}): {problem}.")
+            mark(computed_data, "fukui_functions", "unavailable", problem, model.metadata.log_file)
             return
 
     # The density of an ion is computed at its own coordinates on the grid of the reference:
@@ -110,10 +113,14 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
     if log_SP_plus is not None and not same_geometry(ref_data, log_SP_plus):
         messages.warning(f"Fukui function f+ skipped: {log_SP_plus.metadata.log_file} is not at the geometry "
               "and orientation of the reference.")
+        mark(computed_data, "fukui_functions", "unavailable", "f+: the anion is not at the geometry and "
+             "orientation of the reference", log_SP_plus.metadata.log_file)
         log_SP_plus = None
     if log_SP_minus is not None and not same_geometry(ref_data, log_SP_minus):
         messages.warning(f"Fukui function f- skipped: {log_SP_minus.metadata.log_file} is not at the geometry "
               "and orientation of the reference.")
+        mark(computed_data, "fukui_functions", "unavailable", "f-: the cation is not at the geometry and "
+             "orientation of the reference", log_SP_minus.metadata.log_file)
         log_SP_minus = None
 
     precomp_rho_opt = precomputed_rho_opt
@@ -275,6 +282,18 @@ def compute_reactivity(computed_data: ComputedData, validated_data: ValidatedDat
     ref_log = list_data_models[validated_data.ref_log_file_idx]
     log_SP_plus = ion_single_point(list_data_models, charges, charge_SPp, ref_log)
     log_SP_minus = ion_single_point(list_data_models, charges, charge_SPm, ref_log)
+    # Status of the sections (audit point B3): a missing ion leaves half of the indices and functions
+    for flag, section in (("compute_CDFT_global_indices", "cdft_indices"),
+                          ("compute_fukui_functions", "fukui_functions")):
+        if not getattr(compute_flags, flag):
+            continue
+        for log, ion, charge in ((log_SP_plus, "anion", charge_SPp), (log_SP_minus, "cation", charge_SPm)):
+            if log is None:
+                mark(computed_data, section, "unavailable", f"no single point of the {ion} (charge {charge})")
+        for log in (log_SP_plus, log_SP_minus):
+            if log is not None and log.comp_details.general.solvent != ref_log.comp_details.general.solvent:
+                mark(computed_data, section, "approximate", "the ion is in another medium than the reference "
+                     "(quality_control.checks.solvent: false)", log.metadata.log_file)
 
     # Compute CDFT global indices (energies and charges of the reference log itself)
     if compute_flags.compute_CDFT_global_indices:

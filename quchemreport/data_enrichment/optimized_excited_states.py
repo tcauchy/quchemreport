@@ -17,6 +17,7 @@ from quchemreport.utility_services.units import (NM_PER_CM, RADIATIVE_RATE_PER_F
 from quchemreport.utility_services.naming import emitting_state_index, spin_letter, state_number
 from quchemreport.data_enrichment.excited_states import _has_orbitals, add_dissymmetry, spectrum_fwhm
 from quchemreport.utility_services import messages
+from quchemreport.data_enrichment.section_status import mark
 
 
 def compute_optimized_ES_emission_and_CPL_spectrum(computed_data: ComputedData, log_idx: int, emi_state: int, do_emi: bool,
@@ -75,6 +76,9 @@ def compute_optimized_ES_emission_and_CPL_spectrum(computed_data: ComputedData, 
     if emi_rotat  == 0.0 :
         messages.note("the rotatory strength of the emitting state is zero or absent: no circularly "
                       "polarized luminescence (CPL) spectrum.")
+        if do_CPL:
+            mark(computed_data, "cpl_spectrum", "unavailable", "the rotatory strength of the emitting state is "
+                 "zero or absent", computed_data.metadata.log_files[log_idx])
         return
     else:
         # Calculating the Gaussian broadening for the CPL Spectrum
@@ -127,6 +131,8 @@ def compute_phosphorescence(computed_data: ComputedData, log_idx: int, emi_state
                  for s in soc["states"][1:] if s["components"] and s["components"][0][1] == label]
     if not sublevels:
         messages.warning(f"no spin-orbit coupled sublevel of {label} found: no phosphorescence.")
+        mark(computed_data, "phosphorescence", "unavailable", f"no spin-orbit coupled sublevel of {label}",
+             computed_data.metadata.log_files[log_idx])
         return
     k_mean = sum(s.k_r for s in sublevels) / len(sublevels)
     energies = [s.energy for s in sublevels]
@@ -186,6 +192,7 @@ def compute_optimized_ES_transitions_and_EDD(computed_data: ComputedData, ref_da
     
     if ref_data is None:
         messages.warning("emission EDD skipped: no log file with MO coefficients for the reference.")
+        mark(computed_data, "emission", "unavailable", "no log file with MO coefficients for the reference", computed_data.metadata.log_files[log_idx])
         return
     
     # Calculating Electronic density difference discretization and transition property (Tozer lambda and charge tranfer)
@@ -211,6 +218,8 @@ def compute_optimized_ES_transitions_and_EDD(computed_data: ComputedData, ref_da
         messages.warning(f"not enough memory for the emission electron density difference (grid step {step} "
                          "bohr): no emission EDD, Lambda, d_CT and q_CT. Run the report on a node with more "
                          "memory.")
+        mark(computed_data, "emission", "unavailable", f"not enough memory (grid step {step} bohr)",
+             computed_data.metadata.log_files[log_idx])
     
     computed_data.derived.optimized_excited_states.ES_densities[log_idx] = ES_densities
     computed_data.derived.optimized_excited_states.grid_X[log_idx] = grid_X
@@ -221,6 +230,8 @@ def compute_optimized_ES_transitions_and_EDD(computed_data: ComputedData, ref_da
     
     if ES_densities is not None and ES_densities[0] is None:
         messages.warning("no excitation amplitudes for the emitting state: no emission EDD.")
+        mark(computed_data, "emission", "unavailable", "no excitation amplitudes for the emitting state",
+             computed_data.metadata.log_files[log_idx])
         ES_densities = None
 
     if ES_densities is not None:
@@ -386,6 +397,8 @@ def compute_optimized_excited_states(computed_data: ComputedData, list_data_mode
                 messages.warning(f"{log_file} has no MO coefficients or basis set (add pop=full gfprint to the "
                       "excited state optimization): the emission EDD, Lambda, d_CT and q_CT use the orbitals "
                       f"and geometry of the ground-state reference {ref_data.metadata.log_file} (approximate).")
+                mark(computed_data, "emission", "approximate", "no MO coefficients in the log: density "
+                     "difference from the orbitals and geometry of the ground-state reference", log_file)
             computed_data.derived.optimized_excited_states.orbitals_log_idx[log_idx] = next(
                 (i for i, model in enumerate(list_data_models) if model is orbitals), None)
 

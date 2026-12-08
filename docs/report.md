@@ -92,7 +92,15 @@ pictures are left out; with `verbosity: text` there are no orbital, MEP or densi
    geometries that differ from it (optimized ions or excited states); calculations at the same
    geometry share a table. All lengths of the report are in pm (coordinates, MEP extremum to
    nearest atom, d_CT).
-10. **Provenance** (every report): QuChemReport commit and date of the run, versions of the modules,
+10. **Status of the sections** (every report): one line per section and its status, with the reason
+   when it is not simply computed. *computed*: in the report; *approximate*: in the report, with
+   the limit given (e.g. printed excitation amplitudes whose squares sum to less than 0.99);
+   *unavailable*: not possible with these log files (no MO coefficients, no single point of an ion,
+   achiral geometry for the CD spectrum, not enough memory...); *not requested*: switched off in the
+   YAML file; *failed*: stopped by an error of QuChemReport, to report to the developers. A section
+   skipped for one log and computed for another has both lines. The same list is in
+   `section_status` of the JSON export (`output.export_json`).
+11. **Provenance** (every report): QuChemReport commit and date of the run, versions of the modules,
    cclib with the first 12 characters of the SHA-256 of its sources (the patched cclib of the
    laboratory keeps the version number of its base); a full report adds the complete hashes (cclib
    sources, QMCkl and TREXIO libraries), the threads and the SHA-256 of every log file and of the

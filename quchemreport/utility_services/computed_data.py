@@ -568,6 +568,28 @@ class OptimizedExcitedStatesDerivedData:
     phosphorescence: List[Optional[Phosphorescence]]
 
 @dataclass
+class SectionStatus:
+    """Status of one section of the report (data_enrichment.section_status; audit point B3, the
+    maintainer's decision of 08/12/2026: one status per section, with its reason).
+
+    Attributes
+    ----------
+    section : str
+        Key of the section (section_status.SECTIONS).
+    status : str
+        "computed", "approximate", "unavailable", "not requested" or "failed".
+    reason : str or None
+        Why, in words (None for computed and not requested).
+    log_file : str or None
+        The log file it concerns, when it concerns one.
+    """
+    section: str
+    status: str
+    reason: Optional[str] = None
+    log_file: Optional[str] = None
+
+
+@dataclass
 class DerivedData:
     """Everything computed for the report from the parsed data."""
     molecule: MoleculeDerivedData
@@ -575,6 +597,8 @@ class DerivedData:
     reactivity: ReactivityDerivedData
     excited_states: ExcitedStatesDerivedData
     optimized_excited_states: OptimizedExcitedStatesDerivedData
+    # status of each section of the report (data_enrichment.section_status, audit point B3)
+    section_status: Optional[List[SectionStatus]] = None
 
 
 @dataclass

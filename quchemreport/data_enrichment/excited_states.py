@@ -20,6 +20,7 @@ from quchemreport.data_enrichment.chiroptics import (transition_dipole, rotatory
                                                      dissymmetry_factor)
 from quchemreport.utility_services.geometry import same_geometry
 from quchemreport.utility_services import messages
+from quchemreport.data_enrichment.section_status import mark
 from quchemreport.utility_services import naming
 
 
@@ -233,6 +234,8 @@ def compute_ES_absorption_and_CD_spectrum(computed_data: ComputedData, log_idx: 
     if et_oscs.count(0.0) == len(et_oscs):
         messages.note("all the oscillator strengths are zero (forbidden transitions only): no absorption "
                       "spectrum.")
+        mark(computed_data, "absorption_spectrum", "unavailable", "all the oscillator strengths are zero",
+             computed_data.metadata.log_files[log_idx])
         return
     
     # If Rotational strength in calculation treat Circular Dichroism      
@@ -254,6 +257,9 @@ def compute_ES_absorption_and_CD_spectrum(computed_data: ComputedData, log_idx: 
         or et_rotats.count(0.0) == len(et_rotats)
     ):
         messages.note("all the rotatory strengths are zero or absent: no circular dichroism spectrum.")
+        if do_cd:
+            mark(computed_data, "cd_spectrum", "unavailable", "all the rotatory strengths are zero or absent",
+                 computed_data.metadata.log_files[log_idx])
         return
     
     heights = spectra.CD_heights(et_energies, et_rotats, spectrum_fwhm(computed_data))
@@ -316,6 +322,8 @@ def compute_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
 
     if ref_data is None:
         messages.warning("transitions and EDD skipped: no log file with MO coefficients for the reference.")
+        mark(computed_data, "excited_states", "unavailable", "no log file with MO coefficients for the reference",
+             computed_data.metadata.log_files[log_idx])
         return
 
     # The dipoles only give arrows of the (optional) dipole pictures: their absence
@@ -349,6 +357,8 @@ def compute_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
     if missing:
         messages.warning(f"no excitation amplitudes in the log for the state(s) {missing}: "
               "no EDD, Lambda, d_CT and q_CT for them.")
+        mark(computed_data, "excited_states", "unavailable", f"no excitation amplitudes for the state(s) {missing}",
+             computed_data.metadata.log_files[log_idx])
     # ORCA without TDA prints the weights of the excitations, not their coefficients: cclib
     # gives NaN, and data_enrichment.transition_densities.ES_densities returns no density for these states.
     # Said since 04/12/2026 (review finding 1.3: the EDD were missing without a message).
@@ -356,6 +366,9 @@ def compute_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
     if weights_only:
         messages.warning(f"the log gives the weights of the excitations without their coefficients for the "
               f"state(s) {weights_only} (ORCA without TDA): no EDD, Lambda, d_CT and q_CT for them.")
+        mark(computed_data, "excited_states", "unavailable", f"weights of the excitations without their "
+             f"coefficients for the state(s) {weights_only} (ORCA without TDA)",
+             computed_data.metadata.log_files[log_idx])
     try:
         ES_densities, grid_X, grid_Y, grid_Z = transition_densities.ES_densities(
             ref_data, et_transitions, grid_step=step, nproc=nproc,
@@ -364,6 +377,8 @@ def compute_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
         messages.warning(f"not enough memory for the electron density differences (grid step {step} "
                          "bohr): no EDD, Lambda, d_CT and q_CT. Run the report on a node with more "
                          "memory.")
+        mark(computed_data, "excited_states", "unavailable", f"not enough memory (grid step {step} bohr)",
+             computed_data.metadata.log_files[log_idx])
         et_transitions = []
     
     computed_data.derived.excited_states.ES_densities[log_idx] = ES_densities
@@ -434,10 +449,12 @@ def compute_nto_states(computed_data, log, ref_data, log_idx, config):
     name = log.metadata.log_file
     if ref_data is None or not getattr(ref_data.metadata, "discretizable", False):
         messages.warning(f"NTO skipped for {name}: reference orbital coefficients and basis are required.")
+        mark(computed_data, "nto", "unavailable", "no orbital coefficients and basis for the reference", name)
         return
     ref_wf, td_wf = ref_data.results.wavefunction, log.results.wavefunction
     if not ref_wf.MO_coefs or not ref_wf.homo_indexes:
         messages.warning(f"NTO skipped for {name}: reference MO coefficients are missing.")
+        mark(computed_data, "nto", "unavailable", "no MO coefficients for the reference", name)
         return
     # Rotation, atom order, method, spin and orbital energies must be compatible.
     try:
@@ -466,12 +483,15 @@ def compute_nto_states(computed_data, log, ref_data, log_idx, config):
         compatible = False
     if not compatible:
         messages.warning(f"NTO skipped for {name}: TD and reference orbitals/geometries are incompatible.")
+        mark(computed_data, "nto", "unavailable", "orbitals or geometry of the TD log incompatible with the "
+             "reference", name)
         return
     messages.note(f"NTO for {name}: the TD calculation is assumed to use the canonical orbitals of the "
                   "reference, in the same order and with the same phases.")
     transitions = log.results.excited_states.et_transitions
     if not transitions:
         messages.warning(f"NTO skipped for {name}: no excitation amplitudes were parsed.")
+        mark(computed_data, "nto", "unavailable", "no excitation amplitudes in the log", name)
         return
     # Same state selection as the transitions/EDD so that both sections cover the same states
     selection = config.output.include.excited_states.selection
@@ -493,8 +513,11 @@ def compute_nto_states(computed_data, log, ref_data, log_idx, config):
             if not complete:
                 messages.warning(f"NTO for {name}, state {i + 1}: printed X amplitudes are incomplete "
                       f"(sum X^2 = {norm:.3f} < {X_NORM_COMPLETE_THRESHOLD}); weights and shapes are approximate.")
+                mark(computed_data, "nto", "approximate", f"state {i + 1}: printed amplitudes incomplete "
+                     f"(sum of their squares {norm:.3f}, below {X_NORM_COMPLETE_THRESHOLD})", name)
         except (ValueError, IndexError, TypeError) as exc:
             messages.warning(f"NTO skipped for {name}, state {i + 1}: {exc}")
+            mark(computed_data, "nto", "unavailable", f"state {i + 1}: {exc}", name)
     computed_data.derived.excited_states.nto_pairs[log_idx] = states
     computed_data.derived.excited_states.nto_reference = ref_data
 

@@ -13,6 +13,7 @@ from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services.units import (ANGSTROM_PER_BOHR)
 from quchemreport.utility_services.naming import orbital_index, orbital_label, parse_orbital_label
 from quchemreport.utility_services import messages
+from quchemreport.data_enrichment.section_status import mark
 
 
 def compute_MO_labels_and_indexes(log_data: LogData, config: Config, log_file):
@@ -214,6 +215,7 @@ def compute_MO_diagrams(computed_data: ComputedData, ref_data: LogData, nproc, s
     """
     if ref_data is None:
         messages.warning("MO diagrams skipped: no log file with MO coefficients for the reference.")
+        mark(computed_data, "molecular_orbitals", "unavailable", "no log file with MO coefficients for the reference")
         return
     ref_id = computed_data.metadata.ref_log_file_idx
     HO_ind = ref_data.results.wavefunction.homo_indexes
@@ -226,6 +228,8 @@ def compute_MO_diagrams(computed_data: ComputedData, ref_data: LogData, nproc, s
         or MO_indexes == None
         or MO_labels == None
     ):
+        mark(computed_data, "molecular_orbitals", "unavailable",
+             "no HOMO index or no orbital to draw for the reference")
         return
     
     messages.info("\n=================================================================")
@@ -318,10 +322,12 @@ def compute_MEP_maps(computed_data, ref_data, nproc, step):
     
     if ref_data is None:
         messages.warning("MEP map skipped: no log file with MO coefficients for the reference.")
+        mark(computed_data, "mep", "unavailable", "no log file with MO coefficients for the reference")
         return None
     problem = electron_count.electron_count_error(ref_data)
     if problem:
         messages.warning(f"MEP map skipped: {problem}.")
+        mark(computed_data, "mep", "unavailable", problem, ref_data.metadata.log_file)
         return None
     
     
@@ -341,10 +347,12 @@ def compute_MEP_maps(computed_data, ref_data, nproc, step):
         if result is None:
             messages.warning(f"not enough memory for the MEP map (grid step {step} bohr): no MEP in the "
                              "report. Run the report on a node with more memory.")
+            mark(computed_data, "mep", "unavailable", f"not enough memory (grid step {step} bohr)")
             return None
         rho, MEP, grid_X, grid_Y, grid_Z, precomputed_rho_opt = result
     except Exception:
         messages.bug_warning("the MEP map")
+        mark(computed_data, "mep", "failed", "error in the MEP map (traceback in quchemreport.log)")
         return None
 
     # Assign results
@@ -374,6 +382,7 @@ def compute_MEP_maps(computed_data, ref_data, nproc, step):
     # of 06/12/2026, as for the MEP; until then one line without the traceback).
     except Exception:
         messages.bug_warning("the MEP surface extrema")
+        mark(computed_data, "mep", "failed", "error in the MEP surface extrema (traceback in quchemreport.log)")
 
     # Raw (non-renormalized) reference density, reused by the Fukui functions
     return precomputed_rho_opt
