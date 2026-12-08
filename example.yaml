@@ -22,16 +22,23 @@ program:
   
 
 # type can be a single job or a list of jobs (ex: [opt, freq, td])
+# Paths are relative to the folder where the command is run: this example runs from the root of the
+# repository, "quchemreport -c example.yaml" (formaldehyde, Gaussian 09, PBE0/6-31G(d): the logs of
+# examples/h2co, copies of tests/data/gaussian/h2co).
 logfiles:
-  - path: "/applis/quchemreport/examples/H2O_FREQ.log"
-    type: ['freq', 'opt']
-  - path: "/applis/quchemreport/examples/H2O_OPT.log"
+  - path: "examples/h2co/OPT.log"
     type: opt
     # Reference means that it include all the information for the generation of MO pictures (basis set, MO coefficients, etc)
     reference: true
-  - path: "/applis/quchemreport/examples/H2O_TD.log"
+  - path: "examples/h2co/FREQ.log"
+    type: freq
+  - path: "examples/h2co/TD.log"
     type: td
-      #- path: "/applis/quchemreport/examples/H2O_OPT_ES.log"
+  - path: "examples/h2co/SPplus.log"     # cation (N-1 electrons): ionization potential, Fukui f-
+    type: sp
+  - path: "examples/h2co/SPminus.log"    # anion (N+1 electrons): electron affinity, Fukui f+
+    type: sp
+      #- path: "examples/h2co/OPT_ES1.log"   # an optimized excited state (tests/data/gaussian/h2co)
       #type: opt_es
       #excited_state_number: 1
 
@@ -49,7 +56,7 @@ quality_control:
 
 output:
   output_path: "./output"
-  molecule_designated_name: "water"
+  molecule_designated_name: "formaldehyde"
 
   # verbosity : full | si | text
   verbosity: full 

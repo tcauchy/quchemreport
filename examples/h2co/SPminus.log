@@ -1,0 +1,1691 @@
+ Entering Gaussian System, Link 0=g09
+ Input=SPminus.inp
+ Output=SPminus.log
+ Initial command:
+ /applis/g09/l1.exe "/home/mcadmin/quchemreport_qmckl_20261119/validation/calculs_20261123/scratch_g09/Gau-2630631.inp" -scrdir="/home/mcadmin/quchemreport_qmckl_20261119/validation/calculs_20261123/scratch_g09/"
+ Entering Link 1 = /applis/g09/l1.exe PID=   2630633.
+  
+ Copyright (c) 1988,1990,1992,1993,1995,1998,2003,2009,2013,
+            Gaussian, Inc.  All Rights Reserved.
+  
+ This is part of the Gaussian(R) 09 program.  It is based on
+ the Gaussian(R) 03 system (copyright 2003, Gaussian, Inc.),
+ the Gaussian(R) 98 system (copyright 1998, Gaussian, Inc.),
+ the Gaussian(R) 94 system (copyright 1995, Gaussian, Inc.),
+ the Gaussian 92(TM) system (copyright 1992, Gaussian, Inc.),
+ the Gaussian 90(TM) system (copyright 1990, Gaussian, Inc.),
+ the Gaussian 88(TM) system (copyright 1988, Gaussian, Inc.),
+ the Gaussian 86(TM) system (copyright 1986, Carnegie Mellon
+ University), and the Gaussian 82(TM) system (copyright 1983,
+ Carnegie Mellon University). Gaussian is a federally registered
+ trademark of Gaussian, Inc.
+  
+ This software contains proprietary and confidential information,
+ including trade secrets, belonging to Gaussian, Inc.
+  
+ This software is provided under written license and may be
+ used, copied, transmitted, or stored only in accord with that
+ written license.
+  
+ The following legend is applicable only to US Government
+ contracts under FAR:
+  
+                    RESTRICTED RIGHTS LEGEND
+  
+ Use, reproduction and disclosure by the US Government is
+ subject to restrictions as set forth in subparagraphs (a)
+ and (c) of the Commercial Computer Software - Restricted
+ Rights clause in FAR 52.227-19.
+  
+ Gaussian, Inc.
+ 340 Quinnipiac St., Bldg. 40, Wallingford CT 06492
+  
+  
+ ---------------------------------------------------------------
+ Warning -- This program may not be used in any manner that
+ competes with the business of Gaussian, Inc. or will provide
+ assistance to any competitor of Gaussian, Inc.  The licensee
+ of this program is prohibited from giving any competitor of
+ Gaussian, Inc. access to this program.  By using this program,
+ the user acknowledges that Gaussian, Inc. is engaged in the
+ business of creating and licensing software in the field of
+ computational chemistry and represents and warrants to the
+ licensee that it is not a competitor of Gaussian, Inc. and that
+ it will not use this program in any manner prohibited above.
+ ---------------------------------------------------------------
+  
+
+ Cite this work as:
+ Gaussian 09, Revision D.01,
+ M. J. Frisch, G. W. Trucks, H. B. Schlegel, G. E. Scuseria, 
+ M. A. Robb, J. R. Cheeseman, G. Scalmani, V. Barone, B. Mennucci, 
+ G. A. Petersson, H. Nakatsuji, M. Caricato, X. Li, H. P. Hratchian, 
+ A. F. Izmaylov, J. Bloino, G. Zheng, J. L. Sonnenberg, M. Hada, 
+ M. Ehara, K. Toyota, R. Fukuda, J. Hasegawa, M. Ishida, T. Nakajima, 
+ Y. Honda, O. Kitao, H. Nakai, T. Vreven, J. A. Montgomery, Jr., 
+ J. E. Peralta, F. Ogliaro, M. Bearpark, J. J. Heyd, E. Brothers, 
+ K. N. Kudin, V. N. Staroverov, T. Keith, R. Kobayashi, J. Normand, 
+ K. Raghavachari, A. Rendell, J. C. Burant, S. S. Iyengar, J. Tomasi, 
+ M. Cossi, N. Rega, J. M. Millam, M. Klene, J. E. Knox, J. B. Cross, 
+ V. Bakken, C. Adamo, J. Jaramillo, R. Gomperts, R. E. Stratmann, 
+ O. Yazyev, A. J. Austin, R. Cammi, C. Pomelli, J. W. Ochterski, 
+ R. L. Martin, K. Morokuma, V. G. Zakrzewski, G. A. Voth, 
+ P. Salvador, J. J. Dannenberg, S. Dapprich, A. D. Daniels, 
+ O. Farkas, J. B. Foresman, J. V. Ortiz, J. Cioslowski, 
+ and D. J. Fox, Gaussian, Inc., Wallingford CT, 2013.
+ 
+ ******************************************
+ Gaussian 09:  EM64L-G09RevD.01 24-Apr-2013
+                23-Nov-2026 
+ ******************************************
+ %Chk=SPminus
+ %NProcShared=4
+ Will use up to    4 processors via shared memory.
+ %mem=2GB
+ -----------------------------------------------
+ #p PBE1PBE/6-31G(d) pop=full gfprint geom=check
+ -----------------------------------------------
+ 1/29=2,38=1/1;
+ 2/12=2,40=1/2;
+ 3/5=1,6=6,7=1,11=2,14=-4,16=1,24=100,25=1,30=1,74=-13/1,2,3;
+ 4//1;
+ 5/5=2,38=5/2;
+ 6/7=3,28=1/1;
+ 99/5=1,9=1/99;
+ Leave Link    1 at Mon Nov 23 22:20:16 2026, MaxMem=   268435456 cpu:         0.1
+ (Enter /applis/g09/l101.exe)
+ -------
+ SPminus
+ -------
+ Structure from the checkpoint file:  "SPminus.chk"
+ Charge = -1 Multiplicity = 2
+ Redundant internal coordinates found in file.
+ C,0,0.,0.,-0.5266949118
+ O,0,0.,0.,0.6758174076
+ H,0,0.,0.9380333268,-1.1195612479
+ H,0,0.,-0.9380333268,-1.1195612479
+ Recover connectivity data from disk.
+ NAtoms=      4 NQM=        4 NQMF=       0 NMMI=      0 NMMIF=      0
+                NMic=       0 NMicF=      0.
+                    Isotopes and Nuclear Properties:
+ (Nuclear quadrupole moments (NQMom) in fm**2, nuclear magnetic moments (NMagM)
+  in nuclear magnetons)
+
+  Atom         1           2           3           4
+ IAtWgt=          12          16           1           1
+ AtmWgt=  12.0000000  15.9949146   1.0078250   1.0078250
+ NucSpn=           0           0           1           1
+ AtZEff=  -3.6000000  -5.6000000  -1.0000000  -1.0000000
+ NQMom=    0.0000000   0.0000000   0.0000000   0.0000000
+ NMagM=    0.0000000   0.0000000   2.7928460   2.7928460
+ AtZNuc=   6.0000000   8.0000000   1.0000000   1.0000000
+ Leave Link  101 at Mon Nov 23 22:20:17 2026, MaxMem=   268435456 cpu:         0.6
+ (Enter /applis/g09/l202.exe)
+                          Input orientation:                          
+ ---------------------------------------------------------------------
+ Center     Atomic      Atomic             Coordinates (Angstroms)
+ Number     Number       Type             X           Y           Z
+ ---------------------------------------------------------------------
+      1          6           0        0.000000    0.000000   -0.526695
+      2          8           0        0.000000    0.000000    0.675817
+      3          1           0        0.000000    0.938033   -1.119561
+      4          1           0        0.000000   -0.938033   -1.119561
+ ---------------------------------------------------------------------
+                    Distance matrix (angstroms):
+                    1          2          3          4
+     1  C    0.000000
+     2  O    1.202512   0.000000
+     3  H    1.109683   2.025658   0.000000
+     4  H    1.109683   2.025658   1.876067   0.000000
+ Stoichiometry    CH2O(1-,2)
+ Framework group  C2V[C2(CO),SGV(H2)]
+ Deg. of freedom     3
+ Full point group                 C2V     NOp   4
+ RotChk:  IX=0 Diff= 5.08D-16
+ Largest Abelian subgroup         C2V     NOp   4
+ Largest concise Abelian subgroup C2      NOp   2
+                         Standard orientation:                         
+ ---------------------------------------------------------------------
+ Center     Atomic      Atomic             Coordinates (Angstroms)
+ Number     Number       Type             X           Y           Z
+ ---------------------------------------------------------------------
+      1          6           0        0.000000    0.000000   -0.527148
+      2          8           0        0.000000    0.000000    0.675364
+      3          1           0        0.000000    0.938033   -1.120014
+      4          1           0        0.000000   -0.938033   -1.120014
+ ---------------------------------------------------------------------
+ Rotational constants (GHZ):    284.9479392     38.8915082     34.2208314
+ Leave Link  202 at Mon Nov 23 22:20:17 2026, MaxMem=   268435456 cpu:         0.0
+ (Enter /applis/g09/l301.exe)
+ Standard basis: 6-31G(d) (6D, 7F)
+ Ernie: Thresh=  0.10000D-02 Tol=  0.10000D-05 Strict=F.
+ AO basis set (Overlap normalization):
+ Atom C1       Shell     1 S   6     bf    1 -     1          0.000000000000          0.000000000000         -0.996165101420
+      0.3047524880D+04  0.1834737132D-02
+      0.4573695180D+03  0.1403732281D-01
+      0.1039486850D+03  0.6884262226D-01
+      0.2921015530D+02  0.2321844432D+00
+      0.9286662960D+01  0.4679413484D+00
+      0.3163926960D+01  0.3623119853D+00
+ Atom C1       Shell     2 SP   3    bf    2 -     5          0.000000000000          0.000000000000         -0.996165101420
+      0.7868272350D+01 -0.1193324198D+00  0.6899906659D-01
+      0.1881288540D+01 -0.1608541517D+00  0.3164239610D+00
+      0.5442492580D+00  0.1143456438D+01  0.7443082909D+00
+ Atom C1       Shell     3 SP   1    bf    6 -     9          0.000000000000          0.000000000000         -0.996165101420
+      0.1687144782D+00  0.1000000000D+01  0.1000000000D+01
+ Atom C1       Shell     4 D   1     bf   10 -    15          0.000000000000          0.000000000000         -0.996165101420
+      0.8000000000D+00  0.1000000000D+01
+ Atom O2       Shell     5 S   6     bf   16 -    16          0.000000000000          0.000000000000          1.276253853594
+      0.5484671660D+04  0.1831074430D-02
+      0.8252349460D+03  0.1395017220D-01
+      0.1880469580D+03  0.6844507810D-01
+      0.5296450000D+02  0.2327143360D+00
+      0.1689757040D+02  0.4701928980D+00
+      0.5799635340D+01  0.3585208530D+00
+ Atom O2       Shell     6 SP   3    bf   17 -    20          0.000000000000          0.000000000000          1.276253853594
+      0.1553961625D+02 -0.1107775495D+00  0.7087426823D-01
+      0.3599933586D+01 -0.1480262627D+00  0.3397528391D+00
+      0.1013761750D+01  0.1130767015D+01  0.7271585773D+00
+ Atom O2       Shell     7 SP   1    bf   21 -    24          0.000000000000          0.000000000000          1.276253853594
+      0.2700058226D+00  0.1000000000D+01  0.1000000000D+01
+ Atom O2       Shell     8 D   1     bf   25 -    30          0.000000000000          0.000000000000          1.276253853594
+      0.8000000000D+00  0.1000000000D+01
+ Atom H3       Shell     9 S   3     bf   31 -    31          0.000000000000          1.772626091153         -2.116520110118
+      0.1873113696D+02  0.3349460434D-01
+      0.2825394365D+01  0.2347269535D+00
+      0.6401216923D+00  0.8137573261D+00
+ Atom H3       Shell    10 S   1     bf   32 -    32          0.000000000000          1.772626091153         -2.116520110118
+      0.1612777588D+00  0.1000000000D+01
+ Atom H4       Shell    11 S   3     bf   33 -    33          0.000000000000         -1.772626091153         -2.116520110118
+      0.1873113696D+02  0.3349460434D-01
+      0.2825394365D+01  0.2347269535D+00
+      0.6401216923D+00  0.8137573261D+00
+ Atom H4       Shell    12 S   1     bf   34 -    34          0.000000000000         -1.772626091153         -2.116520110118
+      0.1612777588D+00  0.1000000000D+01
+ There are    18 symmetry adapted cartesian basis functions of A1  symmetry.
+ There are     2 symmetry adapted cartesian basis functions of A2  symmetry.
+ There are     6 symmetry adapted cartesian basis functions of B1  symmetry.
+ There are     8 symmetry adapted cartesian basis functions of B2  symmetry.
+ There are    18 symmetry adapted basis functions of A1  symmetry.
+ There are     2 symmetry adapted basis functions of A2  symmetry.
+ There are     6 symmetry adapted basis functions of B1  symmetry.
+ There are     8 symmetry adapted basis functions of B2  symmetry.
+    34 basis functions,    64 primitive gaussians,    34 cartesian basis functions
+     9 alpha electrons        8 beta electrons
+       nuclear repulsion energy        31.3071950453 Hartrees.
+ IExCor= 1009 DFT=T Ex+Corr=PBE1PBE ExCW=0 ScaHFX=  0.250000
+ ScaDFX=  0.750000  0.750000  1.000000  1.000000 ScalE2=  1.000000  1.000000
+ IRadAn=      0 IRanWt=     -1 IRanGd=            0 ICorTp=0 IEmpDi=  4
+ NAtoms=    4 NActive=    4 NUniq=    3 SFac= 1.78D+00 NAtFMM=   60 NAOKFM=F Big=F
+ Integral buffers will be    131072 words long.
+ Raffenetti 2 integral format.
+ Two-electron integral symmetry is turned on.
+ Leave Link  301 at Mon Nov 23 22:20:17 2026, MaxMem=   268435456 cpu:         0.2
+ (Enter /applis/g09/l302.exe)
+ NPDir=0 NMtPBC=     1 NCelOv=     1 NCel=       1 NClECP=     1 NCelD=      1
+         NCelK=      1 NCelE2=     1 NClLst=     1 CellRange=     0.0.
+ One-electron integrals computed using PRISM.
+ One-electron integral symmetry used in STVInt
+ NBasis=    34 RedAO= T EigKep=  1.79D-02  NBF=    18     2     6     8
+ NBsUse=    34 1.00D-06 EigRej= -1.00D+00 NBFU=    18     2     6     8
+ Precomputing XC quadrature grid using
+ IXCGrd= 4 IRadAn=           0 IRanWt=          -1 IRanGd=           0 AccXCQ= 0.00D+00.
+ Generated NRdTot=       0 NPtTot=           0 NUsed=           0 NTot=          32
+ NSgBfM=    34    34    34    34    34 MxSgAt=     4 MxSgA2=     4.
+ Leave Link  302 at Mon Nov 23 22:20:17 2026, MaxMem=   268435456 cpu:         0.5
+ (Enter /applis/g09/l303.exe)
+ DipDrv:  MaxL=1.
+ Leave Link  303 at Mon Nov 23 22:20:17 2026, MaxMem=   268435456 cpu:         0.1
+ (Enter /applis/g09/l401.exe)
+ ExpMin= 1.61D-01 ExpMax= 5.48D+03 ExpMxC= 8.25D+02 IAcc=1 IRadAn=         1 AccDes= 0.00D+00
+ Harris functional with IExCor= 1009 and IRadAn=       1 diagonalized for initial guess.
+ HarFok:  IExCor= 1009 AccDes= 0.00D+00 IRadAn=         1 IDoV= 1 UseB2=F ITyADJ=14
+ ICtDFT=  3500011 ScaDFX=  1.000000  1.000000  1.000000  1.000000
+ FoFCou: FMM=F IPFlag=           0 FMFlag=      100000 FMFlg1=           0
+         NFxFlg=           0 DoJE=T BraDBF=F KetDBF=T FulRan=T
+         wScrn=  0.000000 ICntrl=     500 IOpCl=  0 I1Cent=   200000004 NGrid=           0
+         NMat0=    1 NMatS0=      1 NMatT0=    0 NMatD0=    1 NMtDS0=    0 NMtDT0=    0
+ Petite list used in FoFCou.
+ Harris En= -114.549157866158    
+ JPrj=0 DoOrth=F DoCkMO=F.
+ Initial guess orbital symmetries:
+ Alpha Orbitals:
+       Occupied  (A1) (A1) (A1) (A1) (B2) (A1) (B1) (B2) (B1)
+       Virtual   (A1) (B2) (A1) (B1) (A1) (B2) (A1) (B2) (A1) (A1)
+                 (B1) (B2) (A1) (B1) (A2) (A1) (B2) (A2) (A1) (A1)
+                 (B1) (B2) (A1) (A1) (A1)
+ Beta  Orbitals:
+       Occupied  (A1) (A1) (A1) (A1) (B2) (A1) (B1) (B2)
+       Virtual   (B1) (A1) (B2) (A1) (B1) (A1) (B2) (A1) (B2) (A1)
+                 (A1) (B1) (B2) (A1) (B1) (A2) (A1) (B2) (A2) (A1)
+                 (A1) (B1) (B2) (A1) (A1) (A1)
+ The electronic state of the initial guess is 2-B1.
+ Initial guess <Sx>= 0.0000 <Sy>= 0.0000 <Sz>= 0.5000 <S**2>= 0.7500 S= 0.5000
+ Leave Link  401 at Mon Nov 23 22:20:17 2026, MaxMem=   268435456 cpu:         0.4
+ (Enter /applis/g09/l502.exe)
+ UHF open shell SCF:
+ Using DIIS extrapolation, IDIIS=  1040.
+ Integral symmetry usage will be decided dynamically.
+ Keep R1 and R2 ints in memory in symmetry-blocked form, NReq=1062354.
+ IVT=       22562 IEndB=       22562 NGot=   268435456 MDV=   268309855
+ LenX=   268309855 LenY=   268308258
+ Requested convergence on RMS density matrix=1.00D-08 within 128 cycles.
+ Requested convergence on MAX density matrix=1.00D-06.
+ Requested convergence on             energy=1.00D-06.
+ No special actions if energy rises.
+ FoFCou: FMM=F IPFlag=           0 FMFlag=           0 FMFlg1=           0
+         NFxFlg=           0 DoJE=F BraDBF=F KetDBF=F FulRan=T
+         wScrn=  0.000000 ICntrl=     600 IOpCl=  0 I1Cent=           0 NGrid=           0
+         NMat0=    1 NMatS0=    595 NMatT0=    0 NMatD0=    1 NMtDS0=    0 NMtDT0=    0
+ Petite list used in FoFCou.
+ Integral accuracy reduced to 1.0D-05 until final iterations.
+
+ Cycle   1  Pass 0  IDiag  1:
+ E= -114.132426724050    
+ DIIS: error= 7.48D-02 at cycle   1 NSaved=   1.
+ NSaved= 1 IEnMin= 1 EnMin= -114.132426724050     IErMin= 1 ErrMin= 7.48D-02
+ ErrMax= 7.48D-02  0.00D+00 EMaxC= 1.00D-01 BMatC= 6.42D-01 BMatP= 6.42D-01
+ IDIUse=3 WtCom= 2.52D-01 WtEn= 7.48D-01
+ Coeff-Com:  0.100D+01
+ Coeff-En:   0.100D+01
+ Coeff:      0.100D+01
+ Gap=     0.066 Goal=   None    Shift=    0.000
+ Gap=     0.184 Goal=   None    Shift=    0.000
+ GapD=    0.066 DampG=0.500 DampE=0.500 DampFc=0.2500 IDamp=-1.
+ Damping current iteration by 2.50D-01
+ RMSDP=4.15D-02 MaxDP=4.93D-01              OVMax= 2.91D-01
+
+ Cycle   2  Pass 0  IDiag  1:
+ E= -114.189690134577     Delta-E=       -0.057263410527 Rises=F Damp=T
+ DIIS: error= 3.45D-02 at cycle   2 NSaved=   2.
+ NSaved= 2 IEnMin= 2 EnMin= -114.189690134577     IErMin= 2 ErrMin= 3.45D-02
+ ErrMax= 3.45D-02  0.00D+00 EMaxC= 1.00D-01 BMatC= 1.35D-01 BMatP= 6.42D-01
+ IDIUse=3 WtCom= 6.55D-01 WtEn= 3.45D-01
+ Coeff-Com: -0.720D+00 0.172D+01
+ Coeff-En:   0.000D+00 0.100D+01
+ Coeff:     -0.472D+00 0.147D+01
+ Gap=     0.182 Goal=   None    Shift=    0.000
+ Gap=     0.288 Goal=   None    Shift=    0.000
+ RMSDP=9.85D-03 MaxDP=1.25D-01 DE=-5.73D-02 OVMax= 1.65D-01
+
+ Cycle   3  Pass 0  IDiag  1:
+ E= -114.283933094370     Delta-E=       -0.094242959793 Rises=F Damp=F
+ DIIS: error= 1.25D-02 at cycle   3 NSaved=   3.
+ NSaved= 3 IEnMin= 3 EnMin= -114.283933094370     IErMin= 3 ErrMin= 1.25D-02
+ ErrMax= 1.25D-02  0.00D+00 EMaxC= 1.00D-01 BMatC= 2.70D-02 BMatP= 1.35D-01
+ IDIUse=3 WtCom= 8.75D-01 WtEn= 1.25D-01
+ Coeff-Com: -0.175D+00 0.597D+00 0.578D+00
+ Coeff-En:   0.000D+00 0.000D+00 0.100D+01
+ Coeff:     -0.153D+00 0.522D+00 0.631D+00
+ Gap=     0.191 Goal=   None    Shift=    0.000
+ Gap=     0.282 Goal=   None    Shift=    0.000
+ RMSDP=3.32D-03 MaxDP=5.22D-02 DE=-9.42D-02 OVMax= 2.86D-02
+
+ Cycle   4  Pass 0  IDiag  1:
+ E= -114.290288879219     Delta-E=       -0.006355784849 Rises=F Damp=F
+ DIIS: error= 3.93D-03 at cycle   4 NSaved=   4.
+ NSaved= 4 IEnMin= 4 EnMin= -114.290288879219     IErMin= 4 ErrMin= 3.93D-03
+ ErrMax= 3.93D-03  0.00D+00 EMaxC= 1.00D-01 BMatC= 1.92D-03 BMatP= 2.70D-02
+ IDIUse=3 WtCom= 9.61D-01 WtEn= 3.93D-02
+ Coeff-Com:  0.541D-01-0.708D-01 0.240D+00 0.777D+00
+ Coeff-En:   0.000D+00 0.000D+00 0.000D+00 0.100D+01
+ Coeff:      0.520D-01-0.680D-01 0.231D+00 0.785D+00
+ Gap=     0.190 Goal=   None    Shift=    0.000
+ Gap=     0.287 Goal=   None    Shift=    0.000
+ RMSDP=5.98D-04 MaxDP=1.00D-02 DE=-6.36D-03 OVMax= 7.56D-03
+
+ Cycle   5  Pass 0  IDiag  1:
+ E= -114.290731606700     Delta-E=       -0.000442727482 Rises=F Damp=F
+ DIIS: error= 3.88D-04 at cycle   5 NSaved=   5.
+ NSaved= 5 IEnMin= 5 EnMin= -114.290731606700     IErMin= 5 ErrMin= 3.88D-04
+ ErrMax= 3.88D-04  0.00D+00 EMaxC= 1.00D-01 BMatC= 1.81D-05 BMatP= 1.92D-03
+ IDIUse=3 WtCom= 9.96D-01 WtEn= 3.88D-03
+ Coeff-Com:  0.124D-01-0.217D-01 0.608D-02 0.552D-01 0.948D+00
+ Coeff-En:   0.000D+00 0.000D+00 0.000D+00 0.000D+00 0.100D+01
+ Coeff:      0.123D-01-0.216D-01 0.605D-02 0.550D-01 0.948D+00
+ Gap=     0.191 Goal=   None    Shift=    0.000
+ Gap=     0.287 Goal=   None    Shift=    0.000
+ RMSDP=1.24D-04 MaxDP=1.50D-03 DE=-4.43D-04 OVMax= 1.32D-03
+
+ Cycle   6  Pass 0  IDiag  1:
+ E= -114.290738207603     Delta-E=       -0.000006600902 Rises=F Damp=F
+ DIIS: error= 9.72D-05 at cycle   6 NSaved=   6.
+ NSaved= 6 IEnMin= 6 EnMin= -114.290738207603     IErMin= 6 ErrMin= 9.72D-05
+ ErrMax= 9.72D-05  0.00D+00 EMaxC= 1.00D-01 BMatC= 1.57D-06 BMatP= 1.81D-05
+ IDIUse=1 WtCom= 1.00D+00 WtEn= 0.00D+00
+ Coeff-Com: -0.368D-02 0.578D-02-0.157D-01-0.712D-01-0.134D+00 0.122D+01
+ Coeff:     -0.368D-02 0.578D-02-0.157D-01-0.712D-01-0.134D+00 0.122D+01
+ Gap=     0.191 Goal=   None    Shift=    0.000
+ Gap=     0.287 Goal=   None    Shift=    0.000
+ RMSDP=5.75D-05 MaxDP=7.15D-04 DE=-6.60D-06 OVMax= 6.81D-04
+
+ Cycle   7  Pass 0  IDiag  1:
+ E= -114.290739076253     Delta-E=       -0.000000868650 Rises=F Damp=F
+ DIIS: error= 1.93D-05 at cycle   7 NSaved=   7.
+ NSaved= 7 IEnMin= 7 EnMin= -114.290739076253     IErMin= 7 ErrMin= 1.93D-05
+ ErrMax= 1.93D-05  0.00D+00 EMaxC= 1.00D-01 BMatC= 3.75D-08 BMatP= 1.57D-06
+ IDIUse=1 WtCom= 1.00D+00 WtEn= 0.00D+00
+ Coeff-Com: -0.193D-04 0.755D-04 0.155D-02 0.295D-02-0.299D-01-0.971D-01
+ Coeff-Com:  0.112D+01
+ Coeff:     -0.193D-04 0.755D-04 0.155D-02 0.295D-02-0.299D-01-0.971D-01
+ Coeff:      0.112D+01
+ Gap=     0.191 Goal=   None    Shift=    0.000
+ Gap=     0.287 Goal=   None    Shift=    0.000
+ RMSDP=1.13D-05 MaxDP=1.30D-04 DE=-8.69D-07 OVMax= 1.33D-04
+
+ Cycle   8  Pass 0  IDiag  1:
+ E= -114.290739100904     Delta-E=       -0.000000024651 Rises=F Damp=F
+ DIIS: error= 4.39D-06 at cycle   8 NSaved=   8.
+ NSaved= 8 IEnMin= 8 EnMin= -114.290739100904     IErMin= 8 ErrMin= 4.39D-06
+ ErrMax= 4.39D-06  0.00D+00 EMaxC= 1.00D-01 BMatC= 2.03D-09 BMatP= 3.75D-08
+ IDIUse=1 WtCom= 1.00D+00 WtEn= 0.00D+00
+ Coeff-Com:  0.174D-03-0.240D-03 0.455D-03 0.144D-02 0.202D-02-0.338D-01
+ Coeff-Com:  0.119D-01 0.102D+01
+ Coeff:      0.174D-03-0.240D-03 0.455D-03 0.144D-02 0.202D-02-0.338D-01
+ Coeff:      0.119D-01 0.102D+01
+ Gap=     0.191 Goal=   None    Shift=    0.000
+ Gap=     0.287 Goal=   None    Shift=    0.000
+ RMSDP=2.19D-06 MaxDP=3.13D-05 DE=-2.47D-08 OVMax= 2.64D-05
+
+ Initial convergence to 1.0D-05 achieved.  Increase integral accuracy.
+ Cycle   9  Pass 1  IDiag  1:
+ E= -114.290718420751     Delta-E=        0.000020680153 Rises=F Damp=F
+ DIIS: error= 1.16D-05 at cycle   1 NSaved=   1.
+ NSaved= 1 IEnMin= 1 EnMin= -114.290718420751     IErMin= 1 ErrMin= 1.16D-05
+ ErrMax= 1.16D-05  0.00D+00 EMaxC= 1.00D-01 BMatC= 7.28D-09 BMatP= 7.28D-09
+ IDIUse=1 WtCom= 1.00D+00 WtEn= 0.00D+00
+ Coeff-Com:  0.100D+01
+ Coeff:      0.100D+01
+ Gap=     0.191 Goal=   None    Shift=    0.000
+ Gap=     0.287 Goal=   None    Shift=    0.000
+ RMSDP=2.19D-06 MaxDP=3.13D-05 DE= 2.07D-05 OVMax= 6.64D-05
+
+ Cycle  10  Pass 1  IDiag  1:
+ E= -114.290718425199     Delta-E=       -0.000000004448 Rises=F Damp=F
+ DIIS: error= 3.62D-06 at cycle   2 NSaved=   2.
+ NSaved= 2 IEnMin= 2 EnMin= -114.290718425199     IErMin= 2 ErrMin= 3.62D-06
+ ErrMax= 3.62D-06  0.00D+00 EMaxC= 1.00D-01 BMatC= 1.62D-09 BMatP= 7.28D-09
+ IDIUse=1 WtCom= 1.00D+00 WtEn= 0.00D+00
+ Coeff-Com:  0.183D+00 0.817D+00
+ Coeff:      0.183D+00 0.817D+00
+ Gap=     0.191 Goal=   None    Shift=    0.000
+ Gap=     0.287 Goal=   None    Shift=    0.000
+ RMSDP=1.09D-06 MaxDP=1.48D-05 DE=-4.45D-09 OVMax= 1.18D-05
+
+ Cycle  11  Pass 1  IDiag  1:
+ E= -114.290718425593     Delta-E=       -0.000000000394 Rises=F Damp=F
+ DIIS: error= 2.36D-06 at cycle   3 NSaved=   3.
+ NSaved= 3 IEnMin= 3 EnMin= -114.290718425593     IErMin= 3 ErrMin= 2.36D-06
+ ErrMax= 2.36D-06  0.00D+00 EMaxC= 1.00D-01 BMatC= 5.77D-10 BMatP= 1.62D-09
+ IDIUse=1 WtCom= 1.00D+00 WtEn= 0.00D+00
+ Coeff-Com: -0.975D-01 0.359D+00 0.739D+00
+ Coeff:     -0.975D-01 0.359D+00 0.739D+00
+ Gap=     0.191 Goal=   None    Shift=    0.000
+ Gap=     0.287 Goal=   None    Shift=    0.000
+ RMSDP=4.88D-07 MaxDP=1.50D-05 DE=-3.94D-10 OVMax= 8.63D-06
+
+ Cycle  12  Pass 1  IDiag  1:
+ E= -114.290718425766     Delta-E=       -0.000000000173 Rises=F Damp=F
+ DIIS: error= 7.54D-07 at cycle   4 NSaved=   4.
+ NSaved= 4 IEnMin= 4 EnMin= -114.290718425766     IErMin= 4 ErrMin= 7.54D-07
+ ErrMax= 7.54D-07  0.00D+00 EMaxC= 1.00D-01 BMatC= 1.63D-11 BMatP= 5.77D-10
+ IDIUse=1 WtCom= 1.00D+00 WtEn= 0.00D+00
+ Coeff-Com: -0.125D-01 0.134D-01 0.831D-01 0.916D+00
+ Coeff:     -0.125D-01 0.134D-01 0.831D-01 0.916D+00
+ Gap=     0.191 Goal=   None    Shift=    0.000
+ Gap=     0.287 Goal=   None    Shift=    0.000
+ RMSDP=1.14D-07 MaxDP=1.83D-06 DE=-1.73D-10 OVMax= 3.56D-06
+
+ Cycle  13  Pass 1  IDiag  1:
+ E= -114.290718425769     Delta-E=       -0.000000000004 Rises=F Damp=F
+ DIIS: error= 4.21D-07 at cycle   5 NSaved=   5.
+ NSaved= 5 IEnMin= 5 EnMin= -114.290718425769     IErMin= 5 ErrMin= 4.21D-07
+ ErrMax= 4.21D-07  0.00D+00 EMaxC= 1.00D-01 BMatC= 2.67D-11 BMatP= 1.63D-11
+ IDIUse=1 WtCom= 1.00D+00 WtEn= 0.00D+00
+ Coeff-Com:  0.119D-01-0.749D-01-0.117D+00 0.667D+00 0.514D+00
+ Coeff:      0.119D-01-0.749D-01-0.117D+00 0.667D+00 0.514D+00
+ Gap=     0.191 Goal=   None    Shift=    0.000
+ Gap=     0.287 Goal=   None    Shift=    0.000
+ RMSDP=8.87D-08 MaxDP=9.09D-07 DE=-3.64D-12 OVMax= 8.07D-07
+
+ Cycle  14  Pass 1  IDiag  1:
+ E= -114.290718425775     Delta-E=       -0.000000000005 Rises=F Damp=F
+ DIIS: error= 6.61D-08 at cycle   6 NSaved=   6.
+ NSaved= 6 IEnMin= 6 EnMin= -114.290718425775     IErMin= 6 ErrMin= 6.61D-08
+ ErrMax= 6.61D-08  0.00D+00 EMaxC= 1.00D-01 BMatC= 4.85D-13 BMatP= 1.63D-11
+ IDIUse=1 WtCom= 1.00D+00 WtEn= 0.00D+00
+ Coeff-Com:  0.306D-02-0.861D-02-0.274D-01-0.147D-01-0.102D+00 0.115D+01
+ Coeff:      0.306D-02-0.861D-02-0.274D-01-0.147D-01-0.102D+00 0.115D+01
+ Gap=     0.191 Goal=   None    Shift=    0.000
+ Gap=     0.287 Goal=   None    Shift=    0.000
+ RMSDP=2.73D-08 MaxDP=3.01D-07 DE=-5.43D-12 OVMax= 3.59D-07
+
+ Cycle  15  Pass 1  IDiag  1:
+ E= -114.290718425775     Delta-E=        0.000000000000 Rises=F Damp=F
+ DIIS: error= 1.63D-08 at cycle   7 NSaved=   7.
+ NSaved= 7 IEnMin= 7 EnMin= -114.290718425775     IErMin= 7 ErrMin= 1.63D-08
+ ErrMax= 1.63D-08  0.00D+00 EMaxC= 1.00D-01 BMatC= 1.44D-14 BMatP= 4.85D-13
+ IDIUse=1 WtCom= 1.00D+00 WtEn= 0.00D+00
+ Coeff-Com: -0.868D-03 0.563D-02 0.798D-02-0.351D-01-0.285D-01-0.112D+00
+ Coeff-Com:  0.116D+01
+ Coeff:     -0.868D-03 0.563D-02 0.798D-02-0.351D-01-0.285D-01-0.112D+00
+ Coeff:      0.116D+01
+ Gap=     0.191 Goal=   None    Shift=    0.000
+ Gap=     0.287 Goal=   None    Shift=    0.000
+ RMSDP=4.75D-09 MaxDP=4.84D-08 DE=-1.42D-13 OVMax= 8.67D-08
+
+ SCF Done:  E(UPBE1PBE) =  -114.290718426     A.U. after   15 cycles
+            NFock= 15  Conv=0.47D-08     -V/T= 2.0035
+ <Sx>= 0.0000 <Sy>= 0.0000 <Sz>= 0.5000 <S**2>= 0.7534 S= 0.5017
+ <L.S>= 0.000000000000E+00
+ KE= 1.138864801176D+02 PE=-3.369195824826D+02 EE= 7.743518889389D+01
+ Annihilation of the first spin contaminant:
+ S**2 before annihilation     0.7534,   after     0.7500
+ Leave Link  502 at Mon Nov 23 22:20:17 2026, MaxMem=   268435456 cpu:         1.1
+ (Enter /applis/g09/l601.exe)
+ Copying SCF densities to generalized density rwf, IOpCl= 1 IROHF=0.
+
+ **********************************************************************
+
+            Population analysis using the SCF density.
+
+ **********************************************************************
+
+ Orbital symmetries:
+ Alpha Orbitals:
+       Occupied  (A1) (A1) (A1) (A1) (B2) (A1) (B1) (B2) (B1)
+       Virtual   (A1) (B2) (A1) (B1) (A1) (B2) (A1) (B2) (A1) (A1)
+                 (B1) (B2) (A1) (A2) (B1) (A1) (B2) (A2) (A1) (A1)
+                 (B1) (B2) (A1) (A1) (A1)
+ Beta  Orbitals:
+       Occupied  (A1) (A1) (A1) (A1) (B2) (A1) (B1) (B2)
+       Virtual   (B1) (A1) (B2) (A1) (B1) (B2) (A1) (A1) (B2) (A1)
+                 (A1) (B1) (B2) (A1) (A2) (B1) (A1) (B2) (A2) (A1)
+                 (A1) (B1) (B2) (A1) (A1) (A1)
+ The electronic state is 2-B1.
+ Alpha  occ. eigenvalues --  -18.86187  -9.95131  -0.73486  -0.32774  -0.17594
+ Alpha  occ. eigenvalues --   -0.12412  -0.09626   0.05285   0.18706
+ Alpha virt. eigenvalues --    0.37795   0.47266   0.51829   0.82257   0.94269
+ Alpha virt. eigenvalues --    0.94840   1.05925   1.15200   1.15463   1.20968
+ Alpha virt. eigenvalues --    1.28499   1.38644   1.70330   1.85467   1.86596
+ Alpha virt. eigenvalues --    2.02689   2.20817   2.27636   2.47749   2.65754
+ Alpha virt. eigenvalues --    2.89641   3.01670   3.27300   4.04158   4.44563
+  Beta  occ. eigenvalues --  -18.85087  -9.94246  -0.71273  -0.29829  -0.16841
+  Beta  occ. eigenvalues --   -0.10995  -0.02715   0.06100
+  Beta virt. eigenvalues --    0.34798   0.38904   0.47750   0.53077   0.87418
+  Beta virt. eigenvalues --    0.95636   0.96601   1.07210   1.15287   1.16701
+  Beta virt. eigenvalues --    1.22595   1.32933   1.39439   1.71507   1.88892
+  Beta virt. eigenvalues --    1.90204   2.05213   2.21350   2.31147   2.51944
+  Beta virt. eigenvalues --    2.67249   2.93444   3.02297   3.28379   4.05971
+  Beta virt. eigenvalues --    4.46823
+     Alpha Molecular Orbital Coefficients:
+                           1         2         3         4         5
+                        (A1)--O   (A1)--O   (A1)--O   (A1)--O   (B2)--O
+     Eigenvalues --   -18.86187  -9.95131  -0.73486  -0.32774  -0.17594
+   1 1   C  1S          0.00004   0.99297  -0.11561  -0.15985   0.00000
+   2        2S          0.00058   0.04679   0.21376   0.30573   0.00000
+   3        2PX         0.00000   0.00000   0.00000   0.00000   0.00000
+   4        2PY         0.00000   0.00000   0.00000   0.00000   0.40561
+   5        2PZ        -0.00005   0.00085   0.17828  -0.20033   0.00000
+   6        3S         -0.00230  -0.00804   0.10864   0.32013   0.00000
+   7        3PX         0.00000   0.00000   0.00000   0.00000   0.00000
+   8        3PY         0.00000   0.00000   0.00000   0.00000   0.14792
+   9        3PZ        -0.00176   0.00179  -0.00422  -0.08927   0.00000
+  10        4XX        -0.00002  -0.00871  -0.01745  -0.00401   0.00000
+  11        4YY        -0.00001  -0.00887  -0.01429   0.01632   0.00000
+  12        4ZZ        -0.00083  -0.00785   0.02668  -0.01227   0.00000
+  13        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  14        4XZ         0.00000   0.00000   0.00000   0.00000   0.00000
+  15        4YZ         0.00000   0.00000   0.00000   0.00000  -0.00732
+  16 2   O  1S          0.99297  -0.00023  -0.19734   0.08735   0.00000
+  17        2S          0.02574   0.00015   0.43251  -0.18907   0.00000
+  18        2PX         0.00000   0.00000   0.00000   0.00000   0.00000
+  19        2PY         0.00000   0.00000   0.00000   0.00000   0.26375
+  20        2PZ        -0.00119   0.00002  -0.15014  -0.10212   0.00000
+  21        3S          0.01119  -0.00140   0.37140  -0.26990   0.00000
+  22        3PX         0.00000   0.00000   0.00000   0.00000   0.00000
+  23        3PY         0.00000   0.00000   0.00000   0.00000   0.15594
+  24        3PZ        -0.00098   0.00162  -0.03024  -0.06100   0.00000
+  25        4XX        -0.00742   0.00015  -0.00025  -0.00078   0.00000
+  26        4YY        -0.00753   0.00009  -0.00546   0.00317   0.00000
+  27        4ZZ        -0.00709  -0.00037   0.00919   0.01488   0.00000
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000   0.00000   0.00000   0.00000
+  30        4YZ         0.00000   0.00000   0.00000   0.00000  -0.02015
+  31 3   H  1S          0.00004  -0.00041   0.02745   0.17165   0.19157
+  32        2S         -0.00017   0.00227  -0.00374   0.10002   0.19839
+  33 4   H  1S          0.00004  -0.00041   0.02745   0.17165  -0.19157
+  34        2S         -0.00017   0.00227  -0.00374   0.10002  -0.19839
+                           6         7         8         9        10
+                        (A1)--O   (B1)--O   (B2)--O   (B1)--O   (A1)--V
+     Eigenvalues --    -0.12412  -0.09626   0.05285   0.18706   0.37795
+   1 1   C  1S          0.03642   0.00000   0.00000   0.00000  -0.13271
+   2        2S         -0.09199   0.00000   0.00000   0.00000   0.15185
+   3        2PX         0.00000   0.33883   0.00000   0.45881   0.00000
+   4        2PY         0.00000   0.00000  -0.10418   0.00000   0.00000
+   5        2PZ        -0.34384   0.00000   0.00000   0.00000  -0.22681
+   6        3S         -0.04725   0.00000   0.00000   0.00000   2.01801
+   7        3PX         0.00000   0.23630   0.00000   0.62998   0.00000
+   8        3PY         0.00000   0.00000   0.11144   0.00000   0.00000
+   9        3PZ        -0.07678   0.00000   0.00000   0.00000  -0.69921
+  10        4XX         0.00789   0.00000   0.00000   0.00000  -0.00389
+  11        4YY         0.01703   0.00000   0.00000   0.00000  -0.01004
+  12        4ZZ        -0.00390   0.00000   0.00000   0.00000  -0.01213
+  13        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  14        4XZ         0.00000   0.02023   0.00000  -0.03249   0.00000
+  15        4YZ         0.00000   0.00000   0.04818   0.00000   0.00000
+  16 2   O  1S         -0.07785   0.00000   0.00000   0.00000   0.00519
+  17        2S          0.14001   0.00000   0.00000   0.00000  -0.01745
+  18        2PX         0.00000   0.50262   0.00000  -0.43163   0.00000
+  19        2PY         0.00000   0.00000   0.55629   0.00000   0.00000
+  20        2PZ         0.50781   0.00000   0.00000   0.00000   0.08320
+  21        3S          0.40269   0.00000   0.00000   0.00000   0.01318
+  22        3PX         0.00000   0.31596   0.00000  -0.48956   0.00000
+  23        3PY         0.00000   0.00000   0.43406   0.00000   0.00000
+  24        3PZ         0.29922   0.00000   0.00000   0.00000   0.10369
+  25        4XX        -0.00172   0.00000   0.00000   0.00000   0.00354
+  26        4YY        -0.00673   0.00000   0.00000   0.00000  -0.00623
+  27        4ZZ        -0.04141   0.00000   0.00000   0.00000   0.00025
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000  -0.02316   0.00000   0.00111   0.00000
+  30        4YZ         0.00000   0.00000  -0.01544   0.00000   0.00000
+  31 3   H  1S          0.07836   0.00000  -0.16725   0.00000  -0.05065
+  32        2S          0.11414   0.00000  -0.38734   0.00000  -1.43311
+  33 4   H  1S          0.07836   0.00000   0.16725   0.00000  -0.05065
+  34        2S          0.11414   0.00000   0.38734   0.00000  -1.43311
+                          11        12        13        14        15
+                        (B2)--V   (A1)--V   (B1)--V   (A1)--V   (B2)--V
+     Eigenvalues --     0.47266   0.51829   0.82257   0.94269   0.94840
+   1 1   C  1S          0.00000   0.04405   0.00000  -0.06948   0.00000
+   2        2S          0.00000   0.00297   0.00000  -0.62991   0.00000
+   3        2PX         0.00000   0.00000  -1.05197   0.00000   0.00000
+   4        2PY        -0.48287   0.00000   0.00000   0.00000  -0.78305
+   5        2PZ         0.00000  -0.08355   0.00000   0.49163   0.00000
+   6        3S          0.00000  -1.70422   0.00000   1.82626   0.00000
+   7        3PX         0.00000   0.00000   1.15064   0.00000   0.00000
+   8        3PY        -1.53660   0.00000   0.00000   0.00000   2.28563
+   9        3PZ         0.00000  -2.06589   0.00000  -0.93231   0.00000
+  10        4XX         0.00000  -0.00408   0.00000   0.07251   0.00000
+  11        4YY         0.00000  -0.01328   0.00000  -0.19165   0.00000
+  12        4ZZ         0.00000  -0.00546   0.00000  -0.10604   0.00000
+  13        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  14        4XZ         0.00000   0.00000  -0.00953   0.00000   0.00000
+  15        4YZ         0.01283   0.00000   0.00000   0.00000   0.05234
+  16 2   O  1S          0.00000  -0.11450   0.00000   0.02272   0.00000
+  17        2S          0.00000   0.05424   0.00000  -0.28176   0.00000
+  18        2PX         0.00000   0.00000  -0.02339   0.00000   0.00000
+  19        2PY         0.18575   0.00000   0.00000   0.00000  -0.34937
+  20        2PZ         0.00000  -0.14944   0.00000   0.05644   0.00000
+  21        3S          0.00000   2.33169   0.00000   0.30259   0.00000
+  22        3PX         0.00000   0.00000  -0.13532   0.00000   0.00000
+  23        3PY         0.45373   0.00000   0.00000   0.00000  -0.24507
+  24        3PZ         0.00000  -0.95524   0.00000   0.24500   0.00000
+  25        4XX         0.00000  -0.08099   0.00000  -0.05446   0.00000
+  26        4YY         0.00000  -0.08595   0.00000  -0.09366   0.00000
+  27        4ZZ         0.00000   0.00025   0.00000  -0.03247   0.00000
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000   0.07697   0.00000   0.00000
+  30        4YZ         0.00368   0.00000   0.00000   0.00000   0.03694
+  31 3   H  1S         -0.04683   0.00670   0.00000  -0.60103  -0.33099
+  32        2S          1.67649  -0.18975   0.00000  -0.27415  -0.90876
+  33 4   H  1S          0.04683   0.00670   0.00000  -0.60103   0.33099
+  34        2S         -1.67649  -0.18975   0.00000  -0.27415   0.90876
+                          16        17        18        19        20
+                        (A1)--V   (B2)--V   (A1)--V   (A1)--V   (B1)--V
+     Eigenvalues --     1.05925   1.15200   1.15463   1.20968   1.28499
+   1 1   C  1S         -0.03640   0.00000   0.07184   0.01269   0.00000
+   2        2S          0.84920   0.00000  -0.21669  -1.42686   0.00000
+   3        2PX         0.00000   0.00000   0.00000   0.00000   0.05660
+   4        2PY         0.00000   0.75098   0.00000   0.00000   0.00000
+   5        2PZ         0.89940   0.00000   0.28663   0.43611   0.00000
+   6        3S         -0.67718   0.00000   1.07286   2.94984   0.00000
+   7        3PX         0.00000   0.00000   0.00000   0.00000  -0.46355
+   8        3PY         0.00000  -1.01189   0.00000   0.00000   0.00000
+   9        3PZ        -0.49958   0.00000  -0.21942  -0.55831   0.00000
+  10        4XX         0.06062   0.00000  -0.13212  -0.12017   0.00000
+  11        4YY         0.16555   0.00000  -0.03826   0.03181   0.00000
+  12        4ZZ        -0.12614   0.00000   0.25503  -0.17915   0.00000
+  13        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  14        4XZ         0.00000   0.00000   0.00000   0.00000  -0.04284
+  15        4YZ         0.00000   0.18790   0.00000   0.00000   0.00000
+  16 2   O  1S          0.05027   0.00000  -0.00798   0.00934   0.00000
+  17        2S         -0.16558   0.00000  -0.49057   0.30553   0.00000
+  18        2PX         0.00000   0.00000   0.00000   0.00000  -0.95631
+  19        2PY         0.00000  -0.18113   0.00000   0.00000   0.00000
+  20        2PZ         0.33036   0.00000  -0.72711   0.19561   0.00000
+  21        3S          0.12552   0.00000   0.60249  -0.84339   0.00000
+  22        3PX         0.00000   0.00000   0.00000   0.00000   1.24935
+  23        3PY         0.00000   0.10327   0.00000   0.00000   0.00000
+  24        3PZ         0.40096   0.00000   1.11110  -0.19771   0.00000
+  25        4XX        -0.08809   0.00000  -0.17435   0.13853   0.00000
+  26        4YY        -0.07027   0.00000  -0.17660   0.11082   0.00000
+  27        4ZZ         0.19643   0.00000  -0.31371   0.11681   0.00000
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000   0.00000   0.00000   0.03732
+  30        4YZ         0.00000  -0.12455   0.00000   0.00000   0.00000
+  31 3   H  1S          0.21255  -0.74842   0.26793   0.50779   0.00000
+  32        2S         -0.06425   1.23039  -0.50653  -1.26340   0.00000
+  33 4   H  1S          0.21255   0.74842   0.26793   0.50779   0.00000
+  34        2S         -0.06425  -1.23039  -0.50653  -1.26340   0.00000
+                          21        22        23        24        25
+                        (B2)--V   (A1)--V   (A2)--V   (B1)--V   (A1)--V
+     Eigenvalues --     1.38644   1.70330   1.85467   1.86596   2.02689
+   1 1   C  1S          0.00000  -0.03279   0.00000   0.00000  -0.02388
+   2        2S          0.00000  -0.07280   0.00000   0.00000  -0.18475
+   3        2PX         0.00000   0.00000   0.00000  -0.20676   0.00000
+   4        2PY        -0.28094   0.00000   0.00000   0.00000   0.00000
+   5        2PZ         0.00000  -0.16834   0.00000   0.00000   0.01713
+   6        3S          0.00000  -2.69040   0.00000   0.00000   0.99350
+   7        3PX         0.00000   0.00000   0.00000   0.12919   0.00000
+   8        3PY         1.59462   0.00000   0.00000   0.00000   0.00000
+   9        3PZ         0.00000  -1.72823   0.00000   0.00000  -0.00347
+  10        4XX         0.00000  -0.02872   0.00000   0.00000  -0.46832
+  11        4YY         0.00000   0.23820   0.00000   0.00000   0.38213
+  12        4ZZ         0.00000  -0.20837   0.00000   0.00000   0.05623
+  13        4XY         0.00000   0.00000   0.80087   0.00000   0.00000
+  14        4XZ         0.00000   0.00000   0.00000   0.66754   0.00000
+  15        4YZ         0.17087   0.00000   0.00000   0.00000   0.00000
+  16 2   O  1S          0.00000  -0.09694   0.00000   0.00000   0.00960
+  17        2S          0.00000  -1.71791   0.00000   0.00000   0.21856
+  18        2PX         0.00000   0.00000   0.00000  -0.14240   0.00000
+  19        2PY         0.87274   0.00000   0.00000   0.00000   0.00000
+  20        2PZ         0.00000   0.31815   0.00000   0.00000  -0.01732
+  21        3S          0.00000   5.21231   0.00000   0.00000  -0.67452
+  22        3PX         0.00000   0.00000   0.00000  -0.09811   0.00000
+  23        3PY        -1.49933   0.00000   0.00000   0.00000   0.00000
+  24        3PZ         0.00000  -1.82781   0.00000   0.00000   0.24770
+  25        4XX         0.00000  -0.42270   0.00000   0.00000  -0.68861
+  26        4YY         0.00000  -0.32249   0.00000   0.00000   0.72636
+  27        4ZZ         0.00000  -0.58631   0.00000   0.00000   0.08998
+  28        4XY         0.00000   0.00000   0.50587   0.00000   0.00000
+  29        4XZ         0.00000   0.00000   0.00000  -0.54543   0.00000
+  30        4YZ        -0.10550   0.00000   0.00000   0.00000   0.00000
+  31 3   H  1S         -0.14602   0.08768   0.00000   0.00000  -0.27980
+  32        2S         -0.65293  -0.05559   0.00000   0.00000  -0.15192
+  33 4   H  1S          0.14602   0.08768   0.00000   0.00000  -0.27980
+  34        2S          0.65293  -0.05559   0.00000   0.00000  -0.15192
+                          26        27        28        29        30
+                        (B2)--V   (A2)--V   (A1)--V   (A1)--V   (B1)--V
+     Eigenvalues --     2.20817   2.27636   2.47749   2.65754   2.89641
+   1 1   C  1S          0.00000   0.00000   0.05952  -0.06477   0.00000
+   2        2S          0.00000   0.00000   0.09509   0.03335   0.00000
+   3        2PX         0.00000   0.00000   0.00000   0.00000   0.28145
+   4        2PY         0.29959   0.00000   0.00000   0.00000   0.00000
+   5        2PZ         0.00000   0.00000   0.01599   0.15598   0.00000
+   6        3S          0.00000   0.00000  -0.82674   0.05256   0.00000
+   7        3PX         0.00000   0.00000   0.00000   0.00000   0.28012
+   8        3PY         0.80536   0.00000   0.00000   0.00000   0.00000
+   9        3PZ         0.00000   0.00000   0.00364   0.37301   0.00000
+  10        4XX         0.00000   0.00000   0.98559  -0.35427   0.00000
+  11        4YY         0.00000   0.00000  -0.56753  -0.88070   0.00000
+  12        4ZZ         0.00000   0.00000  -0.23769   0.98409   0.00000
+  13        4XY         0.00000  -0.61232   0.00000   0.00000   0.00000
+  14        4XZ         0.00000   0.00000   0.00000   0.00000   0.98254
+  15        4YZ        -0.52825   0.00000   0.00000   0.00000   0.00000
+  16 2   O  1S          0.00000   0.00000  -0.00013  -0.00356   0.00000
+  17        2S          0.00000   0.00000  -0.01020  -0.58983   0.00000
+  18        2PX         0.00000   0.00000   0.00000   0.00000  -0.00902
+  19        2PY         0.27957   0.00000   0.00000   0.00000   0.00000
+  20        2PZ         0.00000   0.00000  -0.14468   0.66566   0.00000
+  21        3S          0.00000   0.00000   0.31257   0.30937   0.00000
+  22        3PX         0.00000   0.00000   0.00000   0.00000  -0.48691
+  23        3PY        -0.48028   0.00000   0.00000   0.00000   0.00000
+  24        3PZ         0.00000   0.00000  -0.06069  -0.36700   0.00000
+  25        4XX         0.00000   0.00000  -0.41359  -0.32132   0.00000
+  26        4YY         0.00000   0.00000   0.58163  -0.09382   0.00000
+  27        4ZZ         0.00000   0.00000  -0.08301  -0.00374   0.00000
+  28        4XY         0.00000   0.87202   0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000   0.00000   0.00000   1.04378
+  30        4YZ         0.70309   0.00000   0.00000   0.00000   0.00000
+  31 3   H  1S         -0.57281   0.00000   0.40867   0.24204   0.00000
+  32        2S         -0.12576   0.00000   0.04679  -0.02389   0.00000
+  33 4   H  1S          0.57281   0.00000   0.40867   0.24204   0.00000
+  34        2S          0.12576   0.00000   0.04679  -0.02389   0.00000
+                          31        32        33        34
+                        (B2)--V   (A1)--V   (A1)--V   (A1)--V
+     Eigenvalues --     3.01670   3.27300   4.04158   4.44563
+   1 1   C  1S          0.00000  -0.06012   0.00992  -0.47504
+   2        2S          0.00000  -1.32455  -0.23588   2.93970
+   3        2PX         0.00000   0.00000   0.00000   0.00000
+   4        2PY         0.13162   0.00000   0.00000   0.00000
+   5        2PZ         0.00000  -1.38063   0.06431  -0.29387
+   6        3S          0.00000  -1.37138  -1.85841   1.08468
+   7        3PX         0.00000   0.00000   0.00000   0.00000
+   8        3PY         0.29124   0.00000   0.00000   0.00000
+   9        3PZ         0.00000  -0.76661  -1.02345  -0.43363
+  10        4XX         0.00000   0.34738   0.17338  -1.72066
+  11        4YY         0.00000   0.25971   0.08076  -1.77877
+  12        4ZZ         0.00000  -0.76890   0.19701  -2.14923
+  13        4XY         0.00000   0.00000   0.00000   0.00000
+  14        4XZ         0.00000   0.00000   0.00000   0.00000
+  15        4YZ         1.13548   0.00000   0.00000   0.00000
+  16 2   O  1S          0.00000  -0.04706  -0.51438  -0.03695
+  17        2S          0.00000  -0.66235  -0.07544   0.05731
+  18        2PX         0.00000   0.00000   0.00000   0.00000
+  19        2PY        -0.05603   0.00000   0.00000   0.00000
+  20        2PZ         0.00000  -0.33002   0.26119  -0.26163
+  21        3S          0.00000   2.87160   5.22647   0.66111
+  22        3PX         0.00000   0.00000   0.00000   0.00000
+  23        3PY        -0.41174   0.00000   0.00000   0.00000
+  24        3PZ         0.00000  -1.77361  -1.05813  -0.45391
+  25        4XX         0.00000  -0.69683  -1.76970  -0.19035
+  26        4YY         0.00000  -0.68161  -1.75506  -0.14796
+  27        4ZZ         0.00000   1.52603  -1.53167   0.23139
+  28        4XY         0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000   0.00000   0.00000
+  30        4YZ         0.95442   0.00000   0.00000   0.00000
+  31 3   H  1S          0.36293   0.06146   0.07850   0.18317
+  32        2S         -0.29408  -0.02198   0.00029  -0.44780
+  33 4   H  1S         -0.36293   0.06146   0.07850   0.18317
+  34        2S          0.29408  -0.02198   0.00029  -0.44780
+     Beta Molecular Orbital Coefficients:
+                           1         2         3         4         5
+                        (A1)--O   (A1)--O   (A1)--O   (A1)--O   (B2)--O
+     Eigenvalues --   -18.85087  -9.94246  -0.71273  -0.29829  -0.16841
+   1 1   C  1S          0.00003   0.99331  -0.11606  -0.15278   0.00000
+   2        2S          0.00048   0.04472   0.20995   0.29617   0.00000
+   3        2PX         0.00000   0.00000   0.00000   0.00000   0.00000
+   4        2PY         0.00000   0.00000   0.00000   0.00000   0.39846
+   5        2PZ        -0.00012   0.00106   0.18450  -0.20427   0.00000
+   6        3S         -0.00205  -0.00794   0.10018   0.23914   0.00000
+   7        3PX         0.00000   0.00000   0.00000   0.00000   0.00000
+   8        3PY         0.00000   0.00000   0.00000   0.00000   0.13112
+   9        3PZ        -0.00160   0.00190  -0.00146  -0.09033   0.00000
+  10        4XX         0.00001  -0.00866  -0.02178  -0.01658   0.00000
+  11        4YY        -0.00002  -0.00793  -0.01228   0.02337   0.00000
+  12        4ZZ        -0.00084  -0.00676   0.03062  -0.00601   0.00000
+  13        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  14        4XZ         0.00000   0.00000   0.00000   0.00000   0.00000
+  15        4YZ         0.00000   0.00000   0.00000   0.00000  -0.00593
+  16 2   O  1S          0.99317  -0.00024  -0.19513   0.08366   0.00000
+  17        2S          0.02520   0.00011   0.41895  -0.18732   0.00000
+  18        2PX         0.00000   0.00000   0.00000   0.00000   0.00000
+  19        2PY         0.00000   0.00000   0.00000   0.00000   0.25661
+  20        2PZ        -0.00123   0.00012  -0.15729  -0.09523   0.00000
+  21        3S          0.01044  -0.00162   0.37805  -0.22959   0.00000
+  22        3PX         0.00000   0.00000   0.00000   0.00000   0.00000
+  23        3PY         0.00000   0.00000   0.00000   0.00000   0.15929
+  24        3PZ        -0.00093   0.00175  -0.03891  -0.07335   0.00000
+  25        4XX        -0.00729   0.00024  -0.00833   0.00137   0.00000
+  26        4YY        -0.00713   0.00008  -0.00352  -0.00212   0.00000
+  27        4ZZ        -0.00662  -0.00044   0.01379   0.00935   0.00000
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000   0.00000   0.00000   0.00000
+  30        4YZ         0.00000   0.00000   0.00000   0.00000  -0.02131
+  31 3   H  1S          0.00004  -0.00048   0.02869   0.18671   0.19898
+  32        2S         -0.00017   0.00229  -0.00066   0.13286   0.21440
+  33 4   H  1S          0.00004  -0.00048   0.02869   0.18671  -0.19898
+  34        2S         -0.00017   0.00229  -0.00066   0.13286  -0.21440
+                           6         7         8         9        10
+                        (A1)--O   (B1)--O   (B2)--O   (B1)--V   (A1)--V
+     Eigenvalues --    -0.10995  -0.02715   0.06100   0.34798   0.38904
+   1 1   C  1S          0.03848   0.00000   0.00000   0.00000  -0.13469
+   2        2S         -0.09382   0.00000   0.00000   0.00000   0.15080
+   3        2PX         0.00000   0.31963   0.00000   0.39953   0.00000
+   4        2PY         0.00000   0.00000  -0.09115   0.00000   0.00000
+   5        2PZ        -0.33310   0.00000   0.00000   0.00000  -0.23828
+   6        3S         -0.06615   0.00000   0.00000   0.00000   1.98891
+   7        3PX         0.00000   0.24908   0.00000   0.70137   0.00000
+   8        3PY         0.00000   0.00000   0.14183   0.00000   0.00000
+   9        3PZ        -0.06343   0.00000   0.00000   0.00000  -0.76301
+  10        4XX         0.00784   0.00000   0.00000   0.00000  -0.01875
+  11        4YY         0.01646   0.00000   0.00000   0.00000  -0.00162
+  12        4ZZ        -0.00510   0.00000   0.00000   0.00000  -0.00634
+  13        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  14        4XZ         0.00000   0.02881   0.00000  -0.02662   0.00000
+  15        4YZ         0.00000   0.00000   0.04789   0.00000   0.00000
+  16 2   O  1S         -0.08236   0.00000   0.00000   0.00000   0.00175
+  17        2S          0.14578   0.00000   0.00000   0.00000  -0.02027
+  18        2PX         0.00000   0.47432   0.00000  -0.40869   0.00000
+  19        2PY         0.00000   0.00000   0.55070   0.00000   0.00000
+  20        2PZ         0.50573   0.00000   0.00000   0.00000   0.07722
+  21        3S          0.41641   0.00000   0.00000   0.00000   0.08632
+  22        3PX         0.00000   0.34113   0.00000  -0.53279   0.00000
+  23        3PY         0.00000   0.00000   0.43201   0.00000   0.00000
+  24        3PZ         0.30378   0.00000   0.00000   0.00000   0.07440
+  25        4XX        -0.00925   0.00000   0.00000   0.00000  -0.00002
+  26        4YY        -0.00508   0.00000   0.00000   0.00000  -0.01014
+  27        4ZZ        -0.03984   0.00000   0.00000   0.00000  -0.00213
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000  -0.03181   0.00000   0.00195   0.00000
+  30        4YZ         0.00000   0.00000  -0.01638   0.00000   0.00000
+  31 3   H  1S          0.07856   0.00000  -0.16974   0.00000  -0.03279
+  32        2S          0.12285   0.00000  -0.40966   0.00000  -1.44766
+  33 4   H  1S          0.07856   0.00000   0.16974   0.00000  -0.03279
+  34        2S          0.12285   0.00000   0.40966   0.00000  -1.44766
+                          11        12        13        14        15
+                        (B2)--V   (A1)--V   (B1)--V   (B2)--V   (A1)--V
+     Eigenvalues --     0.47750   0.53077   0.87418   0.95636   0.96601
+   1 1   C  1S          0.00000   0.04825   0.00000   0.00000  -0.07550
+   2        2S          0.00000  -0.00462   0.00000   0.00000  -0.59304
+   3        2PX         0.00000   0.00000  -1.07617   0.00000   0.00000
+   4        2PY        -0.48087   0.00000   0.00000  -0.77620   0.00000
+   5        2PZ         0.00000  -0.06058   0.00000   0.00000   0.46342
+   6        3S          0.00000  -1.75461   0.00000   0.00000   1.80012
+   7        3PX         0.00000   0.00000   1.10192   0.00000   0.00000
+   8        3PY        -1.54760   0.00000   0.00000   2.26969   0.00000
+   9        3PZ         0.00000  -2.05972   0.00000   0.00000  -0.90784
+  10        4XX         0.00000   0.00556   0.00000   0.00000   0.06158
+  11        4YY         0.00000  -0.01731   0.00000   0.00000  -0.18867
+  12        4ZZ         0.00000  -0.01164   0.00000   0.00000  -0.09660
+  13        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  14        4XZ         0.00000   0.00000  -0.01700   0.00000   0.00000
+  15        4YZ         0.01363   0.00000   0.00000   0.05219   0.00000
+  16 2   O  1S          0.00000  -0.11497   0.00000   0.00000   0.02320
+  17        2S          0.00000   0.05657   0.00000   0.00000  -0.31496
+  18        2PX         0.00000   0.00000  -0.02642   0.00000   0.00000
+  19        2PY         0.19038   0.00000   0.00000  -0.35659   0.00000
+  20        2PZ         0.00000  -0.14267   0.00000   0.00000   0.05068
+  21        3S          0.00000   2.33352   0.00000   0.00000   0.34571
+  22        3PX         0.00000   0.00000  -0.09057   0.00000   0.00000
+  23        3PY         0.46301   0.00000   0.00000  -0.24125   0.00000
+  24        3PZ         0.00000  -0.95074   0.00000   0.00000   0.25010
+  25        4XX         0.00000  -0.08294   0.00000   0.00000  -0.06132
+  26        4YY         0.00000  -0.08314   0.00000   0.00000  -0.10593
+  27        4ZZ         0.00000   0.00575   0.00000   0.00000  -0.04778
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000   0.08402   0.00000   0.00000
+  30        4YZ         0.00384   0.00000   0.00000   0.03570   0.00000
+  31 3   H  1S         -0.05695  -0.00220   0.00000  -0.33604  -0.61579
+  32        2S          1.67888  -0.14755   0.00000  -0.89243  -0.25881
+  33 4   H  1S          0.05695  -0.00220   0.00000   0.33604  -0.61579
+  34        2S         -1.67888  -0.14755   0.00000   0.89243  -0.25881
+                          16        17        18        19        20
+                        (A1)--V   (B2)--V   (A1)--V   (A1)--V   (B1)--V
+     Eigenvalues --     1.07210   1.15287   1.16701   1.22595   1.32933
+   1 1   C  1S         -0.03354   0.00000   0.07641   0.01762   0.00000
+   2        2S          0.78647   0.00000  -0.17230  -1.47890   0.00000
+   3        2PX         0.00000   0.00000   0.00000   0.00000   0.08159
+   4        2PY         0.00000   0.76064   0.00000   0.00000   0.00000
+   5        2PZ         0.93464   0.00000   0.22767   0.43179   0.00000
+   6        3S         -0.46400   0.00000   0.91008   2.99739   0.00000
+   7        3PX         0.00000   0.00000   0.00000   0.00000  -0.47380
+   8        3PY         0.00000  -1.00863   0.00000   0.00000   0.00000
+   9        3PZ        -0.49783   0.00000  -0.15575  -0.59099   0.00000
+  10        4XX         0.04929   0.00000  -0.11661  -0.11176   0.00000
+  11        4YY         0.16409   0.00000  -0.05359   0.00796   0.00000
+  12        4ZZ        -0.11733   0.00000   0.26597  -0.17547   0.00000
+  13        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  14        4XZ         0.00000   0.00000   0.00000   0.00000  -0.05404
+  15        4YZ         0.00000   0.18773   0.00000   0.00000   0.00000
+  16 2   O  1S          0.05396   0.00000  -0.01104   0.00561   0.00000
+  17        2S         -0.16555   0.00000  -0.48290   0.26138   0.00000
+  18        2PX         0.00000   0.00000   0.00000   0.00000  -0.97802
+  19        2PY         0.00000  -0.17521   0.00000   0.00000   0.00000
+  20        2PZ         0.30226   0.00000  -0.75632   0.15034   0.00000
+  21        3S          0.04222   0.00000   0.62078  -0.73486   0.00000
+  22        3PX         0.00000   0.00000   0.00000   0.00000   1.23164
+  23        3PY         0.00000   0.09020   0.00000   0.00000   0.00000
+  24        3PZ         0.47563   0.00000   1.10483  -0.17587   0.00000
+  25        4XX        -0.08071   0.00000  -0.17343   0.12583   0.00000
+  26        4YY        -0.07346   0.00000  -0.17787   0.09654   0.00000
+  27        4ZZ         0.19075   0.00000  -0.32773   0.08807   0.00000
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000   0.00000   0.00000   0.03848
+  30        4YZ         0.00000  -0.12661   0.00000   0.00000   0.00000
+  31 3   H  1S          0.22914  -0.74471   0.24207   0.50398   0.00000
+  32        2S         -0.12799   1.22433  -0.42495  -1.27704   0.00000
+  33 4   H  1S          0.22914   0.74471   0.24207   0.50398   0.00000
+  34        2S         -0.12799  -1.22433  -0.42495  -1.27704   0.00000
+                          21        22        23        24        25
+                        (B2)--V   (A1)--V   (A2)--V   (B1)--V   (A1)--V
+     Eigenvalues --     1.39439   1.71507   1.88892   1.90204   2.05213
+   1 1   C  1S          0.00000  -0.02972   0.00000   0.00000  -0.01970
+   2        2S          0.00000  -0.04863   0.00000   0.00000  -0.18829
+   3        2PX         0.00000   0.00000   0.00000  -0.22884   0.00000
+   4        2PY        -0.28986   0.00000   0.00000   0.00000   0.00000
+   5        2PZ         0.00000  -0.16559   0.00000   0.00000   0.03158
+   6        3S          0.00000  -2.75770   0.00000   0.00000   1.00626
+   7        3PX         0.00000   0.00000   0.00000   0.12634   0.00000
+   8        3PY         1.60502   0.00000   0.00000   0.00000   0.00000
+   9        3PZ         0.00000  -1.72205   0.00000   0.00000  -0.01095
+  10        4XX         0.00000  -0.01926   0.00000   0.00000  -0.45023
+  11        4YY         0.00000   0.24085   0.00000   0.00000   0.38810
+  12        4ZZ         0.00000  -0.20873   0.00000   0.00000   0.03773
+  13        4XY         0.00000   0.00000   0.78330   0.00000   0.00000
+  14        4XZ         0.00000   0.00000   0.00000   0.65834   0.00000
+  15        4YZ         0.17137   0.00000   0.00000   0.00000   0.00000
+  16 2   O  1S          0.00000  -0.09757   0.00000   0.00000   0.01204
+  17        2S          0.00000  -1.72151   0.00000   0.00000   0.22588
+  18        2PX         0.00000   0.00000   0.00000  -0.15808   0.00000
+  19        2PY         0.87490   0.00000   0.00000   0.00000   0.00000
+  20        2PZ         0.00000   0.31109   0.00000   0.00000  -0.03494
+  21        3S          0.00000   5.23432   0.00000   0.00000  -0.69702
+  22        3PX         0.00000   0.00000   0.00000  -0.08529   0.00000
+  23        3PY        -1.49742   0.00000   0.00000   0.00000   0.00000
+  24        3PZ         0.00000  -1.81943   0.00000   0.00000   0.26857
+  25        4XX         0.00000  -0.42808   0.00000   0.00000  -0.68287
+  26        4YY         0.00000  -0.32517   0.00000   0.00000   0.74350
+  27        4ZZ         0.00000  -0.59106   0.00000   0.00000   0.07827
+  28        4XY         0.00000   0.00000   0.53024   0.00000   0.00000
+  29        4XZ         0.00000   0.00000   0.00000  -0.55248   0.00000
+  30        4YZ        -0.10558   0.00000   0.00000   0.00000   0.00000
+  31 3   H  1S         -0.14067   0.09535   0.00000   0.00000  -0.27056
+  32        2S         -0.66163  -0.04030   0.00000   0.00000  -0.15941
+  33 4   H  1S          0.14067   0.09535   0.00000   0.00000  -0.27056
+  34        2S          0.66163  -0.04030   0.00000   0.00000  -0.15941
+                          26        27        28        29        30
+                        (B2)--V   (A2)--V   (A1)--V   (A1)--V   (B1)--V
+     Eigenvalues --     2.21350   2.31147   2.51944   2.67249   2.93444
+   1 1   C  1S          0.00000   0.00000   0.05283  -0.06612   0.00000
+   2        2S          0.00000   0.00000   0.13678   0.02599   0.00000
+   3        2PX         0.00000   0.00000   0.00000   0.00000   0.27961
+   4        2PY         0.30195   0.00000   0.00000   0.00000   0.00000
+   5        2PZ         0.00000   0.00000   0.03435   0.16029   0.00000
+   6        3S          0.00000   0.00000  -0.80658   0.09521   0.00000
+   7        3PX         0.00000   0.00000   0.00000   0.00000   0.27946
+   8        3PY         0.81135   0.00000   0.00000   0.00000   0.00000
+   9        3PZ         0.00000   0.00000   0.04348   0.36798   0.00000
+  10        4XX         0.00000   0.00000   0.97386  -0.40933   0.00000
+  11        4YY         0.00000   0.00000  -0.61931  -0.84465   0.00000
+  12        4ZZ         0.00000   0.00000  -0.18914   0.99800   0.00000
+  13        4XY         0.00000  -0.63464   0.00000   0.00000   0.00000
+  14        4XZ         0.00000   0.00000   0.00000   0.00000   0.98804
+  15        4YZ        -0.52620   0.00000   0.00000   0.00000   0.00000
+  16 2   O  1S          0.00000   0.00000   0.00416  -0.00345   0.00000
+  17        2S          0.00000   0.00000  -0.02983  -0.59128   0.00000
+  18        2PX         0.00000   0.00000   0.00000   0.00000  -0.01246
+  19        2PY         0.28187   0.00000   0.00000   0.00000   0.00000
+  20        2PZ         0.00000   0.00000  -0.10784   0.67178   0.00000
+  21        3S          0.00000   0.00000   0.25643   0.29772   0.00000
+  22        3PX         0.00000   0.00000   0.00000   0.00000  -0.48246
+  23        3PY        -0.48393   0.00000   0.00000   0.00000   0.00000
+  24        3PZ         0.00000   0.00000  -0.05067  -0.35916   0.00000
+  25        4XX         0.00000   0.00000  -0.40364  -0.31669   0.00000
+  26        4YY         0.00000   0.00000   0.57818  -0.10690   0.00000
+  27        4ZZ         0.00000   0.00000  -0.08586  -0.00696   0.00000
+  28        4XY         0.00000   0.85742   0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000   0.00000   0.00000   1.03925
+  30        4YZ         0.70416   0.00000   0.00000   0.00000   0.00000
+  31 3   H  1S         -0.57196   0.00000   0.41040   0.22020   0.00000
+  32        2S         -0.12864   0.00000   0.05480  -0.02810   0.00000
+  33 4   H  1S          0.57196   0.00000   0.41040   0.22020   0.00000
+  34        2S          0.12864   0.00000   0.05480  -0.02810   0.00000
+                          31        32        33        34
+                        (B2)--V   (A1)--V   (A1)--V   (A1)--V
+     Eigenvalues --     3.02297   3.28379   4.05971   4.46823
+   1 1   C  1S          0.00000  -0.06080   0.00896  -0.47479
+   2        2S          0.00000  -1.31718  -0.22714   2.94601
+   3        2PX         0.00000   0.00000   0.00000   0.00000
+   4        2PY         0.13083   0.00000   0.00000   0.00000
+   5        2PZ         0.00000  -1.37948   0.06280  -0.29227
+   6        3S          0.00000  -1.37028  -1.86015   1.08301
+   7        3PX         0.00000   0.00000   0.00000   0.00000
+   8        3PY         0.29009   0.00000   0.00000   0.00000
+   9        3PZ         0.00000  -0.76398  -1.02223  -0.42966
+  10        4XX         0.00000   0.34874   0.17287  -1.72211
+  11        4YY         0.00000   0.25215   0.07588  -1.77889
+  12        4ZZ         0.00000  -0.77027   0.19034  -2.14802
+  13        4XY         0.00000   0.00000   0.00000   0.00000
+  14        4XZ         0.00000   0.00000   0.00000   0.00000
+  15        4YZ         1.13640   0.00000   0.00000   0.00000
+  16 2   O  1S          0.00000  -0.04576  -0.51426  -0.03579
+  17        2S          0.00000  -0.66639  -0.07097   0.05764
+  18        2PX         0.00000   0.00000   0.00000   0.00000
+  19        2PY        -0.05701   0.00000   0.00000   0.00000
+  20        2PZ         0.00000  -0.33091   0.25957  -0.26131
+  21        3S          0.00000   2.86625   5.22158   0.64809
+  22        3PX         0.00000   0.00000   0.00000   0.00000
+  23        3PY        -0.41030   0.00000   0.00000   0.00000
+  24        3PZ         0.00000  -1.77115  -1.05886  -0.45020
+  25        4XX         0.00000  -0.70541  -1.77194  -0.18521
+  26        4YY         0.00000  -0.67156  -1.75201  -0.14377
+  27        4ZZ         0.00000   1.52695  -1.52854   0.23270
+  28        4XY         0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000   0.00000   0.00000
+  30        4YZ         0.95336   0.00000   0.00000   0.00000
+  31 3   H  1S          0.36280   0.06359   0.07971   0.18230
+  32        2S         -0.29355  -0.02225   0.00070  -0.44552
+  33 4   H  1S         -0.36280   0.06359   0.07971   0.18230
+  34        2S          0.29355  -0.02225   0.00070  -0.44552
+     Alpha Density Matrix:
+                           1         2         3         4         5
+   1 1   C  1S          1.02624
+   2        2S         -0.03048   0.14982
+   3        2PX         0.00000   0.00000   0.32531
+   4        2PY         0.00000   0.00000   0.00000   0.17537
+   5        2PZ        -0.00027   0.00853   0.00000   0.00000   0.19014
+   6        3S         -0.07344   0.12507   0.00000   0.00000  -0.02852
+   7        3PX         0.00000   0.00000   0.36911   0.00000   0.00000
+   8        3PY         0.00000   0.00000   0.00000   0.04839   0.00000
+   9        3PZ         0.01374  -0.02105   0.00000   0.00000   0.04353
+  10        4XX        -0.00571  -0.00609   0.00000   0.00000  -0.00503
+  11        4YY        -0.00914  -0.00004   0.00000   0.00000  -0.01168
+  12        4ZZ        -0.00906   0.00194   0.00000   0.00000   0.00855
+  13        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  14        4XZ         0.00000   0.00000  -0.00805   0.00000   0.00000
+  15        4YZ         0.00000   0.00000   0.00000  -0.00799   0.00000
+  16 2   O  1S          0.00583  -0.00776   0.00000   0.00000  -0.02596
+  17        2S         -0.01453   0.02179   0.00000   0.00000   0.06684
+  18        2PX         0.00000   0.00000  -0.02773   0.00000   0.00000
+  19        2PY         0.00000   0.00000   0.00000   0.04903   0.00000
+  20        2PZ         0.05219  -0.11003   0.00000   0.00000  -0.18092
+  21        3S          0.01348  -0.04023   0.00000   0.00000  -0.01818
+  22        3PX         0.00000   0.00000  -0.11756   0.00000   0.00000
+  23        3PY         0.00000   0.00000   0.00000   0.01803   0.00000
+  24        3PZ         0.02575  -0.05257   0.00000   0.00000  -0.09605
+  25        4XX         0.00024  -0.00013   0.00000   0.00000   0.00070
+  26        4YY        -0.00003   0.00042   0.00000   0.00000   0.00071
+  27        4ZZ        -0.00531   0.01030   0.00000   0.00000   0.01289
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000  -0.00734   0.00000   0.00000
+  30        4YZ         0.00000   0.00000   0.00000  -0.00656   0.00000
+  31 3   H  1S         -0.02817   0.05112   0.00000   0.09513  -0.05644
+  32        2S         -0.00915   0.01939   0.00000   0.12082  -0.05995
+  33 4   H  1S         -0.02817   0.05112   0.00000  -0.09513  -0.05644
+  34        2S         -0.00915   0.01939   0.00000  -0.12082  -0.05995
+                           6         7         8         9        10
+   6        3S          0.11659
+   7        3PX         0.00000   0.45272
+   8        3PY         0.00000   0.00000   0.03430
+   9        3PZ        -0.02542   0.00000   0.00000   0.01389
+  10        4XX        -0.00348   0.00000   0.00000  -0.00019   0.00046
+  11        4YY         0.00294   0.00000   0.00000  -0.00272   0.00040
+  12        4ZZ        -0.00078   0.00000   0.00000   0.00127  -0.00038
+  13        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  14        4XZ         0.00000  -0.01569   0.00000   0.00000   0.00000
+  15        4YZ         0.00000   0.00000   0.00429   0.00000   0.00000
+  16 2   O  1S          0.00792   0.00000   0.00000  -0.00273   0.00246
+  17        2S         -0.02021   0.00000   0.00000   0.00426  -0.00569
+  18        2PX         0.00000  -0.15315   0.00000   0.00000   0.00000
+  19        2PY         0.00000   0.00000   0.10101   0.00000   0.00000
+  20        2PZ        -0.07299   0.00000   0.00000  -0.02924   0.00703
+  21        3S         -0.06509   0.00000   0.00000  -0.00841  -0.00221
+  22        3PX         0.00000  -0.23376   0.00000   0.00000   0.00000
+  23        3PY         0.00000   0.00000   0.07144   0.00000   0.00000
+  24        3PZ        -0.03696   0.00000   0.00000  -0.01740   0.00312
+  25        4XX        -0.00018   0.00000   0.00000   0.00022  -0.00001
+  26        4YY         0.00075   0.00000   0.00000   0.00027   0.00003
+  27        4ZZ         0.00774   0.00000   0.00000   0.00182  -0.00054
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000  -0.00477   0.00000   0.00000   0.00000
+  30        4YZ         0.00000   0.00000  -0.00470   0.00000   0.00000
+  31 3   H  1S          0.05424   0.00000   0.00970  -0.02146  -0.00055
+  32        2S          0.02620   0.00000  -0.01382  -0.01767   0.00054
+  33 4   H  1S          0.05424   0.00000  -0.00970  -0.02146  -0.00055
+  34        2S          0.02620   0.00000   0.01382  -0.01767   0.00054
+                          11        12        13        14        15
+  11        4YY         0.00084
+  12        4ZZ        -0.00058   0.00094
+  13        4XY         0.00000   0.00000   0.00000
+  14        4XZ         0.00000   0.00000   0.00000   0.00147
+  15        4YZ         0.00000   0.00000   0.00000   0.00000   0.00238
+  16 2   O  1S          0.00292  -0.00685   0.00000   0.00000   0.00000
+  17        2S         -0.00688   0.01329   0.00000   0.00000   0.00000
+  18        2PX         0.00000   0.00000   0.00000   0.02419   0.00000
+  19        2PY         0.00000   0.00000   0.00000   0.00000   0.02487
+  20        2PZ         0.00912  -0.00473   0.00000   0.00000   0.00000
+  21        3S         -0.00284   0.01165   0.00000   0.00000   0.00000
+  22        3PX         0.00000   0.00000   0.00000   0.02230   0.00000
+  23        3PY         0.00000   0.00000   0.00000   0.00000   0.01977
+  24        3PZ         0.00452  -0.00124   0.00000   0.00000   0.00000
+  25        4XX        -0.00004   0.00001   0.00000   0.00000   0.00000
+  26        4YY         0.00001  -0.00015   0.00000   0.00000   0.00000
+  27        4ZZ        -0.00059   0.00023   0.00000   0.00000   0.00000
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000   0.00000  -0.00050   0.00000
+  30        4YZ         0.00000   0.00000   0.00000   0.00000  -0.00060
+  31 3   H  1S          0.00375  -0.00168   0.00000   0.00000  -0.00946
+  32        2S          0.00361  -0.00179   0.00000   0.00000  -0.02012
+  33 4   H  1S          0.00375  -0.00168   0.00000   0.00000   0.00946
+  34        2S          0.00361  -0.00179   0.00000   0.00000   0.02012
+                          16        17        18        19        20
+  16 2   O  1S          1.03862
+  17        2S         -0.08720   0.24308
+  18        2PX         0.00000   0.00000   0.43893
+  19        2PY         0.00000   0.00000   0.00000   0.37903
+  20        2PZ        -0.02001   0.02544   0.00000   0.00000   0.29085
+  21        3S         -0.11711   0.26833   0.00000   0.00000   0.17628
+  22        3PX         0.00000   0.00000   0.37011   0.00000   0.00000
+  23        3PY         0.00000   0.00000   0.00000   0.28260   0.00000
+  24        3PZ        -0.02363   0.04032   0.00000   0.00000   0.16272
+  25        4XX        -0.00725  -0.00039   0.00000   0.00000  -0.00075
+  26        4YY        -0.00560  -0.00410   0.00000   0.00000  -0.00291
+  27        4ZZ        -0.00433  -0.00482   0.00000   0.00000  -0.02392
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000  -0.01212   0.00000   0.00000
+  30        4YZ         0.00000   0.00000   0.00000  -0.01391   0.00000
+  31 3   H  1S          0.00352  -0.00961   0.00000  -0.04251   0.01814
+  32        2S          0.00042  -0.00455   0.00000  -0.16315   0.04831
+  33 4   H  1S          0.00352  -0.00961   0.00000   0.04251   0.01814
+  34        2S          0.00042  -0.00455   0.00000   0.16315   0.04831
+                          21        22        23        24        25
+  21        3S          0.37306
+  22        3PX         0.00000   0.33950
+  23        3PY         0.00000   0.00000   0.21273
+  24        3PZ         0.12571   0.00000   0.00000   0.09417
+  25        4XX        -0.00066   0.00000   0.00000  -0.00045   0.00006
+  26        4YY        -0.00568   0.00000   0.00000  -0.00203   0.00007
+  27        4ZZ        -0.01736   0.00000   0.00000  -0.01357   0.00011
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000  -0.00786   0.00000   0.00000   0.00000
+  30        4YZ         0.00000   0.00000  -0.00985   0.00000   0.00000
+  31 3   H  1S         -0.00458   0.00000  -0.04272   0.01214  -0.00028
+  32        2S          0.01757   0.00000  -0.13719   0.02817  -0.00027
+  33 4   H  1S         -0.00458   0.00000   0.04272   0.01214  -0.00028
+  34        2S          0.01757   0.00000   0.13719   0.02817  -0.00027
+                          26        27        28        29        30
+  26        4YY         0.00014
+  27        4ZZ         0.00033   0.00207
+  28        4XY         0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000   0.00000   0.00054
+  30        4YZ         0.00000   0.00000   0.00000   0.00000   0.00064
+  31 3   H  1S         -0.00013  -0.00044   0.00000   0.00000  -0.00128
+  32        2S         -0.00043  -0.00327   0.00000   0.00000   0.00198
+  33 4   H  1S         -0.00013  -0.00044   0.00000   0.00000   0.00128
+  34        2S         -0.00043  -0.00327   0.00000   0.00000  -0.00198
+                          31        32        33        34
+  31 3   H  1S          0.10103
+  32        2S          0.12880   0.21244
+  33 4   H  1S         -0.02831  -0.07678   0.10103
+  34        2S         -0.07678  -0.16634   0.12880   0.21244
+     Beta Density Matrix:
+                           1         2         3         4         5
+   1 1   C  1S          1.02495
+   2        2S         -0.02881   0.14260
+   3        2PX         0.00000   0.00000   0.10217
+   4        2PY         0.00000   0.00000   0.00000   0.16708
+   5        2PZ        -0.00197   0.00954   0.00000   0.00000   0.18672
+   6        3S         -0.05859   0.09771   0.00000   0.00000  -0.00834
+   7        3PX         0.00000   0.00000   0.07961   0.00000   0.00000
+   8        3PY         0.00000   0.00000   0.00000   0.03932   0.00000
+   9        3PZ         0.01341  -0.02102   0.00000   0.00000   0.03931
+  10        4XX        -0.00324  -0.01061   0.00000   0.00000  -0.00325
+  11        4YY        -0.00939   0.00244   0.00000   0.00000  -0.01253
+  12        4ZZ        -0.00954   0.00482   0.00000   0.00000   0.00857
+  13        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  14        4XZ         0.00000   0.00000   0.00921   0.00000   0.00000
+  15        4YZ         0.00000   0.00000   0.00000  -0.00673   0.00000
+  16 2   O  1S          0.00649  -0.00800   0.00000   0.00000  -0.02578
+  17        2S         -0.01429   0.01882   0.00000   0.00000   0.06700
+  18        2PX         0.00000   0.00000   0.15161   0.00000   0.00000
+  19        2PY         0.00000   0.00000   0.00000   0.05205   0.00000
+  20        2PZ         0.05238  -0.10867   0.00000   0.00000  -0.17803
+  21        3S          0.00561  -0.02776   0.00000   0.00000  -0.02206
+  22        3PX         0.00000   0.00000   0.10904   0.00000   0.00000
+  23        3PY         0.00000   0.00000   0.00000   0.02409   0.00000
+  24        3PZ         0.02915  -0.05832   0.00000   0.00000  -0.09338
+  25        4XX         0.00064  -0.00047   0.00000   0.00000   0.00126
+  26        4YY         0.00061  -0.00089   0.00000   0.00000   0.00148
+  27        4ZZ        -0.00500   0.00938   0.00000   0.00000   0.01390
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000  -0.01017   0.00000   0.00000
+  30        4YZ         0.00000   0.00000   0.00000  -0.00700   0.00000
+  31 3   H  1S         -0.02931   0.05393   0.00000   0.09476  -0.05902
+  32        2S         -0.01322   0.02779   0.00000   0.12277  -0.06818
+  33 4   H  1S         -0.02931   0.05393   0.00000  -0.09476  -0.05902
+  34        2S         -0.01322   0.02779   0.00000  -0.12277  -0.06818
+                           6         7         8         9        10
+   6        3S          0.07167
+   7        3PX         0.00000   0.06204
+   8        3PY         0.00000   0.00000   0.03731
+   9        3PZ        -0.01756   0.00000   0.00000   0.01219
+  10        4XX        -0.00660   0.00000   0.00000   0.00102   0.00089
+  11        4YY         0.00333   0.00000   0.00000  -0.00315   0.00008
+  12        4ZZ         0.00202   0.00000   0.00000   0.00081  -0.00055
+  13        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  14        4XZ         0.00000   0.00718   0.00000   0.00000   0.00000
+  15        4YZ         0.00000   0.00000   0.00601   0.00000   0.00000
+  16 2   O  1S          0.00388   0.00000   0.00000  -0.00364   0.00223
+  17        2S         -0.01252   0.00000   0.00000   0.00702  -0.00488
+  18        2PX         0.00000   0.11814   0.00000   0.00000   0.00000
+  19        2PY         0.00000   0.00000   0.11175   0.00000   0.00000
+  20        2PZ        -0.07198   0.00000   0.00000  -0.02325   0.00897
+  21        3S         -0.04458   0.00000   0.00000  -0.00625  -0.00115
+  22        3PX         0.00000   0.08497   0.00000   0.00000   0.00000
+  23        3PY         0.00000   0.00000   0.08216   0.00000   0.00000
+  24        3PZ        -0.04154   0.00000   0.00000  -0.01258   0.00443
+  25        4XX         0.00012   0.00000   0.00000   0.00049   0.00008
+  26        4YY        -0.00051   0.00000   0.00000   0.00053   0.00007
+  27        4ZZ         0.00627   0.00000   0.00000   0.00167  -0.00076
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000  -0.00792   0.00000   0.00000   0.00000
+  30        4YZ         0.00000   0.00000  -0.00512   0.00000   0.00000
+  31 3   H  1S          0.04233   0.00000   0.00202  -0.02189  -0.00310
+  32        2S          0.02356   0.00000  -0.02999  -0.01979  -0.00125
+  33 4   H  1S          0.04233   0.00000  -0.00202  -0.02189  -0.00310
+  34        2S          0.02356   0.00000   0.02999  -0.01979  -0.00125
+                          11        12        13        14        15
+  11        4YY         0.00103
+  12        4ZZ        -0.00055   0.00105
+  13        4XY         0.00000   0.00000   0.00000
+  14        4XZ         0.00000   0.00000   0.00000   0.00083
+  15        4YZ         0.00000   0.00000   0.00000   0.00000   0.00233
+  16 2   O  1S          0.00298  -0.00689   0.00000   0.00000   0.00000
+  17        2S         -0.00713   0.01319   0.00000   0.00000   0.00000
+  18        2PX         0.00000   0.00000   0.00000   0.01367   0.00000
+  19        2PY         0.00000   0.00000   0.00000   0.00000   0.02485
+  20        2PZ         0.00803  -0.00682   0.00000   0.00000   0.00000
+  21        3S         -0.00314   0.01083   0.00000   0.00000   0.00000
+  22        3PX         0.00000   0.00000   0.00000   0.00983   0.00000
+  23        3PY         0.00000   0.00000   0.00000   0.00000   0.01974
+  24        3PZ         0.00375  -0.00231   0.00000   0.00000   0.00000
+  25        4XX        -0.00002  -0.00021   0.00000   0.00000   0.00000
+  26        4YY        -0.00009  -0.00006   0.00000   0.00000   0.00000
+  27        4ZZ        -0.00060   0.00058   0.00000   0.00000   0.00000
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000   0.00000  -0.00092   0.00000
+  30        4YZ         0.00000   0.00000   0.00000   0.00000  -0.00066
+  31 3   H  1S          0.00531  -0.00064   0.00000   0.00000  -0.00931
+  32        2S          0.00512  -0.00146   0.00000   0.00000  -0.02089
+  33 4   H  1S          0.00531  -0.00064   0.00000   0.00000   0.00931
+  34        2S          0.00512  -0.00146   0.00000   0.00000   0.02089
+                          16        17        18        19        20
+  16 2   O  1S          1.03825
+  17        2S         -0.08440   0.23250
+  18        2PX         0.00000   0.00000   0.22498
+  19        2PY         0.00000   0.00000   0.00000   0.36913
+  20        2PZ        -0.02014   0.02564   0.00000   0.00000   0.28957
+  21        3S         -0.11690   0.26236   0.00000   0.00000   0.17297
+  22        3PX         0.00000   0.00000   0.16180   0.00000   0.00000
+  23        3PY         0.00000   0.00000   0.00000   0.27879   0.00000
+  24        3PZ        -0.02449   0.04170   0.00000   0.00000   0.16673
+  25        4XX        -0.00474  -0.00528   0.00000   0.00000  -0.00349
+  26        4YY        -0.00616  -0.00200   0.00000   0.00000  -0.00180
+  27        4ZZ        -0.00521  -0.00195   0.00000   0.00000  -0.02320
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000  -0.01509   0.00000   0.00000
+  30        4YZ         0.00000   0.00000   0.00000  -0.01449   0.00000
+  31 3   H  1S          0.00359  -0.01150   0.00000  -0.04242   0.01744
+  32        2S          0.00095  -0.00726   0.00000  -0.17058   0.04958
+  33 4   H  1S          0.00359  -0.01150   0.00000   0.04242   0.01744
+  34        2S          0.00095  -0.00726   0.00000   0.17058   0.04958
+                          21        22        23        24        25
+  21        3S          0.36914
+  22        3PX         0.00000   0.11637
+  23        3PY         0.00000   0.00000   0.21201
+  24        3PZ         0.12861   0.00000   0.00000   0.09918
+  25        4XX        -0.00740   0.00000   0.00000  -0.00258   0.00021
+  26        4YY        -0.00303   0.00000   0.00000  -0.00124   0.00013
+  27        4ZZ        -0.01359   0.00000   0.00000  -0.01332   0.00031
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000  -0.01085   0.00000   0.00000   0.00000
+  30        4YZ         0.00000   0.00000  -0.01047   0.00000   0.00000
+  31 3   H  1S          0.00070   0.00000  -0.04164   0.00905  -0.00071
+  32        2S          0.02040   0.00000  -0.14283   0.02760  -0.00095
+  33 4   H  1S          0.00070   0.00000   0.04164   0.00905  -0.00071
+  34        2S          0.02040   0.00000   0.14283   0.02760  -0.00095
+                          26        27        28        29        30
+  26        4YY         0.00009
+  27        4ZZ         0.00018   0.00191
+  28        4XY         0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000   0.00000   0.00101
+  30        4YZ         0.00000   0.00000   0.00000   0.00000   0.00072
+  31 3   H  1S         -0.00090  -0.00099   0.00000   0.00000  -0.00146
+  32        2S         -0.00090  -0.00366   0.00000   0.00000   0.00214
+  33 4   H  1S         -0.00090  -0.00099   0.00000   0.00000   0.00146
+  34        2S         -0.00090  -0.00366   0.00000   0.00000  -0.00214
+                          31        32        33        34
+  31 3   H  1S          0.11026
+  32        2S          0.14664   0.24654
+  33 4   H  1S         -0.02655  -0.07776   0.11026
+  34        2S         -0.07776  -0.18104   0.14664   0.24654
+    Full Mulliken population analysis:
+                           1         2         3         4         5
+   1 1   C  1S          2.05119
+   2        2S         -0.01299   0.29242
+   3        2PX         0.00000   0.00000   0.42748
+   4        2PY         0.00000   0.00000   0.00000   0.34245
+   5        2PZ         0.00000   0.00000   0.00000   0.00000   0.37687
+   6        3S         -0.02433   0.18095   0.00000   0.00000   0.00000
+   7        3PX         0.00000   0.00000   0.25566   0.00000   0.00000
+   8        3PY         0.00000   0.00000   0.00000   0.04997   0.00000
+   9        3PZ         0.00000   0.00000   0.00000   0.00000   0.04720
+  10        4XX        -0.00071  -0.01186   0.00000   0.00000   0.00000
+  11        4YY        -0.00147   0.00170   0.00000   0.00000   0.00000
+  12        4ZZ        -0.00147   0.00481   0.00000   0.00000   0.00000
+  13        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  14        4XZ         0.00000   0.00000   0.00000   0.00000   0.00000
+  15        4YZ         0.00000   0.00000   0.00000   0.00000   0.00000
+  16 2   O  1S          0.00000  -0.00035   0.00000   0.00000  -0.00235
+  17        2S         -0.00025   0.00719   0.00000   0.00000   0.03744
+  18        2PX         0.00000   0.00000   0.01150   0.00000   0.00000
+  19        2PY         0.00000   0.00000   0.00000   0.00938   0.00000
+  20        2PZ        -0.00217   0.04548   0.00000   0.00000   0.10090
+  21        3S          0.00130  -0.02578   0.00000   0.00000  -0.01363
+  22        3PX         0.00000   0.00000  -0.00245   0.00000   0.00000
+  23        3PY         0.00000   0.00000   0.00000   0.01209   0.00000
+  24        3PZ        -0.00833   0.06445   0.00000   0.00000   0.05081
+  25        4XX         0.00000  -0.00008   0.00000   0.00000   0.00039
+  26        4YY         0.00000  -0.00007   0.00000   0.00000   0.00043
+  27        4ZZ        -0.00106   0.00829   0.00000   0.00000   0.01230
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000   0.00457   0.00000   0.00000
+  30        4YZ         0.00000   0.00000   0.00000   0.00354   0.00000
+  31 3   H  1S         -0.00172   0.02747   0.00000   0.05728   0.02201
+  32        2S         -0.00201   0.02204   0.00000   0.05463   0.01816
+  33 4   H  1S         -0.00172   0.02747   0.00000   0.05728   0.02201
+  34        2S         -0.00201   0.02204   0.00000   0.05463   0.01816
+                           6         7         8         9        10
+   6        3S          0.18826
+   7        3PX         0.00000   0.51476
+   8        3PY         0.00000   0.00000   0.07161
+   9        3PZ         0.00000   0.00000   0.00000   0.02608
+  10        4XX        -0.00635   0.00000   0.00000   0.00000   0.00134
+  11        4YY         0.00395   0.00000   0.00000   0.00000   0.00016
+  12        4ZZ         0.00078   0.00000   0.00000   0.00000  -0.00031
+  13        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  14        4XZ         0.00000   0.00000   0.00000   0.00000   0.00000
+  15        4YZ         0.00000   0.00000   0.00000   0.00000   0.00000
+  16 2   O  1S          0.00060   0.00000   0.00000  -0.00059   0.00000
+  17        2S         -0.00956   0.00000   0.00000   0.00522  -0.00059
+  18        2PX         0.00000  -0.00553   0.00000   0.00000   0.00000
+  19        2PY         0.00000   0.00000   0.03358   0.00000   0.00000
+  20        2PZ         0.02136   0.00000   0.00000   0.00424  -0.00122
+  21        3S         -0.06158   0.00000   0.00000  -0.00946  -0.00083
+  22        3PX         0.00000  -0.08128   0.00000   0.00000   0.00000
+  23        3PY         0.00000   0.00000   0.08390   0.00000   0.00000
+  24        3PZ         0.04003   0.00000   0.00000   0.00119  -0.00329
+  25        4XX        -0.00002   0.00000   0.00000   0.00033   0.00001
+  26        4YY         0.00008   0.00000   0.00000   0.00038   0.00000
+  27        4ZZ         0.00560   0.00000   0.00000   0.00146  -0.00028
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00219   0.00000   0.00000   0.00000
+  30        4YZ         0.00000   0.00000   0.00170   0.00000   0.00000
+  31 3   H  1S          0.03565   0.00000   0.00508   0.01189  -0.00041
+  32        2S          0.03462   0.00000  -0.02169   0.01172  -0.00024
+  33 4   H  1S          0.03565   0.00000   0.00508   0.01189  -0.00041
+  34        2S          0.03462   0.00000  -0.02169   0.01172  -0.00024
+                          11        12        13        14        15
+  11        4YY         0.00187
+  12        4ZZ        -0.00038   0.00199
+  13        4XY         0.00000   0.00000   0.00000
+  14        4XZ         0.00000   0.00000   0.00000   0.00230
+  15        4YZ         0.00000   0.00000   0.00000   0.00000   0.00470
+  16 2   O  1S          0.00000  -0.00088   0.00000   0.00000   0.00000
+  17        2S         -0.00078   0.00953   0.00000   0.00000   0.00000
+  18        2PX         0.00000   0.00000   0.00000   0.00689   0.00000
+  19        2PY         0.00000   0.00000   0.00000   0.00000   0.00905
+  20        2PZ        -0.00131   0.00436   0.00000   0.00000   0.00000
+  21        3S         -0.00148   0.00944   0.00000   0.00000   0.00000
+  22        3PX         0.00000   0.00000   0.00000   0.00817   0.00000
+  23        3PY         0.00000   0.00000   0.00000   0.00000   0.01005
+  24        3PZ        -0.00360   0.00159   0.00000   0.00000   0.00000
+  25        4XX         0.00000  -0.00004   0.00000   0.00000   0.00000
+  26        4YY        -0.00001  -0.00005   0.00000   0.00000   0.00000
+  27        4ZZ        -0.00026   0.00040   0.00000   0.00000   0.00000
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000   0.00000   0.00056   0.00000
+  30        4YZ         0.00000   0.00000   0.00000   0.00000   0.00050
+  31 3   H  1S          0.00314  -0.00048   0.00000   0.00000   0.00484
+  32        2S          0.00351  -0.00119   0.00000   0.00000   0.00263
+  33 4   H  1S          0.00314  -0.00048   0.00000   0.00000   0.00484
+  34        2S          0.00351  -0.00119   0.00000   0.00000   0.00263
+                          16        17        18        19        20
+  16 2   O  1S          2.07687
+  17        2S         -0.04010   0.47557
+  18        2PX         0.00000   0.00000   0.66391
+  19        2PY         0.00000   0.00000   0.00000   0.74815
+  20        2PZ         0.00000   0.00000   0.00000   0.00000   0.58042
+  21        3S         -0.03914   0.40526   0.00000   0.00000   0.00000
+  22        3PX         0.00000   0.00000   0.26677   0.00000   0.00000
+  23        3PY         0.00000   0.00000   0.00000   0.28154   0.00000
+  24        3PZ         0.00000   0.00000   0.00000   0.00000   0.16523
+  25        4XX        -0.00040  -0.00310   0.00000   0.00000   0.00000
+  26        4YY        -0.00039  -0.00333   0.00000   0.00000   0.00000
+  27        4ZZ        -0.00032  -0.00370   0.00000   0.00000   0.00000
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000   0.00000   0.00000   0.00000
+  30        4YZ         0.00000   0.00000   0.00000   0.00000   0.00000
+  31 3   H  1S          0.00000  -0.00006   0.00000  -0.00022  -0.00017
+  32        2S          0.00002  -0.00093   0.00000  -0.00974  -0.00547
+  33 4   H  1S          0.00000  -0.00006   0.00000  -0.00022  -0.00017
+  34        2S          0.00002  -0.00093   0.00000  -0.00974  -0.00547
+                          21        22        23        24        25
+  21        3S          0.74221
+  22        3PX         0.00000   0.45587
+  23        3PY         0.00000   0.00000   0.42473
+  24        3PZ         0.00000   0.00000   0.00000   0.19335
+  25        4XX        -0.00563   0.00000   0.00000   0.00000   0.00027
+  26        4YY        -0.00609   0.00000   0.00000   0.00000   0.00006
+  27        4ZZ        -0.02163   0.00000   0.00000   0.00000   0.00014
+  28        4XY         0.00000   0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000   0.00000   0.00000   0.00000
+  30        4YZ         0.00000   0.00000   0.00000   0.00000   0.00000
+  31 3   H  1S         -0.00018   0.00000  -0.00520  -0.00250   0.00000
+  32        2S          0.00823   0.00000  -0.04182  -0.01594  -0.00011
+  33 4   H  1S         -0.00018   0.00000  -0.00520  -0.00250   0.00000
+  34        2S          0.00823   0.00000  -0.04182  -0.01594  -0.00011
+                          26        27        28        29        30
+  26        4YY         0.00024
+  27        4ZZ         0.00017   0.00398
+  28        4XY         0.00000   0.00000   0.00000
+  29        4XZ         0.00000   0.00000   0.00000   0.00155
+  30        4YZ         0.00000   0.00000   0.00000   0.00000   0.00137
+  31 3   H  1S         -0.00001  -0.00003   0.00000   0.00000   0.00005
+  32        2S         -0.00014  -0.00098   0.00000   0.00000  -0.00020
+  33 4   H  1S         -0.00001  -0.00003   0.00000   0.00000   0.00005
+  34        2S         -0.00014  -0.00098   0.00000   0.00000  -0.00020
+                          31        32        33        34
+  31 3   H  1S          0.21129
+  32        2S          0.18132   0.45898
+  33 4   H  1S         -0.00067  -0.01956   0.21129
+  34        2S         -0.01956  -0.12607   0.18132   0.45898
+     Gross orbital populations:
+                         Total     Alpha     Beta      Spin
+   1 1   C  1S          1.99225   0.99606   0.99619  -0.00013
+   2        2S          0.65319   0.33285   0.32034   0.01251
+   3        2PX         0.69676   0.50122   0.19554   0.30568
+   4        2PY         0.64125   0.32596   0.31529   0.01067
+   5        2PZ         0.69070   0.34764   0.34306   0.00458
+   6        3S          0.48032   0.27114   0.20917   0.06197
+   7        3PX         0.68581   0.51198   0.17383   0.33815
+   8        3PY         0.20755   0.11238   0.09517   0.01721
+   9        3PZ         0.12327   0.06186   0.06142   0.00044
+  10        4XX        -0.02520  -0.00912  -0.01608   0.00696
+  11        4YY         0.01172   0.00351   0.00821  -0.00470
+  12        4ZZ         0.02644   0.01046   0.01598  -0.00552
+  13        4XY         0.00000   0.00000   0.00000   0.00000
+  14        4XZ         0.01793   0.01174   0.00618   0.00556
+  15        4YZ         0.03923   0.01962   0.01961   0.00001
+  16 2   O  1S          1.99297   0.99645   0.99653  -0.00008
+  17        2S          0.87681   0.44433   0.43248   0.01184
+  18        2PX         0.94355   0.60221   0.34134   0.26087
+  19        2PY         1.06179   0.53603   0.52576   0.01027
+  20        2PZ         0.90601   0.45321   0.45280   0.00041
+  21        3S          0.98906   0.49019   0.49887  -0.00868
+  22        3PX         0.64708   0.36937   0.27772   0.09165
+  23        3PY         0.71828   0.35744   0.36084  -0.00340
+  24        3PZ         0.46454   0.22599   0.23856  -0.01257
+  25        4XX        -0.00829  -0.00068  -0.00761   0.00693
+  26        4YY        -0.00887  -0.00569  -0.00318  -0.00250
+  27        4ZZ         0.00308  -0.00020   0.00328  -0.00348
+  28        4XY         0.00000   0.00000   0.00000   0.00000
+  29        4XZ         0.00888   0.00348   0.00540  -0.00192
+  30        4YZ         0.00679   0.00326   0.00353  -0.00028
+  31 3   H  1S          0.52881   0.25669   0.27212  -0.01544
+  32        2S          0.54974   0.25697   0.29277  -0.03579
+  33 4   H  1S          0.52881   0.25669   0.27212  -0.01544
+  34        2S          0.54974   0.25697   0.29277  -0.03579
+          Condensed to atoms (all electrons):
+               1          2          3          4
+     1  C    5.273980   0.393391   0.286927   0.286927
+     2  O    0.393391   8.359118  -0.075416  -0.075416
+     3  H    0.286927  -0.075416   1.032903  -0.165866
+     4  H    0.286927  -0.075416  -0.165866   1.032903
+          Atomic-Atomic Spin Densities.
+               1          2          3          4
+     1  C    1.059607  -0.326128   0.009953   0.009953
+     2  O   -0.326128   0.675054   0.000071   0.000071
+     3  H    0.009953   0.000071  -0.066815   0.005564
+     4  H    0.009953   0.000071   0.005564  -0.066815
+ Mulliken charges and spin densities:
+               1          2
+     1  C   -0.241226   0.753385
+     2  O   -0.601677   0.349068
+     3  H   -0.078549  -0.051227
+     4  H   -0.078549  -0.051227
+ Sum of Mulliken charges =  -1.00000   1.00000
+ Mulliken charges and spin densities with hydrogens summed into heavy atoms:
+               1          2
+     1  C   -0.398323   0.650932
+     2  O   -0.601677   0.349068
+ Electronic spatial extent (au):  <R**2>=             69.8428
+ Charge=             -1.0000 electrons
+ Dipole moment (field-independent basis, Debye):
+    X=              0.0000    Y=              0.0000    Z=             -0.3962  Tot=              0.3962
+ Quadrupole moment (field-independent basis, Debye-Ang):
+   XX=            -15.1324   YY=            -14.8629   ZZ=            -17.9072
+   XY=              0.0000   XZ=              0.0000   YZ=              0.0000
+ Traceless Quadrupole moment (field-independent basis, Debye-Ang):
+   XX=              0.8351   YY=              1.1046   ZZ=             -1.9397
+   XY=              0.0000   XZ=              0.0000   YZ=              0.0000
+ Octapole moment (field-independent basis, Debye-Ang**2):
+  XXX=              0.0000  YYY=              0.0000  ZZZ=              5.9320  XYY=              0.0000
+  XXY=              0.0000  XXZ=              2.7464  XZZ=              0.0000  YZZ=              0.0000
+  YYZ=              3.0039  XYZ=              0.0000
+ Hexadecapole moment (field-independent basis, Debye-Ang**3):
+ XXXX=            -15.1194 YYYY=            -25.9773 ZZZZ=            -59.4780 XXXY=              0.0000
+ XXXZ=              0.0000 YYYX=              0.0000 YYYZ=              0.0000 ZZZX=              0.0000
+ ZZZY=              0.0000 XXYY=             -6.7451 XXZZ=            -12.7056 YYZZ=            -15.5937
+ XXYZ=              0.0000 YYXZ=              0.0000 ZZXY=              0.0000
+ N-N= 3.130719504534D+01 E-N=-3.369195825487D+02  KE= 1.138864801176D+02
+ Symmetry A1   KE= 1.025829520918D+02
+ Symmetry A2   KE= 6.677962159836D-35
+ Symmetry B1   KE= 5.187132233426D+00
+ Symmetry B2   KE= 6.116395792323D+00
+ Orbital energies and kinetic energies (alpha):
+                                 1                 2
+   1         (A1)--O         -18.861870         29.038706
+   2         (A1)--O          -9.951310         15.890693
+   3         (A1)--O          -0.734860          2.674819
+   4         (A1)--O          -0.327742          1.504726
+   5         (B2)--O          -0.175944          1.122450
+   6         (A1)--O          -0.124119          2.217876
+   7         (B1)--O          -0.096259          1.762101
+   8         (B2)--O           0.052847          1.960125
+   9         (B1)--O           0.187062          1.778950
+  10         (A1)--V           0.377951          0.982529
+  11         (B2)--V           0.472665          1.157268
+  12         (A1)--V           0.518292          1.195108
+  13         (B1)--V           0.822569          2.091100
+  14         (A1)--V           0.942686          1.769299
+  15         (B2)--V           0.948402          1.949652
+  16         (A1)--V           1.059252          3.152477
+  17         (B2)--V           1.152003          2.655349
+  18         (A1)--V           1.154629          3.000279
+  19         (A1)--V           1.209679          2.502742
+  20         (B1)--V           1.284986          3.548481
+  21         (B2)--V           1.386437          3.287897
+  22         (A1)--V           1.703300          2.593026
+  23         (A2)--V           1.854671          2.630293
+  24         (B1)--V           1.865958          2.793032
+  25         (A1)--V           2.026889          2.760207
+  26         (B2)--V           2.208172          3.372424
+  27         (A2)--V           2.276359          3.023667
+  28         (A1)--V           2.477486          3.413417
+  29         (A1)--V           2.657539          4.549534
+  30         (B1)--V           2.896408          3.793207
+  31         (B2)--V           3.016698          3.983160
+  32         (A1)--V           3.272997          5.041049
+  33         (A1)--V           4.041585         10.264552
+  34         (A1)--V           4.445625         10.059303
+ Orbital energies and kinetic energies (beta):
+                                 1                 2
+   1         (A1)--O         -18.850873         29.052004
+   2         (A1)--O          -9.942458         15.904291
+   3         (A1)--O          -0.712730          2.639477
+   4         (A1)--O          -0.298286          1.435334
+   5         (B2)--O          -0.168412          1.101698
+   6         (A1)--O          -0.109954          2.225027
+   7         (B1)--O          -0.027147          1.646082
+   8         (B2)--O           0.060996          1.932124
+   9         (B1)--V           0.347977          1.627501
+  10         (A1)--V           0.389039          0.992463
+  11         (B2)--V           0.477504          1.169780
+  12         (A1)--V           0.530774          1.194874
+  13         (B1)--V           0.874176          2.188005
+  14         (B2)--V           0.956357          1.958549
+  15         (A1)--V           0.966006          1.764898
+  16         (A1)--V           1.072102          3.136869
+  17         (B2)--V           1.152869          2.662052
+  18         (A1)--V           1.167008          3.080260
+  19         (A1)--V           1.225952          2.513189
+  20         (B1)--V           1.329332          3.699851
+  21         (B2)--V           1.394385          3.305262
+  22         (A1)--V           1.715072          2.586049
+  23         (A2)--V           1.888924          2.626020
+  24         (B1)--V           1.902045          2.811070
+  25         (A1)--V           2.052127          2.756188
+  26         (B2)--V           2.213499          3.375101
+  27         (A2)--V           2.311467          3.027940
+  28         (A1)--V           2.519438          3.389052
+  29         (A1)--V           2.672489          4.563299
+  30         (B1)--V           2.934438          3.794361
+  31         (B2)--V           3.022965          3.983757
+  32         (A1)--V           3.283786          5.041693
+  33         (A1)--V           4.059712         10.272855
+  34         (A1)--V           4.468228         10.062519
+ Total kinetic energy from orbitals= 1.138864801176D+02
+                          Isotropic Fermi Contact Couplings
+        Atom                 a.u.       MegaHertz       Gauss      10(-4) cm-1
+     1  C(13)              0.06153      69.16873      24.68112      23.07220
+     2  O(17)              0.06453     -39.11521     -13.95728     -13.04743
+     3  H(1)              -0.01227     -54.86748     -19.57808     -18.30182
+     4  H(1)              -0.01227     -54.86748     -19.57808     -18.30182
+ --------------------------------------------------------
+       Center         ----  Spin Dipole Couplings  ----
+                      3XX-RR        3YY-RR        3ZZ-RR
+ --------------------------------------------------------
+     1   Atom        0.661782     -0.346142     -0.315641
+     2   Atom        1.581167     -0.766298     -0.814869
+     3   Atom        0.001193      0.022720     -0.023913
+     4   Atom        0.001193      0.022720     -0.023913
+ --------------------------------------------------------
+                        XY            XZ            YZ
+ --------------------------------------------------------
+     1   Atom        0.000000      0.000000      0.000000
+     2   Atom        0.000000      0.000000      0.000000
+     3   Atom        0.000000      0.000000     -0.044118
+     4   Atom        0.000000      0.000000      0.044118
+ --------------------------------------------------------
+
+
+ ---------------------------------------------------------------------------------
+              Anisotropic Spin Dipole Couplings in Principal Axis System
+ ---------------------------------------------------------------------------------
+
+       Atom             a.u.   MegaHertz   Gauss  10(-4) cm-1        Axes
+
+              Baa    -0.3461   -46.449   -16.574   -15.494  0.0000  1.0000  0.0000
+     1 C(13)  Bbb    -0.3156   -42.356   -15.114   -14.128  0.0000  0.0000  1.0000
+              Bcc     0.6618    88.805    31.688    29.622  1.0000  0.0000  0.0000
+ 
+              Baa    -0.8149    58.963    21.040    19.668  0.0000  0.0000  1.0000
+     2 O(17)  Bbb    -0.7663    55.449    19.786    18.496  0.0000  1.0000  0.0000
+              Bcc     1.5812  -114.412   -40.825   -38.164  1.0000  0.0000  0.0000
+ 
+              Baa    -0.0505   -26.943    -9.614    -8.987  0.0000  0.5161  0.8565
+     3 H(1)   Bbb     0.0012     0.636     0.227     0.212  1.0000  0.0000  0.0000
+              Bcc     0.0493    26.306     9.387     8.775  0.0000  0.8565 -0.5161
+ 
+              Baa    -0.0505   -26.943    -9.614    -8.987  0.0000 -0.5161  0.8565
+     4 H(1)   Bbb     0.0012     0.636     0.227     0.212  1.0000  0.0000  0.0000
+              Bcc     0.0493    26.306     9.387     8.775  0.0000  0.8565  0.5161
+ 
+
+ ---------------------------------------------------------------------------------
+
+ No NMR shielding tensors so no spin-rotation constants.
+ Leave Link  601 at Mon Nov 23 22:20:17 2026, MaxMem=   268435456 cpu:         0.6
+ (Enter /applis/g09/l9999.exe)
+ 1\1\GINC-MOLTECH-CALC0\SP\UPBE1PBE\6-31G(d)\C1H2O1(1-,2)\MCADMIN\23-No
+ v-2026\0\\#p PBE1PBE/6-31G(d) pop=full gfprint geom=check\\SPminus\\-1
+ ,2\C,0,0.,0.,-0.5266949118\O,0,0.,0.,0.6758174076\H,0,0.,0.9380333268,
+ -1.1195612479\H,0,0.,-0.9380333268,-1.1195612479\\Version=EM64L-G09Rev
+ D.01\State=2-B1\HF=-114.2907184\S2=0.75344\S2-1=0.\S2A=0.750009\RMSD=4
+ .746e-09\Dipole=0.,0.,-0.1558757\Quadrupole=0.6208935,0.8212391,-1.442
+ 1326,0.,0.,0.\PG=C02V [C2(C1O1),SGV(H2)]\\@
+
+
+ IF YOU BELIEVE CERTAIN WORDS, YOU BELIEVE THEIR HIDDEN ARGUMENTS.
+ WHEN YOU BELIEVE SOMETHING IS RIGHT OR WRONG, TRUE OR FALSE, 
+ YOU BELIEVE THE ASSUMPTIONS IN THE WORDS WHICH EXPRESS THE ARGUMENTS.
+ SUCH ASSUMPTIONS ARE OFTEN FULL OF HOLES, BUT REMAIN MOST PRECIOUS 
+ TO THE CONVINCED.
+
+                 -- THE OPEN-ENDED PROOF FROM THE PANOPLIA PROPHETICA
+                    CHILDREN OF DUNE BY FRANK HERBERT
+ Job cpu time:       0 days  0 hours  0 minutes  3.9 seconds.
+ File lengths (MBytes):  RWF=      5 Int=      0 D2E=      0 Chk=      1 Scr=      1
+ Normal termination of Gaussian 09 at Mon Nov 23 22:20:17 2026.
