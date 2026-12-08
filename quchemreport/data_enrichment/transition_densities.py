@@ -123,7 +123,14 @@ def transition_orbital_pairs(transitions, deexcitations, mo_coefficients, homos=
     of the matrix X + Y (natural transition orbitals of the transition density), hole and
     electron as AO coefficient rows. The pairs carrying ORBITALS_KEPT of sum sigma^2 are kept:
     the transition density then needs 2 to 10 orbitals on the grid instead of all the orbitals
-    of the printed amplitudes (about 100 for HCFClBr with IOp(9/40=4))."""
+    of the printed amplitudes (about 100 for HCFClBr with IOp(9/40=4)).
+
+    References
+    ----------
+    .. [1] F. Plasser, M. Wormit, A. Dreuw, J. Chem. Phys. 2014, 141, 024106, doi:10.1063/1.4885819,
+       eq. 53 (NTO: singular value decomposition of the transition density matrix, checked 08/12/2026).
+    .. [2] R. L. Martin, J. Chem. Phys. 2003, 118, 4775, doi:10.1063/1.1558471 (CIS/TDA).
+    """
     candidates = []
     for spin, (occ, vir, x, y) in _amplitude_matrices(transitions, deexcitations).items():
         coefficients = np.asarray(mo_coefficients[min(spin, len(mo_coefficients) - 1)], dtype=float)
@@ -140,7 +147,16 @@ def attachment_detachment(transitions, deexcitations, mo_coefficients):
     """Orbitals (weight, AO coefficient row) of the attachment (electron) and detachment (hole)
     densities of one state: eigenvectors of X^T X + Y^T Y among the virtual orbitals and of
     X X^T + Y Y^T among the occupied ones (unrelaxed difference density of TD-DFT / TDA / CIS,
-    Head-Gordon 1995). The orbitals carrying ORBITALS_KEPT of each trace are kept."""
+    Head-Gordon 1995). The orbitals carrying ORBITALS_KEPT of each trace are kept.
+
+    References
+    ----------
+    .. [1] M. Head-Gordon, A. M. Grana, D. Maurice, C. A. White, J. Phys. Chem. 1995, 99, 14261,
+       doi:10.1021/j100039a012 (CIS: oo and vv blocks of the difference density, eq. 13).
+    .. [2] F. Furche, R. Ahlrichs, J. Chem. Phys. 2002, 117, 7433, doi:10.1063/1.1508368, eq. 19
+       (unrelaxed difference density of TD-DFT with X and Y; erratum doi:10.1063/1.1824903 concerns W
+       only). Both checked against the code on 08/12/2026.
+    """
     attach, detach = [], []
     for spin, (occ, vir, x, y) in _amplitude_matrices(transitions, deexcitations).items():
         coefficients = np.asarray(mo_coefficients[min(spin, len(mo_coefficients) - 1)], dtype=float)
@@ -253,6 +269,15 @@ def ES_densities(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4,
         centre (mean position weighted by |rho_T|) in bohr.
     X, Y, Z : numpy.ndarray or None
         Meshgrids of the points (bohr); None when no state has amplitudes.
+
+    References
+    ----------
+    .. [1] T. Le Bahers, C. Adamo, I. Ciofini, J. Chem. Theory Comput. 2011, 7, 2498,
+       doi:10.1021/ct200308m, eqs. 2-7 (q_CT, barycentres, d_CT, mu_CT; checked 08/12/2026).
+    .. [2] M. J. G. Peach, P. Benfield, T. Helgaker, D. J. Tozer, J. Chem. Phys. 2008, 128, 044118,
+       doi:10.1063/1.2831900, eqs. 2-4 (Lambda, lambda_indices).
+    .. [3] F. Maschietto et al., J. Comput. Chem. 2018, 39, 735, doi:10.1002/jcc.25144 (unrelaxed and
+       relaxed d_CT agree up to about 4-5 Angstrom only).
     """
 
     if deexcitations is None or len(deexcitations) != len(transitions):

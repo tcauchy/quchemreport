@@ -46,6 +46,11 @@ def fukui_function(data_model_opt: LogData, data_model_sp: LogData, precomputed_
     ------
     ValueError
         The two calculations have the same charge.
+
+    References
+    ----------
+    .. [1] R. G. Parr, W. Yang, J. Am. Chem. Soc. 1984, 106, 4049, doi:10.1021/ja00326a036, eq. 5
+       (f+ as the derivative from the right; f- from the left), here by finite differences.
     """
 
     wf_opt = qmckl_backend.Wavefunction(data_model_opt, nproc=nproc)
@@ -104,6 +109,13 @@ def dual_descriptor(data_model_opt: LogData, delta_rho_plus, delta_rho_minus, gr
     -------
     dual : numpy.ndarray
     X, Y, Z : numpy.ndarray
+
+    References
+    ----------
+    .. [1] C. Morell, A. Grand, A. Toro-Labbe, J. Phys. Chem. A 2005, 109, 205, doi:10.1021/jp046577a,
+       eq. 19 (Delta f = f+ - f-, > 0 on electrophilic sites; checked 08/12/2026).
+    .. [2] V. Tognetti et al., Phys. Chem. Chem. Phys. 2013, 15, 14465, doi:10.1039/c3cp51169c (a known
+       limit: where frontier-orbital theory fails, e.g. nitrobenzene, isoquinoline).
     """
     X, Y, Z = qmckl_backend.Wavefunction(data_model_opt).grid(grid_step)
 
@@ -132,6 +144,11 @@ def CDFT_plus_indices(data_model_opt: LogData, data_model_spplus: LogData):
     fplus_mulliken, fplus_hirshfeld : numpy.ndarray or None
         Condensed f+ per atom: charge(N) - charge(N+1) (Hirshfeld: empty unless both logs have them);
         None without the Mulliken charges of both logs. All None without the two energies.
+
+    References
+    ----------
+    .. [1] W. Yang, W. J. Mortier, J. Am. Chem. Soc. 1986, 108, 5708, doi:10.1021/ja00279a008 (condensed
+       Fukui functions from the populations of the N-1, N, N+1 systems; checked 08/12/2026).
     """
     Eref = data_model_opt.results.wavefunction.total_molecular_energy
     Eplus = data_model_spplus.results.wavefunction.total_molecular_energy
@@ -188,6 +205,11 @@ def CDFT_minus_indices(data_model_opt: LogData, data_model_spminus: LogData):
     fminus_mulliken, fminus_hirshfeld : numpy.ndarray or None
         Condensed f- per atom: charge(N-1) - charge(N) (Hirshfeld: empty unless both logs have them);
         None without the Mulliken charges of both logs. All None without the two energies.
+
+    References
+    ----------
+    .. [1] W. Yang, W. J. Mortier, J. Am. Chem. Soc. 1986, 108, 5708, doi:10.1021/ja00279a008 (condensed
+       Fukui functions from the populations of the N-1, N, N+1 systems; checked 08/12/2026).
     """
     Eref = data_model_opt.results.wavefunction.total_molecular_energy
     Eminus = data_model_spminus.results.wavefunction.total_molecular_energy
@@ -246,6 +268,15 @@ def CDFT_indices(data_model_opt: LogData, data_model_spplus: LogData, data_model
     tuple
         A, I, Chi, Eta, Omega, DeltaN, then the condensed f+, f-, dual descriptor with
         Mulliken charges, then with Hirshfeld charges; None for what cannot be computed.
+
+    References
+    ----------
+    .. [1] R. G. Parr, L. v. Szentpaly, S. Liu, J. Am. Chem. Soc. 1999, 121, 1922, doi:10.1021/ja983494x,
+       eqs. 3, 5, 6, 7 (Eta = I - A, Omega, DeltaN_max; checked 08/12/2026).
+    .. [2] R. G. Parr, R. G. Pearson, J. Am. Chem. Soc. 1983, 105, 7512, doi:10.1021/ja00364a005, eq. 5
+       (Eta = (I - A)/2: the other convention).
+    .. [3] P. K. Chattaraj, U. Sarkar, D. R. Roy, Chem. Rev. 2006, 106, 2065, doi:10.1021/cr040109f, eq. 6
+       (Eta = I - A in the electrophilicity literature).
     """
 
     if data_model_opt is None:

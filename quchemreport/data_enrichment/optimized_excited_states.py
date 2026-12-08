@@ -108,6 +108,11 @@ def compute_phosphorescence(computed_data: ComputedData, log_idx: int, emi_state
         ``excited_state_number`` of the YAML file (1-based, among all the states of the log).
     range_cm : (float, float) or None
         output.spectrum_range in cm-1 (settings.SpectrumSettings.range_cm), None: automatic.
+
+    References
+    ----------
+    .. [1] S. J. Strickler, R. A. Berg, J. Chem. Phys. 1962, 37, 814, doi:10.1063/1.1733166, eq. 1
+       (narrow band, refractive index 1 here; checked 08/12/2026).
     """
     soc = computed_data.results.excited_states.soc[log_idx]
     et_sym = computed_data.results.excited_states.et_sym[log_idx]

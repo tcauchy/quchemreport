@@ -120,7 +120,8 @@ ELECTRON_MASS_IN_U = 5.485799090441e-4
 
 ## Radiative rate of a transition from its oscillator strength (s-1, per unit of f and per cm-2):
 ## k_r = RADIATIVE_RATE_PER_F_CM1_SQUARED * f * nu^2, nu in cm-1, refractive index 1 (the
-## Strickler-Berg relation for a narrow band; Einstein A coefficient). The factor is
+## Strickler-Berg relation for a narrow band, Strickler and Berg, J. Chem. Phys. 1962, 37, 814,
+## doi:10.1063/1.1733166, eq. 1, which carries a factor n^2 not applied here; Einstein A coefficient). The factor is
 ## 8 pi^2 e^2 / (me c) in cgs, computed from CODATA 2022 (e and c exact, me = 9.1093837139e-28 g):
 ## 0.6670252, i.e. 1 / 1.4991938. Until 29/11/2026 the code divided by 1.499 (compute.STRICKLER_BERG,
 ## a rounding of 1.4992): the rates and lifetimes of the phosphorescence were 1.3e-4 too high and

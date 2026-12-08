@@ -38,7 +38,14 @@ def same_geometry(model_a, model_b, atol=SAME_GEOMETRY_ATOL):
 
 def kabsch_rotation(source, target):
     """Rotation R (det +1) that best superimposes source on target, both (n, 3) and centred on
-    their means: target - mean ~ (source - mean) @ R.T."""
+    their means: target - mean ~ (source - mean) @ R.T.
+
+    References
+    ----------
+    .. [1] W. Kabsch, Acta Cryst. A 1976, 32, 922, doi:10.1107/S0567739476001873.
+    .. [2] W. Kabsch, Acta Cryst. A 1978, 34, 827, doi:10.1107/S0567739478001680 (the best orthogonal
+       matrix can be a reflection: the sign of the determinant gives the proper rotation, as here).
+    """
     p = source - source.mean(axis=0)
     q = target - target.mean(axis=0)
     u, _, vt = np.linalg.svd(p.T @ q)

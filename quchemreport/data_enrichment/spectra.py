@@ -74,7 +74,13 @@ FOUR_LN2 = 4 * math.log(2)
 def absorption_heights(oscs, FWHM):
     """Heights (molar absorption coefficient at the band maximum, L mol-1 cm-1) of the Gaussian
     bands of transitions of oscillator strengths oscs, for a full width at half maximum FWHM
-    (cm-1): f * units.EPS_FWHM_PER_OSCILLATOR_STRENGTH / FWHM (derivation in units.py)."""
+    (cm-1): f * units.EPS_FWHM_PER_OSCILLATOR_STRENGTH / FWHM (derivation in units.py).
+
+    References
+    ----------
+    .. [1] Gaussian, Inc., "Creating UV/Visible Plots from the Results of Excited States Calculations",
+       https://gaussian.com/uvvisplot/ (updated 21/06/2017), eqs. 1-5 (checked 29/11/2026).
+    """
     return [f * units.EPS_FWHM_PER_OSCILLATOR_STRENGTH / FWHM for f in oscs]
 
 
@@ -151,6 +157,11 @@ def CD_heights(et_energies, et_rotats, FWHM):
     Returns
     -------
     list of float
+
+    References
+    ----------
+    .. [1] P. J. Stephens, N. Harada, Chirality 2010, 22, 229, doi:10.1002/chir.20733, eqs. 1, 2, 4-6
+       (checked 29/11/2026).
     """
     half_width_1e = FWHM / (2 * math.sqrt(math.log(2)))
     scale = 1.0 / (units.R_PER_CD_AREA * math.sqrt(math.pi) * half_width_1e)

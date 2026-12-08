@@ -1,7 +1,9 @@
 """Extrema of the molecular electrostatic potential (MEP) on the molecular surface.
 
-The surface is the 0.001 e-/bohr3 isosurface of the electron density (Bader's van der Waals
-surface, used by Murray and Politzer and by Multiwfn), extracted with VTK's flying edges, the
+The surface is the 0.001 e-/bohr3 isosurface of the electron density (the contour of Bader,
+Carroll, Cheeseman, Chang, J. Am. Chem. Soc. 1987, 109, 7968, doi:10.1021/ja00260a006, used by
+Politzer and Murray, Theor. Chem. Acc. 2002, 108, 134, doi:10.1007/s00214-002-0363-9, who note that
+0.002 "would serve equally well", and by Multiwfn), extracted with VTK's flying edges, the
 same contouring as the MEP pictures. The MEP is interpolated (trilinear) at its vertices from
 the grid of data_enrichment.electrostatic_potential.MEP_on_grid. A vertex is a local minimum (maximum)
 when no vertex closer than EXTREMA_RADIUS has a lower (higher) value: the most negative sites (lone

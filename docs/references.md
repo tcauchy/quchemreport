@@ -19,17 +19,33 @@ Status of each entry:
   DOI [10.1063/1.2831900](https://doi.org/10.1063/1.2831900). DOI checked; equations 2-4 checked
   (08/12/2026): every printed pair, k = X + Y (X alone in TDA). Used for: the Lambda index (overlap
   of the occupied and virtual orbitals), `transition_densities.lambda_indices`.
+- J. Moore, H. Sun, N. Govind, K. Kowalski, J. Autschbach, "Charge-Transfer Versus Charge-Transfer-Like
+  Excitations Revisited", *J. Chem. Theory Comput.* **2015**, 11, 3305-3320.
+  DOI [10.1021/acs.jctc.5b00335](https://doi.org/10.1021/acs.jctc.5b00335). DOI checked. Limits of Lambda
+  as a charge-transfer diagnostic.
+- F. Maschietto, M. Campetella, M. J. Frisch, G. Scalmani, C. Adamo, I. Ciofini, "How are the charge
+  transfer descriptors affected by the quality of the underpinning electronic density?", *J. Comput.
+  Chem.* **2018**, 39, 735-742. DOI [10.1002/jcc.25144](https://doi.org/10.1002/jcc.25144). DOI checked;
+  read: unrelaxed and relaxed d_CT agree qualitatively, quantitatively only up to about 4-5 Angstrom
+  (cited in the report).
 - T. Le Bahers, C. Adamo, I. Ciofini, "A Qualitative Index of Spatial Extent in Charge-Transfer
   Excitations", *J. Chem. Theory Comput.* **2011**, 7, 2498-2506.
-  DOI [10.1021/ct200308m](https://doi.org/10.1021/ct200308m). DOI checked; equation to be confirmed.
-  Used for: d_CT, q_CT and mu_CT from the density difference, `transition_densities.ES_densities`.
+  DOI [10.1021/ct200308m](https://doi.org/10.1021/ct200308m). DOI checked; eqs. 2-7 checked
+  (08/12/2026); the paper does not say whether its TD-DFT densities are relaxed, the code uses the
+  unrelaxed one (Furche and Ahlrichs 2002 below). Used for: d_CT, q_CT and mu_CT from the density
+  difference, `transition_densities.ES_densities`.
 - M. Head-Gordon, A. M. Grana, D. Maurice, C. A. White, "Analysis of Electronic Transitions as the
   Difference of Electron Attachment and Detachment Densities", *J. Phys. Chem.* **1995**, 99,
-  14261-14270. DOI [10.1021/j100039a012](https://doi.org/10.1021/j100039a012). DOI checked; equation
-  to be confirmed (the formula of the code was compared with the density from all the amplitudes of
-  Gaussian, IOp(9/40=4), on acetone and HCFClBr, 27/11/2026: `transition_densities.difference_density`).
-  Used for: the unrelaxed density difference,
-  attachment minus detachment, `transition_densities.attachment_detachment`.
+  14261-14270. DOI [10.1021/j100039a012](https://doi.org/10.1021/j100039a012). DOI checked; eq. 13
+  checked for CIS/TDA (08/12/2026). Used for: the attachment and detachment densities,
+  `transition_densities.attachment_detachment`.
+- F. Furche, R. Ahlrichs, "Adiabatic time-dependent density functional methods for excited state
+  properties", *J. Chem. Phys.* **2002**, 117, 7433-7447.
+  DOI [10.1063/1.1508368](https://doi.org/10.1063/1.1508368). DOI checked; eq. 19 checked (08/12/2026):
+  the unrelaxed difference density of TD-DFT with X and Y, the code's formula. Erratum: *J. Chem.
+  Phys.* **2004**, 121, 12772, DOI [10.1063/1.1824903](https://doi.org/10.1063/1.1824903) (a factor 1/2
+  in the energy-weighted matrix W only). The paper also notes that the relaxation part "is often of
+  the same order of magnitude as the unrelaxed part". Used for: `transition_densities.attachment_detachment`.
 - R. L. Martin, "Natural transition orbitals", *J. Chem. Phys.* **2003**, 118, 4775-4777.
   DOI [10.1063/1.1558471](https://doi.org/10.1063/1.1558471). DOI checked; eqs. 1-8 checked
   (08/12/2026): CIS/TDA, the matrix X. Used for: the NTO (singular value decomposition of the
@@ -41,11 +57,10 @@ Status of each entry:
   for: `nto.build_nto_pairs` (X + Y since 08/12/2026), `transition_densities.transition_orbital_pairs`.
 - S. J. Strickler, R. A. Berg, "Relationship between Absorption Intensity and Fluorescence Lifetime
   of Molecules", *J. Chem. Phys.* **1962**, 37, 814-822.
-  DOI [10.1063/1.1733166](https://doi.org/10.1063/1.1733166). DOI checked; the factor
-  8 pi^2 e^2 / (me c) checked against CODATA 2022 (units.py, 29/11/2026); the relation as used (narrow
-  band, refractive index 1) to be confirmed. Used for: the radiative rates of the optimized excited
-  states, `units.RADIATIVE_RATE_PER_F_CM1_SQUARED`, `optimized_excited_states`.
-
+  DOI [10.1063/1.1733166](https://doi.org/10.1063/1.1733166). DOI checked; eq. 1 checked (08/12/2026):
+  A = (8 pi^2 e^2 / m c) n^2 (g_l/g_u) nu^2 f, the code's factor with n = 1 and g_l = g_u = 1. Used for:
+  the radiative rates of the optimized excited states, `units.RADIATIVE_RATE_PER_F_CM1_SQUARED`,
+  `optimized_excited_states.compute_phosphorescence`.
 ## Spectra
 
 - P. J. Stephens, N. Harada, "ECD cotton effect approximated by the Gaussian curve and other
@@ -62,22 +77,33 @@ Status of each entry:
 
 - R. G. Parr, W. Yang, "Density functional approach to the frontier-electron theory of chemical
   reactivity", *J. Am. Chem. Soc.* **1984**, 106, 4049-4050.
-  DOI [10.1021/ja00326a036](https://doi.org/10.1021/ja00326a036). DOI checked. Used for: the Fukui
-  functions f+ and f- (finite differences of the densities of the ions),
-  `conceptual_dft.fukui_function`.
+  DOI [10.1021/ja00326a036](https://doi.org/10.1021/ja00326a036). DOI checked; eq. 5 read (f+ as a
+  derivative from the right), the code's finite differences rho(N+1) - rho(N), rho(N) - rho(N-1). Used
+  for: the Fukui functions f+ and f-, `conceptual_dft.fukui_function`.
+- W. Yang, W. J. Mortier, "The use of global and local molecular parameters for the analysis of the
+  gas-phase basicity of amines", *J. Am. Chem. Soc.* **1986**, 108, 5708-5711.
+  DOI [10.1021/ja00279a008](https://doi.org/10.1021/ja00279a008). DOI checked; condensed f+ and f-
+  checked (08/12/2026): populations, so charge(N) - charge(N+1) with partial charges. Used for:
+  `conceptual_dft.CDFT_plus_indices`, `CDFT_minus_indices`.
 - C. Morell, A. Grand, A. Toro-Labbé, "New Dual Descriptor for Chemical Reactivity", *J. Phys.
   Chem. A* **2005**, 109, 205-212. DOI [10.1021/jp046577a](https://doi.org/10.1021/jp046577a).
-  DOI checked; equation to be confirmed. Used for: the dual descriptor f+ - f-, on the grid and
-  condensed, `conceptual_dft`.
+  DOI checked; eq. 19 checked (08/12/2026): Delta f = f+ - f-, positive on electrophilic sites. Used
+  for: the dual descriptor, on the grid and condensed, `conceptual_dft`.
+- V. Tognetti, C. Morell, P. W. Ayers, L. Joubert, H. Chermette, "A proposal for an extended dual
+  descriptor: a possible solution when Frontier Molecular Orbital Theory fails", *Phys. Chem. Chem.
+  Phys.* **2013**, 15, 14465. DOI [10.1039/c3cp51169c](https://doi.org/10.1039/c3cp51169c). DOI checked;
+  read: a known limit of the dual descriptor (nitrobenzene, isoquinoline), not a correction.
 - R. G. Parr, R. G. Pearson, "Absolute hardness: companion parameter to absolute
   electronegativity", *J. Am. Chem. Soc.* **1983**, 105, 7512-7516.
-  DOI [10.1021/ja00364a005](https://doi.org/10.1021/ja00364a005). DOI checked. Used for: the hardness;
-  the code uses Eta = I - A (`conceptual_dft`, global indices): the factor 1/2 of each paper's
-  definition is to be confirmed (audit point A4 b).
+  DOI [10.1021/ja00364a005](https://doi.org/10.1021/ja00364a005). DOI checked; eq. 5 read: eta =
+  (I - A)/2, twice smaller than the code's convention (Parr 1999); named in the report (audit point A4 b).
 - R. G. Parr, L. v. Szentpály, S. Liu, "Electrophilicity Index", *J. Am. Chem. Soc.* **1999**, 121,
-  1922-1924. DOI [10.1021/ja983494x](https://doi.org/10.1021/ja983494x). DOI checked; the convention
-  of the code (Omega = Chi^2 / (2 Eta), DeltaN = Chi / Eta with Eta = I - A) against the paper to be
-  confirmed (audit point A4 b). Used for: Omega and DeltaN, `conceptual_dft`.
+  1922-1924. DOI [10.1021/ja983494x](https://doi.org/10.1021/ja983494x). DOI checked; eqs. 3, 5, 6, 7
+  checked (08/12/2026): eta = I - A, omega = mu^2/2 eta, DeltaN_max = (I + A)/2(I - A), the code's
+  formulas. Used for: `conceptual_dft.CDFT_indices`.
+- P. K. Chattaraj, U. Sarkar, D. R. Roy, "Electrophilicity Index", *Chem. Rev.* **2006**, 106,
+  2065-2091. DOI [10.1021/cr040109f](https://doi.org/10.1021/cr040109f). DOI checked; eq. 6 read: eta =
+  I - A in the electrophilicity literature since Parr 1999.
 - P. Geerlings, F. De Proft, W. Langenaeker, "Conceptual Density Functional Theory", *Chem. Rev.*
   **2003**, 103, 1793-1874. DOI [10.1021/cr990029p](https://doi.org/10.1021/cr990029p). DOI checked.
   General review of the quantities above; not cited in the code.
@@ -98,13 +124,14 @@ Status of each entry:
 
 - R. F. W. Bader, M. T. Carroll, J. R. Cheeseman, C. Chang, "Properties of atoms in molecules: atomic
   volumes", *J. Am. Chem. Soc.* **1987**, 109, 7968-7979.
-  DOI [10.1021/ja00260a006](https://doi.org/10.1021/ja00260a006). DOI checked; that it is the paper
-  behind the 0.001 e/bohr^3 surface named "Bader's van der Waals surface" in the code is to be
-  confirmed. Used for: the surface of the MEP map, `mep_surface`.
-- J. S. Murray, P. Politzer, "The electrostatic potential: an overview", *WIREs Comput. Mol. Sci.*
-  **2011**, 1, 153-163. DOI [10.1002/wcms.19](https://doi.org/10.1002/wcms.19). DOI checked; the code
-  names Murray and Politzer without a paper: which of their papers it meant is to be confirmed.
-  Used for: the convention of the 0.001 e/bohr^3 surface, `mep_surface`.
+  DOI [10.1021/ja00260a006](https://doi.org/10.1021/ja00260a006). DOI checked; paper not read; that it is
+  the origin of the 0.001 e/bohr^3 contour is stated by Politzer and Murray 2002 (below, ref. 112).
+  Used for: the surface of the MEP map, `mep_surface`.
+- P. Politzer, J. S. Murray, "The fundamental nature and role of the electrostatic potential in atoms
+  and molecules", *Theor. Chem. Acc.* **2002**, 108, 134-142.
+  DOI [10.1007/s00214-002-0363-9](https://doi.org/10.1007/s00214-002-0363-9). DOI checked; read: "We
+  prefer to follow Bader et al. and use an outer contour of the electronic density, normally 0.001
+  e/bohr3 ... 0.002 e/bohr3 would serve equally well". Used for: the convention of the MEP surface.
 - T. Lu, F. Chen, "Multiwfn: A multifunctional wavefunction analyzer", *J. Comput. Chem.* **2012**, 33,
   580-592. DOI [10.1002/jcc.22885](https://doi.org/10.1002/jcc.22885). DOI checked. The program named
   in the comments of `mep_surface` and `visualization_engine.wavefunction` for the convention of the
@@ -114,10 +141,12 @@ Status of each entry:
 
 - W. Kabsch, "A solution for the best rotation to relate two sets of vectors", *Acta Cryst. A*
   **1976**, 32, 922-923. DOI [10.1107/S0567739476001873](https://doi.org/10.1107/S0567739476001873).
-  DOI checked. Used for: the superposition of the geometries (conformer check, audit point A2;
-  orientation of the pictures), `utility_services.geometry.kabsch_rotation`, `atom_order`,
-  `scene_3d`.
-
+  DOI checked; read. Correction: W. Kabsch, "A discussion of the solution for the best rotation to
+  relate two sets of vectors", *Acta Cryst. A* **1978**, 34, 827-828,
+  DOI [10.1107/S0567739478001680](https://doi.org/10.1107/S0567739478001680) (DOI checked): the best
+  orthogonal matrix can be a reflection; the code keeps det +1. Used for: the superposition of the
+  geometries (conformer check, audit point A2; orientation of the pictures),
+  `utility_services.geometry.kabsch_rotation`, `atom_order`, `scene_3d`.
 ## Constants
 
 - P. J. Mohr, D. B. Newell, B. N. Taylor, E. Tiesinga, "CODATA recommended values of the fundamental
