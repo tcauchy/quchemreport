@@ -1,0 +1,9 @@
+%Chk=TD_all
+%NProcShared=8
+%mem=12GB
+#p PBE1PBE/6-31G(d) pop=full gfprint td=(nstates=10) geom=check guess=read IOp(9/40=4)
+
+TD ferrocene
+
+0 1
+

@@ -1,0 +1,12 @@
+# case program all-printed-log default-log
+o2_orca orca runs/o2_orca/TD_all.out runs/o2_orca/TD_default.out
+h2co_orca orca runs/h2co_orca/TD_all.out runs/h2co_orca/TD_default.out
+acetone_orca orca runs/acetone_orca/TD_all.out runs/acetone_orca/TD_default.out
+camphor_orca orca runs/camphor_orca/TD_all.out runs/camphor_orca/TD_default.out
+o2_g09 gaussian runs/o2_g09/TD_all.log runs/o2_g09/TD_default.log
+pushpull_n1 gaussian runs/pushpull_n1/TD_all.log runs/pushpull_n1/TD_default.log
+pushpull_n6 gaussian runs/pushpull_n6/TD_all.log runs/pushpull_n6/TD_default.log
+ferrocene gaussian runs/ferrocene/TD_all.log runs/ferrocene/TD_default.log
+h2co_g09 gaussian existing/g09_h2co_TD_full.log existing/g09_h2co_TD.log
+hcfclbr_g09 gaussian existing/g09_hcfclbr_TD_full.log existing/g09_hcfclbr_TD.log
+acetone_g09 gaussian /home/mcadmin/quchemreport_qmckl_20261119/validation/calculs_20261127/tdip/acetone_TDfull.log /home/mcadmin/quchemreport_qmckl_20261119/validation/calculs_20261123/acetone/TD.log

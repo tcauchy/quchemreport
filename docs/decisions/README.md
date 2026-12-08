@@ -39,6 +39,8 @@ Literature, with DOI and verification status.
   different media (`quality_control.checks.solvent`).
 - [2026-12-08-isovalues.md](2026-12-08-isovalues.md): iso-values of the 3D pictures
   (`output.isovalues`).
+- [2026-12-08-amplitude-threshold.md](2026-12-08-amplitude-threshold.md): completeness warning of
+  the printed excitation amplitudes kept at 0.99 (`nto.X_NORM_COMPLETE_THRESHOLD`).
 
 The decisions taken before 2026-12-04 are described in the code comments; moving their long
 descriptions here is a step of the review plan.

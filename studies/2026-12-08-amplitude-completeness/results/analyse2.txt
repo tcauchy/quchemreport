@@ -1,0 +1,34 @@
+check x2_all - y2_all (all amplitudes): min 0.9995 max 1.0000
+100 states, 3 with a (near) zero transition density left out of rhoT columns
+
+sum X2 printed    n | EDD med max | rhoT(X cut) med max | rhoT TD-DFT, all cut | |dCT| pm med max
+>= 0.999          6 |  0.10  0.16 |          0.04  0.05 |           0.08  0.17 |       5.24  5.24
+0.995-0.999      24 |  0.07  0.15 |          0.06  0.38 |           0.10  0.79 |       6.12  9.53
+0.99-0.995       20 |  0.06  0.12 |          0.14  0.38 |           0.10  0.69 |     11.42 102.95
+0.98-0.99        12 |  0.09  0.25 |          0.20  0.47 |           0.20  0.70 |      4.84 134.15
+0.95-0.98        33 |  0.11  0.21 |          0.37  0.79 |           0.43  1.26 |      7.81 247.60
+< 0.95            5 |  0.21  0.28 |          0.37  0.47 |           0.61  0.75 |      27.12 35.23
+
+Spearman 1 - sum X2 printed                            vs edd_rel_l2  : +0.29 (n=97, p=3.6e-03)
+Spearman 1 - sum X2 printed                            vs rhoT_X      : +0.80 (n=97, p=1.6e-22)
+Spearman 1 - sum X2 printed                            vs rhoT_rel_l2 : +0.71 (n=97, p=5.1e-16)
+Spearman 1 - (X2-Y2) printed                           vs edd_rel_l2  : +0.31 (n=97, p=1.8e-03)
+Spearman 1 - (X2-Y2) printed                           vs rhoT_X      : +0.80 (n=97, p=3.2e-23)
+Spearman 1 - (X2-Y2) printed                           vs rhoT_rel_l2 : +0.72 (n=97, p=1.4e-16)
+Spearman missing share (x2_all - x2_printed)/x2_all    vs edd_rel_l2  : +0.40 (n=97, p=5.7e-05)
+Spearman missing share (x2_all - x2_printed)/x2_all    vs rhoT_X      : +0.83 (n=97, p=5.7e-26)
+Spearman missing share (x2_all - x2_printed)/x2_all    vs rhoT_rel_l2 : +0.82 (n=97, p=3.6e-25)
+
+Worst states in 0.99-0.999 (no warning today):
+  o2_g09        S6  x2 0.9975 EDD 0.14 rhoT 0.79 (X cut 0.38) max/log 0.96 err/log 0.63
+  pushpull_n6   S4  x2 0.9944 EDD 0.12 rhoT 0.69 (X cut 0.38) max/log 0.32 err/log 0.13
+  h2co_g09      S3  x2 0.9970 EDD 0.04 rhoT 0.43 (X cut 0.25) max/log 0.13 err/log 0.12
+  acetone_orca  S8  x2 0.9902 EDD 0.03 rhoT 0.29 (X cut 0.29) max/log 0.12 err/log 0.04
+  acetone_orca  S7  x2 0.9902 EDD 0.05 rhoT 0.27 (X cut 0.27) max/log 0.14 err/log 0.08
+  h2co_orca     S2  x2 0.9950 EDD 0.03 rhoT 0.25 (X cut 0.25) max/log 0.13 err/log 0.07
+  o2_g09        S10 x2 0.9935 EDD 0.04 rhoT 0.25 (X cut 0.14) max/log 0.89 err/log 0.09
+  o2_g09        S9  x2 0.9935 EDD 0.04 rhoT 0.25 (X cut 0.14) max/log 0.89 err/log 0.09
+  acetone_g09   S8  x2 0.9916 EDD 0.06 rhoT 0.24 (X cut 0.22) max/log 0.12 err/log 0.05
+  h2co_g09      S2  x2 0.9974 EDD 0.09 rhoT 0.20 (X cut 0.12) max/log 0.82 err/log 0.12
+  hcfclbr_g09   S2  x2 0.9914 EDD 0.08 rhoT 0.20 (X cut 0.12) max/log 0.90 err/log 0.11
+  acetone_g09   S2  x2 0.9964 EDD 0.03 rhoT 0.19 (X cut 0.15) max/log 0.50 err/log 0.04

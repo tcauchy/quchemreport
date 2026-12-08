@@ -9,6 +9,11 @@ import numpy as np
 # sqrt(2)), sum(X^2) is 1 for TDA/CIS and slightly above 1 for full TD-DFT
 # (X^2 - Y^2 = 1) when every amplitude is printed. A lower value means that
 # the log omits part of the excitation (printing threshold of the program).
+# Kept at 0.99 after measurement (Thomas Cauchy, 08/12/2026, docs/decisions/2026-12-08-amplitude-
+# threshold.md): no value separates good from bad pictures. Against all the amplitudes, the
+# transition density from those printed by default is off by up to 38 % (X alone; 79 % for Gaussian
+# full TD-DFT, whose default log also lacks the de-excitations Y) on states between 0.99 and 0.999,
+# and 0.999 would warn on every log printed by default.
 X_NORM_COMPLETE_THRESHOLD = 0.99
 
 
