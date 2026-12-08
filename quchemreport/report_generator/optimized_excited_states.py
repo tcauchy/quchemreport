@@ -49,7 +49,7 @@ def render_phosphorescence(section, output_dir, computed_data: ComputedData, rep
         log_file = computed_data.metadata.log_files[log_idx]
         with section.create(LongTable("p{0.14\\textwidth}" + "".join(CENTERED + f"{{{w}\\textwidth}}" for w in (0.12, 0.1, 0.14, 0.14)))) as table:
             table.add_row([MultiColumn(5, align=NoEscape('p{0.72\\textwidth}'), data=NoEscape(
-                f"Table. Phosphorescence from the sublevels of {phospho['state']} at its optimized "
+                f"Table. Phosphorescence from the sublevels of {phospho.state} at its optimized "
                 "geometry (vertical emission, spin-orbit coupled states). Radiative rates "
                 f"$k_r = {RADIATIVE_RATE_PER_F_CM1_SQUARED:.4f}\\,f\\,\\tilde\\nu^2$ s$^{{-1}}$, "
                 r"$\tilde\nu$ in cm$^{-1}$: Strickler and Berg, J. Chem. Phys. 1962, 37, 814, "
@@ -59,13 +59,13 @@ def render_phosphorescence(section, output_dir, computed_data: ComputedData, rep
             table.add_hline()
             table.add_row(["Sublevel", NoEscape(r"cm$^{-1}$"), "nm", "f", NoEscape(r"$k_r$ (s$^{-1}$)")])
             table.add_hline()
-            for k, sub in enumerate(phospho["sublevels"], 1):
-                table.add_row([f"{phospho['state']} ({k})", f"{sub['energy']:.0f}", f"{NM_PER_CM / sub['energy']:.0f}",
-                               f"{sub['fosc']:.2e}", f"{sub['k_r']:.3g}"])
+            for k, sub in enumerate(phospho.sublevels, 1):
+                table.add_row([f"{phospho.state} ({k})", f"{sub.energy:.0f}", f"{NM_PER_CM / sub.energy:.0f}",
+                               f"{sub.fosc:.2e}", f"{sub.k_r:.3g}"])
             table.add_hline()
-            lifetime = phospho["lifetime"]
+            lifetime = phospho.lifetime
             table.add_row([MultiColumn(5, align=NoEscape('p{0.72\\textwidth}'), data=NoEscape(
-                f"Mean radiative rate (sublevels in thermal equilibrium): {phospho['k_r']:.3g} s$^{{-1}}$; "
+                f"Mean radiative rate (sublevels in thermal equilibrium): {phospho.k_r:.3g} s$^{{-1}}$; "
                 + (f"radiative lifetime {lifetime * 1e3:.3g} ms" if lifetime else "no radiative decay")))])
         picture = phosphorescence_spectrum_picture(log_idx)
         if os.path.isfile(output_dir + picture):

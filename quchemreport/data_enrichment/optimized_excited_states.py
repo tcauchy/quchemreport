@@ -8,7 +8,7 @@ from typing import List, Optional
 from quchemreport.config.config import Config
 from quchemreport.data_enrichment import spectra, transition_densities
 from quchemreport.data_enrichment.compute_flags import ComputeFlags
-from quchemreport.utility_services.computed_data import ComputedData
+from quchemreport.utility_services.computed_data import ComputedData, Phosphorescence, PhosphorescenceSublevel
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services.settings import Settings
 from quchemreport.data_enrichment.chiroptics import transition_dipole
@@ -122,21 +122,20 @@ def compute_phosphorescence(computed_data: ComputedData, log_idx: int, emi_state
     if spin_letter(et_sym[emi_index]) != "T":
         return
     label = f"T{state_number(et_sym, emi_index)}"
-    sublevels = [{"energy": s["energy"], "fosc": s["fosc"],
-                  "k_r": RADIATIVE_RATE_PER_F_CM1_SQUARED * s["fosc"] * s["energy"] ** 2}
+    sublevels = [PhosphorescenceSublevel(energy=s["energy"], fosc=s["fosc"],
+                                         k_r=RADIATIVE_RATE_PER_F_CM1_SQUARED * s["fosc"] * s["energy"] ** 2)
                  for s in soc["states"][1:] if s["components"] and s["components"][0][1] == label]
     if not sublevels:
         messages.warning(f"no spin-orbit coupled sublevel of {label} found: no phosphorescence.")
         return
-    k_mean = sum(s["k_r"] for s in sublevels) / len(sublevels)
-    energies = [s["energy"] for s in sublevels]
+    k_mean = sum(s.k_r for s in sublevels) / len(sublevels)
+    energies = [s.energy for s in sublevels]
     td_start, td_end, numpts = spectra.spectrum_grid(energies, spectrum_fwhm(computed_data), range_cm)
-    heights = [spectra.absorption_heights([s["fosc"] for s in sublevels], spectrum_fwhm(computed_data))]
+    heights = [spectra.absorption_heights([s.fosc for s in sublevels], spectrum_fwhm(computed_data))]
     xvalues, spectrum = spectra.gaussian_spectrum(td_start, td_end, numpts, energies, heights, spectrum_fwhm(computed_data))
-    computed_data.derived.optimized_excited_states.phosphorescence[log_idx] = {
-        "state": label, "sublevels": sublevels, "k_r": k_mean,
-        "lifetime": 1.0 / k_mean if k_mean > 0 else None,
-        "xvalues": xvalues, "spectrum": spectrum}
+    computed_data.derived.optimized_excited_states.phosphorescence[log_idx] = Phosphorescence(
+        state=label, sublevels=sublevels, k_r=k_mean, lifetime=1.0 / k_mean if k_mean > 0 else None,
+        xvalues=xvalues, spectrum=spectrum)
     messages.info(f"Phosphorescence of {label}: {NM_PER_CM / min(energies):.0f} nm, mean k_r = {k_mean:.3g} s-1")
 
 

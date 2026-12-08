@@ -532,9 +532,9 @@ def test_phosphorescence_from_optimized_triplet(tmp_path):
         compute.extract_simple_data([model], model, computed)
         optimized_excited_states.compute_phosphorescence(computed, 0, 1, None)
     phospho = computed.derived.optimized_excited_states.phosphorescence[0]
-    assert phospho["state"] == "T1" and len(phospho["sublevels"]) == 3
-    assert abs(1e7 / phospho["sublevels"][0]["energy"] - 531) < 2
-    assert 80 < phospho["k_r"] < 110 and 8e-3 < phospho["lifetime"] < 13e-3
+    assert phospho.state == "T1" and len(phospho.sublevels) == 3
+    assert abs(1e7 / phospho.sublevels[0].energy - 531) < 2
+    assert 80 < phospho.k_r < 110 and 8e-3 < phospho.lifetime < 13e-3
     spectrum_plots.jablonski(computed.results.excited_states.soc[0], file_name=str(tmp_path / "img-Jablonski.png"))
     assert (tmp_path / "img-Jablonski.png").is_file()
 

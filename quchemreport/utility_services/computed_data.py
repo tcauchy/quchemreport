@@ -493,6 +493,49 @@ class ExcitedStatesDerivedData:
 
 
 @dataclass
+class PhosphorescenceSublevel:
+    """One spin-orbit coupled sublevel of the emitting triplet (data_enrichment.optimized_excited_states.
+    compute_phosphorescence; a dict until 08/12/2026, audit point E2).
+
+    Attributes
+    ----------
+    energy : float
+        Vertical emission energy (cm-1).
+    fosc : float
+        Oscillator strength towards the ground state.
+    k_r : float
+        Radiative rate (s-1, Strickler-Berg, refractive index 1: units.RADIATIVE_RATE_PER_F_CM1_SQUARED).
+    """
+    energy: float
+    fosc: float
+    k_r: float
+
+
+@dataclass
+class Phosphorescence:
+    """Phosphorescence of an optimized triplet (a dict until 08/12/2026).
+
+    Attributes
+    ----------
+    state : str
+        Label of the triplet (T1...).
+    sublevels : list of PhosphorescenceSublevel
+    k_r : float
+        Mean radiative rate of the sublevels in thermal equilibrium (s-1).
+    lifetime : float or None
+        1 / k_r (s); None when k_r is 0.
+    xvalues, spectrum : numpy.ndarray
+        Phosphorescence spectrum (cm-1, molar absorption coefficient scale of spectra.absorption_heights).
+    """
+    state: str
+    sublevels: List[PhosphorescenceSublevel]
+    k_r: float
+    lifetime: Optional[float]
+    xvalues: Any
+    spectrum: Any
+
+
+@dataclass
 class OptimizedExcitedStatesDerivedData:
     """Derived data of the optimized excited states, per model: charge-transfer indices, density
     difference grids, emission and CPL spectra, and the model whose orbitals gave the
@@ -521,7 +564,7 @@ class OptimizedExcitedStatesDerivedData:
     # Phosphorescence of an optimized triplet with SOC
     # (data_enrichment.optimized_excited_states.compute_phosphorescence): sublevels (energy cm-1,
     # fosc, k_r s-1), mean k_r, radiative lifetime, spectrum
-    phosphorescence: List[Optional[Any]]
+    phosphorescence: List[Optional[Phosphorescence]]
 
 @dataclass
 class DerivedData:

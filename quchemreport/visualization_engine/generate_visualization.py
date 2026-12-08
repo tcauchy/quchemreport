@@ -731,9 +731,9 @@ def output_soc_pictures(computed_data: ComputedData, spectra: SpectrumSettings) 
             spectrum_plots.jablonski(soc, file_name=output_dir + naming.jablonski_picture(log_idx))
     for log_idx, phospho in enumerate(computed_data.derived.optimized_excited_states.phosphorescence):
         if phospho:
-            spectrum_plots.plot_phosphorescence([s["energy"] for s in phospho["sublevels"]],
-                               [s["fosc"] for s in phospho["sublevels"]],
-                               phospho["xvalues"], phospho["spectrum"],
+            spectrum_plots.plot_phosphorescence([s.energy for s in phospho.sublevels],
+                               [s.fosc for s in phospho.sublevels],
+                               phospho.xvalues, phospho.spectrum,
                                file_name=output_dir + naming.phosphorescence_spectrum_picture(log_idx),
                                spectra=spectra)
 
