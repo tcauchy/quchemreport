@@ -14,7 +14,7 @@ from tests import snapshot
 def test_report_matches_its_snapshot(name, tmp_path):
     status, output = snapshot.run_case(name, str(tmp_path))
     assert status == 0, output[-3000:]
-    env_diff, problems = snapshot.compare(name, str(tmp_path))
+    env_diff, problems = snapshot.compare(name, str(tmp_path), snapshot.ignored_environment_keys())
     if env_diff:
         pytest.skip("other environment than the snapshot's, comparison meaningless: " + "; ".join(env_diff))
     assert not problems, f"{name}: {len(problems)} differences, first ones:\n" + "\n".join(problems[:30])

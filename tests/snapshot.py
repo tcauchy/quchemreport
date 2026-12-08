@@ -14,7 +14,12 @@ results (a ``[refactor]``, CONTRIBUTING.md section 1.3) can be checked exactly:
   compared, their scenes being compared exactly;
 - ``env.json``: the versions the values depend on. With another environment the comparison
   means nothing: the test is skipped and says which versions differ (regenerate the snapshot
-  in that environment to use it there).
+  in that environment to use it there). Keys listed in the environment variable
+  ``QUCHEMREPORT_SNAPSHOT_IGNORE_ENV`` (comma-separated, e.g.
+  ``libqmckl_sha256,libtrexio_sha256`` for QMCkl and TREXIO built on another machine) do not
+  stop the comparison: it is made, still exactly, and a failure also gives the number of values
+  that differ and the largest relative difference, to judge an installation elsewhere (audit
+  point C2, 08/12/2026: without it every snapshot was skipped outside the cluster).
 
 The reports run in a subprocess with fixed thread settings (``THREADS``), whatever the caller,
 because the number of threads can change the last digits of parallel sums.
@@ -272,17 +277,50 @@ def differences(a, b, path="", out=None, limit=20):
     return out
 
 
-def environment_differences(ref_env, env):
+IGNORE_ENV_VARIABLE = "QUCHEMREPORT_SNAPSHOT_IGNORE_ENV"
+
+
+def environment_differences(ref_env, env, ignored=()):
+    """Differences of env.json as 'key: reference ..., here ...', the keys of ignored left out."""
     return [f"{k}: reference {ref_env.get(k)!r}, here {env.get(k)!r}"
-            for k in sorted(set(ref_env) | set(env)) if ref_env.get(k) != env.get(k)]
+            for k in sorted(set(ref_env) | set(env)) if ref_env.get(k) != env.get(k) and k not in ignored]
 
 
-def compare(name, run_dir):
-    """(environment differences, list of result differences) between a run and the reference."""
+def ignored_environment_keys():
+    """Keys of env.json named in QUCHEMREPORT_SNAPSHOT_IGNORE_ENV (empty by default)."""
+    return {k.strip() for k in os.environ.get(IGNORE_ENV_VARIABLE, "").split(",") if k.strip()}
+
+
+def numeric_summary(a, b):
+    """(number of numbers that differ, largest relative difference) between two JSON values of the
+    same structure; the relative difference is |a - b| / max(|a|, |b|)."""
+    count, largest = 0, 0.0
+    if isinstance(a, dict) and isinstance(b, dict):
+        for k in set(a) & set(b):
+            c, m = numeric_summary(a[k], b[k])
+            count, largest = count + c, max(largest, m)
+    elif isinstance(a, list) and isinstance(b, list):
+        for x, y in zip(a, b):
+            c, m = numeric_summary(x, y)
+            count, largest = count + c, max(largest, m)
+    elif isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool) and a != b:
+        count, largest = 1, abs(a - b) / max(abs(a), abs(b))
+    return count, largest
+
+
+def compare(name, run_dir, ignored=()):
+    """(environment differences, list of result differences) between a run and the reference; the
+    environment keys of ignored do not count (ignored_environment_keys). When some of them differ,
+    the first problem is a summary of the numbers that differ (numeric_summary)."""
     ref_env, ref_values, ref_tex, ref_files = load_reference(name)
     env, values, tex, files = collect(name, run_dir)
-    env_diff = environment_differences(ref_env, env)
+    env_diff = environment_differences(ref_env, env, ignored)
     problems = [f"values {d}" for d in differences(ref_values, values)]
+    differing_ignored = [d for d in environment_differences(ref_env, env) if d not in env_diff]
+    if differing_ignored and problems:
+        count, largest = numeric_summary(ref_values, values)
+        problems.insert(0, f"environment differs in ignored keys ({'; '.join(differing_ignored)}): "
+                           f"{count} numbers differ, largest relative difference {largest:.2e}")
     for f in sorted(set(ref_files) | set(files)):
         if f not in files:
             problems.append(f"file missing: {f}")

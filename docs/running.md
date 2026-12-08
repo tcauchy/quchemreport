@@ -117,7 +117,13 @@ environment; a full installation on a clean machine is still to be done, audit p
    Even `quchemreport --help` needs a display (Mayavi is imported at start): run it under `xvfb-run`.
 
 5. **Check** the installation: `QUCHEMREPORT_PYTHON=$(which python) tests/run_tests.sh` (fast tests;
-   the script defaults to the Python of the cluster), then the same with `all` (with the
-   snapshot tests, which compare 11 full reports with those of the laboratory: values exactly, pictures
-   to the pixel). A difference means that the environment differs: compare `env.json` of a snapshot
-   (`tests/snapshots/<case>/`) with the versions installed.
+   the script defaults to the Python of the cluster), then the snapshot tests, which compare 11 full
+   reports with those of the laboratory (values exactly, pictures to the pixel):
+
+       QUCHEMREPORT_PYTHON=$(which python) \
+       QUCHEMREPORT_SNAPSHOT_IGNORE_ENV=libqmckl_sha256,libtrexio_sha256 tests/run_tests.sh all
+
+   A snapshot records its environment (`tests/snapshots/<case>/env.json`) and is skipped when it
+   differs; QMCkl and TREXIO built on another machine always differ in their hash, hence the variable,
+   which lets the comparison run anyway. A failure then starts with the number of values that differ
+   and the largest relative difference; any other difference of `env.json` still skips the test.
