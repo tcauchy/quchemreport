@@ -42,9 +42,12 @@ def compute_CDFT_global_indices(computed_data: ComputedData, ref_data: LogData, 
     # Compute the CDFT Indices for SP Plus, Minus and Dual if the data is available 
     # Corresponding values are set to None if the necessary data are
     # not available inside data_enrichment.conceptual_dft.CDFT_indices to compute them
-    A, I, Chi, Eta, Omega, DeltaN, condensed_fplus_mulliken, condensed_fminus_mulliken, \
-        condensed_dual_mulliken, condensed_fplus_hirshfeld, condensed_fminus_hirshfeld, \
-        condensed_dual_hirshfeld = conceptual_dft.CDFT_indices(ref_data, log_SP_plus, log_SP_minus)
+    r = conceptual_dft.CDFT_indices(ref_data, log_SP_plus, log_SP_minus)
+    A, I, Chi, Eta, Omega, DeltaN = r.A, r.I, r.chi, r.eta, r.omega, r.delta_n
+    condensed_fplus_mulliken, condensed_fminus_mulliken, condensed_dual_mulliken = \
+        r.fplus_mulliken, r.fminus_mulliken, r.dual_mulliken
+    condensed_fplus_hirshfeld, condensed_fminus_hirshfeld, condensed_dual_hirshfeld = \
+        r.fplus_hirshfeld, r.fminus_hirshfeld, r.dual_hirshfeld
     
     computed_data.results.wavefunction.A = A
     computed_data.results.wavefunction.I = I

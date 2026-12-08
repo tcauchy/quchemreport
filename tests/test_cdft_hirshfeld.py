@@ -39,8 +39,8 @@ def give_hirshfeld(*models):
 def test_no_hirshfeld_charges_anywhere(h2co):
     ref, anion, cation = h2co
     r = conceptual_dft.CDFT_indices(ref, anion, cation)
-    assert len(r[9]) == 0 and len(r[10]) == 0 and len(r[11]) == 0
-    np.testing.assert_allclose(r[6], mulliken(ref) - mulliken(anion))
+    assert len(r.fplus_hirshfeld) == 0 and len(r.fminus_hirshfeld) == 0 and len(r.dual_hirshfeld) == 0
+    np.testing.assert_allclose(r.fplus_mulliken, mulliken(ref) - mulliken(anion))
 
 
 def test_hirshfeld_charges_everywhere(h2co):
@@ -48,23 +48,23 @@ def test_hirshfeld_charges_everywhere(h2co):
     give_hirshfeld(ref, anion, cation)
     r = conceptual_dft.CDFT_indices(ref, anion, cation)
     fplus, fminus = mulliken(ref) - mulliken(anion), mulliken(cation) - mulliken(ref)
-    np.testing.assert_array_equal(r[9], fplus)
-    np.testing.assert_array_equal(r[10], fminus)
-    np.testing.assert_array_equal(r[11], fplus - fminus)
+    np.testing.assert_array_equal(r.fplus_hirshfeld, fplus)
+    np.testing.assert_array_equal(r.fminus_hirshfeld, fminus)
+    np.testing.assert_array_equal(r.dual_hirshfeld, fplus - fminus)
 
 
 def test_hirshfeld_charges_in_the_reference_only(h2co):
     ref, anion, cation = h2co
     give_hirshfeld(ref)
     r = conceptual_dft.CDFT_indices(ref, anion, cation)          # stopped with a ValueError before
-    assert len(r[9]) == 0 and len(r[10]) == 0 and len(r[11]) == 0
-    assert r[2] is not None                                 # global indices still computed
-    np.testing.assert_allclose(r[8], (mulliken(ref) - mulliken(anion)) - (mulliken(cation) - mulliken(ref)))
+    assert len(r.fplus_hirshfeld) == 0 and len(r.fminus_hirshfeld) == 0 and len(r.dual_hirshfeld) == 0
+    assert r.chi is not None                                 # global indices still computed
+    np.testing.assert_allclose(r.dual_mulliken, (mulliken(ref) - mulliken(anion)) - (mulliken(cation) - mulliken(ref)))
 
 
 def test_hirshfeld_charges_for_f_minus_only(h2co):
     ref, anion, cation = h2co
     give_hirshfeld(ref, cation)
     r = conceptual_dft.CDFT_indices(ref, anion, cation)
-    assert len(r[9]) == 0 and len(r[11]) == 0              # f+ and the dual descriptor need the anion
-    np.testing.assert_array_equal(r[10], mulliken(cation) - mulliken(ref))
+    assert len(r.fplus_hirshfeld) == 0 and len(r.dual_hirshfeld) == 0              # f+ and the dual descriptor need the anion
+    np.testing.assert_array_equal(r.fminus_hirshfeld, mulliken(cation) - mulliken(ref))

@@ -51,10 +51,10 @@ class ReactivityTest(unittest.TestCase):
     def test_cdft_in_eV_and_mulliken_fplus(self):
         E = lambda m: m.results.wavefunction.total_molecular_energy
         r = conceptual_dft.CDFT_indices(self.opt, self.ani, self.cat)
-        self.assertAlmostEqual(r[0], (E(self.opt) - E(self.ani)) * units.EV_PER_HARTREE, places=8)
-        self.assertAlmostEqual(r[1], (E(self.cat) - E(self.opt)) * units.EV_PER_HARTREE, places=8)
+        self.assertAlmostEqual(r.A, (E(self.opt) - E(self.ani)) * units.EV_PER_HARTREE, places=8)
+        self.assertAlmostEqual(r.I, (E(self.cat) - E(self.opt)) * units.EV_PER_HARTREE, places=8)
         q = lambda m: np.array(m.results.wavefunction.Mulliken_partial_charges)
-        np.testing.assert_allclose(r[6], q(self.opt) - q(self.ani))
+        np.testing.assert_allclose(r.fplus_mulliken, q(self.opt) - q(self.ani))
 
     def test_sp_found_at_index_zero(self):
         cd = init_computed_data(3)

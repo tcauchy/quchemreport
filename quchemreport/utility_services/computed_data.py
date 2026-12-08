@@ -291,6 +291,37 @@ class ReactivityDerivedData:
 
 
 @dataclass
+class CDFTIndices:
+    """Conceptual DFT indices of the reference (data_enrichment.conceptual_dft.CDFT_indices; a tuple of
+    12 values until 08/12/2026, audit point E2). None for what cannot be computed.
+
+    Attributes
+    ----------
+    A, I, chi, eta, omega : float or None
+        Electron affinity, ionization potential, electronegativity, hardness (I - A) and
+        electrophilicity, in eV.
+    delta_n : float or None
+        Electron flow chi / eta (a number of electrons).
+    fplus_mulliken, fminus_mulliken, dual_mulliken : numpy.ndarray or None
+        Condensed f+, f- and dual descriptor per atom, from the Mulliken charges.
+    fplus_hirshfeld, fminus_hirshfeld, dual_hirshfeld : numpy.ndarray or None
+        The same from the Hirshfeld charges (empty when a log has none).
+    """
+    A: Optional[float] = None
+    I: Optional[float] = None
+    chi: Optional[float] = None
+    eta: Optional[float] = None
+    omega: Optional[float] = None
+    delta_n: Optional[float] = None
+    fplus_mulliken: Optional[Any] = None
+    fminus_mulliken: Optional[Any] = None
+    dual_mulliken: Optional[Any] = None
+    fplus_hirshfeld: Optional[Any] = None
+    fminus_hirshfeld: Optional[Any] = None
+    dual_hirshfeld: Optional[Any] = None
+
+
+@dataclass
 class ExcitedStateDensities:
     """Density difference, charge-transfer indices and transition density of one excited state
     (data_enrichment.transition_densities.ES_densities; a positional tuple until 08/12/2026, audit

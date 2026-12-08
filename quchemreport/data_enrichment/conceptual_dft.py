@@ -8,6 +8,7 @@ import numpy as np
 from quchemreport.utility_services.units import EV_PER_HARTREE
 from quchemreport.utility_services.parameters import GRID_STEP
 from quchemreport.utility_services.log_data import LogData
+from quchemreport.utility_services.computed_data import CDFTIndices
 from quchemreport.data_enrichment import qmckl_backend
 from quchemreport.utility_services import messages
 
@@ -265,9 +266,10 @@ def CDFT_indices(data_model_opt: LogData, data_model_spplus: LogData, data_model
 
     Returns
     -------
-    tuple
-        A, I, Chi, Eta, Omega, DeltaN, then the condensed f+, f-, dual descriptor with
-        Mulliken charges, then with Hirshfeld charges; None for what cannot be computed.
+    CDFTIndices
+        A, I, chi, eta, omega, delta_n, then the condensed f+, f-, dual descriptor with
+        Mulliken charges, then with Hirshfeld charges; None for what cannot be computed (a tuple
+        of 12 values in this order until 08/12/2026).
 
     References
     ----------
@@ -280,7 +282,7 @@ def CDFT_indices(data_model_opt: LogData, data_model_spplus: LogData, data_model
     """
 
     if data_model_opt is None:
-      return None, None, None, None, None, None, None, None, None, None, None, None
+      return CDFTIndices()
 
     # Compute the CDFT Plus Indices
     A = None
@@ -351,4 +353,6 @@ def CDFT_indices(data_model_opt: LogData, data_model_spplus: LogData, data_model
 
     #return A, I, Chi, Eta, Omega, DeltaN, condensed_fplus_mulliken, condensed_fminus_mulliken, condensed_dual_mulliken, condensed_fplus_hirshfeld, condensed_fminus_hirshfeld, condensed_dual_hirshfeld, c_Omega_plus_mulliken, c_Omega_minus_mulliken, c_Omega_dual_mulliken, c_Omega_plus_hirshfeld, c_Omega_minus_hirshfeld, c_Omega_dual_hirshfeld
 
-    return A, I, Chi, Eta, Omega, DeltaN, condensed_fplus_mulliken, condensed_fminus_mulliken, condensed_dual_mulliken, condensed_fplus_hirshfeld, condensed_fminus_hirshfeld, condensed_dual_hirshfeld
+    return CDFTIndices(A, I, Chi, Eta, Omega, DeltaN, condensed_fplus_mulliken, condensed_fminus_mulliken,
+                       condensed_dual_mulliken, condensed_fplus_hirshfeld, condensed_fminus_hirshfeld,
+                       condensed_dual_hirshfeld)

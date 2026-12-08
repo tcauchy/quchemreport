@@ -32,20 +32,19 @@ def test_global_indices_need_only_the_energies(drop, monkeypatch):
     A = (E(ref) - E(anion)) * EV_PER_HARTREE
     I = (E(cation) - E(ref)) * EV_PER_HARTREE
     out = conceptual_dft.CDFT_indices(ref, anion, cation)
-    assert out[0] == pytest.approx(A, abs=1e-12) and out[1] == pytest.approx(I, abs=1e-12)
+    assert out.A == pytest.approx(A, abs=1e-12) and out.I == pytest.approx(I, abs=1e-12)
     chi, eta = (I + A) / 2, I - A
-    assert out[2:6] == pytest.approx((chi, eta, chi * chi / (2 * eta), chi / eta), abs=1e-12)
-    condensed = out[6:]
+    assert (out.chi, out.eta, out.omega, out.delta_n) == pytest.approx((chi, eta, chi * chi / (2 * eta), chi / eta), abs=1e-12)
     if drop:
-        assert condensed[2] is None                       # no condensed dual descriptor without charges
+        assert out.dual_mulliken is None                  # no condensed dual descriptor without charges
     else:
-        assert condensed[2] is not None
+        assert out.dual_mulliken is not None
 
 
 def test_negative_electron_affinity_is_warned(monkeypatch):
     warnings = []
     monkeypatch.setattr(messages, "warning", lambda text: warnings.append(text))
     ref, anion, cation = models(())
-    A = conceptual_dft.CDFT_indices(ref, anion, cation)[0]
+    A = conceptual_dft.CDFT_indices(ref, anion, cation).A
     assert A < 0                                           # H2CO anion unbound at PBE0/6-31G(d): -2.10 eV
     assert len(warnings) == 1 and "electron affinity A = -2.104 eV < 0" in warnings[0]
