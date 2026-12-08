@@ -1,7 +1,7 @@
 """Direction of the dependencies between the layers of QuChemReport (review step 4e, 30/11/2026).
 
-The packages form layers, each one using only those before it (docs/architecture/c4/,
-3_components_target.puml):
+The packages form layers, each one using only those before it (CONTRIBUTING.md section 2;
+docs/architecture/c4/3_components_current.puml):
 
     utility_services -> config -> parser_engine -> quality_check_engine -> data_enrichment
     -> visualization_engine -> report_generator -> execution_engine

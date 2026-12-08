@@ -129,8 +129,11 @@ pictures next to them) and explained in `docs/architecture.md`.
   - Physical constants and unit conversions: `utility_services/units.py` only.
 - **Data goes from one stage to the next as objects** (`LogData`, `ValidatedData`,
   `ComputedData` in `utility_services`), never through global variables.
-- A change that moves the code away from the target drawing (`3_components_target.puml`) is
-  discussed first. A change of the structure updates the drawings in the same commit.
+- These rules are the target; there is no drawing of a target structure (removed on 2026-12-08, the
+  maintainer's decision: it fixed choices not made yet and had arrows the code never had). The
+  drawing of the current code (`3_components_current.puml`) shows what still departs from the
+  rules. A change that adds such a departure is discussed first; a change of the structure updates
+  the drawings in the same commit. The order of the stages is checked by `tests/test_layers.py`.
 
 ---
 

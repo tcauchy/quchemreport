@@ -9,12 +9,14 @@ and compared with `git diff`. The rendered SVG files are versioned next to the s
 | `common.puml` | Every element's name and description, defined once and used by all diagrams |
 | `1_system_context.puml` | The user, QuChemReport and the external software |
 | `2_containers.puml` | The report application (one process) and the files it reads and writes |
-| `3_components_current.puml` | The stages as the code is today, with the dependencies against the layer order |
-| `3_components_target.puml` | The stages as the refactoring aims to make them |
+| `3_components_current.puml` | The stages as the code is today, with what still departs from the rules of CONTRIBUTING.md section 2: no import against the layer order since 2026-12-08, computations still made outside data_enrichment (audit point E1) |
 | `4_dynamic_pipeline.puml` | The order of the stages for one report and where they stop |
 
-The refactoring plan is the path from `3_components_current` to `3_components_target`; when a
-step is done, the current diagram is updated in the same commit.
+There is no target diagram: `3_components_target` was removed on 2026-12-08 (the maintainer's
+decision: a drawn target fixed choices not made yet and had arrows the code never had, e.g. Settings
+passed to the parser, RDKit called by the parser and data_enrichment instead of utility_services).
+The target is the set of rules of CONTRIBUTING.md section 2; when the structure changes, the
+current diagram is updated in the same commit.
 
 These diagrams replace the PDF diagrams of the first version (system context, container, and
 two component diagrams), whose sources were lost. Main differences: orbkit replaced by QMCkl,
