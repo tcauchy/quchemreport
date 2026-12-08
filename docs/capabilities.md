@@ -1,6 +1,6 @@
 # Capabilities and limits
 
-What QuChemReport does today (version of 27/11/2026), and what it does not do or does only
+What QuChemReport does today (version of 08/12/2026), and what it does not do or does only
 approximately. For how to prepare the calculations, see [calculations.md](calculations.md); for
 the content of each section of the report, [report.md](report.md); for what is planned,
 [roadmap.md](roadmap.md).
@@ -9,7 +9,9 @@ the content of each section of the report, [report.md](report.md); for what is p
 
 - **Programs**: Gaussian (09 and 16) and ORCA (5 and 6), through cclib. Tested on real
   calculations with Gaussian 09 D.01 and ORCA 6.1 (ORCA 5: one frozen test output; Gaussian 16:
-  only through cclib's own tests).
+  only through cclib's own tests). The other programs that cclib reads (ADF, Dalton, GAMESS,
+  Molpro, NWChem, Psi4, Q-Chem, Turbomole...) are accepted but not tested: the computational
+  details of the report say so.
 - **Calculations on one molecule (one conformer)**: ground-state optimization and frequencies,
   single points of the cation and anion, vertical excited states (TD-DFT, TDA, singlets and
   triplets), optimized excited states (S1, T1), several steps in one file (`--Link1--`,
@@ -65,7 +67,9 @@ that are only approximate.
 
 ### Inputs
 
-- Only Gaussian and ORCA. Other programs read by cclib are not supported.
+- Only Gaussian and ORCA are tested. The other programs read by cclib are accepted (`program`
+  in the YAML file), without any test of what QuChemReport does with their logs (splitting of
+  multi-step files, amplitudes, populations): check their reports against the logs.
 - One molecule, one conformer per report: no Boltzmann average of conformers, no comparison of
   several molecules.
 - The pictures are rebuilt from the basis set and the molecular orbitals: they must be printed
@@ -91,13 +95,15 @@ that are only approximate.
   (no spin-flip; singlet O2 is not among the states of triplet O2).
 - Emission: one optimized excited state per optimization; no vibronic structure, no Kasha
   analysis between several optimized states.
-- Choice of the states drawn: the first five states plus the bright ones (f > 0.1 or R > 10), with
-  singlets and triplets counted together; to be replaced by a selection of the relevant states
-  ([roadmap](roadmap.md)).
+- Choice of the states drawn (`selection.mode: relevant`, the default): the three lowest states
+  of each multiplicity, the states that make the bands of the spectra, the triplets coupled to S1
+  with spin-orbit couplings, and those given in `selection.states`, at most 15, each with its reason
+  ([report.md](report.md)); the share of the bands and the cap were calibrated on four molecules
+  only (acetone, CHFClBr, a dye and [6]helicene).
 
 ### Spectra
 
-- Gaussian bands of fixed width (FWHM 3000 cm-1, not configurable), no vibronic structure, no
+- Gaussian bands of one width for all the states (`output.spectrum_fwhm`, 3000 cm-1 by default), no vibronic structure, no
   solvent broadening beyond the computed energies.
 - The highest computed states are only a part of the spectrum: the region above the last computed
   state is unknown.

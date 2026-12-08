@@ -5,9 +5,9 @@ $common_tags()
 
 title QuChemReport — 3. Components, CURRENT state of the code ($MODEL_DATE)
 
-' What the code does today (commit 08f9220), including what should change. Red dashed arrows:
-' imports against the layer order. Orange dotted arrows: computations made outside
-' data_enrichment. Source: imports listed on 2026-11-28 (full review, journal sections 2.1-2.2).
+' What the code does today (commit 3ae3147, 08/12/2026), including what should still change. Imports
+' listed on 08/12/2026: none against the layer order any more (three on 28/11/2026). Orange dotted
+' arrows: computations still made outside data_enrichment (audit point E1).
 
 Container(yaml, "Configuration file", "YAML", $YAML_DESC, $tags="files")
 Container_Ext(logs, "Log files", "Gaussian / ORCA text", $LOGS_DESC, $tags="ext_files")
@@ -35,18 +35,13 @@ Rel(eng, qc, "3. LogData ->", $T_VALIDATED)
 Rel(eng, enr, "4. LogData + ValidatedData ->", $T_COMPUTED)
 Rel(eng, vis, "5. ComputedData ->", $T_PICTURES)
 Rel(eng, rep, "6. ComputedData + pictures ->", "PDF")
-Rel(eng, vis, "configures by module globals (size, camera, renderer...)")
-
 Rel(parser, util, "builds LogData")
 Rel(enr, util, "builds ComputedData")
 
-Rel(cfg, vis, "spectrum_plots.unit_name", $tags="violation")
-Rel(qc, enr, "orbitals_on_grid._use_qmckl", $tags="violation")
-Rel(enr, vis, "camera (rings, views)", $tags="violation")
-Rel(enr, qc, "same_geometry")
-Rel(vis, enr, "computes NTO grids (orbitals_on_grid.nto_pair); is_chiral", $tags="misplaced")
-Rel(rep, enr, "computes R(velocity), g, chirality", $tags="misplaced")
-Rel(rep, vis, "picture names rebuilt (~25 places)")
+Rel(vis, enr, "computes MO / NTO grids (orbitals_on_grid) and iso-values (isovalues) at drawing time", $tags="misplaced")
+Rel(rep, enr, "computes degenerate_partners, largest_rotatory_strength, the sum X^2 of the completeness warning", $tags="misplaced")
+Rel(rep, enr, "types and constants (PictureIsovalues, thresholds)")
+Rel(vis, enr, "types and constants (ComputeFlags, MEP_SURFACE_ISOVALUE)")
 
 SHOW_LEGEND()
 @enduml

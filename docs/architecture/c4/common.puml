@@ -9,7 +9,7 @@
 !pragma layout smetana
 
 ' Updated when the model changes (yyyy-mm-dd), printed in every diagram title.
-!$MODEL_DATE = "2026-11-28"
+!$MODEL_DATE = "2026-12-08"
 
 ' --- People --------------------------------------------------------------------------------
 !$USER_NAME = "Chemist"
@@ -23,8 +23,8 @@
 ' Five themes, so that the diagrams stay readable and show what each library is for.
 ' orbkit was removed from the diagrams on 2026-11-28 (maintainer's decision: QMCkl is faster,
 ' reliable and maintained); its code is removed by a separate change.
-!$QCPROG_NAME = "Gaussian 09 / ORCA 6"
-!$QCPROG_DESC = "Quantum chemistry programs run by the user; their log files are the input."
+!$QCPROG_NAME = "Gaussian / ORCA"
+!$QCPROG_DESC = "Quantum chemistry programs run by the user; their log files are the input. Tested with Gaussian 09 and ORCA 6.1; the other programs read by cclib are accepted, not tested (a warning and the report say so)."
 
 !$TH_READ = "Reading the logs"
 !$CCLIB_NAME = "cclib"
@@ -54,7 +54,7 @@
 !$YAML_DESC = "Log files with their types (opt, freq, td, sp...), the reference log, the outputs wanted."
 !$LOGS_DESC = "Text outputs of the calculations; a file may hold several steps (Link1, compound jobs)."
 !$TMP_DESC = "One file per calculation step, written by the parser."
-!$OUT_DESC = "PDF report, LaTeX source, PNG pictures, spectra as text files."
+!$OUT_DESC = "PDF report (ending with the provenance of the run), LaTeX source, PNG pictures, spectra as text files, quchemreport.log (every message of the run), a copy of the YAML file."
 
 ' --- Stage components ----------------------------------------------------------------------
 !$CFG_DESC = "Validates the YAML file into a Config object (pydantic)."

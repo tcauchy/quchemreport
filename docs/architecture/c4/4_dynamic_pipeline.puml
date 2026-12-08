@@ -10,12 +10,12 @@ title QuChemReport — Dynamic view: building one report ($MODEL_DATE)
 
 Person(user, $USER_NAME, "")
 Container_Boundary(app, "Report application") {
-  Component(cfg, "config", "pydantic", "Stops if the YAML file is invalid or a log file is missing.")
-  Component(parser, "parser_engine", "scanlog", "Stops if no log file has a normal termination.")
-  Component(qc, "quality_check_engine", "conformity", "Stops if the logs are not one molecule at one level of theory, or if there is not exactly one reference.")
+  Component(cfg, "config", "pydantic", "Stops if the YAML file is invalid (unknown keys refused) or a log file is missing; then, before any computation, if the report folder already holds a report (output.if_exists).")
+  Component(parser, "parser_engine", "scanlog", "Skips with a warning a step without normal termination (interrupted job).")
+  Component(qc, "quality_check_engine", "conformity", "Stops if no calculation could be read, if the logs come from several programs, are not one molecule (formula, charge, multiplicity) at one level of theory, in one medium (checks.solvent), at one conformer and enantiomer, or if there is not exactly one reference.")
   Component(enr, "data_enrichment", "compute", "Skips (with a message) what the data do not allow: no MO coefficients, ECP without core data...")
   Component(vis, "visualization_engine", "generate_visualization", "Pictures and plots.")
-  Component(rep, "report_generator", "generate_report", "LaTeX + pdflatex.")
+  Component(rep, "report_generator", "generate_report", "LaTeX + pdflatex; stops if pdflatex fails (the LaTeX source is kept).")
 }
 Container(out, "Report folder", "files", $OUT_DESC, $tags="files")
 
