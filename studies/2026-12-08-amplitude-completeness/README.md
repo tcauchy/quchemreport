@@ -24,5 +24,7 @@ journal of the study (both parts, with the numbers).
   `ES_densities` with the truncated and with all the amplitudes, on the same orbitals and grid
   (0.15 bohr): relative L2 error of the density difference and of the transition density, d_CT.
   Also the Gaussian pairs of tests/data (H2CO, HCFClBr) and validation (acetone).
+- `tools/logs.sha256`: SHA-256 of every log used (the 60 of the census, the 16 of the runs, the
+  acetone pair), so that they can be recognized if found again.
 - `results/census.jsonl`, `results/analyse.txt` (part 1); `results/<case>.jsonl` (one line
   `ROW {...}` per state), `results/analyse2.txt` (part 2).
