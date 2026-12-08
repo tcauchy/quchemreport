@@ -27,6 +27,7 @@ from quchemreport.utility_services import messages
 # 07/12/2026: a folder written before still holds a report under that name.
 OWN_FILES = re.compile(r"^(img-.+\.(png|pov|ini)"
                        r"|log\d+-.+\.txt"
+                       r"|.+_results\.json"            # every number of the report (export_json, 08/12/2026)
                        r"|.+_(full|si|text)_report(\.txt)?\.(tex|pdf|aux|log|out|toc))$")
 CHOICES = {"n": "new", "o": "overwrite", "s": "stop"}
 

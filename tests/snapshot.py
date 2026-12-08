@@ -190,6 +190,13 @@ def collect(name, run_dir):
                 with open(os.path.join(d, f)) as fd:
                     tex = without_provenance(fd.read())
                 files[rel] = hashlib.sha256(tex.encode()).hexdigest()
+            # The JSON export (report_generator.export_json, 08/12/2026): compared without its
+            # provenance (date, host, paths of the run), as the report source
+            if f.endswith("_results.json"):
+                with open(os.path.join(d, f)) as fd:
+                    exported = json.load(fd)
+                exported.pop("provenance", None)
+                files[rel] = hashlib.sha256(json.dumps(exported, sort_keys=True).encode()).hexdigest()
     scenes = os.path.join(run_dir, "pov_scenes")
     if os.path.isdir(scenes):
         for f in os.listdir(scenes):

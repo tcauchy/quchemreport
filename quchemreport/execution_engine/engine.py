@@ -23,6 +23,7 @@ from quchemreport.data_enrichment.compute import compute_data
 from quchemreport.visualization_engine import scene_3d, spectrum_plots
 from quchemreport.visualization_engine.generate_visualization import generate_visualization
 from quchemreport.report_generator.generate_report import generate_report
+from quchemreport.report_generator.export_json import write_results_json
 from quchemreport.execution_engine.output_folder import resolve_output_folder
 from quchemreport.utility_services import messages
 from quchemreport.utility_services.provenance import as_text as provenance_text, run_provenance
@@ -149,6 +150,13 @@ def run(config: Config, yaml_path: str | None = None) -> None:
         # Generate the visualizations based on the computed data
         with messages.timed("the pictures"):
             isovalues = generate_visualization(computed_data, config, compute_flags, settings)
+
+        # Every number in a JSON file (output.export_json), before the report so that a failure of
+        # pdflatex does not lose it; with the warnings of the computations and the pictures
+        if config.output.export_json:
+            path = write_results_json(computed_data, config.output.molecule_designated_name,
+                                      messages.collected_warnings())
+            messages.info(f"Results written in {path}")
 
         # Generate the final report based on the computed data. The compilation mode is left
         # to generate_report: "clean" (pdflatex output hidden, .aux and .log removed) unless

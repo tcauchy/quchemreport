@@ -437,6 +437,9 @@ class Output(BaseModel):
     # deleted first) or stop. See execution_engine/output_folder.py.
     if_exists: str = "ask"
     molecule_designated_name: str
+    # Every number of the report in <name>_results.json beside the PDF (report_generator.export_json;
+    # audit point B2, the maintainer's decision of 08/12/2026: written by default)
+    export_json: bool = True
     # output.format (html, markdown or pdf: always a PDF) was removed on 06/12/2026 (review step
     # 12); an older file that has it is accepted (yaml_loader.LEGACY_KEYS); other formats are
     # planned (docs/roadmap.md)

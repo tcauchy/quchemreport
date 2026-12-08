@@ -99,6 +99,9 @@ for _handler in (_STDOUT, _STDERR):
     _handler.setLevel(logging.INFO)
     LOGGER.addHandler(_handler)
 _buffer = None   # messages kept until the file is opened (start_buffer)
+# the warnings of the run, for the JSON export of the results (report_generator.export_json, audit point
+# B2, 08/12/2026)
+_warnings: list = []
 _file = None     # handler of quchemreport.log (start_log_file)
 
 
@@ -107,6 +110,7 @@ def start_buffer() -> None:
     later (start_log_file). Called by cli.py only: a program that does not open the file does not
     keep them."""
     global _buffer
+    _warnings.clear()
     if _buffer is None:
         _buffer = logging.handlers.MemoryHandler(capacity=1_000_000, flushLevel=logging.CRITICAL + 1)
         _buffer.setLevel(logging.DEBUG)
@@ -233,7 +237,13 @@ def warning(text: str) -> None:
     text : str
         What is missing or doubtful, and what the user can change; no prefix.
     """
+    _warnings.append(text)
     LOGGER.warning(text)
+
+
+def collected_warnings() -> list:
+    """The warnings given since start_buffer (or since the start of the program), in order."""
+    return list(_warnings)
 
 
 def error(text: str) -> None:

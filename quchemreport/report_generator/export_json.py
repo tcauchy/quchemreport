@@ -1,0 +1,197 @@
+"""Every number of the report in a JSON file beside the PDF (audit point B2, the maintainer's decisions of
+08/12/2026: units in the names of the keys, "schema_version": "0.1 (draft)" until the maintainer declares the
+format stable, written by default: output.export_json).
+
+The file is read, not computed: every value comes from ComputedData (data_enrichment), in the units of the
+report. Conventions: atoms numbered from 1 (as in the report: N°1...); excited states numbered from 1 in the
+order of the log; null for a value that does not exist (not computed, not in the log). The 3D grids are not
+written (their pictures are in the folder).
+"""
+import json
+import math
+import os
+
+import numpy as np
+
+from quchemreport.utility_services.computed_data import ComputedData
+from quchemreport.utility_services.units import (DEBYE_PER_EBOHR, KCAL_MOL_PER_HARTREE, NM_PER_CM, PM_PER_BOHR,
+                                                 ev_from_cm1_cclib)
+
+SCHEMA_VERSION = "0.1 (draft)"
+
+
+def _plain(value):
+    """JSON-able copy: numpy scalars and arrays as Python numbers and lists, NaN as null."""
+    if value is None or isinstance(value, (bool, str)):
+        return value
+    if isinstance(value, (int, np.integer)):
+        return int(value)
+    if isinstance(value, (float, np.floating)):
+        return None if not math.isfinite(float(value)) else float(value)
+    if isinstance(value, np.ndarray):
+        return _plain(value.tolist())
+    if isinstance(value, dict):
+        return {str(k): _plain(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain(v) for v in value]
+    return str(value)
+
+
+def _at(values, k):
+    """values[k], or None when values is missing or too short."""
+    return values[k] if values is not None and k < len(values) else None
+
+
+def _excited_states(cd: ComputedData, i: int, optimized: bool = False):
+    """The excited states of log i: energies, strengths, charge-transfer indices, selection."""
+    es = cd.results.excited_states
+    energies = es.et_energies[i]
+    if not energies:
+        return None
+    derived = cd.derived.optimized_excited_states if optimized else cd.derived.excited_states
+    selected = set(cd.derived.excited_states.selected_indices[i] or []) if not optimized else set()
+    reasons = (cd.derived.excited_states.selection_reasons[i] or {}) if not optimized else {}
+    out = []
+    for k, cm1 in enumerate(energies):
+        out.append({
+            "number": k + 1,
+            "symmetry": _at(es.et_sym[i], k),
+            "energy_cm1": cm1,
+            "energy_eV": float(ev_from_cm1_cclib(cm1)),
+            "wavelength_nm": NM_PER_CM / cm1 if cm1 else None,
+            "oscillator_strength": _at(es.et_oscs[i], k),
+            "rotatory_strength_length_1e-40_cgs": _at(es.et_rot[i], k),
+            "s2": _at(es.et_s2[i], k),
+            "transition_dipole_log_ebohr": _at(es.et_eldips[i], k),
+            "lambda": _at(derived.Tozer_lambda[i], k),
+            "d_ct_pm": _at(derived.d_ct[i], k),
+            "q_ct_e": _at(derived.q_ct[i], k),
+            "selected": (k in selected) if not optimized else None,
+            "selection_reasons": reasons.get(k) if not optimized else None,
+        })
+    return out
+
+
+def _log_entry(cd: ComputedData, i: int):
+    """Everything of one model (step of a log file)."""
+    g, w, f = cd.comp_details.general, cd.results.wavefunction, cd.results.freq
+    moments = w.moments[i]
+    entry = {
+        "file": cd.metadata.log_files[i],
+        "reference": i == cd.metadata.ref_log_file_idx,
+        "job_type": g.job_type[i],
+        "program": g.package,
+        "program_version": g.package_version[i],
+        "method": g.last_theory[i],
+        "functional": g.functional[i],
+        "dispersion": g.dispersion[i],
+        "basis_set": g.basis_set_name[i],
+        "basis_functions": g.basis_set_size[i],
+        "solvent": g.solvent[i],
+        "charge": cd.molecule.charges[i],
+        "multiplicity": cd.molecule.multiplicity[i],
+        "total_energy_hartree": w.total_molecular_energy[i],
+        "total_energy_method": w.total_energy_method[i],
+        "homo_index_0based": w.homo_indexes[i],
+        "orbital_energies_eV": w.MO_energies[i],
+        "nuclear_repulsion_energy_hartree": cd.results.geometry.nuclear_repulsion_energy_from_xyz[i],
+        "optimization_converged": cd.results.geometry.OPT_DONE[i],
+        "dipole_moment_debye": moments[1] if moments is not None and len(moments) > 1 else None,
+        "frequencies_cm1": f.vibrational_freq[i],
+        "ir_intensities_km_mol": f.vibrational_int[i],
+        "temperature_K": cd.comp_details.freq.temperature[i],
+        "zero_point_energy_hartree": f.zero_point_energy[i],
+        "electronic_thermal_energy_hartree": f.electronic_thermal_energy[i],
+        "enthalpy_hartree": f.enthalpy[i],
+        "free_energy_hartree": f.free_energy[i],
+        "entropy_hartree_per_K": f.entropy[i],
+        "excited_states": _excited_states(cd, i),
+    }
+    if cd.derived.optimized_excited_states.Tozer_lambda[i] is not None:
+        entry["optimized_excited_states"] = _excited_states(cd, i, optimized=True)
+    return entry
+
+
+def _reactivity(cd: ComputedData):
+    w = cd.results.wavefunction
+    if w.A is None and w.I is None:
+        return None
+    return {
+        "electron_affinity_eV": w.A, "ionization_potential_eV": w.I, "electronegativity_eV": w.Chi,
+        "hardness_eV": w.Eta, "electrophilicity_eV": w.Omega, "electron_flow": w.DeltaN,
+        "convention": "eta = I - A, omega = chi^2 / 2 eta, DeltaN = chi / eta (Parr, Szentpaly, Liu 1999)",
+        "condensed_fukui_mulliken": {"f_plus": w.condensed_fplus_mulliken, "f_minus": w.condensed_fminus_mulliken,
+                                     "dual": w.condensed_dual_mulliken},
+        "condensed_fukui_hirshfeld": {"f_plus": w.condensed_fplus_hirshfeld, "f_minus": w.condensed_fminus_hirshfeld,
+                                      "dual": w.condensed_dual_hirshfeld},
+    }
+
+
+def _mep_extrema(cd: ComputedData):
+    extrema = cd.derived.wavefunction.MEP_maps.surface_extrema
+    if extrema is None:
+        return None
+    return [{"group": e.group, "kind": e.kind, "value_hartree_per_e": e.value,
+             "value_kcal_mol": e.value * KCAL_MOL_PER_HARTREE, "nearest_atom": e.atom + 1,
+             "distance_pm": e.distance * PM_PER_BOHR, "position_bohr": e.position,
+             "multiplicity": e.multiplicity, "ring": e.ring} for e in extrema]
+
+
+def _phosphorescence(cd: ComputedData):
+    out = []
+    for i, p in enumerate(cd.derived.optimized_excited_states.phosphorescence):
+        if p:
+            out.append({"file": cd.metadata.log_files[i], "state": p.state,
+                        "sublevels": [{"energy_cm1": s.energy, "wavelength_nm": NM_PER_CM / s.energy,
+                                       "oscillator_strength": s.fosc, "radiative_rate_s-1": s.k_r}
+                                      for s in p.sublevels],
+                        "mean_radiative_rate_s-1": p.k_r, "radiative_lifetime_s": p.lifetime,
+                        "convention": "Strickler-Berg eq. 1, narrow band, refractive index 1"})
+    return out or None
+
+
+def _nto(cd: ComputedData):
+    out = []
+    for i, states in enumerate(cd.derived.excited_states.nto_pairs):
+        for s in states or []:
+            out.append({"file": cd.metadata.log_files[i], "state": s.state, "sum_x2": s.x_norm,
+                        "complete": s.complete, "pair_weights": [p.weight for p in s.pairs]})
+    return out or None
+
+
+def results(cd: ComputedData, warnings=()):
+    """The dict written as JSON (see the module docstring)."""
+    ref = cd.metadata.ref_log_file_idx
+    coords = cd.results.geometry.elements_3D_coords[ref] if ref is not None else None
+    molecule = {
+        "formula": cd.molecule.formula, "inchi": cd.molecule.inchi, "smiles": cd.molecule.smiles,
+        "monoisotopic_mass_Da": cd.molecule.monoisotopic_mass,
+        "charge": _at(cd.molecule.charges, ref), "multiplicity": _at(cd.molecule.multiplicity, ref),
+        "atomic_numbers": _at(cd.molecule.atoms_Z, ref),
+        "geometry_angstrom": np.asarray(coords, dtype=float).reshape(-1, 3) if coords is not None else None,
+        # the charges are those of the reference only (data_enrichment.compute)
+        "charges_e": {"mulliken": cd.results.wavefunction.Mulliken_partial_charges,
+                      "hirshfeld": cd.results.wavefunction.Hirshfeld_partial_charges,
+                      "cm5": cd.results.wavefunction.CM5_partial_charges},
+    }
+    data = {
+        "schema_version": SCHEMA_VERSION,
+        "molecule": molecule,
+        "logs": [_log_entry(cd, i) for i in range(len(cd.metadata.log_files))],
+        "reactivity": _reactivity(cd),
+        "mep_extrema": _mep_extrema(cd),
+        "natural_transition_orbitals": _nto(cd),
+        "phosphorescence": _phosphorescence(cd),
+        "spectrum_fwhm_cm1": cd.metadata.spectrum_fwhm,
+        "warnings": list(warnings),
+        "provenance": cd.metadata.provenance,
+    }
+    return _plain(data)
+
+
+def write_results_json(cd: ComputedData, name: str, warnings=()) -> str:
+    """Write <output_dir>/<name>_results.json and return its path."""
+    path = os.path.join(cd.metadata.output_dir, f"{name}_results.json")
+    with open(path, "w") as fd:
+        json.dump(results(cd, warnings), fd, indent=1, allow_nan=False)
+    return path

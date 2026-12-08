@@ -76,6 +76,9 @@ output:
   # Folder <output_path>/<molecule_designated_name> already holding a report: ask (in a terminal;
   # without one, e.g. a Slurm job, stop), new (<name>_2...), overwrite or stop.
   if_exists: ask
+  # Every number of the report (energies, excited states, indices, MEP extrema...) in
+  # <name>_results.json beside the PDF, units in the names of the keys (format "0.1 (draft)").
+  export_json: true
   # Main axis of the spectra: wavenumber (cm-1) or energy (eV), linear in energy, or wavelength (nm).
   spectrum_axis: wavenumber
 
