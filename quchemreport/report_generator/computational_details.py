@@ -6,6 +6,7 @@ Moved from generate_report.py, unchanged (step 6 of the review, 04/12/2026).
 import re
 from pylatex import Section, MultiColumn,Tabular, LongTable
 from pylatex.utils import italic, NoEscape, escape_latex
+from quchemreport.config.config import TESTED_PROGRAMS
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.utility_services.log_data import functional_label
 from quchemreport.utility_services.naming import states_summary
@@ -15,11 +16,13 @@ from quchemreport.report_generator.layout import (CENTERED, RAGGED, reference_fi
 
 def program_label(package, version):
     """Program and version as chemists write them: 'Gaussian 09, revision D.01' (cclib
-    package_version '2009+D.01'), 'ORCA 6.1.0' ('6.1.0.post0')."""
+    package_version '2009+D.01'), 'ORCA 6.1.0' ('6.1.0.post0'); a program outside
+    config.TESTED_PROGRAMS gets '(not tested with QuChemReport)' (08/12/2026)."""
     names = {"gaussian": "Gaussian", "orca": "ORCA", "gamess": "GAMESS"}
     name = names.get(str(package).lower(), str(package)) if package else ""
+    untested = "" if str(package).lower() in TESTED_PROGRAMS else " (not tested with QuChemReport)"
     if version is None:
-        return name or None
+        return (name + untested) if name else None
     v = str(version)
     if name == "Gaussian":
         m = re.match(r"(\d{4})\+(\S+)", v)
@@ -27,7 +30,7 @@ def program_label(package, version):
             return f"Gaussian {m.group(1)[2:]}, revision {m.group(2)}"
     if name == "ORCA":
         v = v.split(".post")[0]
-    return f"{name} {v}".strip()
+    return f"{name} {v}".strip() + untested
 
 
 # Columns of the geometry convergence criteria (cclib geovalues / geotargets) by program

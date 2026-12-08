@@ -22,7 +22,7 @@ geometry test; single points (type sp) are left out of the charge and multiplici
 from dataclasses import dataclass
 from typing import List
 
-from quchemreport.config.config import Config
+from quchemreport.config.config import Config, TESTED_PROGRAMS
 from quchemreport.utility_services.log_data import LogData, functional_label
 from quchemreport.utility_services.errors import QuchemreportError
 import numpy as np
@@ -241,6 +241,9 @@ def check_package(data: ExtractedData, config: Config):
     if packages[0] != config.program:
         messages.warning(f"the log files were computed with {packages[0]}, but the YAML file says "
                          f"program: {config.program}. Set program: {packages[0]}.")
+    if str(packages[0]).lower() not in TESTED_PROGRAMS:
+        messages.warning(f"the logs of {packages[0]} are read by cclib but QuChemReport is tested with Gaussian "
+                         "and ORCA only: check the report against the logs (docs/capabilities.md).")
         
 
 def check_formula(data: ExtractedData):

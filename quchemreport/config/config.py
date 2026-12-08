@@ -24,6 +24,11 @@ SUPPORTED_PROGRAMS = {
     "jaguar", "molcas", "molpro", "mopac", "nbo", "nwchem",
     "orca", "psi4", "q-chem", "turbomole"
 }
+# The programs whose logs are tested (tests/data, snapshots): Gaussian 09 and ORCA 6.1. The others of
+# SUPPORTED_PROGRAMS are read by cclib but nothing checks what QuChemReport does with their logs
+# (splitting of multi-step files, amplitudes, populations): a warning and a mention in the computational
+# details say so (option a of Thomas Cauchy, 08/12/2026, audit point D1).
+TESTED_PROGRAMS = {"gaussian", "orca"}
 
 ALLOWED_CALCULATION_TYPES = {"sp", "opt", "opt_es", "freq", "freq_es", "td", "nmr"}
 
