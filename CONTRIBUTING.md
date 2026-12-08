@@ -7,8 +7,9 @@ person or by an AI agent (agents also read `CLAUDE.md`, which points here).
 The rules have one purpose: **improve the code without ever introducing a scientific error.**
 A report that looks better but gives a wrong energy is worse than the old one.
 
-Status: draft of 2026-11-28, awaiting the maintainer's approval. Items marked *(to be
-written)* or *(to be set)* are decided but not done yet.
+Status: draft of 2026-11-28, brought up to date on 2026-12-08 (audit points D1 and D3: stale
+statements, bibliography), to be reviewed by the maintainer. Items marked *(to be written)* or
+*(to be set)* are decided but not done yet.
 
 ---
 
@@ -66,9 +67,9 @@ Gaussian de-excitation amplitudes before November 2026.
   and compared exactly: with the same environment and threads, the results are bit-identical
   from run to run and from node to node (measured on 28/11/2026 on gn02, gn03 and cn04,
   `validation/revue_complete_20261128/references/README.md`), so the tolerance is **0**. The
-  tools: `tests/snapshot.py` (snapshot tests of `tests/test_snapshots.py`) and, for the large
-  reference reports, the scripts of that folder. The numbers written in the report source must
-  be strictly identical.
+  tools: `tests/snapshot.py` (snapshot tests of `tests/test_snapshots.py`, run with the slow
+  tests) and, for the large reference reports, the scripts of that folder. The numbers written
+  in the report source must be strictly identical.
 - **Pictures.** Pictures rendered by VTK must be identical to the pixel. Pictures rendered by
   POV-Ray are not reproducible (random soft light and radiosity): what must be identical is the
   POV-Ray **scene** written by the code (`.pov` files, saved by the snapshot tools). The pictures
@@ -81,12 +82,13 @@ Gaussian de-excitation amplitudes before November 2026.
   number of threads (sums done in parallel change the last digits). The references record
   both; a comparison counts only with the same environment, `resources.nproc` and thread
   variables.
-- **Cases covered.** The reference reports (azulene, acetone with Gaussian and ORCA, H2CO) do
-  not go through every part of the code: open shells, ECPs, ORCA spin-orbit coupling, ions
-  and Fukui functions, the `si` and `text` verbosities... Each change lists the parts of the
-  code it touches and shows that a reference or a test goes through them; otherwise a case is
-  added **first**, with the old code. The table of cases × features is kept in
-  `tests/README.md`.
+- **Cases covered.** The snapshot cases (`tests/snapshot.py`: open shells with O2, chirality and
+  ORCA spin-orbit coupling with HCFClBr, emission and phosphorescence with acetone, CPL with
+  camphor, a transition state, the `si` and `text` verbosities, POV-Ray, Gaussian and ORCA) and the
+  reference reports (azulene, acetone with Gaussian and ORCA, H2CO) do not go through every part
+  of the code. Each change lists the parts of the code it touches and shows that a snapshot, a
+  reference or a test goes through them; otherwise a case is added **first**, with the old
+  code. The table of cases × features is kept in `tests/README.md`.
 - Code that computes grids also reports the run time and memory of the azulene report: a
   change that keeps the results but doubles the time must say so.
 
@@ -167,7 +169,7 @@ below the translation (`# (original: ...)`), so that no nuance is lost.
 - A method taken from the literature cites it in the docstring, in a `References` section:
   authors, journal, year, volume, first page, **DOI**, and the equation used. If the code
   differs from the paper, say how.
-- The full list is in `docs/references.md`.
+- The full list is in `docs/references.md`, with the code that uses each reference.
 - Each reference says how far it was checked:
   - `DOI checked`: the DOI leads to this paper;
   - `equation checked against <source>`: the code was compared with the paper;
@@ -215,7 +217,7 @@ for another reason, or in a `[refactor]` commit made for that purpose. Never in 
 a `[science]` change.
 
 - PEP 8 (the Python style guide), checked by the `ruff` tool with its settings stored in the
-  repository.
+  repository *(to be set: no ruff settings in the repository yet)*.
 - Type annotations on every new or changed function signature.
 - NumPy-style docstrings (section 3.1).
 - No new global variable that the code modifies; settings are passed as arguments.
@@ -259,7 +261,11 @@ a `[science]` change.
   runs the slow tests covers this one too.
 - **Tests.** Expected values come from an independent source (section 1.2). A saved output
   used as a reference (report source, picture checksums, saved values) is never updated in the
-  same commit as the code it checks, unless the difference is shown and approved.
+  same commit as the code it checks. When a change is expected to change it, the expected
+  differences are written down **before** the check; the change is then run case by case in a
+  frozen checkout and every difference is compared with that list (a wrong prediction is
+  recorded, not hidden); the saved output is regenerated afterwards, in a separate
+  `[refactor]` commit, and the slow tests are run on that commit.
 - **Shared installation.** Nothing is installed in the shared installation or environment,
   and nothing is pushed, without a backup and the maintainer's approval.
 - **In doubt about the chemistry, ask; do not "fix".** Code that looks odd may follow a
@@ -273,8 +279,9 @@ a `[science]` change.
 
 - `CLAUDE.md`: short instructions for AI agents.
 - `docs/architecture.md`, `docs/architecture/c4/`: structure of the program and its drawings.
-- `docs/decisions/`: decision records.
+- `docs/decisions/`: decision records (list in `docs/decisions/README.md`).
 - `docs/known_errors.md`: known errors waiting for their `[science]` fix.
-- `docs/references.md`: bibliography *(to be written)*.
-- `studies/`: calibration studies *(to be gathered from the validation folders)*.
+- `docs/references.md`: bibliography, with the status of each reference (section 3.4).
+- `studies/`: calibration studies (section 4); those made before December 2026 are still in the
+  validation folders *(to be gathered)*.
 - `tests/README.md`: tests and the table of cases × features.
