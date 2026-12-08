@@ -15,7 +15,7 @@ fields computed here are given beside them (audit point E4, 07/12/2026). Grids a
 """
 
 from dataclasses import dataclass, fields, is_dataclass
-from typing import List, Optional, Any, Tuple, Union, get_origin, get_args
+from typing import Dict, List, Optional, Any, Tuple, Union, get_origin, get_args
 import inspect
 
 @dataclass
@@ -454,10 +454,11 @@ class ExcitedStatesDerivedData:
     """
     nto_pairs: List[Optional[List[NTOState]]]
     nto_reference: Optional[Any]
-    # selected states (selection.mode relevant): {state index: [reasons]}, and the states that
-    # the cap (max_selected_states) left out
-    selection_reasons: List[Optional[Any]]
-    selection_dropped: List[Optional[Any]]
+    # selected states (selection.mode relevant): {state index (0-based): [reasons, in words]}, and the
+    # indices of the states that the cap (max_selected_states) left out (state_selection; typed on
+    # 08/12/2026, audit point E2)
+    selection_reasons: List[Optional[Dict[int, List[str]]]]
+    selection_dropped: List[Optional[List[int]]]
     # indices (0-based) of the selected states, every selection.mode (compute.select_excited_states_
     # indices); the transition table of full and si reports shows these states. Stored since
     # 04/12/2026: before, the table showed the states that had a Lambda index, which only the
