@@ -52,11 +52,39 @@ def test_split_deexcitations():
     assert es.et_deexcitations == [[((7, 0), (8, 0), -0.05)]]
 
 
-def test_edd_amplitudes_keep_the_default_printing():
-    from quchemreport.data_enrichment.transition_densities import edd_amplitudes
-    t = [((7, 0), (8, 0), 0.69), ((6, 0), (8, 0), 0.05), ((7, 0), (9, 0), -0.12)]
-    assert edd_amplitudes(t) == [t[0], t[2]]
-    assert edd_amplitudes([((7, 0), (8, 0), 0.05)]) == [((7, 0), (8, 0), 0.05)]
+def test_lambda_pairs_keep_every_printed_pair():
+    """Lambda uses k = X + Y on every printed pair (Peach 2008 eq. 3), X alone without de-excitations
+    (TDA, default printing); the smallest k^2 beyond LAMBDA_WEIGHT_KEPT of their sum are left out."""
+    from quchemreport.data_enrichment.transition_densities import lambda_pairs
+    x = [((7, 0), (8, 0), 0.69), ((6, 0), (8, 0), 0.05), ((7, 0), (9, 0), -0.12), ((5, 0), (8, 0), float("nan"))]
+    y = [((7, 0), (8, 0), -0.04), ((6, 0), (9, 0), 0.02)]
+    assert lambda_pairs(x, []) == {((7, 0), (8, 0)): 0.69, ((7, 0), (9, 0)): -0.12, ((6, 0), (8, 0)): 0.05}
+    assert lambda_pairs(x, y) == pytest.approx({((7, 0), (8, 0)): 0.65, ((7, 0), (9, 0)): -0.12,
+                                                ((6, 0), (8, 0)): 0.05, ((6, 0), (9, 0)): 0.02})
+    tiny = [((7, 0), (8, 0), 1.0), ((6, 0), (8, 0), 1e-3)]           # k^2 = 1e-6 of the sum: left out
+    assert list(lambda_pairs(tiny, [])) == [((7, 0), (8, 0))]
+    assert lambda_pairs([((7, 0), (8, 0), float("nan"))], []) == {}
+
+
+def test_lambda_sums_over_every_printed_pair():
+    """[science] 08/12/2026, Peach, Benfield, Helgaker, Tozer 2008, eq. 4: Lambda over all the pairs.
+    H2CO S4 printed with every amplitude (IOp(9/40=4), X and Y, 56 pairs): 0.80052 from an
+    independent implementation (validation/revue_complete_20261128/point_formulas/lambda_nto.py,
+    |phi| stored in float32, pairs with |k| >= 1e-3), on the same grid of 0.15 bohr; the former
+    sum over the main pairs (3 pairs, |X| >= 0.1) gave 0.81218. A single pair gives O_ia itself."""
+    from quchemreport.data_enrichment import orbitals_on_grid, qmckl_backend
+    from quchemreport.data_enrichment.transition_densities import lambda_indices
+    m = model("gaussian/h2co/TD_full.log")
+    es = m.results.excited_states
+    X, Y, Z = qmckl_backend.Wavefunction(m, nproc=4).grid(0.15)
+    d3r = 0.15 ** 3
+    value = lambda_indices(m, [es.et_transitions[3]], [es.et_deexcitations[3]], X, Y, Z, d3r, 4)[0]
+    assert value == pytest.approx(0.80052, abs=2e-4)
+    assert abs(value - 0.81218) > 0.01
+    one = [((7, 0), (9, 0), 1.0)]
+    grids, *_ = orbitals_on_grid.MOs_on_grid(m, [7, 9], spin="alpha", grid_step=0.15, nproc=4)
+    direct = float(np.sum(np.abs(grids[0]) * np.abs(grids[1])) * d3r)
+    assert lambda_indices(m, [one], [[]], X, Y, Z, d3r, 4)[0] == pytest.approx(direct, rel=1e-10)
 
 
 def test_transition_pairs_give_the_sum_over_orbitals():

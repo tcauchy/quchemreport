@@ -9,88 +9,73 @@ from quchemreport.utility_services.units import EBOHR_PER_DEBYE, PM_PER_BOHR
 from quchemreport.utility_services.parameters import GRID_STEP
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.data_enrichment import qmckl_backend
-from quchemreport.data_enrichment.orbitals_on_grid import MOs_on_grid
 from quchemreport.utility_services import messages
 
 
-def _density_difference_MOs(et_transitions):
-    """Orbitals involved in the excitation amplitudes, to compute each of them once.
-
-    Parameters
-    ----------
-    et_transitions : list
-        Excitation amplitudes of the states (cclib etsecs): for each state, a list of
-        ((orbital, spin), (orbital, spin), coefficient).
-
-    Returns
-    -------
-    MO_list_alpha, MO_list_beta : list of int
-        Sorted 0-based indexes of the alpha and beta orbitals involved.
-    """
-
-    # For restricted, there is only alpha MOs. 
-    # Cclib excited transition format : The singly-excited configurations is a list (for each electronic transition from the reference ground state) of lists (for each singly-excited configuration) with three members each: 
-    #a tuple (moindex, alpha/beta), which indicates the MO where the transition begins
-    #a tuple (moindex, alpha/beta), which indicates the MO where the transition ends
-    #a float (which can be negative), the coefficient of this singly-excited configuration
-    #In these tuples, the value of alpha/beta is 0 or 1, respectively. For a restricted calculation, this value is always 0, although some programs (GAMESS) sometimes print coefficients for both alpha and beta electrons.
-    #The excitation coefficient is always converted to its unnormalized value by cclib - so the sum of the squared coefficients of all alpha and beta excitations should be unity. It is important to keep in mind, however, that only the square of the excitation coefficient has a physical meaning, and its sign depends on the numerical procedures used by each program.
-
-    # Separate alpha and beta orbitals    
-    MOs_alpha = []
-    MOs_beta = []
-
-    ## Get all MOs involved in transitions
-    for n_t, transitions in enumerate(et_transitions):
-        for n_st, subtrans in enumerate(et_transitions[n_t]):
-            # seperate alpha and beta orbitals
-            # Starting orbitals
-            if subtrans[0][1] == 0:
-                MOs_alpha.append(subtrans[0][0])
-            elif subtrans[0][1] == 1:
-                MOs_beta.append(subtrans[0][0])
-            else :
-                messages.warning(f"excited state {n_t + 1}: unknown spin {subtrans[0][1]!r} for an orbital "
-                                 "of an excitation (expected 0 = alpha or 1 = beta); taken as alpha.")
-                # treat by default as alpha orbital
-                MOs_alpha.append(subtrans[0][0])
-            # Ending orbitals
-            if subtrans[1][1] == 0:
-                MOs_alpha.append(subtrans[1][0])
-            elif subtrans[1][1] == 1:
-                MOs_beta.append(subtrans[1][0])
-            else :
-                messages.warning(f"excited state {n_t + 1}: unknown spin {subtrans[1][1]!r} for an orbital "
-                                 "of an excitation (expected 0 = alpha or 1 = beta); taken as alpha.")
-                # treat by default as alpha orbital
-                MOs_alpha.append(subtrans[1][0])
-
-    # Get all unique MO involved   
-    MOs_alpha = list(set(MOs_alpha))
-    MOs_alpha.sort()
-    MOs_beta = list(set(MOs_beta))
-    MOs_beta.sort()
-   
-    return MOs_alpha, MOs_beta
+# Share of sum k^2 kept for the Lambda index: the largest k^2 first, the pairs left out change
+# Lambda by at most 1e-5 of it (0 <= O_ia <= 1), and bound the number of orbitals on the grid for
+# a log printed with every amplitude (push-pull H2N-(CH=CH)6-NO2, 10 states: 242 orbitals instead
+# of all; 08/12/2026, validation/revue_complete_20261128/point_formulas).
+LAMBDA_WEIGHT_KEPT = 1.0 - 1.0e-5
 
 
-# Smallest excitation amplitude |X| of the orbital pairs used for the Tozer Lambda (weight
-# 1 % with cclib's normalization; by default Gaussian prints |X| >= 0.1 before the sqrt(2) of
-# cclib, i.e. 0.14 here, and ORCA weights above 1 %): Lambda needs the two orbitals of
-# each pair on the grid, and a log printed with all the amplitudes (Gaussian IOp(9/40=4), about
-# 400 per state for HCFClBr) would need nearly every orbital (more than 10 minutes and 6 GB for
-# 10 states, 27/11/2026).
-EDD_MIN_AMPLITUDE = 0.1
-
-
-def edd_amplitudes(transitions):
-    """Main amplitudes of a state (for Lambda): |X| >= EDD_MIN_AMPLITUDE, or the largest one
-    when none reaches it."""
-    kept = [t for t in transitions if np.isfinite(t[2]) and abs(t[2]) >= EDD_MIN_AMPLITUDE]
-    finite = [t for t in transitions if np.isfinite(t[2])]
-    if not kept and finite:
-        kept = [max(finite, key=lambda t: abs(t[2]))]
+def lambda_pairs(transitions, deexcitations):
+    """Pairs ((i, spin), (a, spin)) -> k = X + Y of one state for the Lambda index: every printed
+    pair (X, and Y on the same orbitals when the log prints de-excitations; TDA: k = X), the
+    largest k^2 first until LAMBDA_WEIGHT_KEPT of their sum. Empty without a finite amplitude."""
+    kappa = {}
+    for amplitudes in (transitions, deexcitations or []):
+        for start, end, c in amplitudes:
+            if np.isfinite(c):
+                key = (tuple(start), tuple(end))
+                kappa[key] = kappa.get(key, 0.0) + float(c)
+    order = sorted(kappa.items(), key=lambda item: -item[1] * item[1])
+    total = sum(k * k for _, k in order)
+    kept, weight = {}, 0.0
+    for key, k in order:
+        if kept and weight >= LAMBDA_WEIGHT_KEPT * total:
+            break
+        kept[key] = k
+        weight += k * k
     return kept
+
+
+def lambda_indices(data_model, transitions, deexcitations, X, Y, Z, d3r, nproc):
+    """Lambda index of each state (Peach, Benfield, Helgaker, Tozer, J. Chem. Phys. 2008, 128,
+    044118, doi:10.1063/1.2831900, eqs. 2-4): sum_ia k_ia^2 O_ia / sum_ia k_ia^2, k = X + Y,
+    O_ia = integral |phi_i| |phi_a|, over the printed pairs (lambda_pairs); None for a state
+    without a finite amplitude.
+
+    Why (Thomas Cauchy, 08/12/2026): until then Lambda was summed over the main pairs only
+    (|X| >= 0.1 with cclib's normalization), because each pair needed its two orbitals stored on
+    the grid (more than 10 minutes and 6 GB for 10 states of HCFClBr printed with all the
+    amplitudes, 27/11/2026). Against the sum over all the pairs of the paper, measured on 100
+    states of 11 logs printed with every amplitude: median difference 0.001, at most 0.032
+    (acetone S5, Gaussian: 0.772 instead of 0.740). The overlaps O_ia are now accumulated
+    point chunk by point chunk (qmckl_backend.Wavefunction.abs_products), so every printed pair
+    can be used: the definition of the paper, with the amplitudes available (X only for TDA or
+    when the log prints no de-excitation)."""
+    pairs = [lambda_pairs(t, d) for t, d in zip(transitions, deexcitations)]
+    wf = qmckl_backend.Wavefunction(data_model, nproc=nproc)
+    overlaps = {}
+    for spin in sorted({key[0][1] for p in pairs for key in p}):
+        occupied = sorted({key[0][0] for p in pairs for key in p if key[0][1] == spin})
+        virtual = sorted({key[1][0] for p in pairs for key in p if key[0][1] == spin})
+        coefficients = wf.coefficients[min(spin, len(wf.coefficients) - 1)]
+        matrix = wf.abs_products(coefficients[occupied], coefficients[virtual], X, Y, Z) * d3r
+        overlaps[spin] = ({i: n for n, i in enumerate(occupied)}, {a: n for n, a in enumerate(virtual)}, matrix)
+    indices = []
+    for p in pairs:
+        norm = sum(k * k for k in p.values())
+        if norm <= 0:
+            indices.append(None)
+            continue
+        total = 0.0
+        for ((i, spin), (a, _)), k in p.items():
+            rows, columns, matrix = overlaps[spin]
+            total += k * k * matrix[rows[i], columns[a]]
+        indices.append(total / norm)
+    return indices
 
 
 # Share of the total weight kept in the orbitals of the transition and difference densities
@@ -227,8 +212,8 @@ def ES_densities(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4,
     For each state, from its excitation amplitudes X (orbital i -> a) and de-excitation
     amplitudes Y: the unrelaxed electron density difference, attachment minus detachment
     (difference_density; the diagonal sum_j C_j^2 (phi_a^2 - phi_i^2) until 27/11/2026); the
-    Tozer Lambda index sum k^2 <|phi_a| |phi_i|> / sum k^2 (k = X + Y, main pairs, see
-    edd_amplitudes); the charge-transfer charge q_CT (integral of the
+    Lambda index sum k^2 <|phi_a| |phi_i|> / sum k^2 (k = X + Y, every printed pair, see
+    lambda_indices; the main pairs only until 08/12/2026); the charge-transfer charge q_CT (integral of the
     positive part of the density difference), the distance d_CT between the barycentres of
     its positive and negative parts and the dipole mu_CT = q_CT d_CT (Le Bahers); and the
     transition density rho_T = f sum_ia (X_ia + Y_ia) phi_i phi_a (f: see
@@ -270,32 +255,20 @@ def ES_densities(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4,
         Meshgrids of the points (bohr); None when no state has amplitudes.
     """
 
-    ## To save time, the calculation is done in two phases:
-
-    ## 1. Get all MOs involved in transitions and calculate them once
     if deexcitations is None or len(deexcitations) != len(transitions):
         deexcitations = [[] for _ in transitions]
-    all_transitions = transitions
-    transitions = [edd_amplitudes(t) for t in transitions]
-    MO_list_alpha, MO_list_beta = _density_difference_MOs(transitions)
-    # States without excitation amplitudes in the log give None (no EDD, Lambda, d_CT, q_CT)
-    # (a pure beta excitation, as the emitting state of triplet O2, has no alpha orbital: the
-    # former test on the alpha list alone gave it no EDD)
-    if not MO_list_alpha and not MO_list_beta:
+    # States without a finite amplitude in the log give None (no EDD, Lambda, d_CT, q_CT)
+    if not any(lambda_pairs(t, d) for t, d in zip(transitions, deexcitations)):
         return [None] * len(transitions), None, None, None
-    MOs_alpha, MOs_beta = [], []
-    if MO_list_alpha:
-        MOs_alpha, X, Y, Z = MOs_on_grid(data_model, MO_list_alpha, spin="alpha", grid_step=grid_step, nproc=nproc)
-    if MO_list_beta:
-        MOs_beta, X, Y, Z = MOs_on_grid(data_model, MO_list_beta, spin="beta", grid_step=grid_step, nproc=nproc)
-    
+    X, Y, Z = qmckl_backend.Wavefunction(data_model, nproc=nproc).grid(grid_step)
     dx, dy, dz = (X[10,0,0] - X[9,0,0]), (Y[0,10,0] - Y[0,9,0]), (Z[0,0,10] - Z[0,0,9])
     d3r = dx*dy*dz
     messages.debug("Element of volume :", d3r)
+    lambdas = lambda_indices(data_model, transitions, deexcitations, X, Y, Z, d3r, nproc)
+    all_transitions = transitions
 
-    ## 2. Combine MOs according to info in `et_transitions`
     out = []
-    for i, T in enumerate(transitions):
+    for i in range(len(transitions)):
         if len(all_transitions[i]) == 0:
             out.append(None)
             continue
@@ -308,23 +281,8 @@ def ES_densities(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4,
             out.append(None)
             continue
 
-        # Tozer Lambda (Peach 2008): sum k^2 O_ia / sum k^2, k = X + Y, O_ia = integral |phi_i| |phi_a|,
-        # on the pairs of the main amplitudes (one orbital pair each, see edd_amplitudes)
-        kappa = {}
-        for start, end, c in T:
-            kappa[(tuple(start), tuple(end))] = kappa.get((tuple(start), tuple(end)), 0.0) + c
-        for start, end, c in deexcitations[i]:
-            if (tuple(start), tuple(end)) in kappa:
-                kappa[(tuple(start), tuple(end))] += c
-        overlap, norm = 0.0, 0.0
-        for (start, end), k in kappa.items():
-            phi_i = (MOs_beta[MO_list_beta.index(start[0])] if start[1] == 1
-                     else MOs_alpha[MO_list_alpha.index(start[0])])
-            phi_a = (MOs_beta[MO_list_beta.index(end[0])] if end[1] == 1
-                     else MOs_alpha[MO_list_alpha.index(end[0])])
-            overlap += k * k * np.sum(np.abs(phi_i) * np.abs(phi_a)) * d3r
-            norm += k * k
-        tozer = overlap / norm if norm > 0 else None
+        # Lambda index (Peach 2008) over the printed pairs, see lambda_indices
+        tozer = lambdas[i]
 
         # Charge transfer (Le Bahers 2011): charge q_CT of the positive part, barycentres of the
         # two parts. No half-voxel shift: the grids give the values at the points X, Y, Z (the

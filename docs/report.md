@@ -195,8 +195,9 @@ gives a dipole more than 35 % away from that of the log. With Gaussian, `IOp(9/4
 route prints all the amplitudes, X and Y, and the densities are exact (dipoles of the log found
 within 2 %); with ORCA (TDA by default: no Y), `tprint 1e-6` in `%tddft`. The same picture is
 drawn for the emitting state of an optimized excited state. The restricted triplets have no
-charge transition density (spin-forbidden). Lambda uses the pairs of the main amplitudes
-(|X| above 0.1 after cclib's normalization) with k = X + Y, normalized as in Peach et al.
+charge transition density (spin-forbidden). Lambda uses every printed pair with k = X + Y
+(k = X without de-excitations: TDA, default printing), as in Peach et al. 2008, eq. 4 (the main
+pairs only until 08/12/2026: at most 0.03 lower or higher).
 
 **Natural transition orbitals** (option `natural_transition_orbitals.enabled`): for each
 selected state, the hole and electron orbitals of its main pairs, blue-grey and cream for

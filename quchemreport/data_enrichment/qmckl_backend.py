@@ -331,6 +331,35 @@ class Wavefunction:
         """Values of orbitals given by rows of coefficients in the file AO basis (e.g. NTOs)."""
         return self._evaluate(coefficients, X, Y, Z)
 
+    def abs_products(self, left, right, X, Y, Z):
+        """Matrix M[l, r] = sum over the points of |phi_l| |phi_r| (no volume element), for the
+        orbitals given by the rows of left and right (file AO basis).
+
+        Accumulated chunk by chunk of POINT_CHUNK points (one matrix product per chunk), so that
+        the memory does not grow with the number of orbitals: the Lambda index over every printed
+        pair (transition_densities.lambda_indices) needs up to 230 orbitals (push-pull
+        H2N-(CH=CH)6-NO2 with all the amplitudes), 16 GB on the grid of the report if they
+        were all kept (08/12/2026)."""
+        left = np.atleast_2d(np.asarray(left, dtype=float))
+        right = np.atleast_2d(np.asarray(right, dtype=float))
+        n_left = left.shape[0]
+        cart = np.vstack([left, right]) @ self.transform
+        ctx = self._context(cart)
+        points = np.stack([X.ravel(), Y.ravel(), Z.ravel()], axis=1)
+        total = np.zeros((n_left, right.shape[0]))
+        limits = threadpool_limits(limits=self.nproc) if self.nproc else None
+        try:
+            for start in range(0, len(points), POINT_CHUNK):
+                p = np.ascontiguousarray(points[start:start + POINT_CHUNK])
+                qmckl.set_point(ctx, "N", len(p), p.ravel())
+                values = np.abs(qmckl.get_mo_basis_mo_value(ctx, len(p) * cart.shape[0]).reshape(len(p), -1))
+                total += values[:, :n_left].T @ values[:, n_left:]
+        finally:
+            qmckl.context_destroy(ctx)
+            if limits is not None:
+                limits.restore_original_limits()
+        return total
+
     def mo(self, indices, spin, X, Y, Z):
         """MO values; indices are zero-based in the spin block (0 = alpha/restricted, 1 = beta)."""
         return self._evaluate(self.coefficients[spin][list(indices)], X, Y, Z)

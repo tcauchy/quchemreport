@@ -16,9 +16,9 @@ Status of each entry:
 
 - M. J. G. Peach, P. Benfield, T. Helgaker, D. J. Tozer, "Excitation energies in density functional
   theory: An evaluation and a diagnostic test", *J. Chem. Phys.* **2008**, 128, 044118.
-  DOI [10.1063/1.2831900](https://doi.org/10.1063/1.2831900). DOI checked; equation to be confirmed.
-  Used for: the Lambda index (overlap of the occupied and virtual orbitals),
-  `transition_densities.ES_densities`.
+  DOI [10.1063/1.2831900](https://doi.org/10.1063/1.2831900). DOI checked; equations 2-4 checked
+  (08/12/2026): every printed pair, k = X + Y (X alone in TDA). Used for: the Lambda index (overlap
+  of the occupied and virtual orbitals), `transition_densities.lambda_indices`.
 - T. Le Bahers, C. Adamo, I. Ciofini, "A Qualitative Index of Spatial Extent in Charge-Transfer
   Excitations", *J. Chem. Theory Comput.* **2011**, 7, 2498-2506.
   DOI [10.1021/ct200308m](https://doi.org/10.1021/ct200308m). DOI checked; equation to be confirmed.
