@@ -242,15 +242,15 @@ def compute_optimized_ES_transitions_and_EDD(computed_data: ComputedData, ref_da
 
     # Extract the calculated values of the tozer_lambda, d_CT, Q_CT
     # Using ES_densities[0] instead of the index of the transition as ES_densities only contain the transition of index emi_index here
-    computed_data.derived.optimized_excited_states.Tozer_lambda[log_idx][emi_index] = ES_densities[0][1]
-    computed_data.derived.optimized_excited_states.d_ct[log_idx][emi_index] = ES_densities[0][2][0]
-    computed_data.derived.optimized_excited_states.q_ct[log_idx][emi_index] = ES_densities[0][2][1]
+    computed_data.derived.optimized_excited_states.Tozer_lambda[log_idx][emi_index] = ES_densities[0].lambda_index
+    computed_data.derived.optimized_excited_states.d_ct[log_idx][emi_index] = ES_densities[0].d_ct_pm
+    computed_data.derived.optimized_excited_states.q_ct[log_idx][emi_index] = ES_densities[0].q_ct
     
     # TODO : TO CHECK : NOT USED FOR NOW
     # # Extract calculated values of Mu_CT and e- barycenter and hole barycenter
-    # computed_data.derived.optimized_excited_states.mu_ct[emi_index] = ES_densities[emi_index][2][2]
-    # computed_data.derived.optimized_excited_states.e-_barycenter[emi_index] = ES_densities[emi_index][2][3].tolist()
-    # computed_data.derived.optimized_excited_states.hole_barycenter[emi_index] = ES_densities[emi_index][2][4].tolist()
+    # computed_data.derived.optimized_excited_states.mu_ct[emi_index] = ES_densities[emi_index].mu_ct_debye
+    # computed_data.derived.optimized_excited_states.e-_barycenter[emi_index] = ES_densities[emi_index].electron_barycentre.tolist()
+    # computed_data.derived.optimized_excited_states.hole_barycenter[emi_index] = ES_densities[emi_index].hole_barycentre.tolist()
     
     messages.info(f"Computing Optimized Excited State EDD for {_emitting_state_label(computed_data, log_idx, emi_index)} done")
 

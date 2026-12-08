@@ -467,7 +467,7 @@ def output_ES_EDD_and_transition_density(computed_data: ComputedData, images: Im
                 continue
             
             messages.info(f"Excited State EDD visualization in progress for {state_label(et_sym, k)}")
-            discretized_EDD_voxels = [ES_densities[k][0]]
+            discretized_EDD_voxels = [ES_densities[k].edd]
             drawn.update(excited_states.viz_EDD(
                 discretized_EDD_voxels,
                 grid_X,
@@ -485,7 +485,7 @@ def output_ES_EDD_and_transition_density(computed_data: ComputedData, images: Im
             tdm = tdms[k] if tdms is not None else None
             if tdm is not None:
                 messages.info(f"Transition density visualization in progress for {state_label(et_sym, k)}")
-                drawn.update(excited_states.viz_transition_density([ES_densities[k][3]], grid_X, grid_Y, grid_Z,
+                drawn.update(excited_states.viz_transition_density([ES_densities[k].transition_density], grid_X, grid_Y, grid_Z,
                                      elements_3D_coords, atom_pairs, atoms_Z,
                                      file_names=[output_dir + naming.transition_density_picture(
                                          log_idx, state_label(et_sym, k))],
@@ -654,7 +654,7 @@ def output_optimized_ES_EDD(computed_data: ComputedData, config: Config, images:
         # positive surface is where the electron arrives in the emission, as for the absorption.
         # Why (27/11/2026, Thomas Cauchy): with the sign of the absorption, the pictures had to
         # be read backwards to interpret the emission.
-        discretized_EDD_voxels = [-ES_densities[0][0]]
+        discretized_EDD_voxels = [-ES_densities[0].edd]
         
         # file img-log<i+1>-emi-EDD-S<n>.png (T<n> for a triplet, <n> for other states), as in the report
         # S1, T1... as in the report: the number of the YAML (excited_state_number) is 1 for S1 and for T1
@@ -676,7 +676,7 @@ def output_optimized_ES_EDD(computed_data: ComputedData, config: Config, images:
         if tdm is not None:
             # The sign of a transition density is arbitrary: the same picture serves the
             # absorption and the emission (no reversal, unlike the density difference)
-            drawn.update(excited_states.viz_transition_density([ES_densities[0][3]], grid_X, grid_Y, grid_Z,
+            drawn.update(excited_states.viz_transition_density([ES_densities[0].transition_density], grid_X, grid_Y, grid_Z,
                                  elements_3D_coords, atom_pairs, atoms_Z,
                                  file_names=[output_dir + naming.transition_density_picture(
                                      log_idx, state_label(et_sym, emi_index), emission=True)],

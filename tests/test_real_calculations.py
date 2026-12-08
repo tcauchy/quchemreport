@@ -548,7 +548,7 @@ def test_edd_of_a_pure_beta_excitation():
     state = model.results.excited_states.et_transitions[0]
     assert {sub[0][1] for sub in state} == {1} and {sub[1][1] for sub in state} == {1}
     out, X, Y, Z = transition_densities.ES_densities(model, [state], grid_step=0.3, nproc=2)
-    edd, tozer = out[0][0], out[0][1]
+    edd, tozer = out[0].edd, out[0].lambda_index
     d3r = (X[1, 0, 0] - X[0, 0, 0]) * (Y[0, 1, 0] - Y[0, 0, 0]) * (Z[0, 0, 1] - Z[0, 0, 0])
     assert abs(edd.sum() * d3r) < 0.02          # an electron moved, none created
     # pi_u(beta) -> pi_g(beta) between orbitals on the same atoms: 0.16 e moved (grid 0.3 bohr)

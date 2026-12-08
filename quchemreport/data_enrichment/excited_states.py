@@ -399,15 +399,15 @@ def compute_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
 
             
             # Extract the calculated values of the tozer_lambda, d_CT, Q_CT
-            computed_data.derived.excited_states.Tozer_lambda[log_idx][k] = ES_densities[k][1]
-            computed_data.derived.excited_states.d_ct[log_idx][k] = ES_densities[k][2][0]
-            computed_data.derived.excited_states.q_ct[log_idx][k] = ES_densities[k][2][1]
+            computed_data.derived.excited_states.Tozer_lambda[log_idx][k] = ES_densities[k].lambda_index
+            computed_data.derived.excited_states.d_ct[log_idx][k] = ES_densities[k].d_ct_pm
+            computed_data.derived.excited_states.q_ct[log_idx][k] = ES_densities[k].q_ct
             
             # TODO : TO CHECK : NOT USED FOR NOW
             # # Extract calculated values of Mu_CT and e- barycenter and hole barycenter
-            # computed_data.derived.excited_states.mu_ct[log_idx][k] = ES_densities[k][2][2]
-            # computed_data.derived.excited_states.e_barycenter[log_idx][k] = ES_densities[k][2][3].tolist()
-            # computed_data.derived.excited_states.hole_barycenter[log_idx][k] = ES_densities[k][2][4].tolist()
+            # computed_data.derived.excited_states.mu_ct[log_idx][k] = ES_densities[k].mu_ct_debye
+            # computed_data.derived.excited_states.e_barycenter[log_idx][k] = ES_densities[k].electron_barycentre.tolist()
+            # computed_data.derived.excited_states.hole_barycenter[log_idx][k] = ES_densities[k].hole_barycentre.tolist()
             
     messages.info("Computing Excited States Transitions and EDD done")
 

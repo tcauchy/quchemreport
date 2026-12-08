@@ -139,7 +139,7 @@ def dipole_angle(dipole, magnetic):
 
 def transition_dipole(td_entry, log_dipole, symmetry, transitions, magnetic=None):
     """Transition density and dipole of one state, from an entry of
-    data_enrichment.transition_densities.ES_densities.
+    data_enrichment.transition_densities.ES_densities (an ExcitedStateDensities).
 
     Turns the transition density of the entry, in place, into the charge transition density
     -rho_T (electrons of charge -1), with the phase that makes its dipole parallel to the
@@ -158,10 +158,10 @@ def transition_dipole(td_entry, log_dipole, symmetry, transitions, magnetic=None
     rotatory strength R(length) of Gaussian is -235.7 mu.m with the printed vectors (HCFClBr,
     10 states), so with -m an acute angle between the arrows means R > 0, as the "E-M Angle" of
     Gaussian. It is drawn when the phase of the state is that of the log (dipole of the log)."""
-    rho_T = td_entry[3]
+    rho_T = td_entry.transition_density
     if rho_T is None:       # no signed amplitudes (ORCA without TDA)
         return None
-    mu_grid, centre = (np.asarray(v, dtype=float) for v in td_entry[4])
+    mu_grid, centre = (np.asarray(v, dtype=float) for v in (td_entry.transition_dipole, td_entry.centre))
     if transition_densities.transition_density_factor(transitions) > 1.0 and spin_letter(symmetry) == "T":
         return None
     rho_T *= -1.0                       # charge density: its dipole is mu_grid

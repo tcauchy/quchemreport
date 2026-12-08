@@ -8,6 +8,7 @@ import numpy as np
 from quchemreport.utility_services.units import EBOHR_PER_DEBYE, PM_PER_BOHR
 from quchemreport.utility_services.parameters import GRID_STEP
 from quchemreport.utility_services.log_data import LogData
+from quchemreport.utility_services.computed_data import ExcitedStateDensities
 from quchemreport.data_enrichment import qmckl_backend
 from quchemreport.utility_services import messages
 
@@ -263,10 +264,10 @@ def ES_densities(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4,
     Returns
     -------
     out : list
-        For each state, None when the log has no amplitudes for it, otherwise
-        ``(EDD, Lambda, (d_CT [pm], q_CT [e], mu_CT [D], barycentre +, barycentre -),
-        transition density rho_T, (transition dipole [e.bohr], centre))``; barycentres and
-        centre (mean position weighted by |rho_T|) in bohr.
+        For each state, None when the log has no amplitudes for it, otherwise an
+        ExcitedStateDensities (utility_services.computed_data: density difference, Lambda, d_CT in
+        pm, q_CT, mu_CT, barycentres, transition density, transition dipole, centre; a positional
+        tuple until 08/12/2026).
     X, Y, Z : numpy.ndarray or None
         Meshgrids of the points (bohr); None when no state has amplitudes.
 
@@ -327,7 +328,7 @@ def ES_densities(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4,
         # printed amplitudes
         rho_T = transition_density(data_model, all_transitions[i], deexcitations[i], X, grid_step, nproc)
         if rho_T is None:
-            out += [(vox_data, tozer, (D*PM_PER_BOHR, Qctp, Mu, Pp, Pn), None, None)]
+            out.append(ExcitedStateDensities(vox_data, tozer, D*PM_PER_BOHR, Qctp, Mu, Pp, Pn))
             continue
         # Transition dipole (e.bohr): first moment of -rho_T (electrons)
         mu = -np.array([np.sum(rho_T * X), np.sum(rho_T * Y), np.sum(rho_T * Z)]) * d3r
@@ -336,6 +337,6 @@ def ES_densities(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4,
         centre = (np.array([np.sum(weight * X), np.sum(weight * Y), np.sum(weight * Z)]) / total
                   if total > 0 else np.zeros(3))
 
-        out += [(vox_data, tozer, (D*PM_PER_BOHR, Qctp, Mu, Pp, Pn), rho_T, (mu, centre))]
+        out.append(ExcitedStateDensities(vox_data, tozer, D*PM_PER_BOHR, Qctp, Mu, Pp, Pn, rho_T, mu, centre))
 
     return out, X, Y, Z

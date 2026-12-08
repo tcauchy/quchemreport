@@ -291,6 +291,47 @@ class ReactivityDerivedData:
 
 
 @dataclass
+class ExcitedStateDensities:
+    """Density difference, charge-transfer indices and transition density of one excited state
+    (data_enrichment.transition_densities.ES_densities; a positional tuple until 08/12/2026, audit
+    point E2). Grids on the meshgrid returned with them (bohr).
+
+    Attributes
+    ----------
+    edd : numpy.ndarray
+        Unrelaxed density difference, excited minus ground state (e/bohr^3).
+    lambda_index : float or None
+        Lambda index of Peach et al. (0 to 1).
+    d_ct_pm, q_ct, mu_ct_debye : float
+        Charge-transfer distance (pm), charge (e) and dipole (Debye) of Le Bahers et al.
+    electron_barycentre : numpy.ndarray
+        Barycentre of the density increase (Delta rho > 0, R+ of Le Bahers et al.): where the excited
+        electron goes, the region that becomes more negative (bohr).
+    hole_barycentre : numpy.ndarray
+        Barycentre of the density decrease (Delta rho < 0, R- of Le Bahers et al.): the hole, the region
+        that becomes more positive (bohr). Named electron / hole rather than plus / minus, which reads as
+        a charge (Thomas Cauchy, 08/12/2026).
+    transition_density : numpy.ndarray or None
+        Transition density rho_T (None without signed amplitudes: ORCA without TDA); turned in place
+        into the charge transition density by chiroptics.transition_dipole.
+    transition_dipole : numpy.ndarray or None
+        First moment of -rho_T on the grid (e.bohr).
+    centre : numpy.ndarray or None
+        Mean position weighted by |rho_T| (bohr).
+    """
+    edd: Any
+    lambda_index: Optional[float]
+    d_ct_pm: float
+    q_ct: float
+    mu_ct_debye: float
+    electron_barycentre: Any
+    hole_barycentre: Any
+    transition_density: Optional[Any] = None
+    transition_dipole: Optional[Any] = None
+    centre: Optional[Any] = None
+
+
+@dataclass
 class ExcitedStatesDerivedData:
     """Derived data of the vertical excited states, per model: selected states, charge-transfer
     indices (Tozer lambda, d_ct, q_ct), density difference grids, transition dipoles,
@@ -312,7 +353,7 @@ class ExcitedStatesDerivedData:
     Tozer_lambda: List[Optional[List[float]]]
     d_ct: List[Optional[List[float]]]
     q_ct: List[Optional[List[float]]]
-    ES_densities: List[Optional[Any]]
+    ES_densities: List[Optional[List[Optional[ExcitedStateDensities]]]]
     grid_X: List[Optional[Any]]
     grid_Y: List[Optional[Any]]
     grid_Z: List[Optional[Any]]
@@ -347,7 +388,7 @@ class OptimizedExcitedStatesDerivedData:
     Tozer_lambda: List[Optional[List[float]]]
     d_ct: List[Optional[List[float]]]
     q_ct: List[Optional[List[float]]]
-    ES_densities: List[Optional[Any]]
+    ES_densities: List[Optional[List[Optional[ExcitedStateDensities]]]]
     grid_X: List[Optional[Any]]
     grid_Y: List[Optional[Any]]
     grid_Z: List[Optional[Any]]
