@@ -7,9 +7,9 @@ person or by an AI agent (agents also read `CLAUDE.md`, which points here).
 The rules have one purpose: **improve the code without ever introducing a scientific error.**
 A report that looks better but gives a wrong energy is worse than the old one.
 
-Status: draft of 2026-11-28, brought up to date on 2026-12-08 (audit points D1 and D3: stale
-statements, bibliography), to be reviewed by the maintainer. Items marked *(to be written)* or
-*(to be set)* are decided but not done yet.
+Status: approved by the maintainer on 2026-12-08 (draft of 2026-11-28, brought up to date for the
+audit points D1 and D3). Items marked *(to be written)* or *(to be set)* are decided but not done
+yet.
 
 ---
 
