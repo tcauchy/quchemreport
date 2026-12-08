@@ -18,7 +18,8 @@ it applies to you in full. The essentials:
 6. **Respect the layers** (CONTRIBUTING.md section 2; their order is checked by `tests/test_layers.py`,
    and `docs/architecture/c4/3_components_current.puml` draws the code as it is): every number
    is computed in `data_enrichment`; logs are read through cclib (fix cclib upstream rather
-   than reading the log directly); constants live in `utility_services/units.py`.
+   than reading the log directly; only splitting a file into its steps reads the text, a permanent
+   exception); constants live in `utility_services/units.py`.
 7. **Explain why** in comments, for a chemist and for a programmer; key numbers and dates in
    the code, the full study in `docs/decisions/` or `studies/`. Everything in English.
 8. **Check** with the fast and slow tests and the reference reports, in the same environment

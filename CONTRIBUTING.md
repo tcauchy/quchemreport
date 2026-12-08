@@ -124,6 +124,10 @@ pictures next to them) and explained in `docs/architecture.md`.
   - Reading a log: `parser_engine`, through cclib. If cclib cannot read something, fix cclib
     and propose the fix to its developers; reading the log directly is a temporary workaround,
     marked as such with the cclib pull request it waits for.
+    One permanent exception (the maintainer's decision of 2026-12-08): splitting a file into
+    its calculation steps (Gaussian `--Link1--`, compound ORCA jobs, their normal terminations)
+    reads the text of the log, as a step before cclib, which reads one step at a time
+    (`scanlog.split_logfile`).
   - Every number shown in the report is computed in `data_enrichment`. The pictures draw and
     the report formats; neither computes.
   - Physical constants and unit conversions: `utility_services/units.py` only.
