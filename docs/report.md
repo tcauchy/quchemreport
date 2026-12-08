@@ -52,7 +52,8 @@ pictures are left out; with `verbosity: text` there are no orbital, MEP or densi
    for O2, or the most intense one).
 6. **Reactivity**: conceptual DFT indices (electron affinity A = E(N) - E(N+1), ionization
    potential I = E(N-1) - E(N), electronegativity (I + A)/2, hardness I - A,
-   electrophilicity, DeltaN, in eV), condensed Fukui functions (Mulliken and Hirshfeld
+   electrophilicity chi^2 / 2 eta, DeltaN = chi / eta, in eV, from the energies alone; a warning
+   when A < 0, an anion higher in energy than the reference), condensed Fukui functions (Mulliken and Hirshfeld
    charges; every atom up to 20 atoms, otherwise the atoms whose dual descriptor departs from
    the mean by more than one standard deviation), both with `CDFT_indices`; 3D Fukui
    functions and dual descriptor, side by side in one figure, with `fukui_functions` (which

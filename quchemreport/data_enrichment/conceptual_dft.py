@@ -130,8 +130,8 @@ def CDFT_plus_indices(data_model_opt: LogData, data_model_spplus: LogData):
     A : float or None
         Electron affinity E(N) - E(N+1), in eV.
     fplus_mulliken, fplus_hirshfeld : numpy.ndarray or None
-        Condensed f+ per atom: charge(N) - charge(N+1) (Hirshfeld: empty unless both logs have them).
-        All None when the energies or the Mulliken charges are missing.
+        Condensed f+ per atom: charge(N) - charge(N+1) (Hirshfeld: empty unless both logs have them);
+        None without the Mulliken charges of both logs. All None without the two energies.
     """
     Eref = data_model_opt.results.wavefunction.total_molecular_energy
     Eplus = data_model_spplus.results.wavefunction.total_molecular_energy
@@ -140,14 +140,13 @@ def CDFT_plus_indices(data_model_opt: LogData, data_model_spplus: LogData):
     Hirshfeld_partial_charges_opt = data_model_opt.results.wavefunction.Hirshfeld_partial_charges
     Hirshfeld_partial_charges_spplus = data_model_spplus.results.wavefunction.Hirshfeld_partial_charges
 
-    # Check if all necessary data is available
-    if (
-      Eref is None
-      or Eplus is None
-      or Mulliken_partial_charges_opt is None
-      or Mulliken_partial_charges_spplus is None
-    ):
+    # The electron affinity needs the two energies only; the condensed Fukui function also needs
+    # the Mulliken charges of both logs (until 08/12/2026 a missing charge left out the A too,
+    # audit point A4 c)
+    if Eref is None or Eplus is None:
       return None, None, None
+    if Mulliken_partial_charges_opt is None or Mulliken_partial_charges_spplus is None:
+      return (Eref-Eplus) * EV_PER_HARTREE, None, None
 
     # total_molecular_energy is in hartree (scanlog converts the cclib eV values); A in eV
     A = (Eref-Eplus) * EV_PER_HARTREE
@@ -187,7 +186,8 @@ def CDFT_minus_indices(data_model_opt: LogData, data_model_spminus: LogData):
     I : float or None
         Ionization potential E(N-1) - E(N), in eV.
     fminus_mulliken, fminus_hirshfeld : numpy.ndarray or None
-        Condensed f- per atom: charge(N-1) - charge(N) (Hirshfeld: empty unless both logs have them).
+        Condensed f- per atom: charge(N-1) - charge(N) (Hirshfeld: empty unless both logs have them);
+        None without the Mulliken charges of both logs. All None without the two energies.
     """
     Eref = data_model_opt.results.wavefunction.total_molecular_energy
     Eminus = data_model_spminus.results.wavefunction.total_molecular_energy
@@ -196,14 +196,13 @@ def CDFT_minus_indices(data_model_opt: LogData, data_model_spminus: LogData):
     Hirshfeld_partial_charges_opt = data_model_opt.results.wavefunction.Hirshfeld_partial_charges
     Hirshfeld_partial_charges_spminus = data_model_spminus.results.wavefunction.Hirshfeld_partial_charges
     
-    # Skip if missing data
-    if (
-      Eref is None
-      or Eminus is None
-      or Mulliken_partial_charges_opt is None
-      or Mulliken_partial_charges_spminus is None
-    ):
+    # The ionization potential needs the two energies only; the condensed Fukui function also needs
+    # the Mulliken charges of both logs (until 08/12/2026 a missing charge left out the I too,
+    # audit point A4 c)
+    if Eref is None or Eminus is None:
       return None, None, None
+    if Mulliken_partial_charges_opt is None or Mulliken_partial_charges_spminus is None:
+      return (Eminus-Eref) * EV_PER_HARTREE, None, None
 
     # total_molecular_energy is in hartree (scanlog converts the cclib eV values); I in eV
     I = (Eminus-Eref) * EV_PER_HARTREE
@@ -228,8 +227,9 @@ def CDFT_indices(data_model_opt: LogData, data_model_spplus: LogData, data_model
 
     """Conceptual DFT global indices and condensed Fukui functions (finite differences).
 
-    A and I come from the single points with one more and one less electron; when both
-    exist: electronegativity Chi = (I + A)/2, hardness Eta = I - A, electrophilicity
+    A and I come from the energies of the single points with one more and one less electron; when
+    both exist (charges not needed): electronegativity Chi = (I + A)/2, hardness Eta = I - A (Parr,
+    Szentpaly, Liu 1999; half of it in Parr and Pearson 1983), electrophilicity
     Omega = Chi^2 / (2 Eta) (A, I, Chi, Eta, Omega in eV), electron flow DeltaN = Chi / Eta (a
     number of electrons, no unit; "(eV)" here until 07/12/2026 read as its unit), and the
     condensed dual descriptor f+ - f-.
@@ -270,20 +270,21 @@ def CDFT_indices(data_model_opt: LogData, data_model_spplus: LogData, data_model
     #I, condensed_fminus_mulliken = CDFT_minus_indices(j_data_opt, j_data_spminus)
 
 
+    # Global indices from A and I alone (energies), the condensed dual descriptor from the charges
+    # of the three logs. Until 08/12/2026 the global indices also waited for the charges (audit
+    # point A4 c, Thomas Cauchy's decision): they need only the energies (Parr, Szentpaly, Liu,
+    # J. Am. Chem. Soc. 1999, 121, 1922, doi:10.1021/ja983494x, eqs. 3, 5, 6).
+    has_global = A is not None and I is not None
     has_dual = (
-      # CDFT Plus Indices available
-      (
-        A is not None
-        and condensed_fplus_mulliken is not None
-        and condensed_fplus_hirshfeld is not None
-      )
-      # CDFT Minus Indices available
-      and (
-        I is not None
-        and condensed_fminus_mulliken is not None
-        and condensed_fminus_hirshfeld is not None
-      )
+      has_global
+      and condensed_fplus_mulliken is not None and condensed_fplus_hirshfeld is not None
+      and condensed_fminus_mulliken is not None and condensed_fminus_hirshfeld is not None
     )
+    if A is not None and A < 0:
+      messages.warning(f"electron affinity A = {A:.3f} eV < 0: the anion (one more electron) is higher in "
+                       "energy than the reference at this level of theory (an unbound anion, or a basis set "
+                       "without diffuse functions); the electronegativity, hardness, electrophilicity and "
+                       "electron flow built on A are to be read with that in mind.")
     
     Chi = None
     Eta = None
@@ -292,11 +293,14 @@ def CDFT_indices(data_model_opt: LogData, data_model_spplus: LogData, data_model
     condensed_dual_mulliken = None
     condensed_dual_hirshfeld = None
     
-    if has_dual:
+    if has_global:
+      # Convention of Parr, Szentpaly, Liu 1999 (eq. 6, ground-state parabola): Eta = I - A, without
+      # the 1/2 of Parr and Pearson 1983 (eq. 5); Omega = Chi^2 / 2 Eta (eq. 3), DeltaN = Chi / Eta (eq. 5)
       Chi = (I+A)/2.
       Eta = I-A
       Omega = Chi*Chi/(2*Eta)
       DeltaN = Chi/Eta
+    if has_dual:
 
       ## Calculations for the condensed fukui and condensed dual descriptor based on Mulliken and Hirshfeld charges 
       condensed_dual_mulliken = np.subtract(condensed_fplus_mulliken, condensed_fminus_mulliken)
