@@ -101,8 +101,10 @@ def _present(cd: ComputedData, section: str) -> bool:
         "population_analysis": lambda: r.wavefunction.Mulliken_partial_charges is not None,
         "thermochemistry": lambda: _any(r.freq.enthalpy) or _any(r.freq.vibrational_freq),
         "cdft_indices": lambda: r.wavefunction.A is not None or r.wavefunction.I is not None,
-        "fukui_functions": lambda: any(getattr(d.reactivity.fukui_functions, s).voxels is not None
-                                       for s in ("f_plus", "f_minus", "dual_descriptor")),
+        "fukui_functions": lambda: any(f is not None and f.voxels is not None
+                                       for f in (d.reactivity.fukui_functions.f_plus,
+                                                 d.reactivity.fukui_functions.f_minus,
+                                                 d.reactivity.fukui_functions.dual_descriptor)),
         "excited_states": lambda: _any(d.excited_states.ES_densities),
         "absorption_spectrum": lambda: _any(d.excited_states.absorption_spectrum),
         "cd_spectrum": lambda: _any(_chiroptical(cd, d.excited_states.CD_spectrum)),

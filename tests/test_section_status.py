@@ -137,3 +137,15 @@ def test_cd_spectrum_not_drawn_says_why(present, monkeypatch):
     [(status, reason, log_file)] = _statuses(computed)["cd_spectrum"]
     assert status == "unavailable" and log_file == "TD.log"
     assert reason.startswith("achiral in this geometry (superimposable on its mirror image within 0.02 pm")
+
+
+@pytest.mark.parametrize("available", [None, "f_plus", "f_minus", "dual_descriptor"])
+def test_fukui_status_accepts_missing_functions(available):
+    """An ion may be absent, leaving one or more Fukui grids as None."""
+    from quchemreport.utility_services.computed_data import FukuiData, init_computed_data
+
+    cd = init_computed_data(1)
+    functions = cd.derived.reactivity.fukui_functions
+    if available is not None:
+        setattr(functions, available, FukuiData(voxels=[1.0], grid_X=None, grid_Y=None, grid_Z=None))
+    assert section_status._present(cd, "fukui_functions") is (available is not None)
