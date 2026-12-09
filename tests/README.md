@@ -39,11 +39,11 @@ triplet NTO; **mx** mixed 6D/7F basis; **eG** / **eO** CH3I with ECP g09 / ORCA;
 g09 / ORCA; **sCG** / **sCO** HCFClBr g09 / ORCA; **sSI** / **sTX** H2CO g09 in `si` / `text`;
 **sTS** HCN transition state; **sPV** H2CO with POV-Ray; **sAO** acetone ORCA, emission and
 phosphorescence (added on 29/11/2026); **sMG** / **sMO** (1R,4R)-camphor g09 / ORCA, CPL (added on
-07/12/2026).
+07/12/2026); **sNT** H2CO g09, NTO pictures of singlets and triplets (added on 09/12/2026, audit point E1).
 
 | Feature | Report runs that go through it |
 |---|---|
-| Gaussian logs (opt, freq, td, sp) | AZ AcG AcP HG nA nR tN mx eG sOG sCG sSI sTX sTS sPV sMG |
+| Gaussian logs (opt, freq, td, sp) | AZ AcG AcP HG nA nR tN mx eG sOG sCG sSI sTX sTS sPV sMG sNT |
 | Gaussian: optimized excited states (opt_es) | AcG AcP HG sOG sSI sTX sMG |
 | ORCA logs (opt+freq, td, sp, opt_es) | AcO HO oN oS eO sOO sCO sAO sMO |
 | ORCA spin-orbit coupling, Jablonski, phosphorescence | AcO sCO (no phosphorescence: no T1 optimization) sAO (phosphorescence) |
@@ -55,7 +55,7 @@ phosphorescence (added on 29/11/2026); **sMG** / **sMO** (1R,4R)-camphor g09 / O
 | MEP with two views; MEP without extremum | sCG / **none** |
 | Fukui functions, dual descriptor, CDFT indices | AZ AcG AcO AcP HG HO |
 | EDD, transition densities, transition dipoles | AZ AcG AcO AcP HG HO nR oN oS tN mx |
-| NTO pictures | AZ AcG AcO AcP oN tN |
+| NTO pictures | AZ AcG AcO AcP oN tN sNT |
 | Emission: EDD of the optimized state | AcG AcO AcP HG HO sAO sMG sMO |
 | Emission spectrum (non-zero f of the optimized S1) | AcO sAO sMG sMO (H2CO and O2: f = 0, emission skipped) |
 | CD spectrum of a chiral molecule; CPL | sCG sCO (and AcO, achiral taken as chiral, journal 1.14); CPL: sMG sMO (camphor); CPL skipped for an achiral molecule: sAO (geometric chirality, audit point A3) |

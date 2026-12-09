@@ -122,6 +122,13 @@ CASES = {
                               ("orca6/camphor/OPT_ES1.out", "opt_es")],
                      {**ALL_SECTIONS, "output.include.optimized_excited_states.emission_spectrum": True,
                       "output.include.optimized_excited_states.CPL_spectrum": True}),
+    # NTO pictures (added 09/12/2026, audit point E1, before their grids and iso-values move out
+    # of the pictures stage): natural_transition_orbitals is off by default and in every other
+    # case, so no reference drew them (only tests/test_real_calculations.py checked that the
+    # files exist). Singlets (TD.log) and triplets (TD_T.log: T<n> names), Gaussian amplitudes.
+    "h2co_nto": ("gaussian", [e for e in H2CO_G09 if e[1] in ("opt", "freq", "td")],
+                 {"output.include.excited_states.natural_transition_orbitals.enabled": True,
+                  "output.include.excited_states.selection.mode": "relevant"}),
     # POV-Ray renderer: the scenes are compared, not the (random) pictures
     "h2co_pov": ("gaussian", [e for e in H2CO_G09 if e[1] != "opt_es"],
                  {**ALL_SECTIONS, "output.renderer": "povray"}),
