@@ -438,4 +438,31 @@ T3&A&201&49654&0.000&0.00&0.00&0.59&107.86&0.58&H-2$\to$L (85)\\%
 \end{footnotesize}
 
 %
+\section{Status of the sections}%
+\label{sec:Statusofthesections}%
+computed: in the report; approximate: in the report, with the limit given; unavailable: not possible with these log files; not requested: switched off in the YAML file; failed: stopped by an error of QuChemReport (please report it).
+%
+\begin{xltabular}{\textwidth}{>{\hsize=0.9\hsize\raggedright\arraybackslash}X >{\hsize=0.5\hsize\raggedright\arraybackslash}X >{\hsize=1.6\hsize\raggedright\arraybackslash}X}%
+\hline%
+Section&Status&Reason\\%
+\hline%
+Molecular orbitals&computed&\\%
+Molecular electrostatic potential&computed&\\%
+Population analysis&computed&\\%
+Frequencies and thermochemistry&computed&\\%
+Conceptual DFT indices&computed&\\%
+Fukui functions&computed&\\%
+Excited states: transitions and density differences&approximate&printed excitation amplitudes incomplete (sum of their squares below 0.99): TD.log: states 1, 3, 4, 6, 7, 8; TD\_\allowbreak{}T.log: states 1, 2, 3\\%
+Absorption spectrum&unavailable&TD\_\allowbreak{}T.log: all the oscillator strengths are zero\\%
+&computed&\\%
+CD spectrum&computed&\\%
+Natural transition orbitals&not requested&\\%
+Optimized excited states: emission&unavailable&no excited state optimization\\%
+Emission spectrum&not requested&\\%
+CPL spectrum&not requested&\\%
+Phosphorescence&not requested&\\%
+\hline%
+\end{xltabular}
+
+%
 \end{document}
