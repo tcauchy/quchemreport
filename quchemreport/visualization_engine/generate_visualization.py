@@ -22,6 +22,7 @@ from quchemreport.utility_services.parameters import GRID_STEP
 from quchemreport.utility_services.settings import ImageSettings, Settings, SpectrumSettings
 from quchemreport.utility_services import naming
 from quchemreport.utility_services.naming import emitting_state_index, state_label
+from quchemreport.data_enrichment.isovalues import isovalue
 from quchemreport.data_enrichment.mep_surface import MEP_SURFACE_ISOVALUE
 from quchemreport.utility_services import messages
 
@@ -151,6 +152,7 @@ def output_MO_diagrams(computed_data: ComputedData, images: ImageSettings) -> di
                 atom_pairs,
                 atoms_Z,
                 file_names=[output_dir + naming.mo_picture(ref_id, label) for label in MO_data.alpha.labels],
+            isovalues=MO_data.alpha.isovalues,
                 images=images
             ))
             messages.info("Generation of the image for Alpha MO Diagram done")
@@ -165,6 +167,7 @@ def output_MO_diagrams(computed_data: ComputedData, images: ImageSettings) -> di
             atom_pairs,
             atoms_Z,
             file_names=[output_dir + naming.mo_picture(ref_id, label) for label in MO_data.beta.labels],
+            isovalues=MO_data.beta.isovalues,
             images=images
         ))
         messages.info("Generation of the image for Beta MO Diagram done")
@@ -180,6 +183,7 @@ def output_MO_diagrams(computed_data: ComputedData, images: ImageSettings) -> di
             atom_pairs,
             atoms_Z,
             file_names=[output_dir + naming.mo_picture(ref_id, label) for label in MO_data.restricted.labels],
+            isovalues=MO_data.restricted.isovalues,
             images=images
         ))
         messages.info("Generation of the image for restricted MO Diagram done")
@@ -282,7 +286,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
                 elements_3D_coords,
                 atom_pairs,
                 atoms_Z,
-                file_name=output_dir + naming.fukui_picture("f_plus"), images=images
+                file_name=output_dir + naming.fukui_picture("f_plus"), isovalue=f_plus.isovalue, images=images
             ))
             messages.info("Generation of the image for Fukui SP Plus done")
     
@@ -310,7 +314,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
                 elements_3D_coords,
                 atom_pairs,
                 atoms_Z,
-                file_name=output_dir + naming.fukui_picture("f_minus"), images=images
+                file_name=output_dir + naming.fukui_picture("f_minus"), isovalue=f_minus.isovalue, images=images
             ))
             messages.info("Generation of the image for Fukui SP Minus done")
     
@@ -338,7 +342,7 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
                 elements_3D_coords,
                 atom_pairs,
                 atoms_Z,
-                file_name=output_dir + naming.dual_descriptor_picture(), images=images
+                file_name=output_dir + naming.dual_descriptor_picture(), isovalue=f_dual.isovalue, images=images
             ))
             messages.info("Generation of the image for Fukui Dual done")
     return drawn
@@ -476,7 +480,8 @@ def output_ES_EDD_and_transition_density(computed_data: ComputedData, images: Im
                 elements_3D_coords,
                 atom_pairs,
                 atoms_Z,
-                file_names=[output_dir + naming.edd_picture(log_idx, state_label(et_sym, k))], images=images
+                file_names=[output_dir + naming.edd_picture(log_idx, state_label(et_sym, k))],
+                isovalues=[ES_densities[k].edd_isovalue], images=images
             )) 
             
             # Transition density with its transition dipole (every allowed state; the overlap
@@ -489,7 +494,8 @@ def output_ES_EDD_and_transition_density(computed_data: ComputedData, images: Im
                                      elements_3D_coords, atom_pairs, atoms_Z,
                                      file_names=[output_dir + naming.transition_density_picture(
                                          log_idx, state_label(et_sym, k))],
-                                     vectors=[tdm["dipole"], tdm.get("magnetic")], images=images))
+                                     vectors=[tdm["dipole"], tdm.get("magnetic")],
+                                     isovalues=[ES_densities[k].transition_density_isovalue], images=images))
                 excited_states.viz_transition_dipole(elements_3D_coords, atom_pairs, atoms_Z, tdm["dipole"],
                                      tdm["centre"], magnetic=tdm.get("magnetic"),
                                      file_name=output_dir + naming.transition_dipole_picture(
@@ -668,7 +674,8 @@ def output_optimized_ES_EDD(computed_data: ComputedData, config: Config, images:
             atom_pairs,
             atoms_Z,
             file_names=[output_dir + naming.edd_picture(log_idx, state_label(et_sym, emi_index), emission=True)],
-            images=images
+            # the iso-value of edd: that of -edd is the same (|f| and the shares do not change)
+            isovalues=[ES_densities[0].edd_isovalue], images=images
         )) 
         
         tdms = computed_data.derived.optimized_excited_states.transition_dipoles[log_idx]
@@ -680,7 +687,8 @@ def output_optimized_ES_EDD(computed_data: ComputedData, config: Config, images:
                                  elements_3D_coords, atom_pairs, atoms_Z,
                                  file_names=[output_dir + naming.transition_density_picture(
                                      log_idx, state_label(et_sym, emi_index), emission=True)],
-                                 vectors=[tdm["dipole"], tdm.get("magnetic")], images=images))
+                                 vectors=[tdm["dipole"], tdm.get("magnetic")],
+                                 isovalues=[ES_densities[0].transition_density_isovalue], images=images))
             excited_states.viz_transition_dipole(elements_3D_coords, atom_pairs, atoms_Z, tdm["dipole"],
                                  tdm["centre"], magnetic=tdm.get("magnetic"),
                                  file_name=output_dir + naming.transition_dipole_picture(
@@ -714,9 +722,12 @@ def output_nto_images(computed_data: ComputedData, config: Config, settings: Set
                                                   grid_step=GRID_STEP,
                                                   nproc=settings.nproc,
                                                   reduction=images.reduction_smooth)
+                # iso-values on the grid drawn (already reduced); moved to data_enrichment with the
+                # NTO grids (audit point E1, next commit)
+                isos = [isovalue(series, "NTO", images.isovalues["NTO"]) for series in data]
                 drawn.update(wavefunction.viz_MO(data, x, y, z, ref.results.geometry.elements_3D_coords,
                                    ref.molecule.connectivity.atom_pairs, ref.molecule.atoms_Z,
-                                   file_names=names, kind="NTO",
+                                   file_names=names, kind="NTO", isovalues=isos,
                                    reduction=1, images=images))  # already reduced by nto_pair
     return drawn
 
@@ -755,9 +766,10 @@ def generate_visualization(computed_data: ComputedData, config: Config, compute_
     Returns
     -------
     dict
-        File name of each iso-surface picture -> its iso-value (data_enrichment.isovalues.Isovalue),
-        given to generate_report for the captions: the iso-value of a picture depends on its grid,
-        which only the drawing stage has for the NTOs (computed one pair at a time).
+        File name of each iso-surface picture -> its iso-value (computed_data.Isovalue), given to
+        generate_report for the captions. The iso-values are computed with the grids in
+        data_enrichment (isovalues.picture_isovalues, audit point E1); those of the NTOs still here,
+        where their grids are computed (one pair at a time).
     """
     isovalues = {}
     messages.info("\n=================================================================")

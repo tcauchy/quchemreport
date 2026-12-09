@@ -196,6 +196,28 @@ class MoleculeDerivedData:
     topology_groups: List[Optional[int]]
 
 
+@dataclass(frozen=True)
+class Isovalue:
+    """Iso-value of one iso-surface picture (data_enrichment.isovalues.isovalue; class moved here
+    from data_enrichment.isovalues on 09/12/2026, audit point E1, so that the iso-values are
+    results stored beside their grids).
+
+    value : float or None
+        The common iso-value c (surfaces at +c and -c); None for a zero field.
+    mode : str
+        "fixed" (the value of the rule), "min_share" or "max_share" (the bound was applied), or
+        "zero" (largest absolute value below parameters.ZERO_FIELD: no surface).
+    share : float
+        Share of the weights (psi^2 or |f|) enclosed by the surfaces, 0-1.
+    kind : str
+        Kind of picture (MO, NTO, EDD, transition_density, fukui), for the labels.
+    """
+    value: Optional[float]
+    mode: str
+    share: float
+    kind: str = ""
+
+
 @dataclass
 class MODiagramsComputedData:
     """MO grids of one spin (alpha, beta or restricted): labels, voxels and grid axes (bohr)."""
@@ -206,6 +228,9 @@ class MODiagramsComputedData:
     grid_X: Any
     grid_Y: Any
     grid_Z: Any
+    # Iso-value of the picture of each orbital (data_enrichment.isovalues.picture_isovalues; computed
+    # while drawing until 09/12/2026, audit point E1)
+    isovalues: Optional[List[Isovalue]] = None
 
 
 @dataclass
@@ -314,6 +339,8 @@ class FukuiData:
     grid_X: Any
     grid_Y: Any
     grid_Z: Any
+    # Iso-value of its picture (data_enrichment.isovalues.picture_isovalues, audit point E1)
+    isovalue: Optional[Isovalue] = None
 
 
 @dataclass
@@ -433,6 +460,10 @@ class ExcitedStateDensities:
         First moment of -rho_T on the grid (e.bohr).
     centre : numpy.ndarray or None
         Mean position weighted by |rho_T| (bohr).
+    edd_isovalue, transition_density_isovalue : Isovalue or None
+        Iso-values of the pictures of edd and of the charge transition density
+        (data_enrichment.isovalues.picture_isovalues; computed while drawing until 09/12/2026,
+        audit point E1). The emission picture draws -edd, whose iso-value is the same.
     """
     edd: Any
     lambda_index: Optional[float]
@@ -444,6 +475,8 @@ class ExcitedStateDensities:
     transition_density: Optional[Any] = None
     transition_dipole: Optional[Any] = None
     centre: Optional[Any] = None
+    edd_isovalue: Optional[Isovalue] = None
+    transition_density_isovalue: Optional[Isovalue] = None
 
 
 @dataclass

@@ -28,8 +28,10 @@ Why:
   weaker, spread-out part of a density whose |f| is dominated by compact regions (push-pull
   H2N-CH=CH-NO2: the EDD of S1 at 50 % shows only the NO2 group; ferrocene: only Fe).
 
-The shares are those of the points of the grid given (the reduced grid of the picture,
-scene_3d._reduced_grid), inside the box of the grid.
+The shares are those of the points of the grid given (the reduced grid of the picture:
+picture_isovalue, PICTURE_GRID), inside the box of the grid. The iso-values of the pictures are
+computed with the other results (picture_isovalues, called by compute.compute_data) and stored beside
+their grids in ComputedData; the pictures stage only draws them (audit point E1, 09/12/2026).
 """
 from dataclasses import dataclass
 from typing import Optional
@@ -37,31 +39,21 @@ from typing import Optional
 import numpy as np
 
 from quchemreport.utility_services import messages
+from quchemreport.utility_services.computed_data import ComputedData, Isovalue
 from quchemreport.utility_services.parameters import ISOVALUE_TOLERANCE, ZERO_FIELD
-from quchemreport.utility_services.settings import IsovalueRule
+from quchemreport.utility_services.settings import ImageSettings, IsovalueRule
 
 # Kinds whose weights are psi^2 (orbitals); the others use |f|
 ORBITAL_KINDS = ("MO", "NTO")
 
-
-@dataclass(frozen=True)
-class Isovalue:
-    """Iso-value of one picture.
-
-    value : float or None
-        The common iso-value c (surfaces at +c and -c); None for a zero field.
-    mode : str
-        "fixed" (the value of the rule), "min_share" or "max_share" (the bound was applied), or
-        "zero" (largest absolute value below parameters.ZERO_FIELD: no surface).
-    share : float
-        Share of the weights (psi^2 or |f|) enclosed by the surfaces, 0-1.
-    kind : str
-        Kind of picture (MO, NTO, EDD, transition_density, fukui), for the labels.
-    """
-    value: Optional[float]
-    mode: str
-    share: float
-    kind: str = ""
+# Grid of the picture of each kind: every k-th point of the computed grid, k being
+# ImageSettings.reduction_<category> (output.image_grid_reduction for "smooth",
+# image_grid_reduction_sensitive for "sensitive"). The drawing functions take their category from
+# here (visualization_engine.scene_3d._reduced_grid), so that the iso-value is computed on the
+# points that are drawn. Why two categories: the orbitals are smooth; the density differences and
+# Fukui functions have small lobes that a coarser grid loses (output.image_grid_reduction_sensitive).
+PICTURE_GRID = {"MO": "smooth", "NTO": "smooth", "EDD": "sensitive", "transition_density": "sensitive",
+                "fukui": "sensitive"}
 
 
 @dataclass(frozen=True)
@@ -124,3 +116,62 @@ def cutoffs(data: np.ndarray, iso: Isovalue) -> tuple[Optional[float], Optional[
     f = np.asarray(data)
     return (iso.value if (f >= iso.value).any() else None,
             -iso.value if (f <= -iso.value).any() else None)
+
+
+def picture_isovalue(data: np.ndarray, kind: str, images: ImageSettings) -> Isovalue:
+    """Iso-value of the picture of data (one grid, full) of the given kind: isovalue on every k-th
+    point of each axis, the points drawn (PICTURE_GRID, scene_3d._reduced_grid)."""
+    k = getattr(images, "reduction_" + PICTURE_GRID[kind])
+    data = np.asarray(data)
+    if k > 1:
+        data = data[(slice(None, None, k),) * 3]
+    return isovalue(data, kind, images.isovalues[kind])
+
+
+def picture_isovalues(computed_data: ComputedData, compute_flags, images: ImageSettings) -> None:
+    """Iso-value of every iso-surface picture, stored beside its grid in computed_data: the MO of the
+    reference, the Fukui functions and dual descriptor, and the density difference and charge
+    transition density of the excited states and of the optimized excited states.
+
+    Why here (audit point E1, 09/12/2026): the iso-value and the share it encloses are numbers of the
+    report (captions); they were computed while drawing, so that they were in no result and could not
+    be given without the pictures. Computed for the grids the pictures stage draws (the same flags
+    and conditions); the NTO pictures, whose grids are computed while drawing, are not here yet.
+    Called once the grids are final: the charge transition density is made in place from the
+    transition density by chiroptics.transition_dipole.
+    """
+    derived = computed_data.derived
+    if compute_flags.compute_MO_diagrams:
+        diagrams = derived.wavefunction.MO_analysis.MO_diagrams
+        for spin_set in (diagrams.alpha, diagrams.beta, diagrams.restricted):
+            if spin_set is not None and spin_set.discretized_MO_voxels is not None:
+                spin_set.isovalues = [picture_isovalue(v, "MO", images) for v in spin_set.discretized_MO_voxels]
+    if compute_flags.compute_fukui_functions:
+        fukui = derived.reactivity.fukui_functions
+        for function in (fukui.f_plus, fukui.f_minus, fukui.dual_descriptor):
+            if function is not None and function.voxels is not None:
+                function.isovalue = picture_isovalue(function.voxels, "fukui", images)
+    if compute_flags.compute_ES_transitions_and_EDD:
+        excited = derived.excited_states
+        for log_idx, densities in enumerate(excited.ES_densities):
+            lambdas = excited.Tozer_lambda[log_idx]
+            dipoles = excited.transition_dipoles[log_idx]
+            for k, d in enumerate(densities or []):
+                # pictures drawn for the states with a lambda index, the transition density for
+                # those with a transition dipole (generate_visualization.output_ES_EDD_and_transition_density)
+                if d is None or lambdas is None or lambdas[k] is None:
+                    continue
+                d.edd_isovalue = picture_isovalue(d.edd, "EDD", images)
+                if dipoles is not None and dipoles[k] is not None and d.transition_density is not None:
+                    d.transition_density_isovalue = picture_isovalue(d.transition_density, "transition_density", images)
+    if compute_flags.compute_optimized_ES_transitions_and_EDD:
+        optimized = derived.optimized_excited_states
+        for log_idx, densities in enumerate(optimized.ES_densities):
+            # only the emitting state (generate_visualization.output_optimized_ES_EDD)
+            d = densities[0] if densities else None
+            if d is None:
+                continue
+            d.edd_isovalue = picture_isovalue(d.edd, "EDD", images)
+            dipoles = optimized.transition_dipoles[log_idx]
+            if dipoles is not None and any(t is not None for t in dipoles) and d.transition_density is not None:
+                d.transition_density_isovalue = picture_isovalue(d.transition_density, "transition_density", images)

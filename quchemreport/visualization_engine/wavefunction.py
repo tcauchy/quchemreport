@@ -12,7 +12,8 @@ from numpy.typing import ArrayLike
 import os
 from quchemreport.utility_services import units
 from quchemreport.data_enrichment import mep_surface
-from quchemreport.data_enrichment.isovalues import Isovalue, cutoffs, isovalue
+from quchemreport.data_enrichment.isovalues import PICTURE_GRID, cutoffs
+from quchemreport.utility_services.computed_data import Isovalue
 from quchemreport.utility_services.settings import ImageSettings
 from quchemreport.visualization_engine.scene_3d import (
     AtomPairs,
@@ -103,14 +104,14 @@ def _composite_overlay(figure: Scene, overlay: Scene, name: str, size: tuple[int
         mpimg.imsave(name, np.clip(np.where(drawn, alpha * drawn_rgb + (1 - alpha) * picture, picture), 0, 1))
 
 
-@_reduced_grid("smooth")
+@_reduced_grid(PICTURE_GRID["MO"])
 def viz_MO(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elements_3D_coords: ArrayLike,
            atom_pairs: AtomPairs, atoms_Z: Sequence[int], file_names: Sequence[str] | None = None,
-           size: tuple[int, int] | None = None, kind: str = "MO", *,
+           size: tuple[int, int] | None = None, kind: str = "MO", *, isovalues: Sequence[Isovalue],
            images: ImageSettings) -> dict[str, Isovalue]:
     """Pictures of molecular orbitals (naming.mo_picture, nto_picture), positive and negative lobes at
-    the common iso-value +/-c of images.isovalues[kind] (data_enrichment.isovalues; until
-    08/12/2026 the iso-values enclosing 20 % of the sum of each sign).
+    the common iso-value +/-c given for each (rule of images.isovalues[kind], data_enrichment.isovalues;
+    until 08/12/2026 the iso-values enclosing 20 % of the sum of each sign).
 
     Parameters
     ----------
@@ -127,6 +128,9 @@ def viz_MO(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elemen
     kind : str, optional
         Colours and iso-value rule of the lobes: those of "MO" (default) or "NTO" in images.colors
         and images.isovalues (output.colors, output.isovalues).
+    isovalues : list of Isovalue
+        Iso-value of each orbital, computed on the drawn grid (data_enrichment.isovalues; computed
+        here until 09/12/2026, audit point E1).
     images : ImageSettings
         Settings of the pictures (size, grid reduction, views, specular, renderer, colours).
 
@@ -152,7 +156,7 @@ def viz_MO(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elemen
     lobes = images.colors.rgb[kind]
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     for i, series in enumerate(data):
-        iso = isovalue(series, kind, images.isovalues[kind])
+        iso = isovalues[i]
         Cutoffp, Cutoffn = cutoffs(series, iso)
         MO_data = mlab.pipeline.scalar_field(X, Y, Z, series, figure=figure)
         surfaces = _iso_surfaces(MO_data, figure, [(Cutoffp, lobes["positive"]), (Cutoffn, lobes["negative"])],

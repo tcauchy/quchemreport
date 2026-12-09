@@ -9,7 +9,8 @@ from mayavi import mlab
 import numpy as np
 from numpy.typing import ArrayLike
 import os
-from quchemreport.data_enrichment.isovalues import Isovalue, cutoffs, isovalue
+from quchemreport.data_enrichment.isovalues import PICTURE_GRID, cutoffs
+from quchemreport.utility_services.computed_data import Isovalue
 from quchemreport.utility_services import units
 from quchemreport.utility_services.naming import second_view
 from quchemreport.utility_services.parameters import colors
@@ -27,14 +28,15 @@ from quchemreport.visualization_engine.scene_3d import (
     views_of)
 
 
-@_reduced_grid("sensitive")
+@_reduced_grid(PICTURE_GRID["EDD"])
 def viz_EDD(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.ndarray,
             elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequence[int],
             file_names: Sequence[str] | None = None,
-            size: tuple[int, int] | None = None, *, images: ImageSettings) -> dict[str, Isovalue]:
+            size: tuple[int, int] | None = None, *, isovalues: Sequence[Isovalue],
+            images: ImageSettings) -> dict[str, Isovalue]:
     """Pictures of electron density differences of excited states (naming.edd_picture):
-    electron gain and loss at the common iso-value +/-c of images.isovalues["EDD"]
-    (data_enrichment.isovalues; until 08/12/2026 30 % of the sum of each sign).
+    electron gain and loss at the common iso-value +/-c given for each (rule of
+    images.isovalues["EDD"], data_enrichment.isovalues; until 08/12/2026 30 % of the sum of each sign).
 
     Parameters
     ----------
@@ -47,6 +49,9 @@ def viz_EDD(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.ndar
         Path of the picture of each state (naming.edd_picture); until 04/12/2026 a path prefix,
         the symmetry string and the numbers of the states (step 9 of the review).
     size : tuple of int, optional
+    isovalues : list of Isovalue
+        Iso-value of each density difference (ExcitedStateDensities.edd_isovalue; computed here
+        until 09/12/2026, audit point E1).
     images : ImageSettings
         Settings of the pictures (as viz_MO).
 
@@ -59,7 +64,7 @@ def viz_EDD(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.ndar
     drawn = {}
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     for i, series in enumerate(data):
-        iso = isovalue(series, "EDD", images.isovalues["EDD"])
+        iso = isovalues[i]
         Cutoffp, Cutoffn = cutoffs(series, iso)
         D_data = mlab.pipeline.scalar_field(X, Y, Z, series, figure=figure)
         surfaces = _iso_surfaces(D_data, figure, [(Cutoffp, images.colors.rgb["EDD"]["positive"]),
@@ -124,15 +129,15 @@ def _arrow(figure, start, vector, color, label=None):
         mlab.text3d(*tip, label, color=color, scale=0.3, figure=figure)
 
 
-@_reduced_grid("sensitive")
+@_reduced_grid(PICTURE_GRID["transition_density"])
 def viz_transition_density(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndarray, Z: np.ndarray,
              elements_3D_coords: ArrayLike, atom_pairs: AtomPairs, atoms_Z: Sequence[int],
              file_names: Sequence[str] | None = None,
              size: tuple[int, int] | None = None, vectors: Sequence | None = None, *,
-             images: ImageSettings) -> dict[str, Isovalue]:
+             isovalues: Sequence[Isovalue], images: ImageSettings) -> dict[str, Isovalue]:
     """Pictures of the charge transition density of excited states (naming.transition_density_picture):
-    its positive and negative regions at the common iso-value +/-c of
-    images.isovalues["transition_density"] (data_enrichment.isovalues; until 08/12/2026 30 % of
+    its positive and negative regions at the common iso-value +/-c given for each (rule of
+    images.isovalues["transition_density"], data_enrichment.isovalues; until 08/12/2026 30 % of
     the sum of each sign). The transition dipole is drawn
     beside it (viz_transition_dipole).
 
@@ -144,6 +149,9 @@ def viz_transition_density(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndar
         As viz_EDD.
     file_names : list of str, optional
         Path of the picture of each state (naming.transition_density_picture).
+    isovalues : list of Isovalue
+        Iso-value of each density (ExcitedStateDensities.transition_density_isovalue; computed here
+        until 09/12/2026, audit point E1).
     vectors : list, optional
         Arrows of the dipole picture drawn beside it (viz_transition_dipole): the density is seen from the
         same views (dipole_views).
@@ -158,7 +166,7 @@ def viz_transition_density(data: Sequence[np.ndarray], X: np.ndarray, Y: np.ndar
     drawn = {}
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
     for i, series in enumerate(data):
-        iso = isovalue(series, "transition_density", images.isovalues["transition_density"])
+        iso = isovalues[i]
         Cutoffp, Cutoffn = cutoffs(series, iso)
         T_data = mlab.pipeline.scalar_field(X, Y, Z, series, figure=figure)
         surfaces = _iso_surfaces(T_data, figure, [(Cutoffp, images.colors.rgb["transition_density"]["positive"]),

@@ -8,7 +8,8 @@ from mayavi import mlab
 import numpy as np
 from numpy.typing import ArrayLike
 import os
-from quchemreport.data_enrichment.isovalues import Isovalue, cutoffs, isovalue
+from quchemreport.data_enrichment.isovalues import PICTURE_GRID, cutoffs
+from quchemreport.utility_services.computed_data import Isovalue
 from quchemreport.utility_services.settings import ImageSettings
 from quchemreport.visualization_engine.scene_3d import (
     AtomPairs,
@@ -18,12 +19,13 @@ from quchemreport.visualization_engine.scene_3d import (
     _save_views)
 
 
-@_reduced_grid("sensitive")
+@_reduced_grid(PICTURE_GRID["fukui"])
 def viz_fukui_function(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elements_3D_coords: ArrayLike,
               atom_pairs: AtomPairs, atoms_Z: Sequence[int], file_name: str | None = None,
-              size: tuple[int, int] | None = None, *, images: ImageSettings) -> dict[str, Isovalue]:
-    """Picture of a Fukui function (naming.fukui_picture) at the common iso-value +/-c of
-    images.isovalues["fukui"] (data_enrichment.isovalues; until 08/12/2026 30 % of the sum of each
+              size: tuple[int, int] | None = None, *, isovalue: Isovalue,
+              images: ImageSettings) -> dict[str, Isovalue]:
+    """Picture of a Fukui function (naming.fukui_picture) at the common iso-value +/-c given (rule of
+    images.isovalues["fukui"], data_enrichment.isovalues; until 08/12/2026 30 % of the sum of each
     sign).
 
     Parameters
@@ -36,6 +38,8 @@ def viz_fukui_function(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.nda
     file_name : str, optional
         Path of the picture (naming.fukui_picture: f_plus or f_minus).
     size : tuple of int, optional
+    isovalue : Isovalue
+        Its iso-value (FukuiData.isovalue; computed here until 09/12/2026, audit point E1).
     images : ImageSettings
         Settings of the pictures (as viz_MO).
 
@@ -46,7 +50,7 @@ def viz_fukui_function(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.nda
     """
 
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
-    iso = isovalue(data, "fukui", images.isovalues["fukui"])
+    iso = isovalue
     Cutoffp, Cutoffn = cutoffs(data, iso)
     F_data = mlab.pipeline.scalar_field(X, Y, Z, data, figure=figure)
     _iso_surfaces(F_data, figure, [(Cutoffp, images.colors.rgb["fukui"]["positive"]),
@@ -62,15 +66,16 @@ def viz_fukui_function(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.nda
     return {} if file_name is None else {os.path.basename(file_name): iso}
 
 
-@_reduced_grid("sensitive")
+@_reduced_grid(PICTURE_GRID["fukui"])
 def viz_dual_descriptor(data: np.ndarray, X: np.ndarray, Y: np.ndarray, Z: np.ndarray, elements_3D_coords: ArrayLike,
               atom_pairs: AtomPairs, atoms_Z: Sequence[int], file_name: str | None = None,
-              size: tuple[int, int] | None = None, *, images: ImageSettings) -> dict[str, Isovalue]:
-    """Picture of the dual descriptor (naming.dual_descriptor_picture) at the iso-value of the
-    Fukui functions (images.isovalues["fukui"]); parameters as viz_fukui_function.
+              size: tuple[int, int] | None = None, *, isovalue: Isovalue,
+              images: ImageSettings) -> dict[str, Isovalue]:
+    """Picture of the dual descriptor (naming.dual_descriptor_picture) at the iso-value given, by the
+    rule of the Fukui functions (images.isovalues["fukui"]); parameters as viz_fukui_function.
     """
     figure = _init_scene(elements_3D_coords, atom_pairs, atoms_Z, images=images)
-    iso = isovalue(data, "fukui", images.isovalues["fukui"])
+    iso = isovalue
     Cutoffp, Cutoffn = cutoffs(data, iso)
 
     F_data = mlab.pipeline.scalar_field(X, Y, Z, data, figure=figure)

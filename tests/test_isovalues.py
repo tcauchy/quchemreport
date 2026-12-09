@@ -10,9 +10,12 @@ import yaml
 from pydantic import ValidationError
 
 from quchemreport.config.config import Isovalues
-from quchemreport.data_enrichment.isovalues import Isovalue, cutoffs, isovalue
+from quchemreport.data_enrichment.isovalues import PICTURE_GRID, cutoffs, isovalue, picture_isovalue, picture_isovalues
+from quchemreport.data_enrichment.compute_flags import ComputeFlags
+from quchemreport.utility_services.computed_data import (ExcitedStateDensities, FukuiData, Isovalue,
+                                                         MODiagramsComputedData, init_computed_data)
 from quchemreport.utility_services.parameters import DEFAULT_ISOVALUES
-from quchemreport.utility_services.settings import IsovalueRule, isovalue_rules
+from quchemreport.utility_services.settings import ImageSettings, IsovalueRule, isovalue_rules
 
 x = np.linspace(-6, 6, 61)
 X, Y, Z = np.meshgrid(x, x, x, indexing="ij")
@@ -177,3 +180,72 @@ def test_transition_density_caption_names_the_zero_states():
     caption = transition_density_caption(False, [], "TD.log", colors=surface_colors(), isovalues=drawn, zero=["T3"])
     assert r"No surface for T3: the transition density is zero everywhere (below $10^{-6}$ e/bohr$^{3}$), e.g. by symmetry." in caption
     assert "No surface" not in transition_density_caption(False, [], "TD.log", colors=surface_colors(), isovalues=drawn)
+
+
+# Iso-values computed with the results, beside their grids (audit point E1, 09/12/2026): the drawing
+# functions take them instead of computing them, so they must be those of the drawn grid.
+
+IMAGES = ImageSettings(reduction_smooth=3, reduction_sensitive=2)
+
+
+def test_picture_isovalue_is_that_of_the_drawn_grid():
+    """Every k-th point of each axis, k of the category of the kind (scene_3d._reduced_grid, which
+    takes its category from PICTURE_GRID): the same numbers as isovalue on that grid, bit for bit."""
+    orbital = normalized(Z * np.exp(-0.5 * np.sqrt(R2)))
+    density = np.exp(-R2) - np.exp(-((X - 1) ** 2 + Y**2 + Z**2))
+    assert PICTURE_GRID["MO"] == PICTURE_GRID["NTO"] == "smooth"
+    assert picture_isovalue(orbital, "MO", IMAGES) == isovalue(orbital[::3, ::3, ::3], "MO", IMAGES.isovalues["MO"])
+    for kind in ("EDD", "transition_density", "fukui"):
+        assert PICTURE_GRID[kind] == "sensitive"
+        assert picture_isovalue(density, kind, IMAGES) == isovalue(density[::2, ::2, ::2], kind, IMAGES.isovalues[kind])
+    full = ImageSettings(reduction_smooth=1)
+    assert picture_isovalue(orbital, "MO", full) == isovalue(orbital, "MO", full.isovalues["MO"])
+
+
+def test_emission_picture_has_the_isovalue_of_edd():
+    """The emission picture draws -edd (generate_visualization.output_optimized_ES_EDD) with the
+    iso-value of edd: |f| and the shares are unchanged, so it is the same, bit for bit."""
+    edd = np.exp(-R2) - 0.7 * np.exp(-((X - 1) ** 2 + Y**2 + Z**2))
+    assert isovalue(-edd, "EDD", DENSITY_RULE) == isovalue(edd, "EDD", DENSITY_RULE)
+
+
+def test_picture_isovalues_stored_for_the_drawn_grids():
+    """MO, Fukui functions and densities of the states with a lambda index (EDD drawn) and a
+    transition dipole (transition density drawn); nothing for what is not drawn."""
+    orbital = normalized(Z * np.exp(-0.5 * np.sqrt(R2)))
+    density = np.exp(-R2) - np.exp(-((X - 1) ** 2 + Y**2 + Z**2))
+    cd = init_computed_data(2)
+    d = cd.derived
+    d.wavefunction.MO_analysis.MO_diagrams.restricted = MODiagramsComputedData(
+        "restricted", ["homo", "lumo"], np.array([orbital, -0.5 * orbital]), X, Y, Z)
+    d.reactivity.fukui_functions.f_plus = FukuiData(density, X, Y, Z)
+
+    def state(scale):
+        return ExcitedStateDensities(scale * density, 0.5, 0.0, 0.0, 0.0, None, None,
+                                     transition_density=0.1 * scale * density)
+    d.excited_states.ES_densities[0] = [state(1.0), state(2.0), None]
+    d.excited_states.Tozer_lambda[0] = [0.5, None, None]
+    d.excited_states.transition_dipoles[0] = [{"dipole": [0, 0, 1]}, {"dipole": [0, 0, 1]}, None]
+    d.optimized_excited_states.ES_densities[1] = [state(3.0)]
+    d.optimized_excited_states.transition_dipoles[1] = [None, {"dipole": [0, 0, 1]}]
+    picture_isovalues(cd, ComputeFlags(), IMAGES)
+
+    mo = d.wavefunction.MO_analysis.MO_diagrams.restricted
+    assert mo.isovalues == [picture_isovalue(orbital, "MO", IMAGES), picture_isovalue(-0.5 * orbital, "MO", IMAGES)]
+    assert d.reactivity.fukui_functions.f_plus.isovalue == picture_isovalue(density, "fukui", IMAGES)
+    assert d.reactivity.fukui_functions.f_minus is None
+    first, second, _ = d.excited_states.ES_densities[0]
+    assert first.edd_isovalue == picture_isovalue(first.edd, "EDD", IMAGES)
+    assert first.transition_density_isovalue == picture_isovalue(first.transition_density, "transition_density", IMAGES)
+    assert second.edd_isovalue is None and second.transition_density_isovalue is None   # no lambda: not drawn
+    emitting = d.optimized_excited_states.ES_densities[1][0]
+    assert emitting.edd_isovalue == picture_isovalue(emitting.edd, "EDD", IMAGES)
+    assert emitting.transition_density_isovalue == picture_isovalue(emitting.transition_density, "transition_density", IMAGES)
+
+
+def test_no_isovalue_without_the_pictures():
+    """Flags off (sections not requested): no iso-value computed."""
+    cd = init_computed_data(1)
+    cd.derived.reactivity.fukui_functions.f_plus = FukuiData(np.exp(-R2), X, Y, Z)
+    picture_isovalues(cd, ComputeFlags(compute_fukui_functions=False), IMAGES)
+    assert cd.derived.reactivity.fukui_functions.f_plus.isovalue is None

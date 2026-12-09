@@ -38,10 +38,10 @@ Rel(eng, rep, "6. ComputedData + pictures ->", "PDF")
 Rel(parser, util, "builds LogData")
 Rel(enr, util, "builds ComputedData")
 
-Rel(vis, enr, "computes MO / NTO grids (orbitals_on_grid) and iso-values (isovalues) at drawing time", $tags="misplaced")
+Rel(vis, enr, "computes the NTO grids (orbitals_on_grid.nto_pair) and their iso-values at drawing time", $tags="misplaced")
 Rel(rep, enr, "computes degenerate_partners, largest_rotatory_strength, the sum X^2 of the completeness warning", $tags="misplaced")
 Rel(rep, enr, "types and constants (PictureIsovalues, thresholds)")
-Rel(vis, enr, "types and constants (ComputeFlags, MEP_SURFACE_ISOVALUE)")
+Rel(vis, enr, "types and constants (ComputeFlags, MEP_SURFACE_ISOVALUE, PICTURE_GRID), cutoffs")
 
 SHOW_LEGEND()
 @enduml
