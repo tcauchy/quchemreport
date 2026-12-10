@@ -37,7 +37,7 @@ ComputedData
 pictures + ComputedData
   │  report_generator/  LaTeX document (pylatex) compiled with pdflatex
   ▼
-<output_path>/<molecule_designated_name>/<name>_<verbosity>_report.pdf
+<output_path>/<molecule_designated_name>/<name>_<layout>_report.pdf
 ```
 
 Which computations are run depends on the outputs requested in the YAML file:
@@ -155,9 +155,10 @@ of the review): `logfiles`, `molecule` (also the other topologies and the atomic
 coordinates), `computational_details`, `wavefunction` (also the energies of the logs),
 `frequencies`, `reactivity`, `excited_states` (also the spin-orbit couplings) and
 `optimized_excited_states`; `layout` holds what they share (grids of pictures, trimming,
-long tables, captions, colours, formatting of values). The `output.verbosity` option gives two kinds of
-report: `full` (decorated layout) and `si` (plain supporting information layout), with the same
-content, decided by `output.include` (si left out some tables and pictures until 10/12/2026); `text`
+long tables, captions, colours, formatting of values). The `output.layout` option gives two forms of
+report: `full` (decorated) and `minimal` (plain, for supporting information), with the same content,
+decided by `output.include` (named `verbosity` until 10/12/2026, whose `si` left out some tables and
+pictures); `text`
 (no grid pictures) was removed on 10/12/2026.
 
 ## Data models

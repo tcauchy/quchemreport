@@ -43,8 +43,8 @@ dies at the first picture with `Illegal instruction` (see [Troubleshooting](trou
 
 The report and its pictures are written in `<output_path>/<molecule_designated_name>/`:
 
-- `<name>_<verbosity>_report.pdf`: the report (and its `.tex` source; named
-  `<name>_<verbosity>_report.txt.pdf` until 07/12/2026);
+- `<name>_<layout>_report.pdf`: the report (and its `.tex` source), `layout` being `full` or
+  `minimal` (`<name>_<verbosity>_report.pdf` until 10/12/2026, `..._report.txt.pdf` until 07/12/2026);
 - `img-log<k>-*.png`: the pictures, `k` being the number of the calculation in the YAML file
   order (1 for the first); `_cam2` pictures are second points of view;
 - `log<k>-UV-*.txt`: the spectra as text (wavenumber, wavelength, epsilon);

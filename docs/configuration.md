@@ -9,7 +9,7 @@ General rules:
 - indent with spaces, not tabs; write `true` / `false` without quotes;
 - options marked *required* must be present, even when their part of the report is disabled;
 - a wrong value stops QuChemReport before any log file is read, with a message naming the
-  option (for instance `('output', 'verbosity'): Output verbosity must be one of ...`);
+  option (for instance `output.layout: must be full or minimal, not 'short'.`);
 - an unknown key stops QuChemReport too, with all the unknown keys and the closest known key of
   each, for instance `output.spectrum_axes (did you mean spectrum_axis?)`: a misspelt or misplaced
   option would otherwise keep its default value without anyone noticing. The keys of older files
@@ -108,7 +108,7 @@ phase is a mixture). A log without solvation keyword is in the gas phase.
 |---|---|---|
 | `output_path` | required | Folder of the reports; the report is written in `<output_path>/<molecule_designated_name>/`. |
 | `molecule_designated_name` | required | Name of the molecule (title of the report, name of the folder and of the file). |
-| `verbosity` | required | `full` (all tables and pictures), or `si` (supporting information: plain layout; same content, which follows `output.include`, since 10/12/2026). `text` was removed on 10/12/2026: a file that asks for it stops; set the picture options of `output.include` to false instead. |
+| `layout` | `full` | The form of the report: `full` (title page, headers, full hashes in the provenance) or `minimal` (plain title, easy to convert to a word processor for supporting information). The content is the same, decided by `output.include`. Named `verbosity` (`full`, `si`, `text`) until 10/12/2026: `verbosity: full` is still read as `layout: full`, `verbosity: si` as `layout: minimal` (with a warning: `si` also left out the MEP, population analysis, CDFT indices, Fukui pictures, Jablonski diagram, mass and InChI), and `verbosity: text` stops (set the picture options of `output.include` to false for a report without pictures). The PDF is `<name>_<layout>_report.pdf`. |
 | `image_size` | 1200 | Side of the square 3D pictures, in pixels (200 to 8000). 1200 px is 360 dpi in an 8.5 cm column; 2000 px is 600 dpi. |
 | `image_grid_reduction` | 2 | The orbital (MO), MEP and NTO pictures are drawn on every k-th point of the computation grid (0.075 bohr): 1 = full grid, 2 = 0.15 bohr, 3 = 0.225 bohr. The numerical results always use the full grid. Measured gains and advice: [Grid reduction of the pictures](#grid-reduction-of-the-pictures) below; for a publication, 1. |
 | `image_grid_reduction_sensitive` | 1 | Same, for the density pictures, whose small lobes show facets from k = 2: EDD, transition density, Fukui functions and dual descriptor. |

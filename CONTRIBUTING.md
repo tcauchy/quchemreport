@@ -84,7 +84,7 @@ Gaussian de-excitation amplitudes before November 2026.
   variables.
 - **Cases covered.** The snapshot cases (`tests/snapshot.py`: open shells with O2, chirality and
   ORCA spin-orbit coupling with HCFClBr, emission and phosphorescence with acetone, CPL with
-  camphor, a transition state, the `si` and `text` verbosities, POV-Ray, Gaussian and ORCA) and the
+  camphor, a transition state, the `minimal` layout with and without pictures, POV-Ray, Gaussian and ORCA) and the
   reference reports (azulene, acetone with Gaussian and ORCA, H2CO) do not go through every part
   of the code. Each change lists the parts of the code it touches and shows that a snapshot, a
   reference or a test goes through them; otherwise a case is added **first**, with the old

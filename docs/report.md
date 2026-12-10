@@ -1,9 +1,10 @@
 # The report
 
 The report is a PDF file. Its sections follow the order below; a section without data, or
-disabled in `output.include`, is left out. With `verbosity: si` the layout is plain (the content is
-the same: since 10/12/2026 it follows `output.include` only). For a report without orbital, MEP or density pictures, set their options of
-`output.include` to false (`verbosity: text` did it until 10/12/2026).
+disabled in `output.include`, is left out. `output.layout` changes the form only: `full` (title page,
+headers) or `minimal` (plain, for supporting information); the content follows `output.include` (until
+10/12/2026, `verbosity: si` and `text` also left out tables and pictures). For a report without orbital,
+MEP or density pictures, set their options of `output.include` to false.
 
 ## Sections
 
@@ -62,7 +63,7 @@ the same: since 10/12/2026 it follows `output.include` only). For a report witho
 7. **Excited states**: table of the selected states (S<n>/T<n>, with the rank of the state in
    the log when singlets and triplets are mixed; spatial symmetry; wavelength, wavenumber,
    oscillator and rotatory strengths, R in the length and velocity gauges when the log gives the
-   velocity and magnetic transition dipoles (Gaussian); Lambda, d_CT in pm, q_CT in e (full and si reports;
+   velocity and magnetic transition dipoles (Gaussian); Lambda, d_CT in pm, q_CT in e (every report since 10/12/2026, full and si before;
    left out when no state has them: no MO coefficients or no excitation amplitudes in the logs, N/A for
    a state without them); main excitations in % named from the HOMO and LUMO, e.g. H-1->L, N/A when
    the log gives only their weights, as ORCA without TDA), absorption and CD spectra (CD only for a chiral geometry, not superimposable on its mirror image, with a rotatory strength above 0.001; Gaussian bands,
