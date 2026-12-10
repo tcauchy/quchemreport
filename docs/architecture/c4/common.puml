@@ -9,7 +9,7 @@
 !pragma layout smetana
 
 ' Updated when the model changes (yyyy-mm-dd), printed in every diagram title.
-!$MODEL_DATE = "2026-12-08"
+!$MODEL_DATE = "2026-12-10"
 
 ' --- People --------------------------------------------------------------------------------
 !$USER_NAME = "Chemist"
@@ -71,7 +71,7 @@
 !$T_LOGDATA = "List[LogData]"
 !$T_VALIDATED = "ValidatedData"
 !$T_COMPUTED = "ComputedData"
-!$T_PICTURES = "picture files"
+!$T_PICTURES = "picture files + PictureManifest"
 
 ' --- Tags ----------------------------------------------------------------------------------
 !procedure $common_tags()
