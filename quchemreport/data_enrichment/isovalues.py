@@ -79,6 +79,18 @@ def _value_at_share(absolute: np.ndarray, weights: np.ndarray, share: float) -> 
     return float(absolute[order][min(k, absolute.size - 1)])
 
 
+def zero_field(data: np.ndarray) -> bool:
+    """True when the largest absolute value of data is below parameters.ZERO_FIELD (or data is
+    empty): the field is zero, its values are rounding noise.
+
+    The one test of "zero" of the package: the picture of such a field has no iso-surface
+    (isovalue) and the centre of such a transition density is the centroid of the atoms
+    (transition_densities.density_centre), so that both always go together.
+    """
+    absolute = np.abs(np.asarray(data, dtype=float))
+    return absolute.size == 0 or float(absolute.max()) < ZERO_FIELD
+
+
 def isovalue(data: np.ndarray, kind: str, rule: IsovalueRule) -> Isovalue:
     """Common iso-value of a picture of the given kind (MO, NTO, EDD, transition_density, fukui).
 
@@ -90,7 +102,7 @@ def isovalue(data: np.ndarray, kind: str, rule: IsovalueRule) -> Isovalue:
     absolute = np.abs(f)
     weights = f * f if kind in ORBITAL_KINDS else absolute
     total = weights.sum()
-    if absolute.size == 0 or absolute.max() < ZERO_FIELD:
+    if zero_field(f):
         messages.debug(f"A {kind} picture is a zero field (largest value "
                        f"{absolute.max() if absolute.size else 0:.2g}): no iso-surface.")
         return Isovalue(None, "zero", 0.0, kind)

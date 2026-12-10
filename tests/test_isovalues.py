@@ -10,7 +10,8 @@ import yaml
 from pydantic import ValidationError
 
 from quchemreport.config.config import Isovalues
-from quchemreport.data_enrichment.isovalues import PICTURE_GRID, cutoffs, isovalue, picture_isovalue, picture_isovalues
+from quchemreport.data_enrichment.isovalues import (PICTURE_GRID, cutoffs, isovalue, picture_isovalue, picture_isovalues,
+                                                 zero_field)
 from quchemreport.data_enrichment.compute_flags import ComputeFlags
 from quchemreport.utility_services.computed_data import (ExcitedStateDensities, FukuiData, Isovalue,
                                                          MODiagramsComputedData, init_computed_data)
@@ -116,6 +117,15 @@ def test_numerical_zero_is_a_zero_field():
     weak = 1.06e-2 * np.sin(X) * np.exp(-R2)
     assert isovalue(weak, "transition_density", DENSITY_RULE).mode != "zero"
 
+
+
+def test_zero_field_is_the_one_test_of_zero():
+    """isovalues.zero_field: below ZERO_FIELD = 1e-6 (largest absolute value) or empty; the same test
+    as the picture without surface (isovalue mode "zero")."""
+    assert zero_field(np.zeros(4)) and zero_field(np.array([])) and zero_field(-9.9e-7 * np.ones(3))
+    assert not zero_field(np.array([0.0, -1e-6])) and not zero_field(np.array([2e-6]))
+    noise = 4e-17 * np.sin(7 * X) * np.cos(3 * Y) * np.exp(-R2)
+    assert zero_field(noise) and isovalue(noise, "transition_density", DENSITY_RULE).mode == "zero"
 
 def test_bounds_0_and_100_always_keep_the_fixed_value():
     orbital = normalized(X * np.exp(-0.04 * R2))
