@@ -39,6 +39,9 @@
 \begin{longtable}{p{0.2\textwidth} >{\raggedright\arraybackslash}p{0.76\textwidth}}%
 Designated Name&h2co\_nopictures\\%
 Formula&CH2O\\%
+Monoisotopic mass&30.01056 Da\\%
+InChI&1S/CH2O/c1{-}2/h1H2\\%
+SMILES&C=O\\%
 \end{longtable}
 
 %
@@ -118,7 +121,20 @@ SPminus.log&unrestricted, $\alpha$&{-}114.29072&&9&1.44&5.09&10.28&12.86\\%
 \hline%
 \end{tabular}%
 \end{footnotesize}%
-\par\noindent{\small For the excited{-}state optimizations, Energy is the ground state at the optimized excited{-}state geometry, and Optimized state is the energy of that excited state at the same geometry (SCF energy plus its excitation energy); their difference is the vertical emission energy.}\par\medskip
+\par\noindent{\small For the excited{-}state optimizations, Energy is the ground state at the optimized excited{-}state geometry, and Optimized state is the energy of that excited state at the same geometry (SCF energy plus its excitation energy); their difference is the vertical emission energy.}\par\medskip%
+\begin{longtable}{p{0.6\textwidth}>{\centering\arraybackslash}p{0.15\textwidth}>{\centering\arraybackslash}p{0.15\textwidth}}%
+\multicolumn{3}{l}{Population analysis: atomic charge statistics. (Source: OPT.log)}\\%
+Mean Mulliken atomic charge and standard deviation&0.0000 e&0.1921 e\\%
+\end{longtable}%
+\begin{longtable}{p{0.15\textwidth}>{\centering\arraybackslash}p{0.15\textwidth}}%
+\multicolumn{2}{l}{Table. Population analysis: atoms with significant charge deviations.}\\%
+\multicolumn{2}{l}{Source: OPT.log}\\%
+\hline%
+Atom (N°)&Mulliken charge\\%
+\hline%
+O (N°2)&{-}0.326\\%
+\hline%
+\end{longtable}
 
 %
 \section{FREQUENCIES}%
@@ -151,6 +167,20 @@ Wavenumber (cm$^{-1}$)&Intensity (km/mol)&Symmetry\\%
 %
 \section{REACTIVITY}%
 \label{sec:REACTIVITY}%
+\begin{center}%
+\begin{tabular}{l c}%
+\multicolumn{2}{c}{Table. Conceptual DFT global indices.}\\%
+\hline%
+Electron affinity (A)&{-}2.104 eV\\%
+Ionization potential (I)&10.663 eV\\%
+Electronegativity ($\chi$)&4.280 eV\\%
+Hardness ($\eta$)&12.767 eV\\%
+Electrophilicity ($\omega$)&0.717 eV\\%
+Electron flow ($\Delta N$)&0.3352 e\\%
+\hline%
+\multicolumn{2}{>{\raggedright\arraybackslash}p{0.6\textwidth}}{\footnotesize $A = E(N) - E(N+1)$, $I = E(N-1) - E(N)$; $\chi = (I + A)/2$, $\eta = I - A$, $\omega = \chi^2/2\eta$, $\Delta N = \chi/\eta$: Parr, Szentp\'aly, Liu, J. Am. Chem. Soc. 1999, 121, 1922, doi:10.1021/ja983494x (Parr and Pearson, J. Am. Chem. Soc. 1983, 105, 7512, doi:10.1021/ja00364a005, define $\eta = (I - A)/2$).}\\%
+\end{tabular}%
+\end{center}%
 \begin{center}%
 \begin{tabular}{lccc}%
 \multicolumn{4}{c}{Table. Condensed Fukui functions based on Mulliken charges (Yang and Mortier, J. Am. Chem. Soc. 1986, 108, 5708, doi:10.1021/ja00279a008).}\\%
