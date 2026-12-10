@@ -44,3 +44,17 @@ def test_amplitude_norms_are_computed_once():
     norms = data.derived.excited_states.amplitude_norms
     assert round(norms[0][3], 3) == 0.979 and all(0.9 < n <= 1.0 + 1e-6 for n in norms[0])
     assert math.isclose(norms[1][0], 0.36) and norms[1][1] is None
+
+
+def test_no_finite_amplitude_gives_no_norm():
+    """ORCA without TDA (orca6/h2co/TD_noTDA.out): every coefficient NaN (cclib reads the weights only); the
+    sum over no amplitude is None, not 0.0 ("incomplete"), since 10/12/2026 (point_E1/PLAN.md 11 b)."""
+    from quchemreport.data_enrichment.excited_states import amplitude_norm, compute_amplitude_norms
+    from quchemreport.utility_services.computed_data import init_computed_data
+    from tests.helpers import read_steps
+    data = init_computed_data(1)
+    data.results.excited_states.et_transitions = [read_steps("orca6/h2co/TD_noTDA.out", "orca")[-1]
+                                                  .results.excited_states.et_transitions]
+    compute_amplitude_norms(data)
+    assert data.derived.excited_states.amplitude_norms[0] == [None] * 5
+    assert amplitude_norm([((7, 0), (8, 0), 0.6)]) == 0.36 and amplitude_norm([]) is None

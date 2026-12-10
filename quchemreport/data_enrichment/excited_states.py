@@ -95,12 +95,25 @@ def compute_amplitude_norms(computed_data: ComputedData):
     which prints it) and section_status computed it each, the first without the non-finite
     amplitudes, the second without the NaN only (cclib gives NaN for the coefficients of ORCA without
     TDA, never an infinity, so they agreed). The NTO keep their own x_norm (nto.build_nto_pairs,
-    NaN for such a state, exported as null): unchanged here.
+    NaN for such a state, exported as null).
+
+    None for a state without any finite amplitude, since 10/12/2026 (Thomas Cauchy, point_E1/PLAN.md
+    section 11 b): ORCA without TDA prints the weights of the excitations without their coefficients,
+    which cclib gives as NaN; the sum over no amplitude was 0.0, read as "incomplete", and the status of
+    the section said "printed excitation amplitudes incomplete" for every state of such a log (H2CO,
+    orca6/h2co/TD_noTDA.out: states 1-5), whereas nothing is missing: the coefficients are not printed
+    at all, which the table of the transitions says (N/A).
     """
     for i, transitions in enumerate(computed_data.results.excited_states.et_transitions):
         if transitions:
-            computed_data.derived.excited_states.amplitude_norms[i] = [
-                sum(c * c for _, _, c in state if np.isfinite(c)) if state else None for state in transitions]
+            computed_data.derived.excited_states.amplitude_norms[i] = [amplitude_norm(state) for state in transitions]
+
+
+def amplitude_norm(amplitudes):
+    """Sum of the squares of the finite amplitudes of one state; None without any finite amplitude
+    (compute_amplitude_norms)."""
+    finite = [c for _, _, c in amplitudes or [] if np.isfinite(c)]
+    return sum(c * c for c in finite) if finite else None
 
 
 def spectrum_fwhm(computed_data):

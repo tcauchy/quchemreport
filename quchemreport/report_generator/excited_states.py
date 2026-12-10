@@ -549,7 +549,7 @@ def incomplete_amplitudes_warning(section, computed_data: ComputedData, log_idx,
         if k >= len(et_transitions) or not et_transitions[k]:
             continue
         norm = norms[k]              # data_enrichment.excited_states.compute_amplitude_norms
-        if norm < X_NORM_COMPLETE_THRESHOLD:
+        if norm is not None and norm < X_NORM_COMPLETE_THRESHOLD:       # None: no coefficient printed
             names.append(f"{state_label(et_sym, k)} ({norm:.3f})")
     if not names:
         return False

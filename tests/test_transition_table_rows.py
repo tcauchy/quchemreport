@@ -55,6 +55,9 @@ def test_report_without_tda_does_not_stop():
     rows = absorption_rows(report.tex)
     assert len(rows) == 5 and all(r.rstrip("\\%").endswith("N/A") for r in rows)
     assert "weights of the excitations without their coefficients" in report.tex
+    # no coefficient is not "incomplete": the status said "printed excitation amplitudes incomplete
+    # (...): TD_noTDA.out: states 1, 2, 3, 4, 5" until 10/12/2026 (sum over no amplitude = 0.0)
+    assert "amplitudes incomplete" not in report.tex
 
 
 @pytest.mark.slow
