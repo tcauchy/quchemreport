@@ -67,11 +67,13 @@ output:
   image_size: 1200
 
   # The 3D images are drawn on every k-th point of the computation grid (0.075 bohr):
-  # 1 = full grid, 2 = 0.15 bohr (2.5 to 3 times faster to draw), 3 = 0.225 bohr.
+  # 1 = full grid, 2 = 0.15 bohr (1.2 to 4.6 times faster to draw, the most for the NTO),
+  # 3 = 0.225 bohr (faster still, but faceted surfaces).
   # The numerical results (MEP, Fukui, charge-transfer indices) always use the full grid.
-  # Smooth surfaces: MO, MEP, NTO.
+  # For the figures of a publication, set both to 1 (docs/configuration.md).
+  # Smooth surfaces: MO, MEP, NTO (at 2, small lobes slightly angular in a zoom).
   image_grid_reduction: 2
-  # Sensitive surfaces (density differences): EDD, transition density, Fukui functions, dual descriptor.
+  # Sensitive surfaces (facets from 2): EDD, transition density, Fukui functions, dual descriptor.
   image_grid_reduction_sensitive: 1
   # Folder <output_path>/<molecule_designated_name> already holding a report: ask (in a terminal;
   # without one, e.g. a Slurm job, stop), new (<name>_2...), overwrite or stop.

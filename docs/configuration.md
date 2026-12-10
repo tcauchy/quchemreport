@@ -110,8 +110,8 @@ phase is a mixture). A log without solvation keyword is in the gas phase.
 | `molecule_designated_name` | required | Name of the molecule (title of the report, name of the folder and of the file). |
 | `verbosity` | required | `full` (all tables and pictures), `si` (supporting information: plain layout, fewer pictures) or `text` (no orbital, MEP or density pictures). |
 | `image_size` | 1200 | Side of the square 3D pictures, in pixels (200 to 8000). 1200 px is 360 dpi in an 8.5 cm column; 2000 px is 600 dpi. |
-| `image_grid_reduction` | 2 | The orbital, MEP and NTO pictures are drawn on every k-th point of the computation grid (0.075 bohr): 1 = full grid, 2 = 0.15 bohr (2.5 to 3 times faster to draw). The numerical results always use the full grid. |
-| `image_grid_reduction_sensitive` | 1 | Same, for the density differences (EDD, Fukui functions), which are more sensitive. |
+| `image_grid_reduction` | 2 | The orbital (MO), MEP and NTO pictures are drawn on every k-th point of the computation grid (0.075 bohr): 1 = full grid, 2 = 0.15 bohr, 3 = 0.225 bohr. The numerical results always use the full grid. Measured gains and advice: [Grid reduction of the pictures](#grid-reduction-of-the-pictures) below; for a publication, 1. |
+| `image_grid_reduction_sensitive` | 1 | Same, for the density pictures, whose small lobes show facets from k = 2: EDD, transition density, Fukui functions and dual descriptor. |
 | `if_exists` | `ask` | When `<output_path>/<molecule_designated_name>` already holds a report: `ask` (in a terminal, choose a new folder, to overwrite or to stop; without a terminal, e.g. a Slurm job, quchemreport stops at once with a message), `new` (a new folder `<name>_2`, `<name>_3`...), `overwrite` (the files made by quchemreport are deleted first; the other files of the folder are kept) or `stop`. |
 | `export_json` | `true` | Writes `<molecule_designated_name>_results.json` beside the PDF: every number of the report (molecule, each log with its energies, frequencies and excited states, reactivity indices, MEP extrema, NTO weights, phosphorescence), the warnings of the run and its provenance. Units are in the names of the keys (`energy_eV`, `wavelength_nm`...); atoms and states are numbered from 1; `null` for a value that does not exist. Format `"schema_version": "0.1 (draft)"`: it may still change until it is declared stable. |
 | `dipole_convention` | `physics` | Direction of the dipole arrow of `include.molecule.ground_state_dipole`: `physics`, from the negative to the positive end (the vector printed by the programs), or `chemistry`, from the positive to the negative end. The caption says which. |
@@ -126,6 +126,39 @@ phase is a mixture). A log without solvation keyword is in the gas phase.
 | `povray_executable` | none | Path of the POV-Ray executable, when it is neither in the `PATH` nor in the conda environment of quchemreport. |
 | `specular` | 0.5 | Specular reflections (white highlights, glossy look) of the atoms, bonds and iso-surfaces, 0 to 1; 0 is diffuse light only, as before November 2026. The MEP surface keeps diffuse light, so that no highlight hides its colour scale. |
 | `include` | required | Parts of the report, below. |
+
+### Grid reduction of the pictures
+
+`image_grid_reduction` (MO, MEP, NTO, default 2) and `image_grid_reduction_sensitive` (EDD,
+transition density, Fukui functions, dual descriptor, default 1) set the grid of the 3D pictures:
+every k-th point of the 0.075 bohr grid of the computations. The numbers of the report never
+depend on k; the iso-values, computed on the points drawn, move by less than 2 %.
+
+Every picture of four reports (H2CO, camphor, azulene, [6]helicene; 1200 px) was drawn at
+k = 1, 2 and 3 and compared (December 2026):
+
+| Pictures | Faster to draw at k = 2 than at k = 1 | k = 2 | k = 3 |
+|---|---|---|---|
+| MEP | 1.2 to 2.2 times | no visible change | no visible change |
+| MO | 2.0 to 2.8 times | same picture; in a zoom, small lobes slightly angular | small lobes polyhedral |
+| NTO | 2.3 to 4.6 times (azulene: 369 s -> 95 s) | same as MO | small lobes polyhedral, some shapes change |
+| EDD, transition density, Fukui | 1.4 to 2.3 times | facets on the small lobes | clearly faceted, spiky small lobes |
+
+The NTO gain is the largest because their orbitals are computed on the reduced grid; the other
+pictures only draw values already computed. The gain grows with the size of the molecule. k = 3 is
+faster still (azulene, all pictures: 487 s at k = 1, 152 s at k = 2, 111 s at k = 3) but shows
+facets on every kind of picture except the MEP.
+
+For the figures of a publication we advise k = 1 for every picture:
+
+```yaml
+output:
+  image_grid_reduction: 1
+  image_grid_reduction_sensitive: 1
+```
+
+Study, boards and decision (Thomas Cauchy, 10/12/2026):
+[decisions/2026-12-10-grid-reduction.md](decisions/2026-12-10-grid-reduction.md).
 
 ### `output.colors`
 

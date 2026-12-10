@@ -1,0 +1,235 @@
+case	k	stage	seconds
+h2co	1	reading of the log files	0.6
+h2co	1	conformity tests	0.0
+h2co	1	molecule representations	0.0
+h2co	1	MO labels	0.0
+h2co	1	MO grids	0.8
+h2co	1	MEP	2.5
+h2co	1	reactivity (CDFT indices, Fukui functions)	2.1
+h2co	1	excited states	19.4
+h2co	1	optimized excited states	41.9
+h2co	1	iso-values of the pictures	7.9
+h2co	1	computations	74.7
+h2co	1	topology pictures	1.1
+h2co	1	MO pictures	5.4
+h2co	1	MEP pictures	3.2
+h2co	1	Fukui pictures	4.0
+h2co	1	absorption and CD spectra	0.8
+h2co	1	EDD and transition density pictures	18.7
+h2co	1	NTO pictures	32.4
+h2co	1	emission EDD pictures	4.4
+h2co	1	pictures	70.0
+h2co	1	report (LaTeX and pdflatex)	3.6
+h2co	2	reading of the log files	0.5
+h2co	2	conformity tests	0.0
+h2co	2	molecule representations	0.0
+h2co	2	MO labels	0.0
+h2co	2	MO grids	1.6
+h2co	2	MEP	2.7
+h2co	2	reactivity (CDFT indices, Fukui functions)	2.1
+h2co	2	excited states	17.9
+h2co	2	optimized excited states	40.5
+h2co	2	iso-values of the pictures	0.7
+h2co	2	computations	65.4
+h2co	2	topology pictures	1.1
+h2co	2	MO pictures	2.7
+h2co	2	MEP pictures	2.7
+h2co	2	Fukui pictures	2.4
+h2co	2	absorption and CD spectra	0.8
+h2co	2	EDD and transition density pictures	13.2
+h2co	2	NTO pictures	13.8
+h2co	2	emission EDD pictures	3.1
+h2co	2	pictures	39.8
+h2co	2	report (LaTeX and pdflatex)	3.7
+h2co	3	reading of the log files	0.6
+h2co	3	conformity tests	0.0
+h2co	3	molecule representations	0.0
+h2co	3	MO labels	0.0
+h2co	3	MO grids	0.8
+h2co	3	MEP	2.5
+h2co	3	reactivity (CDFT indices, Fukui functions)	2.1
+h2co	3	excited states	18.0
+h2co	3	optimized excited states	47.4
+h2co	3	iso-values of the pictures	0.2
+h2co	3	computations	70.9
+h2co	3	topology pictures	1.2
+h2co	3	MO pictures	2.2
+h2co	3	MEP pictures	2.5
+h2co	3	Fukui pictures	2.2
+h2co	3	absorption and CD spectra	0.7
+h2co	3	EDD and transition density pictures	12.0
+h2co	3	NTO pictures	11.4
+h2co	3	emission EDD pictures	2.7
+h2co	3	pictures	34.9
+h2co	3	report (LaTeX and pdflatex)	3.9
+camphor	1	reading of the log files	2.5
+camphor	1	conformity tests	0.0
+camphor	1	molecule representations	0.0
+camphor	1	MO labels	0.0
+camphor	1	MO grids	10.2
+camphor	1	MEP	32.0
+camphor	1	reactivity (CDFT indices, Fukui functions)	0.0
+camphor	1	excited states	193.6
+camphor	1	optimized excited states	105.4
+camphor	1	iso-values of the pictures	16.5
+camphor	1	computations	357.6
+camphor	1	topology pictures	1.3
+camphor	1	MO pictures	15.4
+camphor	1	MEP pictures	12.2
+camphor	1	Fukui pictures	0.0
+camphor	1	absorption and CD spectra	1.0
+camphor	1	EDD and transition density pictures	22.6
+camphor	1	NTO pictures	63.3
+camphor	1	emission and CPL spectra	0.8
+camphor	1	emission EDD pictures	7.2
+camphor	1	pictures	123.8
+camphor	1	report (LaTeX and pdflatex)	4.2
+camphor	2	reading of the log files	2.1
+camphor	2	conformity tests	0.0
+camphor	2	molecule representations	0.0
+camphor	2	MO labels	0.0
+camphor	2	MO grids	9.5
+camphor	2	MEP	37.9
+camphor	2	reactivity (CDFT indices, Fukui functions)	0.0
+camphor	2	excited states	236.7
+camphor	2	optimized excited states	114.6
+camphor	2	iso-values of the pictures	2.0
+camphor	2	computations	400.7
+camphor	2	topology pictures	1.8
+camphor	2	MO pictures	6.3
+camphor	2	MEP pictures	5.6
+camphor	2	Fukui pictures	0.0
+camphor	2	absorption and CD spectra	1.3
+camphor	2	EDD and transition density pictures	13.5
+camphor	2	NTO pictures	21.5
+camphor	2	emission and CPL spectra	1.0
+camphor	2	emission EDD pictures	4.5
+camphor	2	pictures	55.6
+camphor	2	report (LaTeX and pdflatex)	5.0
+camphor	3	reading of the log files	2.1
+camphor	3	conformity tests	0.0
+camphor	3	molecule representations	0.0
+camphor	3	MO labels	0.0
+camphor	3	MO grids	9.4
+camphor	3	MEP	33.1
+camphor	3	reactivity (CDFT indices, Fukui functions)	0.0
+camphor	3	excited states	234.4
+camphor	3	optimized excited states	113.9
+camphor	3	iso-values of the pictures	0.5
+camphor	3	computations	391.3
+camphor	3	topology pictures	1.9
+camphor	3	MO pictures	4.9
+camphor	3	MEP pictures	5.2
+camphor	3	Fukui pictures	0.0
+camphor	3	absorption and CD spectra	1.1
+camphor	3	EDD and transition density pictures	12.0
+camphor	3	NTO pictures	15.3
+camphor	3	emission and CPL spectra	1.1
+camphor	3	emission EDD pictures	4.0
+camphor	3	pictures	45.5
+camphor	3	report (LaTeX and pdflatex)	5.0
+azulene	1	reading of the log files	5.6
+azulene	1	conformity tests	0.0
+azulene	1	molecule representations	0.0
+azulene	1	MO labels	0.0
+azulene	1	MO grids	8.9
+azulene	1	MEP	22.8
+azulene	1	reactivity (CDFT indices, Fukui functions)	41.3
+azulene	1	excited states	394.9
+azulene	1	optimized excited states	0.0
+azulene	1	iso-values of the pictures	21.8
+azulene	1	computations	489.6
+azulene	1	topology pictures	0.9
+azulene	1	MO pictures	9.4
+azulene	1	MEP pictures	3.8
+azulene	1	Fukui pictures	6.5
+azulene	1	absorption and CD spectra	0.6
+azulene	1	EDD and transition density pictures	97.1
+azulene	1	NTO pictures	369.0
+azulene	1	pictures	487.3
+azulene	1	report (LaTeX and pdflatex)	7.7
+azulene	2	reading of the log files	5.5
+azulene	2	conformity tests	0.0
+azulene	2	molecule representations	0.0
+azulene	2	MO labels	0.0
+azulene	2	MO grids	8.9
+azulene	2	MEP	22.9
+azulene	2	reactivity (CDFT indices, Fukui functions)	41.2
+azulene	2	excited states	391.3
+azulene	2	optimized excited states	0.0
+azulene	2	iso-values of the pictures	2.7
+azulene	2	computations	467.1
+azulene	2	topology pictures	1.0
+azulene	2	MO pictures	3.4
+azulene	2	MEP pictures	2.5
+azulene	2	Fukui pictures	2.8
+azulene	2	absorption and CD spectra	0.6
+azulene	2	EDD and transition density pictures	46.1
+azulene	2	NTO pictures	95.4
+azulene	2	pictures	151.8
+azulene	2	report (LaTeX and pdflatex)	7.5
+azulene	3	reading of the log files	5.5
+azulene	3	conformity tests	0.0
+azulene	3	molecule representations	0.0
+azulene	3	MO labels	0.0
+azulene	3	MO grids	13.2
+azulene	3	MEP	22.9
+azulene	3	reactivity (CDFT indices, Fukui functions)	41.9
+azulene	3	excited states	390.9
+azulene	3	optimized excited states	0.0
+azulene	3	iso-values of the pictures	0.6
+azulene	3	computations	469.4
+azulene	3	topology pictures	0.9
+azulene	3	MO pictures	2.3
+azulene	3	MEP pictures	2.3
+azulene	3	Fukui pictures	2.2
+azulene	3	absorption and CD spectra	0.6
+azulene	3	EDD and transition density pictures	38.9
+azulene	3	NTO pictures	63.5
+azulene	3	pictures	110.7
+azulene	3	report (LaTeX and pdflatex)	8.8
+helicene6	1	reading of the log files	3.1
+helicene6	1	conformity tests	0.0
+helicene6	1	molecule representations	0.0
+helicene6	1	MO labels	0.0
+helicene6	1	reactivity (CDFT indices, Fukui functions)	0.0
+helicene6	1	excited states	3476.6
+helicene6	1	optimized excited states	0.0
+helicene6	1	iso-values of the pictures	26.8
+helicene6	1	computations	3503.4
+helicene6	1	topology pictures	1.7
+helicene6	1	absorption and CD spectra	2.7
+helicene6	1	EDD and transition density pictures	55.6
+helicene6	1	NTO pictures	428.4
+helicene6	1	pictures	488.4
+helicene6	1	report (LaTeX and pdflatex)	3.7
+helicene6	2	reading of the log files	2.4
+helicene6	2	conformity tests	0.0
+helicene6	2	molecule representations	0.0
+helicene6	2	MO labels	0.0
+helicene6	2	reactivity (CDFT indices, Fukui functions)	0.0
+helicene6	2	excited states	3001.4
+helicene6	2	optimized excited states	0.0
+helicene6	2	iso-values of the pictures	5.3
+helicene6	2	computations	3006.7
+helicene6	2	topology pictures	6.2
+helicene6	2	absorption and CD spectra	14.0
+helicene6	2	EDD and transition density pictures	25.2
+helicene6	2	NTO pictures	93.4
+helicene6	2	pictures	138.8
+helicene6	2	report (LaTeX and pdflatex)	3.9
+helicene6	3	reading of the log files	2.4
+helicene6	3	conformity tests	0.0
+helicene6	3	molecule representations	0.0
+helicene6	3	MO labels	0.0
+helicene6	3	reactivity (CDFT indices, Fukui functions)	0.0
+helicene6	3	excited states	3015.0
+helicene6	3	optimized excited states	0.0
+helicene6	3	iso-values of the pictures	2.0
+helicene6	3	computations	3017.0
+helicene6	3	topology pictures	3.3
+helicene6	3	absorption and CD spectra	6.5
+helicene6	3	EDD and transition density pictures	20.1
+helicene6	3	NTO pictures	58.1
+helicene6	3	pictures	88.0
+helicene6	3	report (LaTeX and pdflatex)	3.8
