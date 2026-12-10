@@ -50,3 +50,33 @@ def test_no_import_against_the_layers():
             if target in RANK and RANK[target] > RANK[layer]:
                 backward.append(f"{path.relative_to(PACKAGE)}:{line} imports {module}")
     assert not backward, "imports against the direction of the layers:\n" + "\n".join(backward)
+
+
+def test_the_report_computes_nothing():
+    """report_generator takes from data_enrichment only types (classes) and constants: no function, no
+    whole module (audit point E1, 10/12/2026; rule 6 of CLAUDE.md, every number is computed in
+    data_enrichment). Before, the report called chiroptics.largest_rotatory_strength and
+    wavefunction.degenerate_partners and imported mep_surface whole; their results are now in
+    ComputedData. Each imported name is checked by importing it (an AST cannot tell a constant from a
+    function). The pictures stage is left out on purpose (Thomas Cauchy, 10/12/2026): isovalues.cutoffs,
+    nto_pictures_drawn and the NTO grids evaluated again are drawing decisions, not printed numbers."""
+    import importlib
+    import inspect
+    calls = []
+    for path in sorted((PACKAGE / "report_generator").rglob("*.py")):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            where = f"{path.relative_to(PACKAGE)}:{node.lineno}" if hasattr(node, "lineno") else ""
+            if isinstance(node, ast.Import):
+                calls += [f"{where} imports {a.name} whole" for a in node.names
+                          if a.name.startswith("quchemreport.data_enrichment")]
+            elif isinstance(node, ast.ImportFrom) and (node.module or "").startswith("quchemreport.data_enrichment"):
+                module = importlib.import_module(node.module)
+                for alias in node.names:
+                    value = getattr(module, alias.name, None)
+                    if value is None:     # a submodule: from quchemreport.data_enrichment import x
+                        value = importlib.import_module(f"{node.module}.{alias.name}")
+                    if inspect.ismodule(value):
+                        calls.append(f"{where} imports the module {node.module}.{alias.name} whole")
+                    elif callable(value) and not inspect.isclass(value):
+                        calls.append(f"{where} imports the function {node.module}.{alias.name}")
+    assert not calls, "the report computes (data_enrichment functions or modules):\n" + "\n".join(calls)

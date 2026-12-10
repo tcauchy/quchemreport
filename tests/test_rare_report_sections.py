@@ -78,7 +78,7 @@ def unrestricted(out, present):
         metadata=SimpleNamespace(ref_log_file_idx=0, log_files=["OPT.log"]),
         results=SimpleNamespace(wavefunction=SimpleNamespace(homo_indexes=[[7, 6]], MO_energies=[None])),
         derived=SimpleNamespace(wavefunction=SimpleNamespace(MO_analysis=SimpleNamespace(
-            MO_labels=[[["homo_alpha"], ["homo_beta"]]], MO_indexes=[None]))))
+            MO_labels=[[["homo_alpha"], ["homo_beta"]]], MO_indexes=[None], degenerate_groups=[None]))))
 
 
 def test_unrestricted_orbital_with_one_spin_picture(tmp_path):
@@ -104,3 +104,19 @@ def test_mep_without_extremum_says_so(tmp_path):
     tex = section.dumps()
     assert "No local extremum of the MEP standing out by more than 0.5 kcal/mol" in tex
     assert "Numbered spheres" not in tex
+
+
+def test_geometry_groups_reference_first():
+    """data_enrichment.molecule.geometry_groups (in the report until 10/12/2026, audit point E1): models
+    with the same geometry within SAME_GEOMETRY_TOL (5e-4 A, 4 printed decimals) share one table, the
+    group of the reference first; a model without geometry is left out."""
+    from quchemreport.data_enrichment.molecule import SAME_GEOMETRY_TOL, geometry_groups
+    from quchemreport.utility_services.computed_data import init_computed_data
+    data = init_computed_data(4)
+    data.metadata.ref_log_file_idx = 2
+    a = [0.0, 0.0, 0.0, 0.0, 0.0, 1.2]
+    data.results.geometry.elements_3D_coords = [a, [0.0, 0.0, 0.0, 0.0, 0.0, 1.2 + 0.9 * SAME_GEOMETRY_TOL],
+                                                [0.0, 0.0, 0.0, 0.0, 0.0, 1.3], None]
+    data.molecule.atoms_Z = [[8, 8]] * 3 + [None]
+    geometry_groups(data)
+    assert data.derived.molecule.geometry_groups == [[2], [0, 1]]

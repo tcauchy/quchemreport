@@ -108,7 +108,9 @@ def test_no_cd_spectrum_for_an_achiral_molecule():
     from quchemreport.report_generator import excited_states
     def data(distance, chiroptical, rot):
         return SimpleNamespace(
-            derived=SimpleNamespace(excited_states=SimpleNamespace(mirror_distance=[distance], chiroptical=[chiroptical])),
+            derived=SimpleNamespace(excited_states=SimpleNamespace(
+                mirror_distance=[distance], chiroptical=[chiroptical],
+                largest_rotatory_strength=[max(map(abs, rot)) if rot else None])),
             results=SimpleNamespace(excited_states=SimpleNamespace(et_rot=[rot])))
     note = excited_states.chiroptical_note(data(3e-4, False, [0.0001, -0.0004]), 0, "circular dichroism", "TD.log")
     assert note.startswith("No circular dichroism spectrum") and "TD.log" in note and "superimposable" in note

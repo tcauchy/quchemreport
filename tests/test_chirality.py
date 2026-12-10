@@ -27,7 +27,8 @@ def computed(path, solver="gaussian", rot=None):
         molecule=SimpleNamespace(atoms_Z=[m.molecule.atoms_Z]),
         results=SimpleNamespace(geometry=SimpleNamespace(elements_3D_coords=[m.results.geometry.elements_3D_coords]),
                                 excited_states=SimpleNamespace(et_rot=[rot if rot is not None else m.results.excited_states.et_rot])),
-        derived=SimpleNamespace(excited_states=SimpleNamespace(mirror_distance=[None], chiroptical=[None])))
+        derived=SimpleNamespace(excited_states=SimpleNamespace(mirror_distance=[None], chiroptical=[None],
+                                                               largest_rotatory_strength=[None])))
 
 
 def run(data):
@@ -68,3 +69,12 @@ def test_chiral_geometry_with_a_flat_spectrum_is_not_drawn():
     assert data.derived.excited_states.mirror_distance[0] > CHIRAL_MIRROR_RMSD
     assert data.derived.excited_states.chiroptical[0] is False
     assert "would be flat" in chiroptical_note(data, 0, "circular dichroism", "TD.log")
+
+
+def test_largest_rotatory_strength_is_stored():
+    """compute_chirality stores max |R| of each log (ComputedData), quoted by chiroptical_note; computed
+    by the report until 10/12/2026 (audit point E1). HCFClBr, Gaussian 09: |R| of the log."""
+    data = computed("gaussian/hcfclbr/TD.log")
+    run(data)
+    rot = data.results.excited_states.et_rot[0]
+    assert data.derived.excited_states.largest_rotatory_strength[0] == max(abs(r) for r in rot) > 1.0

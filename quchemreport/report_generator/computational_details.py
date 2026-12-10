@@ -7,10 +7,10 @@ import re
 from pylatex import Section, MultiColumn,Tabular, LongTable
 from pylatex.utils import italic, NoEscape, escape_latex
 from quchemreport.config.config import TESTED_PROGRAMS
-from quchemreport.utility_services.computed_data import ComputedData
+from quchemreport.utility_services.computed_data import ComputedData, reference_first
 from quchemreport.utility_services.log_data import functional_label
 from quchemreport.utility_services.naming import states_summary
-from quchemreport.report_generator.layout import (CENTERED, RAGGED, reference_first,
+from quchemreport.report_generator.layout import (CENTERED, RAGGED,
                                                   render_grouped_values_with_logs)
 
 

@@ -7,7 +7,7 @@ import numpy as np
 from pylatex import Section, MultiColumn,Tabular, LongTable
 from pylatex.utils import bold, NoEscape, escape_latex
 from quchemreport.config.config import Config, OutputInclude
-from quchemreport.utility_services.computed_data import ComputedData
+from quchemreport.utility_services.computed_data import ComputedData, reference_first
 from quchemreport.utility_services.parameters import THRESHOLD_IR_INTENSITIES
 from quchemreport.utility_services.units import (KCAL_MOL_PER_HARTREE)
 from quchemreport.report_generator.layout import (
@@ -15,7 +15,7 @@ from quchemreport.report_generator.layout import (
     format_imaginary,
     imaginary_frequencies,
     optimized_state_name,
-    reference_first)
+)
 
 
 # km/mol: below this for every mode, the molecule has no IR-active vibration (O2, N2...)

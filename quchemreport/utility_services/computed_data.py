@@ -192,8 +192,12 @@ class Results:
 
 @dataclass
 class MoleculeDerivedData:
-    """Group of each model by molecular topology (pictures of the different topologies)."""
+    """Group of each model by molecular topology (pictures of the different topologies), and the
+    groups of models sharing one geometry (coordinate tables)."""
     topology_groups: List[Optional[int]]
+    # indexes of the models with the same geometry, the group of the reference first
+    # (data_enrichment.molecule.geometry_groups; computed by the report until 10/12/2026, audit point E1)
+    geometry_groups: Optional[List[List[int]]] = None
 
 
 @dataclass(frozen=True)
@@ -247,6 +251,10 @@ class MOAnalysisDerivedData:
     MO_labels: List[Optional[List[List[str]]]]
     MO_indexes: List[Optional[List[List[int]]]]
     MO_diagrams: MODiagramsDerivedData
+    # per model, per spin: the groups (sorted indexes) of the requested orbitals that are degenerate
+    # with others (data_enrichment.wavefunction.degenerate_groups; computed by the report until
+    # 10/12/2026, audit point E1); None without energies or requested orbitals
+    degenerate_groups: List[Optional[List[List[List[int]]]]] = None
 
 
 @dataclass
@@ -530,6 +538,10 @@ class ExcitedStatesDerivedData:
     absorption_spectrum: List[Optional[Any]]
     CD_spectrum: List[Optional[Any]]
     xvalues: List[Optional[Any]]
+    # largest |R| (10^-40 cgs) of each log with rotatory strengths (chiroptics.compute_chirality),
+    # quoted when a CD / CPL spectrum is not drawn; computed by the report until 10/12/2026 (audit
+    # point E1)
+    largest_rotatory_strength: List[Optional[float]] = None
 
 
 @dataclass
@@ -733,6 +745,25 @@ def init_computed_data(n):
         raise ValueError(f"The value n (number of log files) to initialize ComputedData must be at least 1 and not {n}.")
     
     return init_dataclass(ComputedData, n)
+
+
+def reference_first(n, ref_id):
+    """Indexes 0..n-1 of the models, the reference first (the original order when ref_id is not
+    one of them).
+
+    Why the reference first: it is the main calculation (ground-state optimization, whose
+    geometry and wavefunction the report is built on), and it is not always the first log of the
+    YAML file (reference: true can be set on any entry). It orders the rows and tables written
+    per model (computational details, thermochemistry, IR); in data_enrichment.molecule.geometry_groups it also
+    makes the coordinates printed for the group of the reference its own, the other models of
+    the group being compared to them within SAME_GEOMETRY_TOL. Written once on 04/12/2026 (step
+    10 of the review; four copies before). The table of the log files follows JOB_SEQUENCE.
+    Here, in the lowest layer, since 10/12/2026 (audit point E1): the report and data_enrichment
+    (geometry groups) both use it.
+    """
+    if ref_id is None or not 0 <= ref_id < n:
+        return list(range(n))
+    return [ref_id] + [i for i in range(n) if i != ref_id]
 
 
 def config_logfile(config, computed_data, log_idx):

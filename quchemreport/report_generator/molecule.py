@@ -10,8 +10,8 @@ from pylatex import Section, MultiColumn,Tabular, LongTable
 from pylatex.utils import NoEscape
 from cclib.parser.utils import PeriodicTable
 from quchemreport.config.config import OutputInclude
-from quchemreport.utility_services.computed_data import ComputedData
-from quchemreport.report_generator.layout import RAGGED, figure_grid, figure_one_col, reference_first
+from quchemreport.utility_services.computed_data import ComputedData, reference_first
+from quchemreport.report_generator.layout import RAGGED, figure_grid, figure_one_col
 from quchemreport.utility_services.naming import ground_state_dipole_picture, second_view, topology_picture
 from quchemreport.utility_services import messages
 
@@ -221,40 +221,18 @@ def coordinates_title(computed_data, log_idx):
     return "Table. Converged cartesian atomic coordinates in pm"
 
 
-# Two geometries share one table when no coordinate differs by more than this (Angstrom): the
-# tables print 4 decimals. Looser than parameters.SAME_GEOMETRY_ATOL (1e-4, the same geometry
-# for the grids), on purpose: here only the printed numbers matter.
-SAME_GEOMETRY_TOL = 5e-4
-
-
 def geometry_groups(computed_data):
-    """Models grouped by geometry, the group of the reference first.
-
-    Only the reference geometry and the geometries that differ from it (optimizations of
-    ions or excited states) are worth a table: the frequency, TD and single-point models
-    computed at the reference geometry repeated the same table (nine tables for the acetone
-    test series instead of three). Models with the same geometry share one table.
+    """Groups of models sharing one geometry (data_enrichment.molecule.geometry_groups), the group of
+    the reference first, each with the coordinates printed for it (those of its first model).
 
     Returns
     -------
     list of (numpy.ndarray, list of int)
-        Coordinates (n_atoms x 3) and the indexes of the models with these coordinates.
+        Coordinates (n_atoms x 3, Angstrom) and the indexes of the models with these coordinates.
     """
-    ref_id = computed_data.metadata.ref_log_file_idx
     all_atoms = computed_data.results.geometry.elements_3D_coords
-    order = reference_first(len(all_atoms), ref_id)
-    groups = []
-    for i in order:
-        if all_atoms[i] is None or computed_data.molecule.atoms_Z[i] is None:
-            continue
-        atoms = np.array(all_atoms[i], dtype=float).reshape((-1, 3))
-        for coords, members in groups:
-            if coords.shape == atoms.shape and np.max(np.abs(coords - atoms)) <= SAME_GEOMETRY_TOL:
-                members.append(i)
-                break
-        else:
-            groups.append((atoms, [i]))
-    return groups
+    return [(np.array(all_atoms[members[0]], dtype=float).reshape((-1, 3)), members)
+            for members in computed_data.derived.molecule.geometry_groups or []]
 
 
 def render_coordinates_group(doc, computed_data, coords, members):

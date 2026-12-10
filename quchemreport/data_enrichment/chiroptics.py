@@ -66,6 +66,7 @@ def compute_chirality(computed_data):
             continue
         excited.mirror_distance[i] = mirror_distance(atoms_Z, coords)
         largest = largest_rotatory_strength(rotatory_strengths)
+        excited.largest_rotatory_strength[i] = largest
         chiral = excited.mirror_distance[i] > CHIRAL_MIRROR_RMSD
         # the values of the decision in quchemreport.log (audit point E4, 07/12/2026)
         messages.debug(f"Chirality of {computed_data.metadata.log_files[i]}: RMSD to its mirror image "

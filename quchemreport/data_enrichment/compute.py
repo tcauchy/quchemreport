@@ -39,7 +39,7 @@ from quchemreport.data_enrichment.excited_states import (
     compute_velocity_rotatory_strengths)
 from quchemreport.data_enrichment.chiroptics import compute_chirality
 from quchemreport.data_enrichment import isovalues, section_status
-from quchemreport.data_enrichment.molecule import compute_molecule_representations
+from quchemreport.data_enrichment.molecule import compute_molecule_representations, geometry_groups
 from quchemreport.data_enrichment.optimized_excited_states import (
     compute_optimized_excited_states,
     compute_optimized_state_energies)
@@ -247,6 +247,10 @@ def compute_data(list_data_models: List[LogData], validated_data: ValidatedData,
 
     # Energy of the optimized excited states (opt_es, freq_es): no flag, a sum per model
     compute_optimized_state_energies(computed_data, list_data_models, config)
+
+    # Models sharing one geometry (one coordinate table each group): no flag, every report has the
+    # section of the atomic coordinates
+    geometry_groups(computed_data)
 
     # Duration of each step at debug, in quchemreport.log (messages.timed, audit point E4, 07/12/2026)
 

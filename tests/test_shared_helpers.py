@@ -1,7 +1,7 @@
 """Helpers written once in step 10 of the review (04/12/2026), replacing copies: names of the
 states (naming.state_name, state_caption), labels and names of the orbitals (naming.
 parse_orbital_label, orbital_label, orbital_index, orbital_name), order of the models
-(layout.reference_first) and index of the emitting state.
+(computed_data.reference_first) and index of the emitting state.
 """
 from quchemreport.utility_services import naming
 
@@ -34,9 +34,9 @@ def test_orbital_labels_and_names():
 
 
 def test_reference_first():
-    """layout.reference_first (step 10 of the review): the reference first, the original order
+    """computed_data.reference_first (step 10 of the review; in layout until 10/12/2026): the reference first, the original order
     when it is not one of the models."""
-    from quchemreport.report_generator.layout import reference_first
+    from quchemreport.utility_services.computed_data import reference_first
     assert reference_first(4, 2) == [2, 0, 1, 3]
     assert reference_first(4, 0) == [0, 1, 2, 3]
     assert reference_first(3, None) == [0, 1, 2] and reference_first(3, 5) == [0, 1, 2]

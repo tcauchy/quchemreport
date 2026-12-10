@@ -131,6 +131,8 @@ def compute_all_MO_labels_and_indexes(computed_data: ComputedData, list_data_mod
         
         computed_data.derived.wavefunction.MO_analysis.MO_labels[i] = MO_labels
         computed_data.derived.wavefunction.MO_analysis.MO_indexes[i] = MO_indexes
+        computed_data.derived.wavefunction.MO_analysis.degenerate_groups[i] = degenerate_groups(
+            computed_data.results.wavefunction.MO_energies[i], MO_indexes)
         
         if (
             MO_labels is not None
@@ -149,6 +151,28 @@ def degenerate_partners(energies, index, tol=DEGENERATE_EV):
     if energies is None or index is None or not 0 <= index < len(energies):
         return []
     return [k for k in range(len(energies)) if k != index and abs(energies[k] - energies[index]) < tol]
+
+
+def degenerate_groups(energies, indexes):
+    """Per spin, the groups (sorted indexes, each group once, in the order of the requested
+    orbitals) of the requested orbitals that have degenerate partners (degenerate_partners);
+    None without energies or requested orbitals.
+
+    energies: MO energies of the model per spin (eV); indexes: requested orbitals per spin
+    (MO_analysis.MO_indexes). The report names these groups (report_generator.wavefunction.
+    degenerate_note); computed there until 10/12/2026 (audit point E1: every number in
+    data_enrichment)."""
+    if not energies or not indexes:
+        return None
+    groups = []
+    for spin, idx_list in enumerate(indexes):
+        spin_groups = []
+        for i in idx_list:
+            partners = degenerate_partners(energies[spin], i)
+            if partners and sorted([i] + partners) not in spin_groups:
+                spin_groups.append(sorted([i] + partners))
+        groups.append(spin_groups)
+    return groups
 
 
 def show_degenerate_pairs(voxels, indexes, energies, X, Y, Z, direction, centre, grid_of):

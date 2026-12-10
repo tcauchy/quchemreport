@@ -362,23 +362,6 @@ def generate_empty_document(report_type):
     return doc
 
 
-def reference_first(n, ref_id):
-    """Indexes 0..n-1 of the models, the reference first (the original order when ref_id is not
-    one of them).
-
-    Why the reference first: it is the main calculation (ground-state optimization, whose
-    geometry and wavefunction the report is built on), and it is not always the first log of the
-    YAML file (reference: true can be set on any entry). It orders the rows and tables written
-    per model (computational details, thermochemistry, IR); in molecule.geometry_groups it also
-    makes the coordinates printed for the group of the reference its own, the other models of
-    the group being compared to them within SAME_GEOMETRY_TOL. Written once on 04/12/2026 (step
-    10 of the review; four copies before). The table of the log files follows JOB_SEQUENCE.
-    """
-    if ref_id is None or not 0 <= ref_id < n:
-        return list(range(n))
-    return [ref_id] + [i for i in range(n) if i != ref_id]
-
-
 def render_grouped_values_with_logs(table, label, values, log_files, ref_id, table_col):
     """Table row of a computational detail, grouping the log files by value.
 

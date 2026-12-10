@@ -97,11 +97,10 @@ def chiroptical_note(computed_data, log_idx, spectrum, source):
     """Sentence replacing a CD or CPL spectrum that is not drawn (chiroptics.compute_chirality):
     achiral geometry, or chiral geometry with a flat spectrum; "" when it is drawn or when the log
     has no rotatory strengths."""
-    from quchemreport.data_enrichment.chiroptics import largest_rotatory_strength
     from quchemreport.utility_services.parameters import CHIRAL_MIRROR_RMSD, CHIRAL_ROTATORY_STRENGTH
     excited = computed_data.derived.excited_states
     distance = excited.mirror_distance[log_idx]
-    largest = largest_rotatory_strength(computed_data.results.excited_states.et_rot[log_idx])
+    largest = excited.largest_rotatory_strength[log_idx]
     if distance is None or largest is None or excited.chiroptical[log_idx]:
         return ""
     if distance <= CHIRAL_MIRROR_RMSD:

@@ -17,7 +17,7 @@ from quchemreport.config.config import Config, OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.utility_services.settings import SurfaceColors
 from quchemreport.utility_services.units import (KCAL_MOL_PER_HARTREE, PM_PER_BOHR)
-from quchemreport.data_enrichment import mep_surface
+from quchemreport.data_enrichment.mep_surface import EQUIVALENT_TOL, MEP_SURFACE_ISOVALUE, PROMINENCE_MIN
 from quchemreport.report_generator.layout import (
     CENTERED,
     RAGGED,
@@ -309,23 +309,17 @@ def render_reference_MO_diagram(section: Container, output_dir: str, computed_da
 
 def degenerate_note(computed_data: ComputedData, ref_id):
     """Sentence naming the shown orbitals that are degenerate
-    (data_enrichment.wavefunction.degenerate_partners) and how their pairs are drawn
+    (data_enrichment.wavefunction.degenerate_groups) and how their pairs are drawn
     (data_enrichment.wavefunction.show_degenerate_pairs); empty when there is none."""
-    from quchemreport.data_enrichment.wavefunction import degenerate_partners
-    energies = computed_data.results.wavefunction.MO_energies[ref_id]
     homo_ind = computed_data.results.wavefunction.homo_indexes[ref_id]
-    indexes = computed_data.derived.wavefunction.MO_analysis.MO_indexes[ref_id]
-    if not energies or not indexes or not homo_ind:
+    spins = computed_data.derived.wavefunction.MO_analysis.degenerate_groups[ref_id]
+    if not spins or not homo_ind:
         return ""
     groups = []
-    for spin, idx_list in enumerate(indexes):
-        for i in idx_list:
-            partners = degenerate_partners(energies[spin], i)
-            if not partners:
-                continue
-            group = sorted([i] + partners)
+    for spin, spin_groups in enumerate(spins):
+        for group in spin_groups:
             names = "/".join(orbital_name(k, homo_ind[spin]) for k in group)
-            names += {0: r" ($\alpha$)", 1: r" ($\beta$)"}[spin] if len(indexes) == 2 else ""
+            names += {0: r" ($\alpha$)", 1: r" ($\beta$)"}[spin] if len(spins) == 2 else ""
             if names not in groups:
                 groups.append(names)
     if not groups:
@@ -361,7 +355,7 @@ def render_reference_MEP_maps(section, output_dir, computed_data: ComputedData, 
     maps = computed_data.derived.wavefunction.MEP_maps
     # the isovalue of the picture (visualization_engine.wavefunction.viz_MEP); the fallback
     # was 0.002, the isovalue used before November 2026 (review finding 1.13)
-    isovalue = maps.surface_isovalue or mep_surface.MEP_SURFACE_ISOVALUE
+    isovalue = maps.surface_isovalue or MEP_SURFACE_ISOVALUE
     extrema = maps.surface_extrema or []
     
     # MEP figure (visualization_engine.wavefunction.viz_MEP): fixed, symmetric colour scale,
@@ -382,7 +376,7 @@ def render_reference_MEP_maps(section, output_dir, computed_data: ComputedData, 
                     f"+{color_range * KCAL_MOL_PER_HARTREE:.0f} kcal/mol ({-color_range:g} to +{color_range:g} a.u.), "
                     "the same for the compounds of the same charge")
     caption += ". "
-    weakest = f"{mep_surface.PROMINENCE_MIN * KCAL_MOL_PER_HARTREE:.1f} kcal/mol"
+    weakest = f"{PROMINENCE_MIN * KCAL_MOL_PER_HARTREE:.1f} kcal/mol"
     if extrema:
         caption += ("Numbered spheres: local minima (white) and maxima (black) of the MEP on this surface "
                     "(see the table below; equivalent extrema share a number; extrema separated from a "
@@ -471,7 +465,7 @@ def render_MEP_extrema_table(section, computed_data: ComputedData, isovalue, ext
         if any(len(members) > 1 for members in groups.values()):
             table.add_row([MultiColumn(6, align=NoEscape('p{0.95\\textwidth}'), data=NoEscape(
                 r"\footnotesize $\times n$: n equivalent extrema (atoms equivalent in the molecular graph, values within "
-                f"{mep_surface.EQUIVALENT_TOL * KCAL_MOL_PER_HARTREE:.1f} kcal/mol), with the same number in the picture; "
+                f"{EQUIVALENT_TOL * KCAL_MOL_PER_HARTREE:.1f} kcal/mol), with the same number in the picture; "
                 r"the value is that of the most extreme one."))])
         if any(ext.ring for ext in extrema):
             table.add_row([MultiColumn(6, align='l', data=NoEscape(

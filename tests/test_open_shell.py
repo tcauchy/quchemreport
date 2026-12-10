@@ -161,3 +161,28 @@ def test_symmetry_classes_and_group_numbers():
     numbered = number_groups([{"_group": 7}, {"_group": 7}, {"_group": 3}])
     assert [e["group"] for e in numbered] == [1, 1, 2]
     assert [e["multiplicity"] for e in numbered] == [2, 2, 1]
+
+
+def test_degenerate_groups_of_the_requested_orbitals():
+    """data_enrichment.wavefunction.degenerate_groups (stored in ComputedData since 10/12/2026, audit
+    point E1; the report only names them): per spin, each group once, in the order of the requested
+    orbitals; a requested orbital without partner gives no group; None without energies or orbitals."""
+    from quchemreport.data_enrichment.wavefunction import degenerate_groups
+    alpha = [-20.0, -8.68, -8.68, 6.23, 6.23, 9.0]
+    beta = [-20.0, -7.0, 1.5, 1.5, 9.0]
+    assert degenerate_groups([alpha, beta], [[2, 1, 3, 5], [1, 3, 2]]) == [[[1, 2], [3, 4]], [[2, 3]]]
+    assert degenerate_groups(None, [[1]]) is None and degenerate_groups([alpha], None) is None
+
+
+def test_o2_report_names_the_degenerate_pi_orbitals():
+    """O2, Gaussian 09 (triplet): the requested HOMO and HOMO-1 of each spin are halves of degenerate
+    pi pairs; the groups are stored by compute_all_MO_labels_and_indexes and named by the report."""
+    from quchemreport.data_enrichment.wavefunction import degenerate_groups
+    m = read_steps("gaussian/o2/TD.log")[-1]
+    energies = m.results.wavefunction.MO_energies
+    homo = m.results.wavefunction.homo_indexes
+    groups = degenerate_groups(energies, [[homo[0] - 1, homo[0]], [homo[1] - 1, homo[1]]])
+    assert len(groups) == 2 and all(groups)
+    for spin, spin_groups in enumerate(groups):
+        for group in spin_groups:
+            assert len(group) >= 2 and np.ptp([energies[spin][k] for k in group]) < 0.01

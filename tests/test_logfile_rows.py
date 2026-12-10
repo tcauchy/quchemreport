@@ -17,13 +17,18 @@ def fake_series():
     jobs = [["opt"], ["freq"], ["td"], ["td"], ["sp"], ["sp"], ["opt_es"], ["opt_es"]]
     coords = [ref] * 6 + [es, es + 0.1]
     sym = [None, None, ["Singlet-A"] * 3, ["Triplet-A"] * 2, None, None, ["Singlet-A"], ["Triplet-A"]]
-    return SimpleNamespace(
+    data = SimpleNamespace(
         metadata=SimpleNamespace(ref_log_file_idx=0, log_files=logs),
         comp_details=SimpleNamespace(general=SimpleNamespace(job_type=jobs)),
         molecule=SimpleNamespace(charges=[0, 0, 0, 0, 1, -1, 0, 0], multiplicity=[1, 1, 1, 1, 2, 2, 1, 1],
                                  atoms_Z=[[6, 8, 1, 1]] * 8),
         results=SimpleNamespace(geometry=SimpleNamespace(elements_3D_coords=[c.ravel().tolist() for c in coords]),
-                                excited_states=SimpleNamespace(et_sym=sym)))
+                                excited_states=SimpleNamespace(et_sym=sym)),
+        derived=SimpleNamespace(molecule=SimpleNamespace(geometry_groups=None)))
+    # the groups of identical geometries are computed in data_enrichment since 10/12/2026 (audit point E1)
+    from quchemreport.data_enrichment.molecule import geometry_groups
+    geometry_groups(data)
+    return data
 
 
 def test_logfile_rows_follow_the_sequence(monkeypatch):
