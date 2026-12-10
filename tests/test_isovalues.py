@@ -188,7 +188,7 @@ def test_transition_density_caption_names_the_zero_states():
     from quchemreport.utility_services.settings import surface_colors
     drawn = PictureIsovalues(isovalue_rules(), {})
     caption = transition_density_caption(False, [], "TD.log", colors=surface_colors(), isovalues=drawn, zero=["T3"])
-    assert r"No surface for T3: the transition density is zero everywhere (below $10^{-6}$ e/bohr$^{3}$), e.g. by symmetry." in caption
+    assert r"No surface for T3: the transition density is zero everywhere (below $10^{-6}$ e/bohr$^{3}$), e.g. by symmetry; its sphere is drawn at the centroid of the atoms." in caption
     assert "No surface" not in transition_density_caption(False, [], "TD.log", colors=surface_colors(), isovalues=drawn)
 
 

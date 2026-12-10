@@ -601,10 +601,12 @@ def transition_density_caption(two_views: bool, without_log: Sequence[str], sour
             "the two gauges give opposite signs, the sign of g is not reliable.")
     if zero:
         # O2 T3 (3Sigma_u+ from X3Sigma_g-): zero by symmetry, Thomas Cauchy 08/12/2026
-        # (studies/2026-12-08-zero-transition-density)
+        # (studies/2026-12-08-zero-transition-density). Its sphere is at the centroid of the atoms
+        # (transition_densities.density_centre, 10/12/2026): said here, since "the centre of the
+        # density" of the sentence on the arrows does not exist for it.
         text += (escape_latex(f" No surface for {', '.join(zero)}: the transition density is zero everywhere "
                              "(below ") + f"$10^{{{round(np.log10(ZERO_FIELD))}}}$" + r" e/bohr$^{3}$"
-                 + escape_latex("), e.g. by symmetry."))
+                 + escape_latex("), e.g. by symmetry; its sphere is drawn at the centroid of the atoms."))
     if without_log:
         text += escape_latex(" The log gives no transition dipole: the arrows are computed from the printed "
                              f"amplitudes ({', '.join(without_log)}).")
