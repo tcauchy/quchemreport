@@ -56,3 +56,26 @@ def test_written_file_is_strict_json(tmp_path):
 
 def test_numpy_values_become_plain():
     assert export_json._plain({"a": np.float64(1.5), "b": np.array([1, 2]), "c": np.nan}) == {"a": 1.5, "b": [1, 2], "c": None}
+
+
+def test_pictures_and_amplitude_sums():
+    """Since 10/12/2026 (audit point E1, commit 5): every picture with its views and, for an iso-surface
+    picture, the iso-value of its caption and the share it encloses; the iso-value rules; the sum of the
+    squared printed amplitudes of each state (null without coefficients)."""
+    from quchemreport.utility_services.computed_data import Isovalue
+    from quchemreport.utility_services.picture_manifest import PictureManifest
+    from quchemreport.utility_services.settings import DEFAULT_ISOVALUE_RULES
+    cd = computed()
+    cd.derived.excited_states.amplitude_norms = [[0.9793]]
+    manifest = PictureManifest(DEFAULT_ISOVALUE_RULES,
+                               files=frozenset({"img-log1-TOPOLOGY.png", "img-log3-EDD-S1.png", "img-log3-EDD-S1_cam2.png"}),
+                               isovalues={"img-log3-EDD-S1.png": Isovalue(0.0025, "fixed", 0.31, "EDD")})
+    data = export_json.results(cd, pictures=manifest)
+    assert data["logs"][0]["excited_states"][0]["sum_x2_printed"] == 0.9793
+    topology, edd = data["pictures"]                                  # sorted by file name
+    assert edd == {"file": "img-log3-EDD-S1.png", "views": ["img-log3-EDD-S1.png", "img-log3-EDD-S1_cam2.png"],
+                   "kind": "EDD", "isovalue": 0.0025, "isovalue_unit": "e/bohr^3", "isovalue_mode": "fixed",
+                   "enclosed_share": 0.31}
+    assert topology == {"file": "img-log1-TOPOLOGY.png", "views": ["img-log1-TOPOLOGY.png"]}
+    assert data["isovalue_rules"]["MO"] == {"value": 0.05, "unit": "bohr^-3/2", "min_share": 0.3, "max_share": 0.8}
+    assert export_json.results(cd)["pictures"] is None                # no pictures stage

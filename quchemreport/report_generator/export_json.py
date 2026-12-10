@@ -5,7 +5,8 @@ format stable, written by default: output.export_json).
 The file is read, not computed: every value comes from ComputedData (data_enrichment), in the units of the
 report. Conventions: atoms numbered from 1 (as in the report: N°1...); excited states numbered from 1 in the
 order of the log; null for a value that does not exist (not computed, not in the log). The 3D grids are not
-written (their pictures are in the folder).
+written (their pictures are in the folder); "pictures" lists them, with the iso-value of each iso-surface
+picture and its unit in "isovalue_unit" (it depends on the kind of picture), since 10/12/2026.
 """
 import json
 import math
@@ -14,6 +15,7 @@ import os
 import numpy as np
 
 from quchemreport.utility_services.computed_data import ComputedData
+from quchemreport.utility_services.picture_manifest import PictureManifest
 from quchemreport.utility_services.units import (DEBYE_PER_EBOHR, KCAL_MOL_PER_HARTREE, NM_PER_CM, PM_PER_BOHR,
                                                  ev_from_cm1_cclib)
 
@@ -66,6 +68,9 @@ def _excited_states(cd: ComputedData, i: int, optimized: bool = False):
             "lambda": _at(derived.Tozer_lambda[i], k),
             "d_ct_pm": _at(derived.d_ct[i], k),
             "q_ct_e": _at(derived.q_ct[i], k),
+            # sum of the squared printed amplitudes X (completeness, nto.X_NORM_COMPLETE_THRESHOLD); null
+            # without coefficients (ORCA without TDA). Full TD-DFT: a complete set gives 1 + sum Y^2
+            "sum_x2_printed": _at(cd.derived.excited_states.amplitude_norms[i], k),
             "selected": (k in selected) if not optimized else None,
             "selection_reasons": reasons.get(k) if not optimized else None,
         })
@@ -159,8 +164,30 @@ def _nto(cd: ComputedData):
     return out or None
 
 
-def results(cd: ComputedData, warnings=()):
-    """The dict written as JSON (see the module docstring)."""
+# Unit of the iso-value of each kind of picture (data_enrichment.isovalues.ORBITAL_KINDS: bohr^-3/2)
+ISOVALUE_UNITS = {"MO": "bohr^-3/2", "NTO": "bohr^-3/2", "EDD": "e/bohr^3", "transition_density": "e/bohr^3",
+                  "fukui": "e/bohr^3"}
+
+
+def _pictures(pictures: PictureManifest | None):
+    """Every picture of the report (PictureManifest): its views and, for an iso-surface picture, the
+    iso-value, how it was chosen and the share it encloses (audit point E1, commit 5, 10/12/2026: the
+    numbers of the captions, not in the JSON before). None when no picture was drawn (no manifest)."""
+    if pictures is None:
+        return None
+    out = []
+    for name in sorted(f for f in pictures.files if not f.endswith("_cam2.png")):
+        entry = {"file": name, "views": pictures.views(name)}
+        iso = pictures.isovalues.get(name)
+        if iso is not None:
+            entry.update({"kind": iso.kind, "isovalue": iso.value, "isovalue_unit": ISOVALUE_UNITS.get(iso.kind),
+                          "isovalue_mode": iso.mode, "enclosed_share": iso.share})
+        out.append(entry)
+    return out
+
+
+def results(cd: ComputedData, warnings=(), pictures: PictureManifest | None = None):
+    """The dict written as JSON (see the module docstring); pictures: the manifest of the pictures stage."""
     ref = cd.metadata.ref_log_file_idx
     coords = cd.results.geometry.elements_3D_coords[ref] if ref is not None else None
     molecule = {
@@ -182,6 +209,12 @@ def results(cd: ComputedData, warnings=()):
         "mep_extrema": _mep_extrema(cd),
         "natural_transition_orbitals": _nto(cd),
         "phosphorescence": _phosphorescence(cd),
+        "pictures": _pictures(pictures),
+        # rule of the iso-values of each kind of picture (output.isovalues): value, and the bounds of the
+        # share of psi^2 (orbitals) or |f| (densities) enclosed beyond which the bound is used
+        "isovalue_rules": ({kind: {"value": r.value, "unit": ISOVALUE_UNITS.get(kind), "min_share": r.min_share,
+                                   "max_share": r.max_share} for kind, r in pictures.rules.items()}
+                           if pictures is not None else None),
         "spectrum_fwhm_cm1": cd.metadata.spectrum_fwhm,
         # status of each section with its reason (data_enrichment.section_status, audit point B3)
         "section_status": [{"section": s.section, "status": s.status, "reason": s.reason, "log_file": s.log_file}
@@ -192,9 +225,9 @@ def results(cd: ComputedData, warnings=()):
     return _plain(data)
 
 
-def write_results_json(cd: ComputedData, name: str, warnings=()) -> str:
+def write_results_json(cd: ComputedData, name: str, warnings=(), pictures: PictureManifest | None = None) -> str:
     """Write <output_dir>/<name>_results.json and return its path."""
     path = os.path.join(cd.metadata.output_dir, f"{name}_results.json")
     with open(path, "w") as fd:
-        json.dump(results(cd, warnings), fd, indent=1, allow_nan=False)
+        json.dump(results(cd, warnings, pictures), fd, indent=1, allow_nan=False)
     return path

@@ -154,7 +154,7 @@ def run(config: Config, yaml_path: str | None = None) -> None:
         # pdflatex does not lose it; with the warnings of the computations and the pictures
         if config.output.export_json:
             path = write_results_json(computed_data, config.output.molecule_designated_name,
-                                      messages.collected_warnings())
+                                      messages.collected_warnings(), pictures)
             messages.info(f"Results written in {path}")
 
         # Generate the final report based on the computed data. The compilation mode is left
