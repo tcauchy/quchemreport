@@ -3,13 +3,12 @@
 Moved from generate_report.py, unchanged (step 6 of the review, 04/12/2026).
 """
 
-import os
 import numpy as np
 from pylatex import Document, Section, MultiColumn,Tabular
 from pylatex.base_classes import Container
 from pylatex.utils import NoEscape, escape_latex
 from cclib.parser.utils import PeriodicTable
-from quchemreport.data_enrichment.isovalues import PictureIsovalues
+from quchemreport.utility_services.picture_manifest import PictureManifest
 from quchemreport.config.config import OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.utility_services.settings import SurfaceColors
@@ -181,7 +180,7 @@ def render_condensed_fukui_functions(section, computed_data: ComputedData):
 
 
 def render_fukui_functions(section: Container, output_dir: str, computed_data: ComputedData, layout: str, *,
-                           colors: SurfaceColors, isovalues: PictureIsovalues) -> bool:
+                           colors: SurfaceColors, pictures: PictureManifest) -> bool:
     """Pictures of the Fukui functions and of the dual descriptor in one grid: F+, F- and
     the dual descriptor side by side when the molecule needs only one view, otherwise one row
     each with its two views.
@@ -210,14 +209,14 @@ def render_fukui_functions(section: Container, output_dir: str, computed_data: C
     # to the molecule (trim_option), which stays readable for large molecules since these
     # pictures carry no labels. The second view (_cam2), when the molecule needs one
     # (utility_services.camera), puts each function on its own row with its two views.
-    has = lambda name: os.path.isfile(output_dir + name)
+    has = pictures.drawn
     cells = []
     for name, label in ((fukui_picture("f_plus"), "F+ (electrophilic sites)"),
                         (fukui_picture("f_minus"), "F- (nucleophilic sites)"),
                         (dual_descriptor_picture(), "Dual descriptor")):
         if has(name):
             name2 = second_view(name)
-            cells.append(([name] + ([name2] if has(name2) else []), escape_latex(label) + isovalue_label(name, isovalues)))
+            cells.append(([name] + ([name2] if has(name2) else []), escape_latex(label) + isovalue_label(name, pictures)))
     if cells:
         two_views = any(len(pngs) == 2 for pngs, _ in cells)
         positive, negative = color_of('fukui', 'positive', colors=colors), color_of('fukui', 'negative', colors=colors)
@@ -231,14 +230,14 @@ def render_fukui_functions(section: Container, output_dir: str, computed_data: C
                                          "Yang, J. Am. Chem. Soc. 1984, 106, 4049, doi:10.1021/ja00326a036); dual "
                                          "descriptor f+ - f- (Morell et al., J. Phys. Chem. A 2005, 109, 205, "
                                          "doi:10.1021/jp046577a). ")
-                    + isovalue_rule_text("fukui", isovalues), output_dir=output_dir)
+                    + isovalue_rule_text("fukui", pictures), output_dir=output_dir)
         isContentAdded = True
     
     return isContentAdded
 
 
 def fill_reactivity_section(doc: Document, output_dir: str, computed_data: ComputedData, layout: str,
-                            config_output: OutputInclude, *, colors: SurfaceColors, isovalues: PictureIsovalues) -> None:
+                            config_output: OutputInclude, *, colors: SurfaceColors, pictures: PictureManifest) -> None:
     
     """Reactivity section: conceptual DFT indices, condensed and 3D Fukui functions."""
     section = Section('REACTIVITY')
@@ -258,7 +257,7 @@ def fill_reactivity_section(doc: Document, output_dir: str, computed_data: Compu
     if config_output.reactivity.fukui_functions:
         # 3D Fukui functions and dual descriptor (grids)
         added_fukui_functions = render_fukui_functions(section, output_dir, computed_data, layout, colors=colors,
-                                                       isovalues=isovalues)
+                                                       pictures=pictures)
     
     if (
         added_CDFT_global_indices

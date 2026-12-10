@@ -29,6 +29,7 @@ from quchemreport.visualization_engine.scene_3d import (
     views_of,
     write_labels)
 from quchemreport.utility_services.naming import second_view
+from quchemreport.visualization_engine import written
 
 
 # Opacity of the skeleton drawn over the opaque MEP surface (see _save_views_through).
@@ -95,6 +96,7 @@ def _composite_overlay(figure: Scene, overlay: Scene, name: str, size: tuple[int
     overlay_rgba = mpimg.imread(overlay_file)
     drawn_rgb = overlay_rgba[..., :3]
     os.remove(overlay_file)
+    written.forget(overlay_file)         # temporary: not a picture of the report
     if through_povray and overlay_rgba.shape[-1] == 4 and drawn_rgb.shape == picture.shape:
         drawn = alpha * overlay_rgba[..., 3:4]
         mpimg.imsave(name, np.clip(drawn * drawn_rgb + (1 - drawn) * picture, 0, 1))
@@ -208,6 +210,7 @@ def mep_colorbar(file_name, color_range, width=6.0):
     ax.set_xlabel("MEP on the surface (kcal/mol); values beyond the scale take the end colours", fontsize=8)
     fig.tight_layout()
     fig.savefig(file_name, dpi=200)
+    written.record(file_name)
     plt.close(fig)
 
 

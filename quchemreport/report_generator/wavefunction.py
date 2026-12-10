@@ -5,14 +5,13 @@ Moved from generate_report.py, unchanged (step 6 of the review, 04/12/2026).
 """
 
 import json
-import os
 from collections import defaultdict
 import numpy as np
 from pylatex import Document, Section, MultiColumn,Tabular, LongTable
 from pylatex.base_classes import Container
 from pylatex.utils import bold, NoEscape, escape_latex
 from cclib.parser.utils import PeriodicTable
-from quchemreport.data_enrichment.isovalues import PictureIsovalues
+from quchemreport.utility_services.picture_manifest import PictureManifest
 from quchemreport.config.config import Config, OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.utility_services.settings import SurfaceColors
@@ -228,7 +227,7 @@ def energy_method_note(computed_data: ComputedData, log_indexes: list[int]) -> s
 
 
 def render_reference_MO_diagram(section: Container, output_dir: str, computed_data: ComputedData, layout: str, *,
-                          colors: SurfaceColors, isovalues: PictureIsovalues) -> bool:
+                          colors: SurfaceColors, pictures: PictureManifest) -> bool:
     """Pictures of the requested orbitals of the reference (two views when the molecule needs them).
 
     Parameters
@@ -268,24 +267,23 @@ def render_reference_MO_diagram(section: Container, output_dir: str, computed_da
             nomPng_beta  = mo_picture(ref_id, label_beta)
             base_label = label_alpha.replace("_alpha", "").upper()
             pngs = [nomPng_alpha, nomPng_beta]
-            present = [os.path.isfile(os.path.join(output_dir, png)) for png in pngs]
+            present = [pictures.drawn(png) for png in pngs]
             if all(present):
-                cells.append((pngs, escape_latex(base_label) + isovalue_label(nomPng_alpha, isovalues, r"$\alpha$: ")
-                               + isovalue_label(nomPng_beta, isovalues, r"$\beta$: ")))
+                cells.append((pngs, escape_latex(base_label) + isovalue_label(nomPng_alpha, pictures, r"$\alpha$: ")
+                               + isovalue_label(nomPng_beta, pictures, r"$\beta$: ")))
             elif present[0]:
                 cells.append(([nomPng_alpha], escape_latex(base_label) + r" ($\alpha$)"
-                              + isovalue_label(nomPng_alpha, isovalues)))
+                              + isovalue_label(nomPng_alpha, pictures)))
             elif present[1]:
                 cells.append(([nomPng_beta], escape_latex(base_label) + r" ($\beta$)"
-                              + isovalue_label(nomPng_beta, isovalues)))
+                              + isovalue_label(nomPng_beta, pictures)))
     # Restricted calculation: one picture per orbital, or two views
     else:
         for label in MO_labels[0]:
             nomPng = mo_picture(ref_id, label)
-            nomPng2 = second_view(nomPng)
-            if os.path.isfile(os.path.join(output_dir, nomPng)):
-                pngs = [nomPng] + ([nomPng2] if os.path.isfile(os.path.join(output_dir, nomPng2)) else [])
-                cells.append((pngs, escape_latex(label.upper()) + isovalue_label(nomPng, isovalues)))
+            pngs = pictures.views(nomPng)
+            if pngs:
+                cells.append((pngs, escape_latex(label.upper()) + isovalue_label(nomPng, pictures)))
     if not cells:
         return False
     two = any(len(pngs) == 2 for pngs, _ in cells)
@@ -298,7 +296,7 @@ def render_reference_MO_diagram(section: Container, output_dir: str, computed_da
     figure_grid(section, cells, 2, max_width=None if two else 0.4, escapeCaption=False, caption=
                 f"Molecular orbitals of the reference{views}. "
                 f"{escape_latex(color_of('MO', 'positive', True, colors=colors))} and {escape_latex(color_of('MO', 'negative', colors=colors))} "
-                f"show opposite orbital phases. {isovalue_rule_text('MO', isovalues)}"
+                f"show opposite orbital phases. {isovalue_rule_text('MO', pictures)}"
                 f"{degenerate_note(computed_data, ref_id)} "
                 f"(Source: {escape_latex(computed_data.metadata.log_files[ref_id])})", output_dir=output_dir)
     return True
@@ -326,7 +324,7 @@ def degenerate_note(computed_data: ComputedData, ref_id):
             "this point of view.")
 
 
-def render_reference_MEP_maps(section, output_dir, computed_data: ComputedData, layout):
+def render_reference_MEP_maps(section, output_dir, computed_data: ComputedData, layout, *, pictures: PictureManifest):
     """MEP figure of the reference (picture, colour bar, caption giving the surface and the
     colour scale) followed by the table of its extrema (full reports only until 10/12/2026).
 
@@ -379,10 +377,10 @@ def render_reference_MEP_maps(section, output_dir, computed_data: ComputedData, 
     elif maps.surface_extrema is not None:
         caption += f"No local extremum of the MEP standing out by more than {weakest} on this surface."
     nomPng2 = second_view(nomPng)
-    two = os.path.isfile(output_dir + nomPng2)
+    two = pictures.drawn(nomPng2)
     if two:
         caption += " Two points of view."
-    if os.path.isfile(output_dir + nomPng):
+    if pictures.drawn(nomPng):
         section.append(NoEscape(r'\begin{figure}[H]'))
         section.append(NoEscape(r'\begin{center}'))
         if two:
@@ -391,7 +389,7 @@ def render_reference_MEP_maps(section, output_dir, computed_data: ComputedData, 
                                     r'\includegraphics[width=8.5cm' + trim + ']{' + nomPng2 + '}'))
         else:
             section.append(NoEscape(r'\includegraphics[width=10cm' + trim_option([nomPng], output_dir) + ']{' + nomPng + '}'))
-        if os.path.isfile(output_dir + nomBar):
+        if pictures.drawn(nomBar):
             section.append(NoEscape(r'\\'))
             section.append(NoEscape(r'\includegraphics[width=9cm]{' + nomBar + '}'))
         section.append(NoEscape(r'\end{center}'))
@@ -571,7 +569,7 @@ def render_reference_population_analysis(section, computed_data: ComputedData, l
 
 
 def fill_wavefunction_section(doc: Document, output_dir: str, computed_data: ComputedData, layout: str,
-                              config_output: OutputInclude, config: Config, *, colors: SurfaceColors, isovalues: PictureIsovalues) -> None:
+                              config_output: OutputInclude, config: Config, *, colors: SurfaceColors, pictures: PictureManifest) -> None:
     
     """Wavefunction section: energies, orbitals, MEP map, population analysis."""
     section = Section('WAVEFUNCTION')
@@ -588,11 +586,11 @@ def fill_wavefunction_section(doc: Document, output_dir: str, computed_data: Com
     # Render the MO_diagram of the reference data
     if config_output.wavefunction.MO_analysis.MO_diagrams:
         added_ref_MO_diagram = render_reference_MO_diagram(section, output_dir, computed_data, layout, colors=colors,
-                                                             isovalues=isovalues)
+                                                             pictures=pictures)
 
     # Render the MEP_maps of the reference data
     if config_output.wavefunction.MEP_maps :
-        added_ref_MEP_maps = render_reference_MEP_maps(section, output_dir, computed_data, layout)
+        added_ref_MEP_maps = render_reference_MEP_maps(section, output_dir, computed_data, layout, pictures=pictures)
     
     # Render population population analysis on the reference
     if config_output.wavefunction.population_analysis :

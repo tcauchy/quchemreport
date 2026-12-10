@@ -4,20 +4,20 @@ coordinates.
 Moved from generate_report.py, unchanged (step 6 of the review, 04/12/2026).
 """
 
-import os
 import numpy as np
 from pylatex import Section, MultiColumn,Tabular, LongTable
 from pylatex.utils import NoEscape
 from cclib.parser.utils import PeriodicTable
 from quchemreport.config.config import OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData, reference_first
+from quchemreport.utility_services.picture_manifest import PictureManifest
 from quchemreport.report_generator.layout import RAGGED, figure_grid, figure_one_col
 from quchemreport.utility_services.naming import ground_state_dipole_picture, second_view, topology_picture
 from quchemreport.utility_services import messages
 
 
 def render_reference_molecule_representation(section, output_dir, computed_data: ComputedData,
-                                       dipole_convention: str = "physics"):
+                                       dipole_convention: str = "physics", *, pictures: PictureManifest):
     """Topology picture of the reference, at the top of the molecule section, with the picture of
     its ground-state dipole moment beside it when there is one (option
     output.include.molecule.ground_state_dipole, drawn with dipole_convention).
@@ -32,18 +32,18 @@ def render_reference_molecule_representation(section, output_dir, computed_data:
     
     nomPng = topology_picture(ref_id)
     
-    if ( not os.path.isfile(output_dir + nomPng) ):
-        messages.warning(f"picture {nomPng} not found in {output_dir}: no picture of the molecule (reference "
+    if not pictures.drawn(nomPng):
+        messages.warning(f"picture {nomPng} was not drawn: no picture of the molecule (reference "
                          f"{log_file}) in the report.")
         return False
     
     dipole_png = ground_state_dipole_picture(ref_id)
-    if os.path.isfile(output_dir + dipole_png):
+    if pictures.drawn(dipole_png):
         topology_and_dipole_figure(section, output_dir, nomPng, dipole_png,
                                    gsdip_caption(computed_data, ref_id, dipole_convention),
-                                   f"(Source: {log_file})")
+                                   f"(Source: {log_file})", pictures=pictures)
     else:
-        topology_figure(section, output_dir, nomPng, f"(Source: {log_file})")
+        topology_figure(section, output_dir, nomPng, f"(Source: {log_file})", pictures=pictures)
     return True
 
 
@@ -74,22 +74,22 @@ def gsdip_caption(computed_data: ComputedData, ref_id: int, convention: str) -> 
     return text
 
 
-def topology_and_dipole_figure(doc, output_dir, topology_png, dipole_png, dipole_caption, source):
+def topology_and_dipole_figure(doc, output_dir, topology_png, dipole_png, dipole_caption, source, *,
+                               pictures: PictureManifest):
     """Topology picture and ground-state dipole picture side by side (their second views too)."""
     cells = []
     for png, label in ((topology_png, "Atom numbering"), (dipole_png, "Ground-state dipole")):
-        second = second_view(png)
-        cells.append(([png, second] if os.path.isfile(output_dir + second) else [png], label))
+        cells.append((pictures.views(png), label))
     figure_grid(doc, cells, 2, max_width=0.8,
                 caption=f"Chemical structure diagram with atomic numbering (left). {dipole_caption} {source}",
                 output_dir=output_dir)
 
 
-def topology_figure(doc, output_dir, nomPng, source):
+def topology_figure(doc, output_dir, nomPng, source, *, pictures: PictureManifest):
     """Molecule picture with the atom numbers, and its second view when there is one."""
     nomPng2 = second_view(nomPng)
     caption = "Chemical structure diagram with atomic numbering"
-    if os.path.isfile(output_dir + nomPng2):
+    if pictures.drawn(nomPng2):
         figure_grid(doc, [([nomPng, nomPng2], "")], 1, max_width=0.8,
                     caption=f"{caption} (two points of view). {source}", output_dir=output_dir)
     else:
@@ -251,7 +251,7 @@ def render_coordinates_group(doc, computed_data, coords, members):
 
 
 def fill_molecule_section(doc, output_dir, computed_data: ComputedData, designated_name, layout, config_output: OutputInclude,
-                          dipole_convention: str = "physics"):
+                          dipole_convention: str = "physics", *, pictures: PictureManifest):
     """Molecule section: topology picture, identification and coordinates of the reference."""
     section = Section('MOLECULE')
     
@@ -261,7 +261,7 @@ def fill_molecule_section(doc, output_dir, computed_data: ComputedData, designat
     
     if config_output.molecule.molecule_representation:
         added_ref_molecule = render_reference_molecule_representation(section, output_dir, computed_data,
-                                                                dipole_convention)
+                                                                dipole_convention, pictures=pictures)
     
     # Always shown since 06/12/2026 (review step 12): it depended on a non-empty
     # molecule_identification list, whose tags were ignored (all of the 410 user YAML files
@@ -281,7 +281,8 @@ def fill_molecule_section(doc, output_dir, computed_data: ComputedData, designat
         doc.append(section)
 
 
-def fill_additional_molecule_representations_section(doc, computed_data: ComputedData):
+def fill_additional_molecule_representations_section(doc, computed_data: ComputedData, *,
+                                                     pictures: PictureManifest):
     """Section of the topology pictures of the models whose topology differs from the reference."""
     ref_id = computed_data.metadata.ref_log_file_idx
     output_dir = computed_data.metadata.output_dir
@@ -312,13 +313,13 @@ def fill_additional_molecule_representations_section(doc, computed_data: Compute
             
             nomPng = topology_picture(log_idx)
             
-            if ( not os.path.isfile(output_dir + nomPng) ):
-                messages.warning(f"picture {nomPng} not found in {output_dir}: no picture of the molecule "
+            if not pictures.drawn(nomPng):
+                messages.warning(f"picture {nomPng} was not drawn: no picture of the molecule "
                                  "for this geometry in the report.")
                 return
             
             sources = ', '.join([log_files[i] for i in group])
-            topology_figure(doc, output_dir, nomPng, f"(Source: {sources})")
+            topology_figure(doc, output_dir, nomPng, f"(Source: {sources})", pictures=pictures)
 
 
 def render_atomic_coordinates(doc, computed_data: ComputedData):

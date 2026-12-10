@@ -28,7 +28,10 @@ def test_mep_caption_gives_the_isovalue_of_the_picture(tmp_path, monkeypatch):
     cd.metadata.ref_log_file_idx = 0
     cd.molecule.atoms_Z = [[1]]
     section = Section("MEP")
-    wavefunction.render_reference_MEP_maps(section, str(tmp_path) + "/", cd, "full")
+    from quchemreport.utility_services.picture_manifest import PictureManifest
+    from quchemreport.utility_services.settings import DEFAULT_ISOVALUE_RULES
+    wavefunction.render_reference_MEP_maps(section, str(tmp_path) + "/", cd, "full",
+                                           pictures=PictureManifest(DEFAULT_ISOVALUE_RULES, files=frozenset({"img-log1-MEP.png"})))
     # with the reference of the 0.001 contour since 08/12/2026 (audit point A4 e)
     assert f"({MEP_SURFACE_ISOVALUE:g} e{{-}}/bohr3 of Bader et al., J. Am. Chem. Soc. 1987" in section.dumps()
     assert "doi:10.1021/ja00260a006" in section.dumps()

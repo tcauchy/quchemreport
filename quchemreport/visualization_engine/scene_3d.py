@@ -49,7 +49,7 @@ locale.setlocale(locale.LC_NUMERIC, "C")
 from quchemreport.utility_services import units
 
 ## Import mayavi defaults parameters
-from quchemreport.visualization_engine import povray
+from quchemreport.visualization_engine import povray, written
 from quchemreport.utility_services.parameters import surf_opacity
 from quchemreport.utility_services.settings import ImageSettings
 from quchemreport.utility_services import camera
@@ -120,6 +120,7 @@ def _savefig(figure: Scene, name: str, size: tuple[int, int] | None = None, alph
     made first: the render sets the lights exported to POV-Ray, and it stays if POV-Ray fails.
     Returns True when the picture is the POV-Ray one (alpha: transparent background)."""
     mlab.savefig(name, figure=figure, size=_size(size, images))
+    written.record(name)                 # manifest of the pictures (audit point E1, 10/12/2026)
     messages.debug(f"Picture {os.path.basename(name)} ({'x'.join(map(str, _size(size, images)))} pixels)")
     return povray.save(figure, name, _size(size, images), images.povray, images.povray_threads,
                        alpha=alpha, shadows=shadows)

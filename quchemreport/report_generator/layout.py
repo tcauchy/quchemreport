@@ -13,7 +13,8 @@ from pylatex.base_classes import Container
 from pylatex.utils import bold, NoEscape, escape_latex
 from pylatex.package import Package
 from pylatex.table import Tabularx
-from quchemreport.data_enrichment.isovalues import ORBITAL_KINDS, PictureIsovalues
+from quchemreport.data_enrichment.isovalues import ORBITAL_KINDS
+from quchemreport.utility_services.picture_manifest import PictureManifest
 from quchemreport.utility_services.computed_data import config_logfile
 from quchemreport.utility_services.settings import SurfaceColors
 from quchemreport.utility_services.naming import spin_letter, state_label, state_number
@@ -149,18 +150,18 @@ ZERO_FIELD_NAMES = {"transition_density": "zero transition density", "EDD": "zer
                     "MO": "zero orbital", "NTO": "zero orbital", "fukui": "zero function"}
 
 
-def zero_field_pictures(pictures: Sequence[str], isovalues: PictureIsovalues) -> list[str]:
-    """Pictures among `pictures` whose field is zero (drawn without surface)."""
-    return [p for p in pictures
-            if getattr(isovalues.pictures.get(os.path.basename(p)), "mode", None) == "zero"]
+def zero_field_pictures(names: Sequence[str], pictures: PictureManifest) -> list[str]:
+    """Pictures among `names` whose field is zero (drawn without surface)."""
+    return [p for p in names
+            if getattr(pictures.isovalues.get(os.path.basename(p)), "mode", None) == "zero"]
 
 
-def isovalue_rule_text(kind: str, isovalues: PictureIsovalues) -> str:
+def isovalue_rule_text(kind: str, pictures: PictureManifest) -> str:
     """Sentence (LaTeX) of a caption giving the iso-value rule of a kind of picture (MO, NTO,
     EDD, transition_density, fukui), e.g. "Surfaces at +/-0.05 bohr^-3/2, or at the value enclosing
     30 % (80 %) of psi^2 when 0.05 encloses less (more); under each picture, its iso-value and the
     share of psi^2 it encloses." See data_enrichment.isovalues (decision of 08/12/2026)."""
-    rule = isovalues.rules[kind]
+    rule = pictures.rules[kind]
     weight = r"$\psi^2$" if kind in ORBITAL_KINDS else r"$|f|$"
     unit = r"bohr$^{-3/2}$" if kind in ORBITAL_KINDS else r"e/bohr$^{3}$"
     value = f"{rule.value:g}"
@@ -176,12 +177,12 @@ def isovalue_rule_text(kind: str, isovalues: PictureIsovalues) -> str:
     return text + f"; under each picture, its iso-value and the share of {weight} it encloses."
 
 
-def isovalue_label(picture: str, isovalues: PictureIsovalues, prefix: str = "") -> str:
+def isovalue_label(picture: str, pictures: PictureManifest, prefix: str = "") -> str:
     r"""Iso-value and enclosed share of a picture for its label in a grid (LaTeX), e.g.
     " ($\pm$0.0218, 50\,\%)", with prefix (LaTeX) before the value to tell two pictures of
     a cell apart ("hole: "); " (zero transition density)" for a zero field (no surface,
     data_enrichment.isovalues, parameters.ZERO_FIELD); empty for a picture not drawn in this run."""
-    iso = isovalues.pictures.get(os.path.basename(picture))
+    iso = pictures.isovalues.get(os.path.basename(picture))
     if iso is not None and iso.mode == "zero":
         return " (" + prefix + ZERO_FIELD_NAMES.get(iso.kind, "zero field") + ")"
     if iso is None or iso.value is None:

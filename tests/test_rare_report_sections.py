@@ -14,14 +14,14 @@ from PIL import Image
 from pylatex import Document, Section
 
 from quchemreport.utility_services.settings import surface_colors
-from quchemreport.data_enrichment.isovalues import PictureIsovalues
+from quchemreport.utility_services.picture_manifest import PictureManifest
 from quchemreport.utility_services.settings import DEFAULT_ISOVALUE_RULES
 from quchemreport.report_generator import layout, molecule, wavefunction
 from quchemreport.utility_services.naming import mep_picture, mo_picture, topology_picture
 
 
 # Default iso-value rules, no picture drawn: the captions give the rule only
-NO_PICTURES = PictureIsovalues(DEFAULT_ISOVALUE_RULES, {})
+NO_PICTURES = PictureManifest(DEFAULT_ISOVALUE_RULES)
 
 def picture(path):
     Image.new("RGB", (120, 120), "white").save(path)
@@ -35,7 +35,8 @@ def test_additional_topology_section(tmp_path):
         metadata=SimpleNamespace(ref_log_file_idx=0, output_dir=out, log_files=["OPT.log", "TD.log", "OPT_ES1.log"]),
         derived=SimpleNamespace(molecule=SimpleNamespace(topology_groups=[[0, 1], None, [2]])))
     doc = Document()
-    molecule.fill_additional_molecule_representations_section(doc, data)
+    molecule.fill_additional_molecule_representations_section(
+        doc, data, pictures=PictureManifest(DEFAULT_ISOVALUE_RULES, files=frozenset({topology_picture(2)})))
     tex = doc.dumps()
     assert "ADDITIONAL MOLECULE REPRESENTATION" in tex
     assert topology_picture(2) in tex and "(Source: OPT\\_ES1.log)" in tex
@@ -46,7 +47,7 @@ def test_no_additional_topology_when_all_share_the_reference():
     data = SimpleNamespace(metadata=SimpleNamespace(ref_log_file_idx=0, output_dir="", log_files=["a", "b"]),
                            derived=SimpleNamespace(molecule=SimpleNamespace(topology_groups=[[0, 1], None])))
     doc = Document()
-    molecule.fill_additional_molecule_representations_section(doc, data)
+    molecule.fill_additional_molecule_representations_section(doc, data, pictures=NO_PICTURES)
     assert "ADDITIONAL" not in doc.dumps()
 
 
@@ -86,8 +87,10 @@ def test_unrestricted_orbital_with_one_spin_picture(tmp_path):
         out = str(tmp_path / present[0]) + "/"
         (tmp_path / present[0]).mkdir()
         section = Section("MO")
+        # the pictures stage announces what it drew (PictureManifest, audit point E1, 10/12/2026)
+        drawn = PictureManifest(DEFAULT_ISOVALUE_RULES, files=frozenset(mo_picture(0, p) for p in present))
         assert wavefunction.render_reference_MO_diagram(section, out, unrestricted(out, present), "full",
-                                                        colors=surface_colors(), isovalues=NO_PICTURES)
+                                                        colors=surface_colors(), pictures=drawn)
         tex = section.dumps()
         assert expected in tex and mo_picture(0, present[0]) in tex
 
@@ -100,7 +103,9 @@ def test_mep_without_extremum_says_so(tmp_path):
         derived=SimpleNamespace(wavefunction=SimpleNamespace(MEP_maps=SimpleNamespace(
             surface_isovalue=0.001, surface_extrema=[], color_range=None))))
     section = Section("MEP")
-    assert wavefunction.render_reference_MEP_maps(section, out, data, "full")
+    assert wavefunction.render_reference_MEP_maps(section, out, data, "full",
+                                                  pictures=PictureManifest(DEFAULT_ISOVALUE_RULES,
+                                                                           files=frozenset({mep_picture(0)})))
     tex = section.dumps()
     assert "No local extremum of the MEP standing out by more than 0.5 kcal/mol" in tex
     assert "Numbered spheres" not in tex

@@ -9,9 +9,10 @@ Only the parts asked in ``output.include`` are rendered; ``output.layout`` chang
 ``full`` (title page, headers) or ``minimal`` (plain, for supporting information). Until 10/12/2026
 the option was ``verbosity``, whose ``si`` and ``text`` also left out tables and pictures.
 
-The pictures are read from the output folder with the names written by
-visualization_engine.generate_visualization (``img-log<k>-...png``, see docs/architecture.md);
-a missing picture is simply not shown.
+The pictures are those of the manifest returned by visualization_engine.generate_visualization
+(utility_services.picture_manifest: every file written, ``img-log<k>-...png``, see
+docs/architecture.md); a picture not drawn is not shown, and a file left in the folder by another
+run is not shown either (the report tested the folder until 10/12/2026, audit point E1).
 
 This module builds and compiles the document; the sections are in the modules of the same
 package (step 6 of the review, 04/12/2026): logfiles, molecule (also the other topologies and
@@ -23,7 +24,7 @@ optimized_excited_states; layout holds the helpers they share.
 import os
 import subprocess
 from pylatex import Document
-from quchemreport.data_enrichment.isovalues import PictureIsovalues
+from quchemreport.utility_services.picture_manifest import PictureManifest
 from quchemreport.config.config import Config, OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.utility_services.errors import QuchemreportError
@@ -156,7 +157,7 @@ def latex_failure_message(reportFile: str, status: int) -> str:
 
 
 def generate_report(computed_data: ComputedData, config: Config, *,
-                    colors: SurfaceColors, isovalues: PictureIsovalues, mode: str = "unset") -> None:
+                    colors: SurfaceColors, pictures: PictureManifest, mode: str = "unset") -> None:
     
     """Build and compile the report.
 
@@ -168,9 +169,9 @@ def generate_report(computed_data: ComputedData, config: Config, *,
     config : Config
     colors : SurfaceColors
         Iso-surface colours, shared with the renderer so that captions match the pictures.
-    isovalues : PictureIsovalues
-        Iso-value rules and iso-value of every picture drawn (generate_visualization), given
-        in the captions.
+    pictures : PictureManifest
+        The pictures drawn (generate_visualization): their files, which the report shows, their
+        iso-values and the iso-value rules, given in the captions.
     mode : str, optional
         Compilation mode; forced to ``"clean"`` unless ``logging.level`` is debug.
     """
@@ -208,7 +209,7 @@ def generate_report(computed_data: ComputedData, config: Config, *,
     # Molecule first, then the log files (Thomas Cauchy, 27/11/2026: the report opens on what
     # was computed; the charge and multiplicity of every log are in the table of the logs)
     fill_molecule_section(doc, output_dir, computed_data, designated_name, layout, config_output,
-                          config.output.dipole_convention)
+                          config.output.dipole_convention, pictures=pictures)
     fill_logfiles_details_section(doc, computed_data, config)
     
     # Fill Computationals Details Section
@@ -216,7 +217,7 @@ def generate_report(computed_data: ComputedData, config: Config, *,
         fill_computational_details_section(doc, computed_data)
     
     # Fill Wavefunction Section
-    fill_wavefunction_section(doc, output_dir, computed_data, layout, config_output, config, colors=colors, isovalues=isovalues)
+    fill_wavefunction_section(doc, output_dir, computed_data, layout, config_output, config, colors=colors, pictures=pictures)
     
     # Fill Frequencies Section
     fill_frequencies_section(doc, computed_data, config_output, config)
@@ -225,17 +226,17 @@ def generate_report(computed_data: ComputedData, config: Config, *,
     # TODO : fill_NMR_section(doc, computed_data, layout)
 
     # Fill Reactivity Section
-    fill_reactivity_section(doc, output_dir, computed_data, layout, config_output, colors=colors, isovalues=isovalues)
+    fill_reactivity_section(doc, output_dir, computed_data, layout, config_output, colors=colors, pictures=pictures)
     
     # Fill Excited States Section
-    fill_excited_states_section(doc, output_dir, computed_data, layout, config_output, colors=colors, isovalues=isovalues)
+    fill_excited_states_section(doc, output_dir, computed_data, layout, config_output, colors=colors, pictures=pictures)
     
     # Fill Optimized Excited States Section
-    fill_optimized_excited_states_section(doc, output_dir, computed_data, layout, config, config_output, colors=colors, isovalues=isovalues)
+    fill_optimized_excited_states_section(doc, output_dir, computed_data, layout, config, config_output, colors=colors, pictures=pictures)
     
     # Optionally fill with a new section for the additional molecule representations
     if config_output.molecule.molecule_representation:
-        fill_additional_molecule_representations_section(doc, computed_data)
+        fill_additional_molecule_representations_section(doc, computed_data, pictures=pictures)
     
     # Optionally fill with a new section for the additional Atomic Coordinates
     if config_output.molecule.atomic_coordinates:

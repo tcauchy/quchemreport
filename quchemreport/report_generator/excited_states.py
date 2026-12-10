@@ -4,13 +4,12 @@ differences, transition densities, NTO, spin-orbit couplings).
 Moved from generate_report.py, unchanged (step 6 of the review, 04/12/2026).
 """
 
-import os
 from collections.abc import Sequence
 import numpy as np
 from pylatex import Document, Section, MultiColumn,Tabular, LongTable
 from pylatex.base_classes import Container
 from pylatex.utils import italic, bold, NoEscape, escape_latex
-from quchemreport.data_enrichment.isovalues import PictureIsovalues
+from quchemreport.utility_services.picture_manifest import PictureManifest
 from quchemreport.utility_services.parameters import ZERO_FIELD
 from quchemreport.config.config import OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData
@@ -382,7 +381,8 @@ def render_ES_transitions(section, computed_data: ComputedData, layout):
     return isContentAdded
 
 
-def render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data: ComputedData, layout):
+def render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data: ComputedData, layout, *,
+                                         pictures: PictureManifest):
     
     """Absorption and CD spectrum pictures of every TD model.
 
@@ -418,7 +418,7 @@ def render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data: Com
             
         # UV visible Absorption plots
         imgNameAbso = absorption_spectrum_picture(log_idx)
-        if (os.path.isfile(output_dir + imgNameAbso)) :
+        if pictures.drawn(imgNameAbso):
             figure_one_col(section, imgNameAbso, taillePng="10cm", 
                 caption=(f"Calculated UV-visible absorption spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)})."
                          + ABSORPTION_BANDS_SOURCE + dark_states_note(computed_data.results.excited_states.et_oscs[log_idx])
@@ -429,7 +429,7 @@ def render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data: Com
         
         # Circular dischroism plots
         imgNameCD= cd_spectrum_picture(log_idx)
-        if (os.path.isfile(output_dir + imgNameCD)) :
+        if pictures.drawn(imgNameCD):
             figure_one_col(section, imgNameCD, taillePng="10cm", 
                 caption=(f"Calculated circular dichroism spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)})."
                          + CD_BANDS_SOURCE + dark_states_note(computed_data.results.excited_states.et_rot[log_idx])
@@ -452,7 +452,7 @@ def render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data: Com
 
 
 def render_ES_EDD(section: Container, output_dir: str, computed_data: ComputedData, layout: str, *,
-                  colors: SurfaceColors, isovalues: PictureIsovalues) -> bool:
+                  colors: SurfaceColors, pictures: PictureManifest) -> bool:
     """Density difference pictures of the selected states of every TD model.
 
     Parameters
@@ -494,10 +494,9 @@ def render_ES_EDD(section: Container, output_dir: str, computed_data: ComputedDa
             # e.g. unrestricted), see utility_services.naming
             state = state_caption(et_sym, k)
             nomPng = edd_picture(log_idx, state_name(et_sym, k))
-            nomPng_cam2 = second_view(nomPng)
-            if os.path.isfile(output_dir + nomPng):
-                pngs = [nomPng] + ([nomPng_cam2] if os.path.isfile(output_dir + nomPng_cam2) else [])
-                cells.append((pngs, escape_latex(state) + isovalue_label(nomPng, isovalues)))
+            pngs = pictures.views(nomPng)
+            if pngs:
+                cells.append((pngs, escape_latex(state) + isovalue_label(nomPng, pictures)))
                 shown.append(k)
         if not cells:
             continue
@@ -512,7 +511,7 @@ def render_ES_EDD(section: Container, output_dir: str, computed_data: ComputedDa
                                 + (", from two points of view" if two_views else "")
                                 + f". {color_of('EDD', 'positive', True, colors=colors)}: excited electron; "
                                 f"{color_of('EDD', 'negative', colors=colors)}: hole. ")
-                   + isovalue_rule_text("EDD", isovalues) + escape_latex(f" (Source: {log_file})"))
+                   + isovalue_rule_text("EDD", pictures) + escape_latex(f" (Source: {log_file})"))
         figure_grid(section, cells, 2 if two_views else 3, caption, escapeCaption=False, output_dir=output_dir)
         # Only the states drawn above (the selected ones, also the rows of the table): with every
         # state of the log, the warning named states without picture nor row, e.g. T4-T10 of
@@ -523,7 +522,7 @@ def render_ES_EDD(section: Container, output_dir: str, computed_data: ComputedDa
         # transition densities of the same log, after its density differences
         render_transition_densities(section, output_dir, computed_data, log_idx,
                                     computed_data.derived.excited_states.transition_dipoles[log_idx], log_file, colors=colors,
-                                    isovalues=isovalues)
+                                    pictures=pictures)
 
     return isContentAdded
 
@@ -563,7 +562,7 @@ def incomplete_amplitudes_warning(section, computed_data: ComputedData, log_idx,
 
 
 def transition_density_caption(two_views: bool, without_log: Sequence[str], source: str, emission: bool = False,
-                               chiral: bool = False, *, colors: SurfaceColors, isovalues: PictureIsovalues,
+                               chiral: bool = False, *, colors: SurfaceColors, pictures: PictureManifest,
                                zero: Sequence[str] = ()) -> str:
     """Caption (LaTeX) of the transition density pictures (render_transition_densities); zero: the
     states whose transition density is zero (drawn without surface, parameters.ZERO_FIELD)."""
@@ -572,7 +571,7 @@ def transition_density_caption(two_views: bool, without_log: Sequence[str], sour
     text = escape_latex(
         f"Transition density (charge) {states}" + (", from two points of view" if two_views else "")
         + f", left, and transition dipole, right. Left: {positive} positive, {negative} negative. ")
-    text += isovalue_rule_text("transition_density", isovalues)
+    text += isovalue_rule_text("transition_density", pictures)
     text += escape_latex(
         " Right: electric transition dipole (blue arrow, "
         f"from the {negative} to the {positive} regions, through the centre of the density; 1 e.bohr = 2.54 D "
@@ -638,7 +637,7 @@ def transition_density_warning(deviating):
 
 def render_transition_densities(section: Container, output_dir: str, computed_data: ComputedData, log_idx: int,
                                 tdms: list | None, source: str, emission: bool = False, *,
-                                colors: SurfaceColors, isovalues: PictureIsovalues) -> bool:
+                                colors: SurfaceColors, pictures: PictureManifest) -> bool:
     """Grid of the transition density (visualization_engine.excited_states.viz_transition_density) and transition
     dipole (visualization_engine.excited_states.viz_transition_dipole) pictures of one log, side by side for each
     state, with its oscillator strength, and the warning for the approximate densities. emission:
@@ -662,14 +661,14 @@ def render_transition_densities(section: Container, output_dir: str, computed_da
         state = state_caption(et_sym, k)
         density = transition_density_picture(log_idx, state_name(et_sym, k), emission)
         dipoles = transition_dipole_picture(log_idx, state_name(et_sym, k), emission)
-        if not (os.path.isfile(output_dir + density) and os.path.isfile(output_dir + dipoles)):
+        if not (pictures.drawn(density) and pictures.drawn(dipoles)):
             continue
         pngs = [density, dipoles]
         second = [second_view(p) for p in pngs]
-        if all(os.path.isfile(output_dir + p) for p in second):
+        if all(pictures.drawn(p) for p in second):
             pngs += second
         label = escape_latex(state + (f": f = {et_oscs[k]:.4f}" if et_oscs is not None and k < len(et_oscs) else ""))
-        label += isovalue_label(density, isovalues)
+        label += isovalue_label(density, pictures)
         if tdm.get("magnetic") is not None:
             r_length = et_rot[k] if et_rot is not None and k < len(et_rot) else None
             r_velocity = r_vel[k] if r_vel is not None and k < len(r_vel) else None
@@ -677,7 +676,7 @@ def render_transition_densities(section: Container, output_dir: str, computed_da
             if g:
                 label += ", " + g
         cells.append((pngs, label))
-        if zero_field_pictures([density], isovalues):
+        if zero_field_pictures([density], pictures):
             zero.append(state)
         chiral = chiral or tdm.get("magnetic") is not None
         if tdm["source"] == "grid":
@@ -688,7 +687,7 @@ def render_transition_densities(section: Container, output_dir: str, computed_da
         return False
     two_views = any(len(pngs) == 4 for pngs, _ in cells)
     caption = transition_density_caption(two_views, without_log, source, emission, chiral, colors=colors,
-                                         isovalues=isovalues, zero=zero)
+                                         pictures=pictures, zero=zero)
     # one state per row with two views, else two states (density | dipole) per row, as the NTO pairs
     figure_grid(section, cells, 1 if two_views else 2, caption, escapeCaption=False, output_dir=output_dir)
     warning = transition_density_warning(deviating)
@@ -698,7 +697,7 @@ def render_transition_densities(section: Container, output_dir: str, computed_da
 
 
 def render_ES_NTO(section: Container, output_dir: str, computed_data: ComputedData, layout: str, *,
-                  colors: SurfaceColors, isovalues: PictureIsovalues) -> bool:
+                  colors: SurfaceColors, pictures: PictureManifest) -> bool:
     """NTO pair pictures of the selected states, with their weights and the completeness of the amplitudes.
 
     Parameters
@@ -742,9 +741,9 @@ def render_ES_NTO(section: Container, output_dir: str, computed_data: ComputedDa
                         + escape_latex(f": {100 * pair.weight:.1f}%"))
                 hole = nto_picture(log_idx, label, pair_idx, "hole")
                 electron = nto_picture(log_idx, label, pair_idx, "electron")
-                if os.path.isfile(output_dir + hole) and os.path.isfile(output_dir + electron):
-                    cells.append(([hole, electron], NoEscape(cell + isovalue_label(hole, isovalues, "hole ")
-                                                            + isovalue_label(electron, isovalues, "electron "))))
+                if pictures.drawn(hole) and pictures.drawn(electron):
+                    cells.append(([hole, electron], NoEscape(cell + isovalue_label(hole, pictures, "hole ")
+                                                            + isovalue_label(electron, pictures, "electron "))))
                 else:
                     text_lines.append(NoEscape(f"NTO {cell}."))
         added = True
@@ -769,13 +768,13 @@ def render_ES_NTO(section: Container, output_dir: str, computed_data: ComputedDa
                                  f"(right) of each pair, with its weight. {color_of('NTO', 'positive', True, colors=colors)} and "
                                  f"{color_of('NTO', 'negative', colors=colors)} show opposite orbital "
                                  "phases; their absolute signs are arbitrary. ")
-                    + isovalue_rule_text("NTO", isovalues) + escape_latex(f" (Source: {log_file})"),
+                    + isovalue_rule_text("NTO", pictures) + escape_latex(f" (Source: {log_file})"),
                     escapeCaption=False, output_dir=output_dir)
     return added
 
 
 def fill_excited_states_section(doc: Document, output_dir: str, computed_data: ComputedData, layout: str,
-                                config_output: OutputInclude, *, colors: SurfaceColors, isovalues: PictureIsovalues) -> None:
+                                config_output: OutputInclude, *, colors: SurfaceColors, pictures: PictureManifest) -> None:
     """Excited states section: transitions, spectra, density differences and NTO."""
     section = Section('EXCITED STATES')
 
@@ -793,20 +792,21 @@ def fill_excited_states_section(doc: Document, output_dir: str, computed_data: C
         config_output.excited_states.absorption_spectrum
         or config_output.excited_states.CD_spectrum
     ):
-        added_ES_absorption_and_CD = render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data, layout)
+        added_ES_absorption_and_CD = render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data, layout,
+                                                                          pictures=pictures)
     
     # Render excited states EDD for each available TD logfile
     if config_output.excited_states.electron_density_difference:
         added_ES_EDD = render_ES_EDD(section, output_dir, computed_data, layout, colors=colors,
-                                     isovalues=isovalues)
+                                     pictures=pictures)
 
     if config_output.excited_states.natural_transition_orbitals.enabled:
         added_ES_NTO = render_ES_NTO(section, output_dir, computed_data, layout, colors=colors,
-                                     isovalues=isovalues)
+                                     pictures=pictures)
     # Spin-orbit couplings (ORCA dosoc), with the transitions
     added_ES_SOC = False
     if config_output.excited_states.transitions:
-        added_ES_SOC = render_ES_SOC(section, output_dir, computed_data, layout)
+        added_ES_SOC = render_ES_SOC(section, output_dir, computed_data, layout, pictures=pictures)
     
     if (
         added_ES_transitions
@@ -825,7 +825,8 @@ SOC_TABLE_TRIPLETS = 6
 SOC_TABLE_SINGLETS = 3
 
 
-def render_soc_couplings(section, output_dir, computed_data: ComputedData, log_idx, layout):
+def render_soc_couplings(section, output_dir, computed_data: ComputedData, log_idx, layout, *,
+                         pictures: PictureManifest):
     """Spin-orbit couplings of one model (ORCA ``dosoc``): table of |<Tn|H_SO|Sm>| (cm-1) for
     the lowest triplets and singlets, with the energies of the states, and the
     Jablonski-Perrin diagram (``img-log<k>-Jablonski.png``; full reports only until 10/12/2026).
@@ -866,7 +867,7 @@ def render_soc_couplings(section, output_dir, computed_data: ComputedData, log_i
             r"\footnotesize $|\langle T_n|H_{SO}|S_m\rangle| = "
             r"\sqrt{\sum_{M_S}|\langle T_n,M_S|H_{SO}|S_m\rangle|^2}$, over the three sublevels of the triplet."))])
     picture = jablonski_picture(log_idx)
-    if os.path.isfile(output_dir + picture):
+    if pictures.drawn(picture):
         figure_one_col(section, picture, taillePng="11cm", escapeCaption=False, caption=(
             "Jablonski-Perrin diagram of the vertical singlet and triplet states at the geometry of "
             f"{escape_latex(log_file)}, with the spin-orbit couplings "
@@ -875,7 +876,7 @@ def render_soc_couplings(section, output_dir, computed_data: ComputedData, log_i
     return True
 
 
-def render_ES_SOC(section, output_dir, computed_data: ComputedData, layout):
+def render_ES_SOC(section, output_dir, computed_data: ComputedData, layout, *, pictures: PictureManifest):
     """Spin-orbit couplings of every TD model that has them (render_soc_couplings).
 
     Returns
@@ -886,5 +887,5 @@ def render_ES_SOC(section, output_dir, computed_data: ComputedData, layout):
     added = False
     for log_idx, jobs in enumerate(computed_data.comp_details.general.job_type):
         if jobs and "td" in jobs:
-            added = render_soc_couplings(section, output_dir, computed_data, log_idx, layout) or added
+            added = render_soc_couplings(section, output_dir, computed_data, log_idx, layout, pictures=pictures) or added
     return added

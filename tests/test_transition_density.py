@@ -16,7 +16,7 @@ transition-dipoles; without them the corresponding tests are skipped.
 Run (see tests/README.md): tests/run_tests.sh -k transition_density
 """
 from quchemreport.utility_services.settings import surface_colors
-from quchemreport.data_enrichment.isovalues import PictureIsovalues
+from quchemreport.utility_services.picture_manifest import PictureManifest
 from quchemreport.utility_services.settings import DEFAULT_ISOVALUE_RULES
 import numpy as np
 import pytest
@@ -26,7 +26,7 @@ from tests.helpers import read_steps
 
 
 # Default iso-value rules, no picture drawn: the captions give the rule only
-NO_PICTURES = PictureIsovalues(DEFAULT_ISOVALUE_RULES, {})
+NO_PICTURES = PictureManifest(DEFAULT_ISOVALUE_RULES)
 
 def model(path, solver="gaussian"):
     return read_steps(path, solver)[-1]
@@ -167,9 +167,9 @@ def test_report_warning_and_caption():
     assert excited_states.transition_density_warning([]) is None
     text = excited_states.transition_density_warning(["S1 (1.4)", "S3 (0.9)"])
     assert "S1 (1.4), S3 (0.9)" in text and "IOp(9/40=4)" in text
-    caption = excited_states.transition_density_caption(False, [], "TD.log", colors=surface_colors(), isovalues=NO_PICTURES)
+    caption = excited_states.transition_density_caption(False, [], "TD.log", colors=surface_colors(), pictures=NO_PICTURES)
     assert r"\frac{2}{3}" in caption and "TD.log" in caption
-    assert "emitting states" in excited_states.transition_density_caption(False, [], "OPT_ES1.log", emission=True, colors=surface_colors(), isovalues=NO_PICTURES)
+    assert "emitting states" in excited_states.transition_density_caption(False, [], "OPT_ES1.log", emission=True, colors=surface_colors(), pictures=NO_PICTURES)
 
 
 def test_exact_difference_density():

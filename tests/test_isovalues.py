@@ -164,10 +164,10 @@ def test_wrong_isovalues_are_refused(wrong):
 def test_caption_rule_and_picture_label():
     """Captions give the rule with its unit and bounds; each picture its iso-value and share
     (the maintainer's request of 08/12/2026: both the iso-value and the %)."""
-    from quchemreport.data_enrichment.isovalues import PictureIsovalues
+    from quchemreport.utility_services.picture_manifest import PictureManifest
     from quchemreport.report_generator.layout import isovalue_label, isovalue_rule_text
     rules = isovalue_rules(Isovalues().as_dict())
-    drawn = PictureIsovalues(rules, {"img-log3-EDD-S1.png": Isovalue(0.0218, "max_share", 0.5),
+    drawn = PictureManifest(rules, isovalues={"img-log3-EDD-S1.png": Isovalue(0.0218, "max_share", 0.5),
                                      "img-zero.png": Isovalue(None, "zero", 0.0, "transition_density")})
     assert isovalue_rule_text("MO", drawn) == (
         r"Surfaces at $\pm$0.05 bohr$^{-3/2}$, or at the value enclosing 30\,\% (80\,\%) of $\psi^2$ when "
@@ -178,18 +178,18 @@ def test_caption_rule_and_picture_label():
     assert isovalue_label("img-log3-EDD-S1.png", drawn, "hole ") == r" (hole $\pm$0.0218, 50\,\%)"
     assert isovalue_label("img-zero.png", drawn) == " (zero transition density)"
     assert isovalue_label("other.png", drawn) == ""
-    fixed = PictureIsovalues(isovalue_rules({"MO": {"min_share": 0.0, "max_share": 1.0}}), {})
+    fixed = PictureManifest(isovalue_rules({"MO": {"min_share": 0.0, "max_share": 1.0}}), isovalues={})
     assert isovalue_rule_text("MO", fixed).startswith(r"Surfaces at $\pm$0.05 bohr$^{-3/2}$; under each")
 
 
 def test_transition_density_caption_names_the_zero_states():
-    from quchemreport.data_enrichment.isovalues import PictureIsovalues
+    from quchemreport.utility_services.picture_manifest import PictureManifest
     from quchemreport.report_generator.excited_states import transition_density_caption
     from quchemreport.utility_services.settings import surface_colors
-    drawn = PictureIsovalues(isovalue_rules(), {})
-    caption = transition_density_caption(False, [], "TD.log", colors=surface_colors(), isovalues=drawn, zero=["T3"])
+    drawn = PictureManifest(isovalue_rules(), isovalues={})
+    caption = transition_density_caption(False, [], "TD.log", colors=surface_colors(), pictures=drawn, zero=["T3"])
     assert r"No surface for T3: the transition density is zero everywhere (below $10^{-6}$ e/bohr$^{3}$), e.g. by symmetry; its sphere is drawn at the centroid of the atoms." in caption
-    assert "No surface" not in transition_density_caption(False, [], "TD.log", colors=surface_colors(), isovalues=drawn)
+    assert "No surface" not in transition_density_caption(False, [], "TD.log", colors=surface_colors(), pictures=drawn)
 
 
 # Iso-values computed with the results, beside their grids (audit point E1, 09/12/2026): the drawing

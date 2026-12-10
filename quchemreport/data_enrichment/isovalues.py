@@ -33,7 +33,7 @@ picture_isovalue, PICTURE_GRID), inside the box of the grid. The iso-values of t
 computed with the other results (picture_isovalues, called by compute.compute_data) and stored beside
 their grids in ComputedData; the pictures stage only draws them (audit point E1, 09/12/2026).
 """
-from dataclasses import dataclass
+
 from typing import Optional
 
 import numpy as np
@@ -55,20 +55,6 @@ ORBITAL_KINDS = ("MO", "NTO")
 # Fukui functions have small lobes that a coarser grid loses (output.image_grid_reduction_sensitive).
 PICTURE_GRID = {"MO": "smooth", "NTO": "smooth", "EDD": "sensitive", "transition_density": "sensitive",
                 "fukui": "sensitive"}
-
-
-@dataclass(frozen=True)
-class PictureIsovalues:
-    """Iso-value rules of a report and iso-value of every picture drawn, for the captions.
-
-    rules : dict
-        kind -> settings.IsovalueRule (ImageSettings.isovalues).
-    pictures : dict
-        File name of each picture (without folder) -> Isovalue, as returned by
-        visualization_engine.generate_visualization.generate_visualization.
-    """
-    rules: dict
-    pictures: dict
 
 
 def _value_at_share(absolute: np.ndarray, weights: np.ndarray, share: float) -> float:

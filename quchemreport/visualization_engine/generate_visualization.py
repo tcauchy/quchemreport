@@ -8,6 +8,7 @@ number. The report reads the same names (the section modules of report_generator
 """
 
 import dataclasses
+import os
 from collections.abc import Sequence
 
 from numpy.typing import ArrayLike
@@ -16,7 +17,9 @@ from quchemreport.config.config import Config
 from quchemreport.data_enrichment.compute_flags import ComputeFlags
 from quchemreport.utility_services.computed_data import ComputedData, config_logfile
 from quchemreport.visualization_engine import (excited_states, molecule, reactivity, scene_3d, spectrum_plots,
-                                                spectrum_text, wavefunction)
+                                                spectrum_text, wavefunction, written)
+from quchemreport.utility_services.errors import QuchemreportError
+from quchemreport.utility_services.picture_manifest import PictureManifest
 from quchemreport.data_enrichment import orbitals_on_grid
 from quchemreport.utility_services.settings import ImageSettings, Settings, SpectrumSettings
 from quchemreport.utility_services import naming
@@ -743,9 +746,13 @@ def output_soc_pictures(computed_data: ComputedData, spectra: SpectrumSettings) 
 
 
 def generate_visualization(computed_data: ComputedData, config: Config, compute_flags: ComputeFlags,
-                           settings: Settings) -> dict:
-    
-    """Draw all the pictures of the report.
+                           settings: Settings) -> PictureManifest:
+    """Draw all the pictures of the report and return their manifest.
+
+    Every picture file is recorded where it is written (visualization_engine.written), each point of
+    view included; then every recorded file is checked on disk, once: a picture announced but missing
+    stops the report with its name (pdflatex would fail later, or the report would leave it out
+    without a word; until 10/12/2026 the report tested the files itself, at 25 places).
 
     Parameters
     ----------
@@ -758,12 +765,30 @@ def generate_visualization(computed_data: ComputedData, config: Config, compute_
 
     Returns
     -------
-    dict
-        File name of each iso-surface picture -> its iso-value (computed_data.Isovalue), given to
-        generate_report for the captions. The iso-values are computed with the grids in
-        data_enrichment (isovalues.picture_isovalues, audit point E1); those of the NTOs still here,
-        where their grids are computed (one pair at a time).
+    PictureManifest
+        The files written, the iso-value of each iso-surface picture (computed in data_enrichment:
+        isovalues.picture_isovalues and nto_isovalues, audit point E1) and the iso-value rules, given to
+        generate_report.
+
+    Raises
+    ------
+    QuchemreportError
+        A recorded picture is not on disk.
     """
+    with written.recording() as files:
+        isovalues = _draw_pictures(computed_data, config, compute_flags, settings)
+    output_dir = computed_data.metadata.output_dir
+    missing = [name for name in files if not os.path.isfile(os.path.join(output_dir, name))]
+    if missing:
+        raise QuchemreportError(f"The pictures {', '.join(missing)} were drawn but are not in {output_dir}: "
+                                "the report cannot show them (disk full, or the folder changed during the run?).")
+    messages.debug(f"{len(files)} picture files written (manifest of the report)")
+    return PictureManifest(rules=settings.images.isovalues, files=frozenset(files), isovalues=isovalues)
+
+
+def _draw_pictures(computed_data: ComputedData, config: Config, compute_flags: ComputeFlags,
+                   settings: Settings) -> dict:
+    """Draw every picture asked; returns file name -> Isovalue of the iso-surface pictures."""
     isovalues = {}
     messages.info("\n=================================================================")
     messages.info(" Visualization")

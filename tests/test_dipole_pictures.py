@@ -18,7 +18,7 @@ ones in Bohr magnetons, as for Gaussian); without it the ORCA test is skipped.
 Run (see tests/README.md): tests/run_tests.sh -k dipole_pictures
 """
 from quchemreport.utility_services.settings import surface_colors
-from quchemreport.data_enrichment.isovalues import PictureIsovalues
+from quchemreport.utility_services.picture_manifest import PictureManifest
 from quchemreport.utility_services.settings import DEFAULT_ISOVALUE_RULES
 import numpy as np
 import pytest
@@ -28,7 +28,7 @@ from tests.datafiles import log
 
 
 # Default iso-value rules, no picture drawn: the captions give the rule only
-NO_PICTURES = PictureIsovalues(DEFAULT_ISOVALUE_RULES, {})
+NO_PICTURES = PictureManifest(DEFAULT_ISOVALUE_RULES)
 
 def hcfclbr():
     import cclib
@@ -146,9 +146,9 @@ def test_report_labels_and_caption():
     assert label == r"$g = 2.1\times10^{-3}$"
     assert "(sign uncertain)" in excited_states.dissymmetry_label(0.64, -0.55, 6.9e-4)
     assert excited_states.dissymmetry_label(-5.3, None, None) == ""
-    caption = excited_states.transition_density_caption(False, [], "TD.log", chiral=True, colors=surface_colors(), isovalues=NO_PICTURES)
+    caption = excited_states.transition_density_caption(False, [], "TD.log", chiral=True, colors=surface_colors(), pictures=NO_PICTURES)
     assert "274" in caption and r"$\odot$" in caption and "velocity" in caption
-    assert "274" not in excited_states.transition_density_caption(False, [], "TD.log", colors=surface_colors(), isovalues=NO_PICTURES)
+    assert "274" not in excited_states.transition_density_caption(False, [], "TD.log", colors=surface_colors(), pictures=NO_PICTURES)
 
 
 def test_grid_cells_as_wide_as_their_pictures():
@@ -177,7 +177,7 @@ def test_grid_cells_as_wide_as_their_pictures():
 
 def test_continued_caption_is_short():
     from quchemreport.report_generator import excited_states, layout
-    caption = excited_states.transition_density_caption(True, [], "TD.log", chiral=True, colors=surface_colors(), isovalues=NO_PICTURES)
+    caption = excited_states.transition_density_caption(True, [], "TD.log", chiral=True, colors=surface_colors(), pictures=NO_PICTURES)
     short = layout.continued_caption(caption)
     assert short.startswith("Transition density (charge) of the excited states")
     assert short.endswith("(Source: TD.log) (continued)") and len(short) < 200

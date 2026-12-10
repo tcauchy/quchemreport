@@ -14,6 +14,7 @@ from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 from quchemreport.utility_services import parameters, units
 from quchemreport.utility_services.settings import SpectrumSettings
 from quchemreport.utility_services.spectrum_units import unit_name
+from quchemreport.visualization_engine import written
 
 
 def _reciprocal(x):
@@ -241,6 +242,7 @@ def spectrum_figure(wavenumbers: np.ndarray, curve: np.ndarray, stick_positions:
     fig.tight_layout()
     if file_name is not None:
         fig.savefig(file_name, dpi=300)
+        written.record(file_name)
     plt.close(fig)
 
 
@@ -400,6 +402,7 @@ def jablonski(soc, file_name=None, max_singlets=3, max_triplets=6):
     fig.tight_layout()
     if file_name is not None:
         fig.savefig(file_name, dpi=300)
+        written.record(file_name)
     plt.close(fig)
 
 

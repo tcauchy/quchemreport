@@ -39,7 +39,7 @@ Rel(parser, util, "builds LogData")
 Rel(enr, util, "builds ComputedData")
 
 Rel(vis, enr, "evaluates again the NTO grids to draw them (orbitals_on_grid.nto_picture_grid; not kept, their iso-values computed in data_enrichment)")
-Rel(rep, enr, "types and constants (PictureIsovalues, thresholds)")
+Rel(rep, enr, "constants (ORBITAL_KINDS, thresholds); the pictures through PictureManifest (utility_services)")
 Rel(vis, enr, "types and constants (ComputeFlags, MEP_SURFACE_ISOVALUE, PICTURE_GRID), cutoffs")
 
 SHOW_LEGEND()
