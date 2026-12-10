@@ -249,3 +249,53 @@ def test_no_isovalue_without_the_pictures():
     cd.derived.reactivity.fukui_functions.f_plus = FukuiData(np.exp(-R2), X, Y, Z)
     picture_isovalues(cd, ComputeFlags(compute_fukui_functions=False), IMAGES)
     assert cd.derived.reactivity.fukui_functions.f_plus.isovalue is None
+
+
+# NTO (audit point E1, 10/12/2026): the grid of each pair is not kept; data_enrichment evaluates it
+# for the iso-values (nto_isovalues), the pictures stage evaluates it again to draw it
+# (orbitals_on_grid.nto_picture_grid, why there). The two evaluations must be identical.
+
+def _h2co_nto():
+    """H2CO, Gaussian 09 TD (IOp(9/40=4)): the reference model and the NTO pairs of S4."""
+    from tests.helpers import read_steps
+    from quchemreport.data_enrichment.nto import build_nto_pairs
+    from quchemreport.utility_services.computed_data import NTOState
+    model = read_steps("gaussian/h2co/TD_full.log")[-1]
+    es, wf = model.results.excited_states, model.results.wavefunction
+    pairs, norm = build_nto_pairs(es.et_transitions[3], wf.MO_coefs, wf.homo_indexes,
+                                  deexcitations=es.et_deexcitations[3])
+    return model, NTOState(4, pairs, norm, len(es.et_transitions[3]), True)
+
+
+def test_nto_grid_evaluated_again_is_identical_and_isovalues_are_its_own():
+    """Evaluated twice, a pair gives the same arrays bit for bit (no storage needed), and the
+    iso-values stored by nto_isovalues are those of that grid (already reduced: isovalue)."""
+    from quchemreport.data_enrichment import orbitals_on_grid
+    from quchemreport.data_enrichment.isovalues import nto_isovalues
+    model, state = _h2co_nto()
+    assert len(state.pairs) >= 1
+    cd = init_computed_data(1)
+    cd.derived.excited_states.nto_reference = model
+    cd.derived.excited_states.nto_pairs[0] = [state]
+    nto_isovalues(cd, IMAGES, nproc=2)
+    for pair in state.pairs:
+        first, X1, _, _ = orbitals_on_grid.nto_picture_grid(model, pair, IMAGES, 2)
+        second, X2, _, _ = orbitals_on_grid.nto_picture_grid(model, pair, IMAGES, 2)
+        np.testing.assert_array_equal(first, second)
+        np.testing.assert_array_equal(X1, X2)
+        full, X, _, _ = orbitals_on_grid.nto_pair(model, pair.hole, pair.electron)
+        np.testing.assert_array_equal(X1, X[::3, ::3, ::3])          # every k-th point, k = reduction_smooth
+        assert pair.isovalues == tuple(isovalue(v, "NTO", IMAGES.isovalues["NTO"]) for v in first)
+        assert all(iso.kind == "NTO" and iso.value is not None for iso in pair.isovalues)
+
+
+def test_nto_pictures_drawn_conditions():
+    """Iso-values computed for exactly the NTO pictures drawn: NTO on, a reference, not text."""
+    from quchemreport.data_enrichment.isovalues import nto_pictures_drawn
+    cd = init_computed_data(1)
+    assert not nto_pictures_drawn(cd, ComputeFlags(), "full")                       # no reference
+    cd.derived.excited_states.nto_reference = object()
+    assert nto_pictures_drawn(cd, ComputeFlags(), "full")
+    assert nto_pictures_drawn(cd, ComputeFlags(), "si")
+    assert not nto_pictures_drawn(cd, ComputeFlags(), "text")
+    assert not nto_pictures_drawn(cd, ComputeFlags(compute_ES_NTO=False), "full")

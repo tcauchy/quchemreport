@@ -129,7 +129,7 @@ def _savefig(figure: Scene, name: str, size: tuple[int, int] | None = None, alph
 ## output.image_grid_reduction, ImageSettings.reduction_smooth and reduction_sensitive). The
 ## values are those already computed: no interpolation, the numerical results keep the full grid.
 ## "smooth": MO, MEP (and NTO, reduced when computed, see
-## generate_visualization.output_nto_images); "sensitive": EDD, transition density (TDEN), Fukui,
+## data_enrichment.orbitals_on_grid.nto_picture_grid); "sensitive": EDD, transition density (TDEN), Fukui,
 ## Fdual.
 
 

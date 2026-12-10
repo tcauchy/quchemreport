@@ -300,6 +300,11 @@ def compute_data(list_data_models: List[LogData], validated_data: ValidatedData,
     # 09/12/2026 (audit point E1)
     with messages.timed("the iso-values of the pictures"):
         isovalues.picture_isovalues(computed_data, compute_flags, settings.images)
+    # NTO: each pair evaluated on the grid of its pictures for its iso-values, then dropped (the
+    # pictures stage evaluates it again; isovalues.nto_isovalues, since 10/12/2026)
+    if isovalues.nto_pictures_drawn(computed_data, compute_flags, config.output.verbosity):
+        with messages.timed("the iso-values of the NTO pictures"):
+            isovalues.nto_isovalues(computed_data, settings.images, nproc)
 
     # Status of each section, with its reason (JSON export and last table of the report; audit point B3)
     section_status.finalize(computed_data, compute_flags, config)

@@ -370,11 +370,16 @@ class NTOPair:
         sigma^2 over the sum of all the pairs of the state (0 to 1).
     hole, electron : numpy.ndarray
         AO coefficients of the hole and electron orbitals (basis of the reference).
+    isovalues : tuple of Isovalue, or None
+        Iso-values of the hole and electron pictures (data_enrichment.isovalues.nto_isovalues, on
+        the grid of the pictures); None when the NTO pictures are not drawn. Since 10/12/2026,
+        audit point E1 (computed while drawing before).
     """
     spin: str
     weight: float
     hole: Any
     electron: Any
+    isovalues: Optional[Tuple[Isovalue, Isovalue]] = None
 
 
 @dataclass

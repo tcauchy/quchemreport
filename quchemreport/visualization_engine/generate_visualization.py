@@ -18,11 +18,10 @@ from quchemreport.utility_services.computed_data import ComputedData, config_log
 from quchemreport.visualization_engine import (excited_states, molecule, reactivity, scene_3d, spectrum_plots,
                                                 spectrum_text, wavefunction)
 from quchemreport.data_enrichment import orbitals_on_grid
-from quchemreport.utility_services.parameters import GRID_STEP
 from quchemreport.utility_services.settings import ImageSettings, Settings, SpectrumSettings
 from quchemreport.utility_services import naming
 from quchemreport.utility_services.naming import emitting_state_index, state_label
-from quchemreport.data_enrichment.isovalues import isovalue
+from quchemreport.data_enrichment.isovalues import nto_pictures_drawn
 from quchemreport.data_enrichment.mep_surface import MEP_SURFACE_ISOVALUE
 from quchemreport.utility_services import messages
 
@@ -699,14 +698,14 @@ def output_optimized_ES_EDD(computed_data: ComputedData, config: Config, images:
 
 
 
-def output_nto_images(computed_data: ComputedData, config: Config, settings: Settings) -> dict:
+def output_nto_images(computed_data: ComputedData, settings: Settings) -> dict:
     """Pictures of the NTO pairs (hole and electron, colours output.colors.NTO) of the selected states,
-    computed one pair at a time on the common grid (orbitals_on_grid.nto_pair).
+    evaluated again one pair at a time on the grid of their pictures (orbitals_on_grid.nto_picture_grid,
+    the call that gave their iso-values in data_enrichment, isovalues.nto_isovalues; the grids are
+    not kept, why there). Call only when isovalues.nto_pictures_drawn is true.
     """
     drawn = {}
     ref = computed_data.derived.excited_states.nto_reference
-    if ref is None or config.output.verbosity == "text":
-        return drawn
     images = settings.images
     for log_idx, states in enumerate(computed_data.derived.excited_states.nto_pairs):
         et_sym = computed_data.results.excited_states.et_sym[log_idx]
@@ -718,17 +717,11 @@ def output_nto_images(computed_data: ComputedData, config: Config, settings: Set
                          for part in ("hole", "electron")]
                 messages.info(f"Generating NTO images: log {log_idx+1}, state {state.state}, pair {pair_idx}")
                 # Common grid, every k-th point (smooth images, like the MOs), evaluated directly
-                data, x, y, z = orbitals_on_grid.nto_pair(ref, pair.hole, pair.electron,
-                                                  grid_step=GRID_STEP,
-                                                  nproc=settings.nproc,
-                                                  reduction=images.reduction_smooth)
-                # iso-values on the grid drawn (already reduced); moved to data_enrichment with the
-                # NTO grids (audit point E1, next commit)
-                isos = [isovalue(series, "NTO", images.isovalues["NTO"]) for series in data]
+                data, x, y, z = orbitals_on_grid.nto_picture_grid(ref, pair, images, settings.nproc)
                 drawn.update(wavefunction.viz_MO(data, x, y, z, ref.results.geometry.elements_3D_coords,
                                    ref.molecule.connectivity.atom_pairs, ref.molecule.atoms_Z,
-                                   file_names=names, kind="NTO", isovalues=isos,
-                                   reduction=1, images=images))  # already reduced by nto_pair
+                                   file_names=names, kind="NTO", isovalues=list(pair.isovalues),
+                                   reduction=1, images=images))  # already reduced by nto_picture_grid
     return drawn
 
 
@@ -825,9 +818,9 @@ def generate_visualization(computed_data: ComputedData, config: Config, compute_
         with messages.timed("the EDD and transition density pictures"):
             isovalues.update(output_ES_EDD_and_transition_density(computed_data, images))
 
-    if compute_flags.compute_ES_NTO:
+    if nto_pictures_drawn(computed_data, compute_flags, config.output.verbosity):
         with messages.timed("the NTO pictures"):
-            isovalues.update(output_nto_images(computed_data, config, settings))
+            isovalues.update(output_nto_images(computed_data, settings))
     
     # Generate the output for the Absorption and CD spectrum of the optimized excited states
     do_emi = compute_flags.compute_optimized_ES_emission_spectrum

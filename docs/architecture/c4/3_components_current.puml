@@ -5,7 +5,7 @@ $common_tags()
 
 title QuChemReport — 3. Components, CURRENT state of the code ($MODEL_DATE)
 
-' What the code does today (commit 3ae3147, 08/12/2026), including what should still change. Imports
+' What the code does today (commit 3ae3147, 08/12/2026; E1 commits of 09-10/12/2026), including what should still change. Imports
 ' listed on 08/12/2026: none against the layer order any more (three on 28/11/2026). Orange dotted
 ' arrows: computations still made outside data_enrichment (audit point E1).
 
@@ -38,7 +38,7 @@ Rel(eng, rep, "6. ComputedData + pictures ->", "PDF")
 Rel(parser, util, "builds LogData")
 Rel(enr, util, "builds ComputedData")
 
-Rel(vis, enr, "computes the NTO grids (orbitals_on_grid.nto_pair) and their iso-values at drawing time", $tags="misplaced")
+Rel(vis, enr, "evaluates again the NTO grids to draw them (orbitals_on_grid.nto_picture_grid; not kept, their iso-values computed in data_enrichment)")
 Rel(rep, enr, "computes degenerate_partners, largest_rotatory_strength, the sum X^2 of the completeness warning", $tags="misplaced")
 Rel(rep, enr, "types and constants (PictureIsovalues, thresholds)")
 Rel(vis, enr, "types and constants (ComputeFlags, MEP_SURFACE_ISOVALUE, PICTURE_GRID), cutoffs")

@@ -38,6 +38,7 @@ from typing import Optional
 
 import numpy as np
 
+from quchemreport.data_enrichment import orbitals_on_grid
 from quchemreport.utility_services import messages
 from quchemreport.utility_services.computed_data import ComputedData, Isovalue
 from quchemreport.utility_services.parameters import ISOVALUE_TOLERANCE, ZERO_FIELD
@@ -136,7 +137,7 @@ def picture_isovalues(computed_data: ComputedData, compute_flags, images: ImageS
     Why here (audit point E1, 09/12/2026): the iso-value and the share it encloses are numbers of the
     report (captions); they were computed while drawing, so that they were in no result and could not
     be given without the pictures. Computed for the grids the pictures stage draws (the same flags
-    and conditions); the NTO pictures, whose grids are computed while drawing, are not here yet.
+    and conditions); the NTO pictures, whose grids are not kept, by nto_isovalues.
     Called once the grids are final: the charge transition density is made in place from the
     transition density by chiroptics.transition_dipole.
     """
@@ -175,3 +176,28 @@ def picture_isovalues(computed_data: ComputedData, compute_flags, images: ImageS
             dipoles = optimized.transition_dipoles[log_idx]
             if dipoles is not None and any(t is not None for t in dipoles) and d.transition_density is not None:
                 d.transition_density_isovalue = picture_isovalue(d.transition_density, "transition_density", images)
+
+
+def nto_pictures_drawn(computed_data: ComputedData, compute_flags, verbosity: str) -> bool:
+    """The NTO pictures are drawn (generate_visualization.output_nto_images): NTO switched on
+    (output.include.excited_states.natural_transition_orbitals), a reference for their orbitals,
+    and a verbosity with pictures (not "text"). The one test of both stages, so that the iso-values
+    are computed for exactly the pictures drawn."""
+    return (bool(compute_flags.compute_ES_NTO) and computed_data.derived.excited_states.nto_reference is not None
+            and verbosity != "text")
+
+
+def nto_isovalues(computed_data: ComputedData, images: ImageSettings, nproc: int) -> None:
+    """Iso-values of the hole and electron pictures of every NTO pair, stored in NTOPair.isovalues.
+
+    The pair is evaluated on the grid of its pictures (orbitals_on_grid.nto_picture_grid, already
+    reduced: isovalue, not picture_isovalue), its iso-values kept and the grid dropped; the pictures
+    stage evaluates it again to draw it (why, with the measurements: nto_picture_grid). Call only
+    when nto_pictures_drawn is true.
+    """
+    excited = computed_data.derived.excited_states
+    for states in excited.nto_pairs:
+        for state in states or []:
+            for pair in state.pairs:
+                values, *_ = orbitals_on_grid.nto_picture_grid(excited.nto_reference, pair, images, nproc)
+                pair.isovalues = tuple(isovalue(v, "NTO", images.isovalues["NTO"]) for v in values)
