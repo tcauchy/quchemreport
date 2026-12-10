@@ -227,7 +227,7 @@ def energy_method_note(computed_data: ComputedData, log_indexes: list[int]) -> s
     return " ".join(sentences)
 
 
-def render_reference_MO_diagram(section: Container, output_dir: str, computed_data: ComputedData, report_type: str, *,
+def render_reference_MO_diagram(section: Container, output_dir: str, computed_data: ComputedData, layout: str, *,
                           colors: SurfaceColors, isovalues: PictureIsovalues) -> bool:
     """Pictures of the requested orbitals of the reference (two views when the molecule needs them).
 
@@ -237,8 +237,8 @@ def render_reference_MO_diagram(section: Container, output_dir: str, computed_da
     output_dir : str
         Folder of the pictures (with the final separator).
     computed_data : ComputedData
-    report_type : str
-        full or si: the form of the report only (its content follows output.include, 10/12/2026).
+    layout : str
+        full or minimal (output.layout): the form of the report only; its content follows output.include.
 
 
     Returns
@@ -326,7 +326,7 @@ def degenerate_note(computed_data: ComputedData, ref_id):
             "this point of view.")
 
 
-def render_reference_MEP_maps(section, output_dir, computed_data: ComputedData, report_type):
+def render_reference_MEP_maps(section, output_dir, computed_data: ComputedData, layout):
     """MEP figure of the reference (picture, colour bar, caption giving the surface and the
     colour scale) followed by the table of its extrema (full reports only until 10/12/2026).
 
@@ -336,8 +336,8 @@ def render_reference_MEP_maps(section, output_dir, computed_data: ComputedData, 
     output_dir : str
         Folder of the pictures (with the final separator).
     computed_data : ComputedData
-    report_type : str
-        full or si: the form of the report only (its content follows output.include, 10/12/2026).
+    layout : str
+        full or minimal (output.layout): the form of the report only; its content follows output.include.
 
 
     Returns
@@ -467,7 +467,7 @@ def render_MEP_extrema_table(section, computed_data: ComputedData, isovalue, ext
                 r"(marker at the top of the picture)."))])
 
 
-def render_reference_population_analysis(section, computed_data: ComputedData, report_type):
+def render_reference_population_analysis(section, computed_data: ComputedData, layout):
     """Statistics of the atomic charges of the reference and table of the atoms whose charge
     deviates by more than one standard deviation (full reports only until 10/12/2026).
 
@@ -570,7 +570,7 @@ def render_reference_population_analysis(section, computed_data: ComputedData, r
     return True
 
 
-def fill_wavefunction_section(doc: Document, output_dir: str, computed_data: ComputedData, report_type: str,
+def fill_wavefunction_section(doc: Document, output_dir: str, computed_data: ComputedData, layout: str,
                               config_output: OutputInclude, config: Config, *, colors: SurfaceColors, isovalues: PictureIsovalues) -> None:
     
     """Wavefunction section: energies, orbitals, MEP map, population analysis."""
@@ -587,16 +587,16 @@ def fill_wavefunction_section(doc: Document, output_dir: str, computed_data: Com
     
     # Render the MO_diagram of the reference data
     if config_output.wavefunction.MO_analysis.MO_diagrams:
-        added_ref_MO_diagram = render_reference_MO_diagram(section, output_dir, computed_data, report_type, colors=colors,
+        added_ref_MO_diagram = render_reference_MO_diagram(section, output_dir, computed_data, layout, colors=colors,
                                                              isovalues=isovalues)
 
     # Render the MEP_maps of the reference data
     if config_output.wavefunction.MEP_maps :
-        added_ref_MEP_maps = render_reference_MEP_maps(section, output_dir, computed_data, report_type)
+        added_ref_MEP_maps = render_reference_MEP_maps(section, output_dir, computed_data, layout)
     
     # Render population population analysis on the reference
     if config_output.wavefunction.population_analysis :
-        added_ref_population_analysis = render_reference_population_analysis(section, computed_data, report_type)
+        added_ref_population_analysis = render_reference_population_analysis(section, computed_data, layout)
     
     if (
         added_energies

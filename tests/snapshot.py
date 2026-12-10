@@ -90,12 +90,12 @@ CASES = {
                      {**ALL_SECTIONS, "output.spectrum_axis": "energy", "output.specular": 0.2,
                       "output.colors": {"MO": {"positive": "#1F77B4", "negative": "#FFEBDC"},
                                         "EDD": {"positive": "#2CA02C", "negative": "#FFEBDC"}}}),
-    # the other verbosity (every other report is "full")
-    "h2co_si": ("gaussian", H2CO_G09, {**ALL_SECTIONS, "output.verbosity": "si"}),
+    # the minimal layout, named si (supporting information; verbosity si until 10/12/2026); every other report is full
+    "h2co_si": ("gaussian", H2CO_G09, {**ALL_SECTIONS, "output.layout": "minimal"}),
     # a report without any grid picture, every picture option off (the coverage the text verbosity gave,
     # removed after this case was added: validation/audits_20261206/point_layout/PLAN.md, 10/12/2026); the
     # grids of the excited states are still computed for Lambda, d_CT and q_CT
-    "h2co_nopictures": ("gaussian", H2CO_G09, {**ALL_SECTIONS, "output.verbosity": "si",
+    "h2co_nopictures": ("gaussian", H2CO_G09, {**ALL_SECTIONS, "output.layout": "minimal",
                                                "output.include.wavefunction.MO_analysis.MO_diagrams": False,
                                                "output.include.wavefunction.MEP_maps": False,
                                                "output.include.reactivity.fukui_functions": False,

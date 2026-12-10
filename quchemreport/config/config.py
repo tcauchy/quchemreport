@@ -425,8 +425,8 @@ class Isovalues(BaseModel):
 
 
 class Output(BaseModel):
-    """``output`` section: output folder and molecule name, format and verbosity of the report
-    (full or si), size of the 3D pictures and grid reduction used to draw them, spectra,
+    """``output`` section: output folder and molecule name, layout of the report (full or minimal),
+    size of the 3D pictures and grid reduction used to draw them, spectra,
     camera views and colours of the iso-surfaces.
     """
     output_path: str
@@ -443,7 +443,12 @@ class Output(BaseModel):
     # output.format (html, markdown or pdf: always a PDF) was removed on 06/12/2026 (review step
     # 12); an older file that has it is accepted (yaml_loader.LEGACY_KEYS); other formats are
     # planned (docs/roadmap.md)
-    verbosity: str # full | si (text removed on 10/12/2026)
+    # Form of the report, not its content (which follows output.include): full (title page, headers,
+    # full hashes in the provenance) or minimal (plain title, easy to convert to a word processor for
+    # supporting information). Named verbosity (full | si | text) until 10/12/2026, when it also left out
+    # content (Thomas Cauchy, validation/audits_20261206/point_layout/PLAN.md); the old key is read by
+    # yaml_loader.read_old_verbosity.
+    layout: str = "full"
     include: OutputInclude
     # Side of the (square) 3D images in pixels: 1200 px = 360 dpi in an 8.5 cm column,
     # 2000 px = 600 dpi. Larger images cost more rendering time.
@@ -574,22 +579,13 @@ class Output(BaseModel):
             raise ValueError(f"dipole_convention must be physics or chemistry. Not '{v}'.")
         return v_lower
 
-    @field_validator("verbosity")
-    def validate_verbosity(cls, v: str) -> str:
-        """Accept full or si.
-
-        text was removed on 10/12/2026 (Thomas Cauchy, validation/audits_20261206/point_layout/PLAN.md):
-        older than the YAML options, it computed every grid, drew 28 pictures for 2 shown (H2CO) and hid
-        Lambda, d_CT and q_CT; output.include leaves the pictures out (and their grids). A file that asks
-        for it stops with what to write instead, rather than getting another report silently."""
-        allowed = {"full", "si"}
-        v_lower = v.lower()
-        if v_lower == "text":
-            raise ValueError("output.verbosity text was removed on 10/12/2026: use full or si, and set the "
-                             "picture options of output.include to false (MO_diagrams, MEP_maps, "
-                             "fukui_functions, electron_density_difference) for a report without pictures.")
+    @field_validator("layout")
+    def validate_layout(cls, v: str) -> str:
+        """Accept full or minimal (any case)."""
+        allowed = ("full", "minimal")
+        v_lower = str(v).lower()
         if v_lower not in allowed:
-            raise ValueError(f"Output verbosity must be one of {allowed}. Not '{v_lower}' .")
+            raise ValueError(f"must be full or minimal, not '{v}'.")
         return v_lower
 
 

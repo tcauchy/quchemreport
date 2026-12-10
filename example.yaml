@@ -58,8 +58,8 @@ output:
   output_path: "./output"
   molecule_designated_name: "formaldehyde"
 
-  # verbosity : full | si
-  verbosity: full 
+  # layout : full | minimal (the form of the report; its content follows output.include)
+  layout: full
 
   # Side of the square 3D images (MO, MEP, EDD, Fukui, NTO...) in pixels. Default 1200.
   # 1200 px = 360 dpi in an 8.5 cm journal column (reports, slides);

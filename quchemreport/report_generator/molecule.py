@@ -96,7 +96,7 @@ def topology_figure(doc, output_dir, nomPng, source):
         figure_one_col(doc, nomPng, caption=f"{caption}. {source}", output_dir=output_dir)
 
 
-def render_molecule_identification(section, computed_data: ComputedData, designated_name, report_type):
+def render_molecule_identification(section, computed_data: ComputedData, designated_name, layout):
     
     """Table identifying the molecule: name, formula, charge, multiplicity, mass, InChI...
     (always shown since 06/12/2026).
@@ -250,7 +250,7 @@ def render_coordinates_group(doc, computed_data, coords, members):
     )
 
 
-def fill_molecule_section(doc, output_dir, computed_data: ComputedData, designated_name, report_type, config_output: OutputInclude,
+def fill_molecule_section(doc, output_dir, computed_data: ComputedData, designated_name, layout, config_output: OutputInclude,
                           dipole_convention: str = "physics"):
     """Molecule section: topology picture, identification and coordinates of the reference."""
     section = Section('MOLECULE')
@@ -266,7 +266,7 @@ def fill_molecule_section(doc, output_dir, computed_data: ComputedData, designat
     # Always shown since 06/12/2026 (review step 12): it depended on a non-empty
     # molecule_identification list, whose tags were ignored (all of the 410 user YAML files
     # scanned had a non-empty list, so no report changes)
-    added_mol_identification = render_molecule_identification(section, computed_data, designated_name, report_type)
+    added_mol_identification = render_molecule_identification(section, computed_data, designated_name, layout)
         
     # All the coordinates are in the last section (fill_atomic_coordinates_section), the
     # reference first. Why (27/11/2026, Thomas Cauchy): the reference was in this section for

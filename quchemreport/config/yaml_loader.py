@@ -45,8 +45,50 @@ LEGACY_KEYS = {
 RENAMED_KEYS = {"common_solver": "program"}
 
 
+# output.verbosity (full | si | text), the name of output.layout until 10/12/2026 (Thomas Cauchy,
+# validation/audits_20261206/point_layout/PLAN.md): read without time limit, the ~420 production YAML
+# files say "verbosity: full". si left out content until then (MEP, population analysis, CDFT
+# indices, Fukui pictures, Jablonski diagram, mass and InChI); its reports now show what
+# output.include asks, hence a warning. text was removed: older than output.include, it computed every
+# grid, drew 28 pictures for 2 shown (H2CO) and hid Lambda, d_CT and q_CT; a file that asks for it
+# stops with what to write instead, rather than getting another report silently.
+OLD_VERBOSITY = {"full": "full", "si": "minimal"}
+TEXT_REMOVED = ("output.verbosity text was removed on 10/12/2026: write output.layout full or minimal, and set "
+                "the picture options of output.include to false (MO_diagrams, MEP_maps, fukui_functions, "
+                "electron_density_difference) for a report without pictures.")
+
+
+def read_old_verbosity(config_dict: dict, path: str, debug: bool) -> None:
+    """Read output.verbosity as output.layout, in place (OLD_VERBOSITY).
+
+    Raises
+    ------
+    ConfigError
+        Both keys, verbosity text, or an unknown value.
+    """
+    output = config_dict.get("output")
+    if not isinstance(output, dict) or "verbosity" not in output:
+        return
+    if "layout" in output:
+        raise ConfigError(f"The YAML file {path} has both output.verbosity and output.layout: keep only layout "
+                          "(verbosity is its name before 10/12/2026).")
+    value = str(output.pop("verbosity")).lower()
+    if value == "text":
+        raise ConfigError(f"{path}: {TEXT_REMOVED}")
+    if value not in OLD_VERBOSITY:
+        raise ConfigError(f"{path}: output.verbosity (now output.layout) must be full or minimal, not '{value}'.")
+    output["layout"] = OLD_VERBOSITY[value]
+    if value == "si":
+        messages.warning(f"output.verbosity si in {path} is read as output.layout minimal: since 10/12/2026 the "
+                         "content of the report follows output.include only (si left out the MEP, population "
+                         "analysis, CDFT indices, Fukui pictures, Jablonski diagram, mass and InChI).")
+    elif debug:
+        messages.note(f"output.verbosity in {path}: read as output.layout (its name since 10/12/2026).")
+
+
 def rename_old_keys(config_dict: dict, path: str) -> None:
-    """Read the renamed top-level keys (RENAMED_KEYS) under their new name, in place.
+    """Read the renamed top-level keys (RENAMED_KEYS) and output.verbosity (read_old_verbosity) under
+    their new name, in place.
 
     Raises
     ------
@@ -64,6 +106,7 @@ def rename_old_keys(config_dict: dict, path: str) -> None:
         config_dict[new] = config_dict.pop(old)
         if debug:
             messages.note(f"{old} in {path}: read as {new} (its name since 07/12/2026).")
+    read_old_verbosity(config_dict, path, debug)
 
 
 def _model_in(annotation) -> type[BaseModel] | None:

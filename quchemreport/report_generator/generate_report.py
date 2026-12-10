@@ -5,9 +5,9 @@ computational details, wavefunction (orbitals, MEP, population analysis), freque
 reactivity (conceptual DFT, Fukui functions), excited states, optimized excited states, other
 topologies, atomic coordinates. Each ``fill_*_section`` function creates a section and calls
 ``render_*`` functions, one per table or figure; a section that receives nothing is left out.
-Only the parts asked in ``output.include`` are rendered, and the verbosity changes what is shown:
-``full`` (all tables and pictures), ``si`` (supporting information, plain layout, fewer
-pictures) and ``text`` (no grid pictures).
+Only the parts asked in ``output.include`` are rendered; ``output.layout`` changes the form only:
+``full`` (title page, headers) or ``minimal`` (plain, for supporting information). Until 10/12/2026
+the option was ``verbosity``, whose ``si`` and ``text`` also left out tables and pictures.
 
 The pictures are read from the output folder with the names written by
 visualization_engine.generate_visualization (``img-log<k>-...png``, see docs/architecture.md);
@@ -160,7 +160,7 @@ def generate_report(computed_data: ComputedData, config: Config, *,
     
     """Build and compile the report.
 
-    The report is ``<output_path>/<molecule_designated_name>/<name>_<verbosity>_report.pdf``.
+    The report is ``<output_path>/<molecule_designated_name>/<name>_<layout>_report.pdf``.
 
     Parameters
     ----------
@@ -178,14 +178,11 @@ def generate_report(computed_data: ComputedData, config: Config, *,
     messages.info(" Report Generation")
     messages.info("=================================================================")
     
-    # 3 report types are considered. 
-    # Full report have an original layout. Pretty but inappropiate for pdf2word conversion.
-    # They will print all considered data and needs discretization process: Full log verbosity. Grid calculations. 
-    # SI mode will discard the layout. Better for the Supplementary inofrmation generation througth a pdf 2word conversion
-    # SI mode will also not print the Fukui values and pictures, Analysis populations, Excited states dipoles. 
-    # text mode reports are the most simple ones and discard all discretization pictures and calculations
-    # Based on the SI mode, we remove the FMO, EDD pictures, CDFT and Charge transfer data.
-    report_type = config.output.verbosity
+    # Form of the report (output.layout): full has a decorated layout, pretty but not suited to a
+    # conversion to a word processor; minimal has a plain title, for supporting information. The content
+    # is the same, decided by output.include (until 10/12/2026 the verbosity si and text also left out
+    # content; validation/audits_20261206/point_layout/PLAN.md).
+    layout = config.output.layout
     
     if config.logging.level != "debug":
         mode = "clean"
@@ -195,20 +192,22 @@ def generate_report(computed_data: ComputedData, config: Config, *,
     output_dir = config.output.report_folder()
 
     # Report file
-    # <name>_<verbosity>_report: pylatex adds .tex, pdflatex .pdf. Named <...>_report.txt.pdf until
+    # <name>_<layout>_report: pylatex adds .tex, pdflatex .pdf; the full reports keep the name they had
+    # with verbosity full (Thomas Cauchy, 10/12/2026), minimal gives _minimal_report (si: _si_report
+    # before). Named <...>_report.txt.pdf until
     # 07/12/2026 (audit point E4, Thomas Cauchy's decision): the ".txt" came from an older text
     # report (2025) and made the PDF look like a text file.
-    reportName = f"{sanitize_filename(designated_name)}_{sanitize_filename(report_type)}_report"
+    reportName = f"{sanitize_filename(designated_name)}_{sanitize_filename(layout)}_report"
     reportFile = output_dir + reportName
     
     config_output: OutputInclude = config.output.include
     
     # Generate Document (LaTeX for now)
-    doc = generate_empty_document(report_type)
+    doc = generate_empty_document(layout)
     
     # Molecule first, then the log files (Thomas Cauchy, 27/11/2026: the report opens on what
     # was computed; the charge and multiplicity of every log are in the table of the logs)
-    fill_molecule_section(doc, output_dir, computed_data, designated_name, report_type, config_output,
+    fill_molecule_section(doc, output_dir, computed_data, designated_name, layout, config_output,
                           config.output.dipole_convention)
     fill_logfiles_details_section(doc, computed_data, config)
     
@@ -217,22 +216,22 @@ def generate_report(computed_data: ComputedData, config: Config, *,
         fill_computational_details_section(doc, computed_data)
     
     # Fill Wavefunction Section
-    fill_wavefunction_section(doc, output_dir, computed_data, report_type, config_output, config, colors=colors, isovalues=isovalues)
+    fill_wavefunction_section(doc, output_dir, computed_data, layout, config_output, config, colors=colors, isovalues=isovalues)
     
     # Fill Frequencies Section
     fill_frequencies_section(doc, computed_data, config_output, config)
     
     # Fill NMR Section
-    # TODO : fill_NMR_section(doc, computed_data, report_type)
+    # TODO : fill_NMR_section(doc, computed_data, layout)
 
     # Fill Reactivity Section
-    fill_reactivity_section(doc, output_dir, computed_data, report_type, config_output, colors=colors, isovalues=isovalues)
+    fill_reactivity_section(doc, output_dir, computed_data, layout, config_output, colors=colors, isovalues=isovalues)
     
     # Fill Excited States Section
-    fill_excited_states_section(doc, output_dir, computed_data, report_type, config_output, colors=colors, isovalues=isovalues)
+    fill_excited_states_section(doc, output_dir, computed_data, layout, config_output, colors=colors, isovalues=isovalues)
     
     # Fill Optimized Excited States Section
-    fill_optimized_excited_states_section(doc, output_dir, computed_data, report_type, config, config_output, colors=colors, isovalues=isovalues)
+    fill_optimized_excited_states_section(doc, output_dir, computed_data, layout, config, config_output, colors=colors, isovalues=isovalues)
     
     # Optionally fill with a new section for the additional molecule representations
     if config_output.molecule.molecule_representation:
@@ -246,7 +245,7 @@ def generate_report(computed_data: ComputedData, config: Config, *,
     fill_section_status_section(doc, computed_data)
 
     # Provenance of the run, last (audit point B1, 06/12/2026): short in every report, full in a full one
-    fill_provenance_section(doc, computed_data, report_type)
+    fill_provenance_section(doc, computed_data, layout)
     
     # Generate Report Document (LaTeX for now)
     render_report_document(reportFile, output_dir, doc, mode)

@@ -18,7 +18,7 @@ from quchemreport.report_generator.layout import (RAGGED, color_of, figure_grid,
 from quchemreport.utility_services.naming import dual_descriptor_picture, fukui_picture, second_view
 
 
-def render_CDFT_global_indices(section, computed_data: ComputedData, report_type):
+def render_CDFT_global_indices(section, computed_data: ComputedData, layout):
     """Table of the conceptual DFT global indices (A, I, electronegativity, hardness, electrophilicity, DeltaN).
 
     Returns
@@ -180,7 +180,7 @@ def render_condensed_fukui_functions(section, computed_data: ComputedData):
     return True
 
 
-def render_fukui_functions(section: Container, output_dir: str, computed_data: ComputedData, report_type: str, *,
+def render_fukui_functions(section: Container, output_dir: str, computed_data: ComputedData, layout: str, *,
                            colors: SurfaceColors, isovalues: PictureIsovalues) -> bool:
     """Pictures of the Fukui functions and of the dual descriptor in one grid: F+, F- and
     the dual descriptor side by side when the molecule needs only one view, otherwise one row
@@ -192,8 +192,8 @@ def render_fukui_functions(section: Container, output_dir: str, computed_data: C
     output_dir : str
         Folder of the pictures (with the final separator).
     computed_data : ComputedData
-    report_type : str
-        full or si: the form of the report only (its content follows output.include, 10/12/2026).
+    layout : str
+        full or minimal (output.layout): the form of the report only; its content follows output.include.
 
 
     Returns
@@ -237,7 +237,7 @@ def render_fukui_functions(section: Container, output_dir: str, computed_data: C
     return isContentAdded
 
 
-def fill_reactivity_section(doc: Document, output_dir: str, computed_data: ComputedData, report_type: str,
+def fill_reactivity_section(doc: Document, output_dir: str, computed_data: ComputedData, layout: str,
                             config_output: OutputInclude, *, colors: SurfaceColors, isovalues: PictureIsovalues) -> None:
     
     """Reactivity section: conceptual DFT indices, condensed and 3D Fukui functions."""
@@ -252,12 +252,12 @@ def fill_reactivity_section(doc: Document, output_dir: str, computed_data: Compu
     # under fukui_functions until 04/12/2026, so CDFT_indices: false lost them (review finding
     # 1.8); fukui_functions: true now switches CDFT_indices on (config.ReactivityInclude).
     if config_output.reactivity.CDFT_indices:
-        added_CDFT_global_indices = render_CDFT_global_indices(section, computed_data, report_type)
+        added_CDFT_global_indices = render_CDFT_global_indices(section, computed_data, layout)
         added_condensed_fukui_functions = render_condensed_fukui_functions(section, computed_data)
 
     if config_output.reactivity.fukui_functions:
         # 3D Fukui functions and dual descriptor (grids)
-        added_fukui_functions = render_fukui_functions(section, output_dir, computed_data, report_type, colors=colors,
+        added_fukui_functions = render_fukui_functions(section, output_dir, computed_data, layout, colors=colors,
                                                        isovalues=isovalues)
     
     if (

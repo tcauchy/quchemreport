@@ -17,12 +17,12 @@ PROVENANCE_BEGIN = "% quchemreport provenance begin"
 PROVENANCE_END = "% quchemreport provenance end"
 
 
-def fill_provenance_section(doc, computed_data, report_type):
+def fill_provenance_section(doc, computed_data, layout):
     """Append the provenance section (nothing when the run has no provenance, as in some tests)."""
     prov = computed_data.metadata.provenance
     if not prov:
         return
-    full = report_type == "full"
+    full = layout == "full"
     doc.append(NoEscape(PROVENANCE_BEGIN))
     with doc.create(Section("Provenance")):
         with doc.create(Itemize()) as items:

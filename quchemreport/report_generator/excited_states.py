@@ -161,7 +161,7 @@ def selection_note(computed_data: ComputedData, log_idx):
     return " " + escape_latex(text.strip())
 
 
-def render_excited_state_transitions_table(doc, computed_data: ComputedData, log_idx, is_optimized=False, indices=None, report_type="full", title=""):
+def render_excited_state_transitions_table(doc, computed_data: ComputedData, log_idx, is_optimized=False, indices=None, layout="full", title=""):
 
     """Table of the selected excited states of a model: symmetry, wavelength (nm) and
     wavenumber (cm-1), oscillator and rotatory strengths, main excitations in %
@@ -344,7 +344,7 @@ def render_excited_state_transitions_table(doc, computed_data: ComputedData, log
     return True
 
 
-def render_ES_transitions(section, computed_data: ComputedData, report_type):
+def render_ES_transitions(section, computed_data: ComputedData, layout):
 
     """Transition tables of every TD model.
 
@@ -370,7 +370,7 @@ def render_ES_transitions(section, computed_data: ComputedData, report_type):
             computed_data,
             log_idx=i,
             indices=selected,
-            report_type=report_type
+            layout=layout
         )
         
         if (
@@ -382,7 +382,7 @@ def render_ES_transitions(section, computed_data: ComputedData, report_type):
     return isContentAdded
 
 
-def render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data: ComputedData, report_type):
+def render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data: ComputedData, layout):
     
     """Absorption and CD spectrum pictures of every TD model.
 
@@ -392,8 +392,8 @@ def render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data: Com
     output_dir : str
         Folder of the pictures (with the final separator).
     computed_data : ComputedData
-    report_type : str
-        full or si: the form of the report only (its content follows output.include, 10/12/2026).
+    layout : str
+        full or minimal (output.layout): the form of the report only; its content follows output.include.
 
 
     Returns
@@ -451,7 +451,7 @@ def render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data: Com
     return isContentAdded
 
 
-def render_ES_EDD(section: Container, output_dir: str, computed_data: ComputedData, report_type: str, *,
+def render_ES_EDD(section: Container, output_dir: str, computed_data: ComputedData, layout: str, *,
                   colors: SurfaceColors, isovalues: PictureIsovalues) -> bool:
     """Density difference pictures of the selected states of every TD model.
 
@@ -461,8 +461,8 @@ def render_ES_EDD(section: Container, output_dir: str, computed_data: ComputedDa
     output_dir : str
         Folder of the pictures (with the final separator).
     computed_data : ComputedData
-    report_type : str
-        full or si: the form of the report only (its content follows output.include, 10/12/2026).
+    layout : str
+        full or minimal (output.layout): the form of the report only; its content follows output.include.
 
 
     Returns
@@ -697,7 +697,7 @@ def render_transition_densities(section: Container, output_dir: str, computed_da
     return True
 
 
-def render_ES_NTO(section: Container, output_dir: str, computed_data: ComputedData, report_type: str, *,
+def render_ES_NTO(section: Container, output_dir: str, computed_data: ComputedData, layout: str, *,
                   colors: SurfaceColors, isovalues: PictureIsovalues) -> bool:
     """NTO pair pictures of the selected states, with their weights and the completeness of the amplitudes.
 
@@ -707,8 +707,8 @@ def render_ES_NTO(section: Container, output_dir: str, computed_data: ComputedDa
     output_dir : str
         Folder of the pictures (with the final separator).
     computed_data : ComputedData
-    report_type : str
-        full or si: the form of the report only (its content follows output.include, 10/12/2026).
+    layout : str
+        full or minimal (output.layout): the form of the report only; its content follows output.include.
 
 
     Returns
@@ -774,7 +774,7 @@ def render_ES_NTO(section: Container, output_dir: str, computed_data: ComputedDa
     return added
 
 
-def fill_excited_states_section(doc: Document, output_dir: str, computed_data: ComputedData, report_type: str,
+def fill_excited_states_section(doc: Document, output_dir: str, computed_data: ComputedData, layout: str,
                                 config_output: OutputInclude, *, colors: SurfaceColors, isovalues: PictureIsovalues) -> None:
     """Excited states section: transitions, spectra, density differences and NTO."""
     section = Section('EXCITED STATES')
@@ -786,27 +786,27 @@ def fill_excited_states_section(doc: Document, output_dir: str, computed_data: C
     
     # Render excited states transition for each available TD logfile
     if config_output.excited_states.transitions:
-        added_ES_transitions = render_ES_transitions(section, computed_data, report_type)
+        added_ES_transitions = render_ES_transitions(section, computed_data, layout)
     
     # Render excited states Absorption and CD Spectrum for each available TD logfile
     if (
         config_output.excited_states.absorption_spectrum
         or config_output.excited_states.CD_spectrum
     ):
-        added_ES_absorption_and_CD = render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data, report_type)
+        added_ES_absorption_and_CD = render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data, layout)
     
     # Render excited states EDD for each available TD logfile
     if config_output.excited_states.electron_density_difference:
-        added_ES_EDD = render_ES_EDD(section, output_dir, computed_data, report_type, colors=colors,
+        added_ES_EDD = render_ES_EDD(section, output_dir, computed_data, layout, colors=colors,
                                      isovalues=isovalues)
 
     if config_output.excited_states.natural_transition_orbitals.enabled:
-        added_ES_NTO = render_ES_NTO(section, output_dir, computed_data, report_type, colors=colors,
+        added_ES_NTO = render_ES_NTO(section, output_dir, computed_data, layout, colors=colors,
                                      isovalues=isovalues)
     # Spin-orbit couplings (ORCA dosoc), with the transitions
     added_ES_SOC = False
     if config_output.excited_states.transitions:
-        added_ES_SOC = render_ES_SOC(section, output_dir, computed_data, report_type)
+        added_ES_SOC = render_ES_SOC(section, output_dir, computed_data, layout)
     
     if (
         added_ES_transitions
@@ -825,7 +825,7 @@ SOC_TABLE_TRIPLETS = 6
 SOC_TABLE_SINGLETS = 3
 
 
-def render_soc_couplings(section, output_dir, computed_data: ComputedData, log_idx, report_type):
+def render_soc_couplings(section, output_dir, computed_data: ComputedData, log_idx, layout):
     """Spin-orbit couplings of one model (ORCA ``dosoc``): table of |<Tn|H_SO|Sm>| (cm-1) for
     the lowest triplets and singlets, with the energies of the states, and the
     Jablonski-Perrin diagram (``img-log<k>-Jablonski.png``; full reports only until 10/12/2026).
@@ -875,7 +875,7 @@ def render_soc_couplings(section, output_dir, computed_data: ComputedData, log_i
     return True
 
 
-def render_ES_SOC(section, output_dir, computed_data: ComputedData, report_type):
+def render_ES_SOC(section, output_dir, computed_data: ComputedData, layout):
     """Spin-orbit couplings of every TD model that has them (render_soc_couplings).
 
     Returns
@@ -886,5 +886,5 @@ def render_ES_SOC(section, output_dir, computed_data: ComputedData, report_type)
     added = False
     for log_idx, jobs in enumerate(computed_data.comp_details.general.job_type):
         if jobs and "td" in jobs:
-            added = render_soc_couplings(section, output_dir, computed_data, log_idx, report_type) or added
+            added = render_soc_couplings(section, output_dir, computed_data, log_idx, layout) or added
     return added

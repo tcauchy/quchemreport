@@ -51,15 +51,14 @@ def test_log_text_has_everything(prov):
     assert all(entry["sha256"] in text for entry in prov["logs"]) and prov["cclib_sources_sha256"] in text
 
 
-def latex(prov, report_type):
+def latex(prov, layout):
     doc = Document()
-    fill_provenance_section(doc, SimpleNamespace(metadata=SimpleNamespace(provenance=prov)), report_type)
+    fill_provenance_section(doc, SimpleNamespace(metadata=SimpleNamespace(provenance=prov)), layout)
     return doc.dumps()
 
 
-@pytest.mark.parametrize("report_type", ["si", "text"])
-def test_short_provenance_in_every_report(prov, report_type):
-    tex = latex(prov, report_type)
+def test_short_provenance_in_a_minimal_report(prov):
+    tex = latex(prov, "minimal")
     short = prov["cclib_sources_sha256"][:provenance.SHORT_HASH]
     assert "Provenance" in tex and prov["quchemreport"] in tex and short in tex   # cclib short hash always
     assert prov["cclib_sources_sha256"] not in tex and prov["logs"][0]["sha256"] not in tex

@@ -93,14 +93,14 @@ def test_invalid_yaml(tmp_path):
 
 
 def test_wrong_options_one_per_line(tmp_path, capsys):
-    cfg = report_config(LOGS, **{"output.verbosity": "short"})
+    cfg = report_config(LOGS, **{"output.layout": "short"})
     cfg["logfiles"].append({"path": "missing.log", "type": "optt"})
     text = load_error(tmp_path, yaml.safe_dump(cfg, sort_keys=False))
     lines = text.splitlines()
     # the missing log was a FileNotFoundError that pydantic let through, shown as a bug
     assert "  logfiles entry 2, path: the log file missing.log does not exist" in text
     assert any(line.startswith("  logfiles entry 2, type: ") and "optt" in line for line in lines)
-    assert any(line.startswith("  output.verbosity: Output verbosity must be one of") for line in lines)
+    assert any(line.startswith("  output.layout: ") and "must be full or minimal" in line for line in lines)
 
 
 @pytest.mark.parametrize("loc, name", [(("output", "verbosity"), "output.verbosity"),

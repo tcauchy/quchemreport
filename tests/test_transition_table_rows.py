@@ -77,11 +77,11 @@ def test_full_report_without_amplitudes_keeps_the_rows():
     assert "not computed: no excitation amplitudes in the log" in report.tex
 
 
-@pytest.mark.parametrize("verbosity, rows", [("full", 3), ("si", 3)])
-def test_table_shows_the_selected_states(verbosity, rows):
+@pytest.mark.parametrize("layout, rows", [("full", 3), ("minimal", 3)])
+def test_table_shows_the_selected_states(layout, rows):
     # the selection is stored (derived.excited_states.selected_indices) and given to the table of
     # every report (text reports kept every state until text was removed, 10/12/2026)
-    report = run_report(G09_NO_MO, **NO_MAP, **{"output.verbosity": verbosity,
+    report = run_report(G09_NO_MO, **NO_MAP, **{"output.layout": layout,
                                                 "output.include.excited_states.selection.mode": "first_n",
                                                 "output.include.excited_states.selection.first_n": 3})
     assert report.returncode == 0, report.output[-2000:]

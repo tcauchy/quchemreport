@@ -24,11 +24,12 @@ from quchemreport.utility_services import messages
 
 # Files written by quchemreport in the folder of a report: pictures, spectra as text, the report
 # itself and the files left by pdflatex. The report was <name>_<verbosity>_report.txt.pdf until
-# 07/12/2026: a folder written before still holds a report under that name.
+# 07/12/2026, <name>_<full|si|text>_report.pdf until 10/12/2026 (output.layout: full or minimal since):
+# a folder written before still holds a report under those names.
 OWN_FILES = re.compile(r"^(img-.+\.(png|pov|ini)"
                        r"|log\d+-.+\.txt"
                        r"|.+_results\.json"            # every number of the report (export_json, 08/12/2026)
-                       r"|.+_(full|si|text)_report(\.txt)?\.(tex|pdf|aux|log|out|toc))$")
+                       r"|.+_(full|minimal|si|text)_report(\.txt)?\.(tex|pdf|aux|log|out|toc))$")
 CHOICES = {"n": "new", "o": "overwrite", "s": "stop"}
 
 

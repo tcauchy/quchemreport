@@ -148,9 +148,31 @@ def test_configuration_models_use_no_deprecated_pydantic_form():
     assert run.returncode == 0, run.stderr[-500:]
 
 
-def test_text_verbosity_stops_with_what_to_write_instead():
-    """output.verbosity text, removed on 10/12/2026 (point_layout/PLAN.md): the run stops before any
-    computation and says what to write instead (another report silently would mislead)."""
-    report = run_report(LOGS[:1], **{"output.verbosity": "text"})
-    assert report.returncode == 1, report.output[-2000:]
-    assert "text was removed on 10/12/2026" in report.output and "output.include" in report.output
+@pytest.mark.parametrize("old, layout, warned", [("full", "full", False), ("si", "minimal", True),
+                                                 ("SI", "minimal", True)])
+def test_old_verbosity_is_read_as_layout(tmp_path, old, layout, warned):
+    """output.verbosity, the name of output.layout until 10/12/2026 (point_layout/PLAN.md), read without
+    time limit (~420 production files say full): full silently, si as minimal with a warning (its
+    content now follows output.include)."""
+    def old_key(cfg):
+        cfg["output"]["verbosity"] = cfg["output"].pop("layout")
+        cfg["output"]["verbosity"] = old
+    config, out = load(tmp_path, old_key)
+    assert config.output.layout == layout
+    assert ("content of the report follows output.include" in out) is warned
+
+
+def test_verbosity_and_layout_together_stop(tmp_path):
+    def both(cfg):
+        cfg["output"]["verbosity"] = "full"
+    assert "has both output.verbosity and output.layout" in stop_message(tmp_path, both)
+
+
+def test_old_verbosity_text_stops(tmp_path):
+    """verbosity text, removed on 10/12/2026: the run stops before any computation (a ConfigError,
+    exit status 1) and says what to write instead (another report silently would mislead)."""
+    def text(cfg):
+        cfg["output"]["verbosity"] = cfg["output"].pop("layout")
+        cfg["output"]["verbosity"] = "text"
+    message = stop_message(tmp_path, text)
+    assert "text was removed on 10/12/2026" in message and "output.layout" in message and "output.include" in message
