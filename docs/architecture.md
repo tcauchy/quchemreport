@@ -155,9 +155,9 @@ of the review): `logfiles`, `molecule` (also the other topologies and the atomic
 coordinates), `computational_details`, `wavefunction` (also the energies of the logs),
 `frequencies`, `reactivity`, `excited_states` (also the spin-orbit couplings) and
 `optimized_excited_states`; `layout` holds what they share (grids of pictures, trimming,
-long tables, captions, colours, formatting of values). The `output.verbosity` option gives three kinds of
-report: `full` (all tables and pictures), `si` (supporting information layout, fewer
-pictures) and `text` (no grid pictures).
+long tables, captions, colours, formatting of values). The `output.verbosity` option gives two kinds of
+report: `full` (all tables and pictures) and `si` (supporting information layout, fewer
+pictures); `text` (no grid pictures) was removed on 10/12/2026.
 
 ## Data models
 

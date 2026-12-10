@@ -300,12 +300,10 @@ def test_nto_grid_evaluated_again_is_identical_and_isovalues_are_its_own():
 
 
 def test_nto_pictures_drawn_conditions():
-    """Iso-values computed for exactly the NTO pictures drawn: NTO on, a reference, not text."""
+    """Iso-values computed for exactly the NTO pictures drawn: NTO on and a reference."""
     from quchemreport.data_enrichment.isovalues import nto_pictures_drawn
     cd = init_computed_data(1)
-    assert not nto_pictures_drawn(cd, ComputeFlags(), "full")                       # no reference
+    assert not nto_pictures_drawn(cd, ComputeFlags())                               # no reference
     cd.derived.excited_states.nto_reference = object()
-    assert nto_pictures_drawn(cd, ComputeFlags(), "full")
-    assert nto_pictures_drawn(cd, ComputeFlags(), "si")
-    assert not nto_pictures_drawn(cd, ComputeFlags(), "text")
-    assert not nto_pictures_drawn(cd, ComputeFlags(compute_ES_NTO=False), "full")
+    assert nto_pictures_drawn(cd, ComputeFlags())
+    assert not nto_pictures_drawn(cd, ComputeFlags(compute_ES_NTO=False))

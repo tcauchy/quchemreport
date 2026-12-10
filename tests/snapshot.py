@@ -90,9 +90,8 @@ CASES = {
                      {**ALL_SECTIONS, "output.spectrum_axis": "energy", "output.specular": 0.2,
                       "output.colors": {"MO": {"positive": "#1F77B4", "negative": "#FFEBDC"},
                                         "EDD": {"positive": "#2CA02C", "negative": "#FFEBDC"}}}),
-    # the two other verbosities (every other report is "full")
+    # the other verbosity (every other report is "full")
     "h2co_si": ("gaussian", H2CO_G09, {**ALL_SECTIONS, "output.verbosity": "si"}),
-    "h2co_text": ("gaussian", H2CO_G09, {**ALL_SECTIONS, "output.verbosity": "text"}),
     # a report without any grid picture, every picture option off (the coverage the text verbosity gave,
     # removed after this case was added: validation/audits_20261206/point_layout/PLAN.md, 10/12/2026); the
     # grids of the excited states are still computed for Lambda, d_CT and q_CT

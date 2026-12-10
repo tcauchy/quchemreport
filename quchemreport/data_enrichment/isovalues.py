@@ -190,13 +190,12 @@ def picture_isovalues(computed_data: ComputedData, compute_flags, images: ImageS
                 d.transition_density_isovalue = picture_isovalue(d.transition_density, "transition_density", images)
 
 
-def nto_pictures_drawn(computed_data: ComputedData, compute_flags, verbosity: str) -> bool:
+def nto_pictures_drawn(computed_data: ComputedData, compute_flags) -> bool:
     """The NTO pictures are drawn (generate_visualization.output_nto_images): NTO switched on
-    (output.include.excited_states.natural_transition_orbitals), a reference for their orbitals,
-    and a verbosity with pictures (not "text"). The one test of both stages, so that the iso-values
-    are computed for exactly the pictures drawn."""
-    return (bool(compute_flags.compute_ES_NTO) and computed_data.derived.excited_states.nto_reference is not None
-            and verbosity != "text")
+    (output.include.excited_states.natural_transition_orbitals) and a reference for their orbitals
+    (until 10/12/2026 also a verbosity with pictures: text, removed). The one test of both stages, so
+    that the iso-values are computed for exactly the pictures drawn."""
+    return bool(compute_flags.compute_ES_NTO) and computed_data.derived.excited_states.nto_reference is not None
 
 
 def nto_isovalues(computed_data: ComputedData, images: ImageSettings, nproc: int) -> None:

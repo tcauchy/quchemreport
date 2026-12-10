@@ -14,6 +14,16 @@ from tests.datafiles import log
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+# Options of a report without any grid picture (short runs of the tests); replaces the text
+# verbosity, removed on 10/12/2026 (validation/audits_20261206/point_layout/PLAN.md)
+WITHOUT_PICTURES = {"output.verbosity": "si",
+                    "output.include.wavefunction.MO_analysis.MO_diagrams": False,
+                    "output.include.wavefunction.MEP_maps": False,
+                    "output.include.reactivity.fukui_functions": False,
+                    "output.include.excited_states.electron_density_difference": False,
+                    "output.include.optimized_excited_states.electron_density_difference": False}
+
+
 def read_steps(relpath_or_path, solver="gaussian"):
     """Parsed models (LogData) of all the steps of a log of tests/data (or of any path)."""
     from quchemreport.parser_engine.scanlog import logfile_to_obj, split_logfile

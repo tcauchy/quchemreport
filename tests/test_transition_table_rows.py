@@ -14,7 +14,7 @@ import re
 import pytest
 
 from quchemreport.report_generator.excited_states import build_CIS_string
-from tests.helpers import run_report
+from tests.helpers import WITHOUT_PICTURES, run_report
 from tests.test_real_calculations import _td_without_amplitudes
 
 NO_MAP = {"output.include.wavefunction.MEP_maps": False}
@@ -48,8 +48,9 @@ def test_full_report_without_mo_coefficients_keeps_the_rows():
     assert "not computed: no excitation amplitudes in the log, or no MO coefficients" in report.tex
 
 
-def test_text_report_without_tda_does_not_stop():
-    report = run_report(ORCA_NO_TDA, "orca", **NO_MAP, **{"output.verbosity": "text"})
+def test_report_without_tda_does_not_stop():
+    # a text report until 10/12/2026 (text removed): the same rows in a report without pictures
+    report = run_report(ORCA_NO_TDA, "orca", **WITHOUT_PICTURES)
     assert report.returncode == 0, report.output[-2000:]       # NaN crash before
     rows = absorption_rows(report.tex)
     assert len(rows) == 5 and all(r.rstrip("\\%").endswith("N/A") for r in rows)
@@ -76,10 +77,10 @@ def test_full_report_without_amplitudes_keeps_the_rows():
     assert "not computed: no excitation amplitudes in the log" in report.tex
 
 
-@pytest.mark.parametrize("verbosity, rows", [("full", 3), ("text", 5)])
-def test_full_table_shows_the_selected_states_and_text_all(verbosity, rows):
+@pytest.mark.parametrize("verbosity, rows", [("full", 3), ("si", 3)])
+def test_table_shows_the_selected_states(verbosity, rows):
     # the selection is stored (derived.excited_states.selected_indices) and given to the table of
-    # full and si reports; text reports keep every state (Thomas Cauchy, 04/12/2026)
+    # every report (text reports kept every state until text was removed, 10/12/2026)
     report = run_report(G09_NO_MO, **NO_MAP, **{"output.verbosity": verbosity,
                                                 "output.include.excited_states.selection.mode": "first_n",
                                                 "output.include.excited_states.selection.first_n": 3})

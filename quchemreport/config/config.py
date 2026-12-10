@@ -426,7 +426,7 @@ class Isovalues(BaseModel):
 
 class Output(BaseModel):
     """``output`` section: output folder and molecule name, format and verbosity of the report
-    (full, si or text), size of the 3D pictures and grid reduction used to draw them, spectra,
+    (full or si), size of the 3D pictures and grid reduction used to draw them, spectra,
     camera views and colours of the iso-surfaces.
     """
     output_path: str
@@ -443,7 +443,7 @@ class Output(BaseModel):
     # output.format (html, markdown or pdf: always a PDF) was removed on 06/12/2026 (review step
     # 12); an older file that has it is accepted (yaml_loader.LEGACY_KEYS); other formats are
     # planned (docs/roadmap.md)
-    verbosity: str # full | si | text
+    verbosity: str # full | si (text removed on 10/12/2026)
     include: OutputInclude
     # Side of the (square) 3D images in pixels: 1200 px = 360 dpi in an 8.5 cm column,
     # 2000 px = 600 dpi. Larger images cost more rendering time.
@@ -576,9 +576,18 @@ class Output(BaseModel):
 
     @field_validator("verbosity")
     def validate_verbosity(cls, v: str) -> str:
-        """Accept full, si or text."""
-        allowed = {"full", "si", "text"}
+        """Accept full or si.
+
+        text was removed on 10/12/2026 (Thomas Cauchy, validation/audits_20261206/point_layout/PLAN.md):
+        older than the YAML options, it computed every grid, drew 28 pictures for 2 shown (H2CO) and hid
+        Lambda, d_CT and q_CT; output.include leaves the pictures out (and their grids). A file that asks
+        for it stops with what to write instead, rather than getting another report silently."""
+        allowed = {"full", "si"}
         v_lower = v.lower()
+        if v_lower == "text":
+            raise ValueError("output.verbosity text was removed on 10/12/2026: use full or si, and set the "
+                             "picture options of output.include to false (MO_diagrams, MEP_maps, "
+                             "fukui_functions, electron_density_difference) for a report without pictures.")
         if v_lower not in allowed:
             raise ValueError(f"Output verbosity must be one of {allowed}. Not '{v_lower}' .")
         return v_lower

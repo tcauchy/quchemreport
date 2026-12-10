@@ -236,9 +236,6 @@ def compute_data(list_data_models: List[LogData], validated_data: ValidatedData,
     computed_data.metadata.output_dir = output_dir
     computed_data.metadata.spectrum_fwhm = config.output.spectrum_fwhm
     
-    # Get report type
-    report_type = config.output.verbosity
-    
     # Copy idx for reference logfile
     computed_data.metadata.ref_log_file_idx = validated_data.ref_log_file_idx
     ref_data = validated_data.data_for_discretization
@@ -299,7 +296,7 @@ def compute_data(list_data_models: List[LogData], validated_data: ValidatedData,
 
     # Compute Optimized Excited State
     with messages.timed("the optimized excited states"):
-        compute_optimized_excited_states(computed_data, list_data_models, ref_data, config, report_type, compute_flags, step,
+        compute_optimized_excited_states(computed_data, list_data_models, ref_data, config, compute_flags, step,
                                          settings)
 
     # Iso-values of the iso-surface pictures, once every grid is final (the charge transition
@@ -309,7 +306,7 @@ def compute_data(list_data_models: List[LogData], validated_data: ValidatedData,
         isovalues.picture_isovalues(computed_data, compute_flags, settings.images)
     # NTO: each pair evaluated on the grid of its pictures for its iso-values, then dropped (the
     # pictures stage evaluates it again; isovalues.nto_isovalues, since 10/12/2026)
-    if isovalues.nto_pictures_drawn(computed_data, compute_flags, config.output.verbosity):
+    if isovalues.nto_pictures_drawn(computed_data, compute_flags):
         with messages.timed("the iso-values of the NTO pictures"):
             isovalues.nto_isovalues(computed_data, settings.images, nproc)
 

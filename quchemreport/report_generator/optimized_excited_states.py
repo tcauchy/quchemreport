@@ -225,9 +225,6 @@ def render_optimized_ES_EDD(section: Container, output_dir: str, computed_data: 
     bool
         Whether something was added to the section.
     """
-    if report_type == 'text':
-        return False
-    
     log_files = computed_data.metadata.log_files
     job_types = computed_data.comp_details.general.job_type
     

@@ -205,8 +205,6 @@ def render_excited_state_transitions_table(doc, computed_data: ComputedData, log
         d_ct = computed_data.derived.excited_states.d_ct[log_idx]
         q_ct = computed_data.derived.excited_states.q_ct[log_idx]
     
-    use_full = (report_type != 'text')
-
     if is_optimized:
         title = "Table. Excited state at its optimized geometry (vertical emission)."
     else:
@@ -231,8 +229,8 @@ def render_excited_state_transitions_table(doc, computed_data: ComputedData, log
             return None
         values = (Tozer_lambda[idx], d_ct[idx], q_ct[idx])
         return None if any(v is None for v in values) else values
-    has_ct = use_full and any(ct_values(idx) is not None for idx in indices)
-    no_ct = use_full and any(ct_values(idx) is None for idx in indices)
+    has_ct = any(ct_values(idx) is not None for idx in indices)
+    no_ct = any(ct_values(idx) is None for idx in indices)
     no_coefficients = any(et_transitions[idx] and all(np.isnan(t[2]) for t in et_transitions[idx])
                           for idx in indices)
     # Spatial symmetry only (A, B2...): the spin is in the S/T label; ORCA gives none, and
@@ -330,13 +328,13 @@ def render_excited_state_transitions_table(doc, computed_data: ComputedData, log
         if no_coefficients:
             note += (" N/A: the log gives the weights of the excitations without their coefficients "
                      "(ORCA without TDA), which are not read: no main excitations, "
-                     + (r"$\Lambda$, d$_{CT}$, q$_{CT}$ or " if use_full else "")
+                     + r"$\Lambda$, d$_{CT}$, q$_{CT}$ or "
                      + "density difference.")
         elif no_ct:
             note += (r" $\Lambda$, d$_{CT}$, q$_{CT}$ " + ("(N/A) " if has_ct else "")
                      + "not computed: no excitation amplitudes in the log, or no MO coefficients "
                      "(pop=full gfprint for Gaussian).")
-        if use_full and not is_optimized:
+        if not is_optimized:
             note += selection_note(computed_data, log_idx)
         es_transitions_table.add_row([MultiColumn(ncols, align=NoEscape(RAGGED + '{0.95\\textwidth}'),
                                                   data=NoEscape(r"\footnotesize " + note))])
@@ -363,16 +361,15 @@ def render_ES_transitions(section, computed_data: ComputedData, report_type):
         if job_types[i] == None or  "td" not in job_types[i]:
             continue
         
-        # full and si reports: the selected states
-        # (data_enrichment.excited_states.select_excited_states_indices); text reports: every state,
-        # as before (Thomas Cauchy, 04/12/2026). Until 04/12/2026 the full and si tables relied on
-        # the states without Lambda being skipped (finding 1.3).
+        # the selected states (data_enrichment.excited_states.select_excited_states_indices; the
+        # text verbosity, removed on 10/12/2026, showed every state). Until 04/12/2026 the tables
+        # relied on the states without Lambda being skipped (finding 1.3).
         selected = computed_data.derived.excited_states.selected_indices[i]
         content_added = render_excited_state_transitions_table(
             section,
             computed_data,
             log_idx=i,
-            indices=selected if report_type != "text" and selected is not None else None,
+            indices=selected,
             report_type=report_type
         )
         
@@ -473,9 +470,6 @@ def render_ES_EDD(section: Container, output_dir: str, computed_data: ComputedDa
     bool
         Whether something was added to the section.
     """
-    if report_type == 'text':
-        return False
-
     log_files = computed_data.metadata.log_files
     job_types = computed_data.comp_details.general.job_type
 
@@ -748,7 +742,7 @@ def render_ES_NTO(section: Container, output_dir: str, computed_data: ComputedDa
                         + escape_latex(f": {100 * pair.weight:.1f}%"))
                 hole = nto_picture(log_idx, label, pair_idx, "hole")
                 electron = nto_picture(log_idx, label, pair_idx, "electron")
-                if report_type != "text" and os.path.isfile(output_dir + hole) and os.path.isfile(output_dir + electron):
+                if os.path.isfile(output_dir + hole) and os.path.isfile(output_dir + electron):
                     cells.append(([hole, electron], NoEscape(cell + isovalue_label(hole, isovalues, "hole ")
                                                             + isovalue_label(electron, isovalues, "electron "))))
                 else:

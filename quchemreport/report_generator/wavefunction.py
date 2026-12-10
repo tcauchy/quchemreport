@@ -246,9 +246,6 @@ def render_reference_MO_diagram(section: Container, output_dir: str, computed_da
     bool
         Whether something was added to the section.
     """
-    if report_type == 'text':
-        return False
-    
     ref_id = computed_data.metadata.ref_log_file_idx
     homo_ind = computed_data.results.wavefunction.homo_indexes[ref_id]
     MO_labels = computed_data.derived.wavefunction.MO_analysis.MO_labels[ref_id]

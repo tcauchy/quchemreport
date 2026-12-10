@@ -19,7 +19,7 @@ from quchemreport.report_generator.generate_report import (
     ReportError,
     render_report_document,
 )
-from tests.helpers import run_report
+from tests.helpers import WITHOUT_PICTURES, run_report
 
 
 def fake_pdflatex(bin_dir, status, pdf=True, error="! LaTeX Error: simulated.\nl.42 \\badcommand"):
@@ -89,7 +89,7 @@ def test_command_line_exits_with_status_1(tmp_path, monkeypatch):
     fake_pdflatex(tmp_path / "bin", 7, pdf=False)
     monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}{os.pathsep}{os.environ['PATH']}")
     report = run_report([{"path": "gaussian/h2co/OPT.log", "type": ["opt"], "reference": True}],
-                        **{"output.verbosity": "text"})
+                        **WITHOUT_PICTURES)
     assert report.returncode == 1, report.output[-2000:]
     assert "pdflatex failed (exit status 7)" in report.output
     assert any(f.endswith("_report.log") for f in report.files)

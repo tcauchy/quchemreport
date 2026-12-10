@@ -58,7 +58,7 @@ output:
   output_path: "./output"
   molecule_designated_name: "formaldehyde"
 
-  # verbosity : full | si | text
+  # verbosity : full | si
   verbosity: full 
 
   # Side of the square 3D images (MO, MEP, EDD, Fukui, NTO...) in pixels. Default 1200.

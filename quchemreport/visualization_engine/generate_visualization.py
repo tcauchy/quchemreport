@@ -818,7 +818,7 @@ def generate_visualization(computed_data: ComputedData, config: Config, compute_
         with messages.timed("the EDD and transition density pictures"):
             isovalues.update(output_ES_EDD_and_transition_density(computed_data, images))
 
-    if nto_pictures_drawn(computed_data, compute_flags, config.output.verbosity):
+    if nto_pictures_drawn(computed_data, compute_flags):
         with messages.timed("the NTO pictures"):
             isovalues.update(output_nto_images(computed_data, settings))
     

@@ -155,9 +155,9 @@ def _emitting_state_label(computed_data, log_idx, emi_index):
     return f"state {emi_index + 1}"
 
 
-def compute_optimized_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogData, emi_state, log_idx, report_type, step, nproc):
+def compute_optimized_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogData, emi_state, log_idx, step, nproc):
     """Density difference, charge-transfer indices and dipole of the emitting state of one
-    optimized excited state model (skipped for text reports).
+    optimized excited state model (skipped for the text verbosity until it was removed, 10/12/2026).
 
     Parameters
     ----------
@@ -168,13 +168,9 @@ def compute_optimized_ES_transitions_and_EDD(computed_data: ComputedData, ref_da
     emi_state : int
         Emitting state (1-based).
     log_idx : int
-    report_type : str
     step : float
     nproc : int
     """
-    if report_type == 'text':
-        return
-    
     et_transitions = computed_data.results.excited_states.et_transitions[log_idx]
     
     # Skip if data is missing
@@ -327,7 +323,7 @@ def compute_optimized_state_energies(computed_data: ComputedData, list_data_mode
 
 
 def compute_optimized_excited_states(computed_data: ComputedData, list_data_models: List[LogData],
-                                     ref_data: LogData, config: Config, report_type: str,
+                                     ref_data: LogData, config: Config,
                                      compute_flags: ComputeFlags, step: float, settings: Settings) -> None:
     
     """Spectra, transitions and density differences of every optimized excited state model
@@ -339,7 +335,6 @@ def compute_optimized_excited_states(computed_data: ComputedData, list_data_mode
     list_data_models : list of LogData
     ref_data : LogData or None
     config : Config
-    report_type : str
     compute_flags : ComputeFlags
     step : float
     settings : Settings
@@ -402,5 +397,5 @@ def compute_optimized_excited_states(computed_data: ComputedData, list_data_mode
             computed_data.derived.optimized_excited_states.orbitals_log_idx[log_idx] = next(
                 (i for i, model in enumerate(list_data_models) if model is orbitals), None)
 
-            compute_optimized_ES_transitions_and_EDD(computed_data, orbitals, emi_state, log_idx, report_type, step,
+            compute_optimized_ES_transitions_and_EDD(computed_data, orbitals, emi_state, log_idx, step,
                                                      settings.nproc)

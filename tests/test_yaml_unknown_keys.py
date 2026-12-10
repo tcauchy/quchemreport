@@ -13,7 +13,7 @@ import pytest
 import yaml
 
 from quchemreport.config.yaml_loader import ConfigError, load_yaml_config, unknown_keys
-from tests.helpers import report_config, run_report
+from tests.helpers import WITHOUT_PICTURES, report_config, run_report
 
 LOGS = [{"path": "gaussian/h2co/OPT.log", "type": ["opt"], "reference": True},
         {"path": "gaussian/h2co/TD.log", "type": ["td"]}]
@@ -115,7 +115,7 @@ def test_unknown_keys_of_a_valid_config_are_none():
 
 
 def test_command_line_stops_on_an_unknown_key():
-    report = run_report(LOGS[:1], **{"output.verbosity": "text", "output.spectrum_axes": "nm"})
+    report = run_report(LOGS[:1], **WITHOUT_PICTURES, **{"output.spectrum_axes": "nm"})
     assert report.returncode == 1, report.output[-2000:]
     assert "Error: The YAML file" in report.output and "output.spectrum_axes (did you mean" in report.output
 
@@ -146,3 +146,11 @@ def test_configuration_models_use_no_deprecated_pydantic_form():
     run = subprocess.run([sys.executable, "-W", "error::DeprecationWarning", "-c", "import quchemreport.config.config"],
                          capture_output=True, text=True)
     assert run.returncode == 0, run.stderr[-500:]
+
+
+def test_text_verbosity_stops_with_what_to_write_instead():
+    """output.verbosity text, removed on 10/12/2026 (point_layout/PLAN.md): the run stops before any
+    computation and says what to write instead (another report silently would mislead)."""
+    report = run_report(LOGS[:1], **{"output.verbosity": "text"})
+    assert report.returncode == 1, report.output[-2000:]
+    assert "text was removed on 10/12/2026" in report.output and "output.include" in report.output

@@ -108,7 +108,7 @@ phase is a mixture). A log without solvation keyword is in the gas phase.
 |---|---|---|
 | `output_path` | required | Folder of the reports; the report is written in `<output_path>/<molecule_designated_name>/`. |
 | `molecule_designated_name` | required | Name of the molecule (title of the report, name of the folder and of the file). |
-| `verbosity` | required | `full` (all tables and pictures), `si` (supporting information: plain layout, fewer pictures) or `text` (no orbital, MEP or density pictures). |
+| `verbosity` | required | `full` (all tables and pictures), or `si` (supporting information: plain layout, fewer pictures). `text` was removed on 10/12/2026: a file that asks for it stops; set the picture options of `output.include` to false instead. |
 | `image_size` | 1200 | Side of the square 3D pictures, in pixels (200 to 8000). 1200 px is 360 dpi in an 8.5 cm column; 2000 px is 600 dpi. |
 | `image_grid_reduction` | 2 | The orbital (MO), MEP and NTO pictures are drawn on every k-th point of the computation grid (0.075 bohr): 1 = full grid, 2 = 0.15 bohr, 3 = 0.225 bohr. The numerical results always use the full grid. Measured gains and advice: [Grid reduction of the pictures](#grid-reduction-of-the-pictures) below; for a publication, 1. |
 | `image_grid_reduction_sensitive` | 1 | Same, for the density pictures, whose small lobes show facets from k = 2: EDD, transition density, Fukui functions and dual descriptor. |
