@@ -85,6 +85,24 @@ def compute_velocity_rotatory_strengths(computed_data: ComputedData):
             es.et_energies[log_idx], es.et_veldips[log_idx], es.et_magdips[log_idx])
 
 
+def compute_amplitude_norms(computed_data: ComputedData):
+    """Sum of the squared printed excitation amplitudes X of every state of every log
+    (derived.excited_states.amplitude_norms): 1 when every amplitude is printed, less when the
+    program left the small ones out; below nto.X_NORM_COMPLETE_THRESHOLD the pictures and values built
+    from them are approximate (warning of the report, status of the section).
+
+    Computed once here since 10/12/2026 (audit point E1): the report (incomplete_amplitudes_warning,
+    which prints it) and section_status computed it each, the first without the non-finite
+    amplitudes, the second without the NaN only (cclib gives NaN for the coefficients of ORCA without
+    TDA, never an infinity, so they agreed). The NTO keep their own x_norm (nto.build_nto_pairs,
+    NaN for such a state, exported as null): unchanged here.
+    """
+    for i, transitions in enumerate(computed_data.results.excited_states.et_transitions):
+        if transitions:
+            computed_data.derived.excited_states.amplitude_norms[i] = [
+                sum(c * c for _, _, c in state if np.isfinite(c)) if state else None for state in transitions]
+
+
 def spectrum_fwhm(computed_data):
     """FWHM of the Gaussian bands of the spectra (cm-1): output.spectrum_fwhm, or the default
     of parameters.SPECTRUM_FWHM."""

@@ -39,7 +39,6 @@ Rel(parser, util, "builds LogData")
 Rel(enr, util, "builds ComputedData")
 
 Rel(vis, enr, "evaluates again the NTO grids to draw them (orbitals_on_grid.nto_picture_grid; not kept, their iso-values computed in data_enrichment)")
-Rel(rep, enr, "computes the sum X^2 of the completeness warning (nto.X_NORM_COMPLETE_THRESHOLD)", $tags="misplaced")
 Rel(rep, enr, "types and constants (PictureIsovalues, thresholds)")
 Rel(vis, enr, "types and constants (ComputeFlags, MEP_SURFACE_ISOVALUE, PICTURE_GRID), cutoffs")
 

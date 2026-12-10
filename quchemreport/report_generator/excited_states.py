@@ -550,11 +550,12 @@ def incomplete_amplitudes_warning(section, computed_data: ComputedData, log_idx,
     et_sym = computed_data.results.excited_states.et_sym[log_idx]
     if not et_transitions or not et_sym:
         return False
+    norms = computed_data.derived.excited_states.amplitude_norms[log_idx]
     names = []
     for k in indices:
         if k >= len(et_transitions) or not et_transitions[k]:
             continue
-        norm = sum(c * c for _, _, c in et_transitions[k] if np.isfinite(c))
+        norm = norms[k]              # data_enrichment.excited_states.compute_amplitude_norms
         if norm < X_NORM_COMPLETE_THRESHOLD:
             names.append(f"{state_label(et_sym, k)} ({norm:.3f})")
     if not names:

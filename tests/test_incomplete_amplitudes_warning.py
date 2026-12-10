@@ -25,3 +25,22 @@ def test_warning_names_the_drawn_states_only():
     named = [re.sub(r" \(.*", "", s) for w in re.findall(r"The printed excitation amplitudes of (.*?) are "
                                                          r"incomplete", report.tex) for s in w.split(", ")]
     assert named == ["S4"]                                      # ["S4", "T4"] before
+
+
+def test_amplitude_norms_are_computed_once():
+    """excited_states.compute_amplitude_norms (10/12/2026, audit point E1): the sum of the squared
+    printed amplitudes of every state, stored in ComputedData and read by the warning of the report and
+    by section_status (each computed it before). H2CO G09 TD.log: S4 0.979 (the value of the warning,
+    review finding 1.10); NaN amplitudes (ORCA without TDA) left out; a state without amplitudes: None."""
+    import math
+    from quchemreport.data_enrichment.excited_states import compute_amplitude_norms
+    from quchemreport.utility_services.computed_data import init_computed_data
+    from tests.helpers import read_steps
+    data = init_computed_data(2)
+    data.results.excited_states.et_transitions = [
+        read_steps("gaussian/h2co/TD.log")[-1].results.excited_states.et_transitions,
+        [[((7, 0), (8, 0), 0.6), ((6, 0), (8, 0), math.nan)], []]]
+    compute_amplitude_norms(data)
+    norms = data.derived.excited_states.amplitude_norms
+    assert round(norms[0][3], 3) == 0.979 and all(0.9 < n <= 1.0 + 1e-6 for n in norms[0])
+    assert math.isclose(norms[1][0], 0.36) and norms[1][1] is None

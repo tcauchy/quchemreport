@@ -124,9 +124,10 @@ def _incomplete_amplitudes(cd: ComputedData):
     for i, transitions in enumerate(es.et_transitions):
         if not transitions:
             continue
+        norms = cd.derived.excited_states.amplitude_norms[i]      # excited_states.compute_amplitude_norms
         selected = cd.derived.excited_states.selected_indices[i] or range(len(transitions))
         low = [k + 1 for k in selected if k < len(transitions) and transitions[k]
-               and sum(c * c for _, _, c in transitions[k] if c == c) < X_NORM_COMPLETE_THRESHOLD]
+               and norms[k] < X_NORM_COMPLETE_THRESHOLD]
         if low:
             out.append(f"{cd.metadata.log_files[i]}: state{'s' if len(low) > 1 else ''} {', '.join(map(str, low))}")
     return out

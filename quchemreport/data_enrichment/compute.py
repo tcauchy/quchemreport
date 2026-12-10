@@ -36,6 +36,7 @@ from quchemreport.utility_services.parameters import (GRID_STEP)
 from quchemreport.data_enrichment.excited_states import (
     checked_print_cutoff,
     compute_excited_states,
+    compute_amplitude_norms,
     compute_velocity_rotatory_strengths)
 from quchemreport.data_enrichment.chiroptics import compute_chirality
 from quchemreport.data_enrichment import isovalues, section_status
@@ -251,6 +252,8 @@ def compute_data(list_data_models: List[LogData], validated_data: ValidatedData,
     # Models sharing one geometry (one coordinate table each group): no flag, every report has the
     # section of the atomic coordinates
     geometry_groups(computed_data)
+    # Completeness of the printed excitation amplitudes of every state (warning, section status)
+    compute_amplitude_norms(computed_data)
 
     # Duration of each step at debug, in quchemreport.log (messages.timed, audit point E4, 07/12/2026)
 

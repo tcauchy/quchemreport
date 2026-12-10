@@ -542,6 +542,11 @@ class ExcitedStatesDerivedData:
     # quoted when a CD / CPL spectrum is not drawn; computed by the report until 10/12/2026 (audit
     # point E1)
     largest_rotatory_strength: List[Optional[float]] = None
+    # per log, per state: sum of the squared printed excitation amplitudes X (finite ones; None for a
+    # state without amplitudes), the completeness of the amplitudes (nto.X_NORM_COMPLETE_THRESHOLD)
+    # (excited_states.compute_amplitude_norms); computed by the report and by section_status until
+    # 10/12/2026 (audit point E1)
+    amplitude_norms: List[Optional[List[Optional[float]]]] = None
 
 
 @dataclass
