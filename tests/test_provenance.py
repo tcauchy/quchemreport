@@ -19,7 +19,7 @@ from pylatex import Document
 from quchemreport.report_generator.provenance import PROVENANCE_BEGIN, PROVENANCE_END, fill_provenance_section
 from quchemreport.utility_services import provenance
 from tests.datafiles import log
-from tests.helpers import ROOT, report_config
+from tests.helpers import ROOT, WITHOUT_PICTURES, report_config
 from tests.snapshot import drop_provenance, without_provenance
 
 LOGS = ["gaussian/h2co/OPT.log", "gaussian/h2co/TD.log"]
@@ -81,9 +81,9 @@ def test_snapshots_leave_the_provenance_out(prov):
 
 @pytest.mark.slow
 def test_report_folder_has_the_yaml_and_the_log_starts_with_the_provenance(tmp_path):
-    cfg = report_config([{"path": "gaussian/h2co/OPT.log", "type": ["opt"], "reference": True}])
+    # a short run without pictures (verbosity text until it was removed, 10/12/2026)
+    cfg = report_config([{"path": "gaussian/h2co/OPT.log", "type": ["opt"], "reference": True}], **WITHOUT_PICTURES)
     cfg["output"]["output_path"] = str(tmp_path / "output")
-    cfg["output"]["verbosity"] = "text"
     (tmp_path / "report.yaml").write_text(yaml.safe_dump(cfg, sort_keys=False))
     proc = subprocess.run([sys.executable, os.path.join(ROOT, "cli.py"), "-c", "report.yaml"], cwd=tmp_path,
                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
