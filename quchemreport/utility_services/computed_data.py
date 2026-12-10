@@ -401,7 +401,8 @@ class NTOState:
     pairs : list of NTOPair
         By decreasing weight.
     x_norm : float
-        Sum of the squared printed X (completeness, nto.X_NORM_COMPLETE_THRESHOLD).
+        Completeness of the printed amplitudes, nto.amplitude_norm: sum X^2 - sum Y^2 (sum X^2 until
+        10/12/2026); compared with nto.X_NORM_COMPLETE_THRESHOLD.
     n_amplitudes : int
         Number of printed excitation amplitudes.
     complete : bool
@@ -542,8 +543,8 @@ class ExcitedStatesDerivedData:
     # quoted when a CD / CPL spectrum is not drawn; computed by the report until 10/12/2026 (audit
     # point E1)
     largest_rotatory_strength: List[Optional[float]] = None
-    # per log, per state: sum of the squared printed excitation amplitudes X (finite ones; None for a
-    # state without amplitudes), the completeness of the amplitudes (nto.X_NORM_COMPLETE_THRESHOLD)
+    # per log, per state: sum X^2 - sum Y^2 of the finite printed excitations and de-excitations
+    # (nto.amplitude_norm; sum X^2 until 10/12/2026; None for a state without amplitudes), the completeness of the amplitudes (nto.X_NORM_COMPLETE_THRESHOLD)
     # (excited_states.compute_amplitude_norms); computed by the report and by section_status until
     # 10/12/2026 (audit point E1)
     amplitude_norms: List[Optional[List[Optional[float]]]] = None

@@ -68,9 +68,10 @@ def _excited_states(cd: ComputedData, i: int, optimized: bool = False):
             "lambda": _at(derived.Tozer_lambda[i], k),
             "d_ct_pm": _at(derived.d_ct[i], k),
             "q_ct_e": _at(derived.q_ct[i], k),
-            # sum of the squared printed amplitudes X (completeness, nto.X_NORM_COMPLETE_THRESHOLD); null
-            # without coefficients (ORCA without TDA). Full TD-DFT: a complete set gives 1 + sum Y^2
-            "sum_x2_printed": _at(cd.derived.excited_states.amplitude_norms[i], k),
+            # completeness of the printed amplitudes, sum X^2 - sum Y^2 (nto.amplitude_norm; sum X^2 when
+            # no Y is printed, which overstates it in full TD-DFT); null without coefficients (ORCA
+            # without TDA). Named sum_x2_printed (sum X^2) until 10/12/2026
+            "amplitude_norm_printed": _at(cd.derived.excited_states.amplitude_norms[i], k),
             "selected": (k in selected) if not optimized else None,
             "selection_reasons": reasons.get(k) if not optimized else None,
         })
@@ -159,7 +160,7 @@ def _nto(cd: ComputedData):
     out = []
     for i, states in enumerate(cd.derived.excited_states.nto_pairs):
         for s in states or []:
-            out.append({"file": cd.metadata.log_files[i], "state": s.state, "sum_x2": s.x_norm,
+            out.append({"file": cd.metadata.log_files[i], "state": s.state, "amplitude_norm": s.x_norm,
                         "complete": s.complete, "pair_weights": [p.weight for p in s.pairs]})
     return out or None
 

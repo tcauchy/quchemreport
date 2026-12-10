@@ -21,6 +21,26 @@ from quchemreport.utility_services.computed_data import NTOPair
 X_NORM_COMPLETE_THRESHOLD = 0.99
 
 
+def amplitude_norm(transitions, deexcitations=()):
+    """Completeness of the printed amplitudes of one state, compared with X_NORM_COMPLETE_THRESHOLD:
+    sum X^2 - sum Y^2 over the finite printed excitations X and de-excitations Y (sum X^2 when the log
+    prints no Y, exactly in TDA); None without any finite X (ORCA without TDA: weights printed, no
+    coefficient).
+
+    Why X^2 - Y^2 (Thomas Cauchy, 10/12/2026, validation/audits_20261206/point_completeness/PLAN.md):
+    full TD-DFT is normalized as sum (X^2 - Y^2) = 1, so a complete set of X sums to 1 + sum Y^2 > 1
+    (H2CO, every amplitude printed: sum X^2 1.0020-1.0155, X^2 - Y^2 1.0000 for every state); with
+    sum X^2 alone, 4 of the 33 Gaussian states called complete in the study of 08/12/2026 missed more
+    than 0.01 of X weight. Subtracting the printed Y removes their part of that overestimate; the Y
+    not printed (default printing) still inflate it, which the computational details say.
+    """
+    x = [c for _, _, c in transitions or [] if np.isfinite(c)]
+    if not x:
+        return None
+    y = [c for _, _, c in deexcitations or [] if np.isfinite(c)]
+    return sum(c * c for c in x) - sum(c * c for c in y)
+
+
 def build_nto_pairs(transitions, mo_coefficients, homos, max_pairs=2, min_weight=0.01, deexcitations=()):
     """Globally weighted, spin-resolved NTO pairs in AO coefficients, and the sum of the printed X^2.
 
@@ -41,8 +61,8 @@ def build_nto_pairs(transitions, mo_coefficients, homos, max_pairs=2, min_weight
     pairs : list of NTOPair
         At most max_pairs, by decreasing weight: spin, weight, hole and electron (AO coefficients).
     x_norm : float
-        Sum of the squared printed X (the completeness of the amplitudes, X_NORM_COMPLETE_THRESHOLD),
-        whatever Y is.
+        Completeness of the printed amplitudes, amplitude_norm: sum X^2 - sum Y^2 since 10/12/2026
+        (sum X^2 before, whatever Y was).
     """
     matrices = {}
     coefficient_arrays = [np.asarray(coefficients, dtype=float) for coefficients in mo_coefficients]
@@ -61,7 +81,7 @@ def build_nto_pairs(transitions, mo_coefficients, homos, max_pairs=2, min_weight
         matrices.setdefault(spin_i, {})[(occupied, virtual)] = (
             matrices.setdefault(spin_i, {}).get((occupied, virtual), 0.0) + float(amplitude)
         )
-    x_norm = float(sum(amplitude * amplitude for _, _, amplitude in transitions))
+    x_norm = amplitude_norm(transitions, deexcitations)
 
     decompositions = []
     total = 0.0

@@ -71,7 +71,7 @@ def test_pictures_and_amplitude_sums():
                                files=frozenset({"img-log1-TOPOLOGY.png", "img-log3-EDD-S1.png", "img-log3-EDD-S1_cam2.png"}),
                                isovalues={"img-log3-EDD-S1.png": Isovalue(0.0025, "fixed", 0.31, "EDD")})
     data = export_json.results(cd, pictures=manifest)
-    assert data["logs"][0]["excited_states"][0]["sum_x2_printed"] == 0.9793
+    assert data["logs"][0]["excited_states"][0]["amplitude_norm_printed"] == 0.9793
     topology, edd = data["pictures"]                                  # sorted by file name
     assert edd == {"file": "img-log3-EDD-S1.png", "views": ["img-log3-EDD-S1.png", "img-log3-EDD-S1_cam2.png"],
                    "kind": "EDD", "isovalue": 0.0025, "isovalue_unit": "e/bohr^3", "isovalue_mode": "fixed",

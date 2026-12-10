@@ -26,13 +26,14 @@ class NTOTests(unittest.TestCase):
         self.assertEqual([p.spin for p in pairs], ["alpha", "beta"])
         np.testing.assert_allclose([p.weight for p in pairs], [.64, .36])
 
-    def test_deexcitations_enter_the_matrix_but_not_the_completeness(self):
-        """[science] 08/12/2026: NTO = SVD of X + Y (Plasser et al. 2014, eq. 53); x_norm stays sum X^2."""
+    def test_deexcitations_enter_the_matrix_and_the_completeness(self):
+        """[science] 08/12/2026: NTO = SVD of X + Y (Plasser et al. 2014, eq. 53); since 10/12/2026 the
+        completeness is sum X^2 - sum Y^2 (nto.amplitude_norm, point_completeness/PLAN.md): 1 - 0.04."""
         transitions = [((0, 0), (2, 0), .8), ((1, 0), (3, 0), .6)]
         deexcitations = [((1, 0), (3, 0), .2)]
         pairs, norm = build_nto_pairs(transitions, [np.eye(4)], [1], min_weight=0, deexcitations=deexcitations)
         np.testing.assert_allclose([p.weight for p in pairs], [.64 / 1.28, .64 / 1.28])
-        self.assertAlmostEqual(norm, 1)
+        self.assertAlmostEqual(norm, 0.96)
         pairs, _ = build_nto_pairs(transitions, [np.eye(4)], [1], min_weight=0)      # TDA: X alone
         np.testing.assert_allclose([p.weight for p in pairs], [.64, .36])
 
@@ -45,7 +46,9 @@ class NTOTests(unittest.TestCase):
         pairs, norm = build_nto_pairs(es.et_transitions[3], wf.MO_coefs, wf.homo_indexes, min_weight=0,
                                       deexcitations=es.et_deexcitations[3])
         self.assertAlmostEqual(pairs[0].weight, 0.69850, delta=1e-4)
-        self.assertAlmostEqual(norm, sum(c * c for _, _, c in es.et_transitions[3]))
+        # complete set of a full TD-DFT state: sum X^2 - sum Y^2 = 1 (sum X^2 = 1.0155 alone, the value
+        # of x_norm until 10/12/2026)
+        self.assertAlmostEqual(norm, 1.0, delta=1e-4)
         pairs, _ = build_nto_pairs(es.et_transitions[3], wf.MO_coefs, wf.homo_indexes, min_weight=0)
         self.assertAlmostEqual(pairs[0].weight, 0.78233, delta=1e-4)
 

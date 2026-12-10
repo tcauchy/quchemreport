@@ -8,7 +8,7 @@ from typing import List
 import numpy as np
 from quchemreport.config.config import Config
 from quchemreport.data_enrichment import spectra, transition_densities
-from quchemreport.data_enrichment.nto import build_nto_pairs, X_NORM_COMPLETE_THRESHOLD
+from quchemreport.data_enrichment.nto import amplitude_norm, build_nto_pairs, X_NORM_COMPLETE_THRESHOLD
 from quchemreport.data_enrichment.compute_flags import ComputeFlags
 from quchemreport.utility_services.computed_data import ComputedData, NTOState
 from quchemreport.utility_services.log_data import LogData
@@ -86,16 +86,15 @@ def compute_velocity_rotatory_strengths(computed_data: ComputedData):
 
 
 def compute_amplitude_norms(computed_data: ComputedData):
-    """Sum of the squared printed excitation amplitudes X of every state of every log
-    (derived.excited_states.amplitude_norms): 1 when every amplitude is printed, less when the
+    """Completeness of the printed excitation amplitudes of every state of every log
+    (derived.excited_states.amplitude_norms, nto.amplitude_norm): 1 when every amplitude is printed, less when the
     program left the small ones out; below nto.X_NORM_COMPLETE_THRESHOLD the pictures and values built
     from them are approximate (warning of the report, status of the section).
 
     Computed once here since 10/12/2026 (audit point E1): the report (incomplete_amplitudes_warning,
     which prints it) and section_status computed it each, the first without the non-finite
     amplitudes, the second without the NaN only (cclib gives NaN for the coefficients of ORCA without
-    TDA, never an infinity, so they agreed). The NTO keep their own x_norm (nto.build_nto_pairs,
-    NaN for such a state, exported as null).
+    TDA, never an infinity, so they agreed). The NTO use the same definition (nto.build_nto_pairs).
 
     None for a state without any finite amplitude, since 10/12/2026 (Thomas Cauchy, point_E1/PLAN.md
     section 11 b): ORCA without TDA prints the weights of the excitations without their coefficients,
@@ -103,17 +102,17 @@ def compute_amplitude_norms(computed_data: ComputedData):
     the section said "printed excitation amplitudes incomplete" for every state of such a log (H2CO,
     orca6/h2co/TD_noTDA.out: states 1-5), whereas nothing is missing: the coefficients are not printed
     at all, which the table of the transitions says (N/A).
+
+    Since 10/12/2026 the sum is sum X^2 - sum Y^2 when the log prints de-excitations Y
+    (nto.amplitude_norm, the one definition, also for the NTO): H2CO TD_T T2 1.0351 -> 0.9937.
     """
-    for i, transitions in enumerate(computed_data.results.excited_states.et_transitions):
+    es = computed_data.results.excited_states
+    for i, transitions in enumerate(es.et_transitions):
         if transitions:
-            computed_data.derived.excited_states.amplitude_norms[i] = [amplitude_norm(state) for state in transitions]
-
-
-def amplitude_norm(amplitudes):
-    """Sum of the squares of the finite amplitudes of one state; None without any finite amplitude
-    (compute_amplitude_norms)."""
-    finite = [c for _, _, c in amplitudes or [] if np.isfinite(c)]
-    return sum(c * c for c in finite) if finite else None
+            deexcitations = es.et_deexcitations[i] or []
+            computed_data.derived.excited_states.amplitude_norms[i] = [
+                amplitude_norm(state, deexcitations[k] if k < len(deexcitations) else ())
+                for k, state in enumerate(transitions)]
 
 
 def spectrum_fwhm(computed_data):
@@ -538,7 +537,7 @@ def compute_nto_states(computed_data, log, ref_data, log_idx, config):
             pairs, norm = build_nto_pairs(transitions[i], ref_wf.MO_coefs, ref_wf.homo_indexes,
                                           options.max_pairs, options.min_weight,
                                           deexcitations[i] if deexcitations and i < len(deexcitations) else ())
-            complete = norm >= X_NORM_COMPLETE_THRESHOLD
+            complete = norm is not None and norm >= X_NORM_COMPLETE_THRESHOLD
             states.append(NTOState(state=i + 1, pairs=pairs, x_norm=norm, n_amplitudes=len(transitions[i]),
                                    complete=complete))
             if not complete:
