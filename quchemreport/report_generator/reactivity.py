@@ -26,8 +26,6 @@ def render_CDFT_global_indices(section, computed_data: ComputedData, report_type
     bool
         Whether something was added to the section.
     """
-    if report_type != 'full': 
-        return False
     
     A = computed_data.results.wavefunction.A
     I = computed_data.results.wavefunction.I
@@ -195,7 +193,7 @@ def render_fukui_functions(section: Container, output_dir: str, computed_data: C
         Folder of the pictures (with the final separator).
     computed_data : ComputedData
     report_type : str
-        full, si or text: most pictures are only shown in full reports.
+        full or si: the form of the report only (its content follows output.include, 10/12/2026).
 
 
     Returns
@@ -203,8 +201,6 @@ def render_fukui_functions(section: Container, output_dir: str, computed_data: C
     bool
         Whether something was added to the section.
     """
-    if report_type != 'full':
-        return False
     
     isContentAdded = False
         

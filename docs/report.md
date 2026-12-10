@@ -1,8 +1,8 @@
 # The report
 
 The report is a PDF file. Its sections follow the order below; a section without data, or
-disabled in `output.include`, is left out. With `verbosity: si` the layout is plain and some
-pictures are left out. For a report without orbital, MEP or density pictures, set their options of
+disabled in `output.include`, is left out. With `verbosity: si` the layout is plain (the content is
+the same: since 10/12/2026 it follows `output.include` only). For a report without orbital, MEP or density pictures, set their options of
 `output.include` to false (`verbosity: text` did it until 10/12/2026).
 
 ## Sections

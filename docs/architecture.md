@@ -156,8 +156,9 @@ coordinates), `computational_details`, `wavefunction` (also the energies of the 
 `frequencies`, `reactivity`, `excited_states` (also the spin-orbit couplings) and
 `optimized_excited_states`; `layout` holds what they share (grids of pictures, trimming,
 long tables, captions, colours, formatting of values). The `output.verbosity` option gives two kinds of
-report: `full` (all tables and pictures) and `si` (supporting information layout, fewer
-pictures); `text` (no grid pictures) was removed on 10/12/2026.
+report: `full` (decorated layout) and `si` (plain supporting information layout), with the same
+content, decided by `output.include` (si left out some tables and pictures until 10/12/2026); `text`
+(no grid pictures) was removed on 10/12/2026.
 
 ## Data models
 

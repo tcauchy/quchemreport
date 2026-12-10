@@ -238,7 +238,7 @@ def render_reference_MO_diagram(section: Container, output_dir: str, computed_da
         Folder of the pictures (with the final separator).
     computed_data : ComputedData
     report_type : str
-        full, si or text: most pictures are only shown in full reports.
+        full or si: the form of the report only (its content follows output.include, 10/12/2026).
 
 
     Returns
@@ -328,7 +328,7 @@ def degenerate_note(computed_data: ComputedData, ref_id):
 
 def render_reference_MEP_maps(section, output_dir, computed_data: ComputedData, report_type):
     """MEP figure of the reference (picture, colour bar, caption giving the surface and the
-    colour scale) followed by the table of its extrema (full reports only).
+    colour scale) followed by the table of its extrema (full reports only until 10/12/2026).
 
     Parameters
     ----------
@@ -337,7 +337,7 @@ def render_reference_MEP_maps(section, output_dir, computed_data: ComputedData, 
         Folder of the pictures (with the final separator).
     computed_data : ComputedData
     report_type : str
-        full, si or text: most pictures are only shown in full reports.
+        full or si: the form of the report only (its content follows output.include, 10/12/2026).
 
 
     Returns
@@ -345,9 +345,6 @@ def render_reference_MEP_maps(section, output_dir, computed_data: ComputedData, 
     bool
         Whether something was added to the section.
     """
-    if report_type != "full":
-        return False
-    
     ref_id = computed_data.metadata.ref_log_file_idx
     maps = computed_data.derived.wavefunction.MEP_maps
     # the isovalue of the picture (visualization_engine.wavefunction.viz_MEP); the fallback
@@ -472,15 +469,13 @@ def render_MEP_extrema_table(section, computed_data: ComputedData, isovalue, ext
 
 def render_reference_population_analysis(section, computed_data: ComputedData, report_type):
     """Statistics of the atomic charges of the reference and table of the atoms whose charge
-    deviates by more than one standard deviation (full reports only).
+    deviates by more than one standard deviation (full reports only until 10/12/2026).
 
     Returns
     -------
     bool
         Whether something was added to the section.
     """
-    if report_type != "full":
-        return False
 
     ref_id = computed_data.metadata.ref_log_file_idx
     log_file = computed_data.metadata.log_files[ref_id]

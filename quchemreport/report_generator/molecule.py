@@ -138,24 +138,23 @@ def render_molecule_identification(section, computed_data: ComputedData, designa
         # No charge and multiplicity here: those of every log are in the table of the log files
         # (logfile_rows), since 27/11/2026
         
-        # For full report, more data will be printed 
-        if report_type == 'full': 
-            if monoisotopic_mass is not None:
-                mol_table.add_row(['Monoisotopic mass', "%.5f Da" % monoisotopic_mass])
+        # Mass, InChI and SMILES: full reports only until 10/12/2026 (the content follows output.include)
+        if monoisotopic_mass is not None:
+            mol_table.add_row(['Monoisotopic mass', "%.5f Da" % monoisotopic_mass])
 
-            if inchi is not None:
-                mol_table.add_row(['InChI'  , inchi ])
-            elif computed_data.molecule.identifiers_note:
-                # Bond orders not found (radical, ion, metal): say why rather than print nothing
-                mol_table.add_row(['InChI, SMILES', "not determined from the geometry: "
-                                   + computed_data.molecule.identifiers_note])
+        if inchi is not None:
+            mol_table.add_row(['InChI'  , inchi ])
+        elif computed_data.molecule.identifiers_note:
+            # Bond orders not found (radical, ion, metal): say why rather than print nothing
+            mol_table.add_row(['InChI, SMILES', "not determined from the geometry: "
+                               + computed_data.molecule.identifiers_note])
 
-            # TODO : IS IT BETTER TO JUST TRUNCATE THE SMILES IF TOO LONG ?
-            if (
-                smiles is not None
-                and (len(smiles) < 80)
-            ):
-                mol_table.add_row(['SMILES' , smiles ])
+        # TODO : IS IT BETTER TO JUST TRUNCATE THE SMILES IF TOO LONG ?
+        if (
+            smiles is not None
+            and (len(smiles) < 80)
+        ):
+            mol_table.add_row(['SMILES' , smiles ])
                 
     return True
 

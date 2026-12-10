@@ -393,7 +393,7 @@ def render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data: Com
         Folder of the pictures (with the final separator).
     computed_data : ComputedData
     report_type : str
-        full, si or text: most pictures are only shown in full reports.
+        full or si: the form of the report only (its content follows output.include, 10/12/2026).
 
 
     Returns
@@ -462,7 +462,7 @@ def render_ES_EDD(section: Container, output_dir: str, computed_data: ComputedDa
         Folder of the pictures (with the final separator).
     computed_data : ComputedData
     report_type : str
-        full, si or text: most pictures are only shown in full reports.
+        full or si: the form of the report only (its content follows output.include, 10/12/2026).
 
 
     Returns
@@ -708,7 +708,7 @@ def render_ES_NTO(section: Container, output_dir: str, computed_data: ComputedDa
         Folder of the pictures (with the final separator).
     computed_data : ComputedData
     report_type : str
-        full, si or text: most pictures are only shown in full reports.
+        full or si: the form of the report only (its content follows output.include, 10/12/2026).
 
 
     Returns
@@ -828,7 +828,7 @@ SOC_TABLE_SINGLETS = 3
 def render_soc_couplings(section, output_dir, computed_data: ComputedData, log_idx, report_type):
     """Spin-orbit couplings of one model (ORCA ``dosoc``): table of |<Tn|H_SO|Sm>| (cm-1) for
     the lowest triplets and singlets, with the energies of the states, and the
-    Jablonski-Perrin diagram (``img-log<k>-Jablonski.png``, full reports).
+    Jablonski-Perrin diagram (``img-log<k>-Jablonski.png``; full reports only until 10/12/2026).
 
     Returns
     -------
@@ -866,7 +866,7 @@ def render_soc_couplings(section, output_dir, computed_data: ComputedData, log_i
             r"\footnotesize $|\langle T_n|H_{SO}|S_m\rangle| = "
             r"\sqrt{\sum_{M_S}|\langle T_n,M_S|H_{SO}|S_m\rangle|^2}$, over the three sublevels of the triplet."))])
     picture = jablonski_picture(log_idx)
-    if report_type == "full" and os.path.isfile(output_dir + picture):
+    if os.path.isfile(output_dir + picture):
         figure_one_col(section, picture, taillePng="11cm", escapeCaption=False, caption=(
             "Jablonski-Perrin diagram of the vertical singlet and triplet states at the geometry of "
             f"{escape_latex(log_file)}, with the spin-orbit couplings "
