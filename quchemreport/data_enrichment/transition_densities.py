@@ -9,7 +9,7 @@ from quchemreport.utility_services.units import EBOHR_PER_DEBYE, PM_PER_BOHR
 from quchemreport.utility_services.parameters import GRID_STEP
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services.computed_data import ExcitedStateDensities
-from quchemreport.data_enrichment import qmckl_backend
+from quchemreport.data_enrichment import isovalues, qmckl_backend
 from quchemreport.utility_services import messages
 
 
@@ -18,6 +18,33 @@ from quchemreport.utility_services import messages
 # a log printed with every amplitude (push-pull H2N-(CH=CH)6-NO2, 10 states: 242 orbitals instead
 # of all; 08/12/2026, validation/revue_complete_20261128/point_formulas).
 LAMBDA_WEIGHT_KEPT = 1.0 - 1.0e-5
+
+
+def density_centre(rho_T, X, Y, Z, geometry):
+    """Centre (bohr) of a transition density: the mean position weighted by |rho_T|, the point the
+    transition dipole is drawn through (visualization_engine.excited_states.viz_transition_dipole);
+    for a zero transition density (isovalues.zero_field), the centroid of the atoms (geometry: one
+    row of coordinates per atom, bohr).
+
+    Why the centroid for a zero density (Thomas Cauchy, 10/12/2026,
+    validation/audits_20261206/point_debian13/PLAN_TDIP.md): |rho_T| is then rounding noise and so was
+    its weighted centre. O2, Gaussian 09, T3 (3Sigma_u+, zero by symmetry, |rho_T| <= 7e-17): the
+    forbidden-transition sphere was drawn 0.156 bohr off the bond middle along the bond, a point
+    that D_inf_h symmetry forbids, and at a different place on another machine (cluster
+    (-6.6e-4, -6.6e-4, 0.1556) bohr, Debian 13 office computer (4.4e-4, 4.4e-4, 0.1526) bohr); the
+    camera, which frames the sphere, moved the whole picture with it. The centroid is fixed by
+    every operation of the point group (where symmetry puts the centre of any density) and does
+    not depend on the grid. Rejected: the centre of the bounding box of the atoms (depends on the
+    orientation of the axes), the centre of nuclear charge (a weighting with no meaning for a
+    density that does not exist), no sphere (the picture would no longer show "forbidden").
+    The same test of "zero" as the picture without surface (isovalues.isovalue), here on the full
+    grid, there on the grid of the picture: for a field zero by symmetry both see rounding noise.
+    """
+    weight = np.abs(rho_T)
+    total = np.sum(weight)
+    if isovalues.zero_field(rho_T) or not total > 0:
+        return np.mean(np.asarray(geometry, dtype=float).reshape((-1, 3)), axis=0)
+    return np.array([np.sum(weight * X), np.sum(weight * Y), np.sum(weight * Z)]) / total
 
 
 def lambda_pairs(transitions, deexcitations):
@@ -286,7 +313,8 @@ def ES_densities(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4,
     # States without a finite amplitude in the log give None (no EDD, Lambda, d_CT, q_CT)
     if not any(lambda_pairs(t, d) for t, d in zip(transitions, deexcitations)):
         return [None] * len(transitions), None, None, None
-    X, Y, Z = qmckl_backend.Wavefunction(data_model, nproc=nproc).grid(grid_step)
+    wavefunction = qmckl_backend.Wavefunction(data_model, nproc=nproc)
+    X, Y, Z = wavefunction.grid(grid_step)
     dx, dy, dz = (X[10,0,0] - X[9,0,0]), (Y[0,10,0] - Y[0,9,0]), (Z[0,0,10] - Z[0,0,9])
     d3r = dx*dy*dz
     messages.debug("Element of volume :", d3r)
@@ -332,10 +360,7 @@ def ES_densities(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4,
             continue
         # Transition dipole (e.bohr): first moment of -rho_T (electrons)
         mu = -np.array([np.sum(rho_T * X), np.sum(rho_T * Y), np.sum(rho_T * Z)]) * d3r
-        weight = np.abs(rho_T)
-        total = np.sum(weight)
-        centre = (np.array([np.sum(weight * X), np.sum(weight * Y), np.sum(weight * Z)]) / total
-                  if total > 0 else np.zeros(3))
+        centre = density_centre(rho_T, X, Y, Z, wavefunction.geometry)
 
         out.append(ExcitedStateDensities(vox_data, tozer, D*PM_PER_BOHR, Qctp, Mu, Pp, Pn, rho_T, mu, centre))
 

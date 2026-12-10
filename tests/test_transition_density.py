@@ -231,3 +231,32 @@ def test_phase_follows_the_dipole_of_the_log():
     forbidden = entry()                                     # dipole of the log ~ 0: no flip
     transition_dipole(forbidden, [0.0, 0.0, 0.0], "Singlet-A", transitions)
     assert np.allclose(forbidden.transition_density, -rho)
+
+
+def test_zero_transition_density_is_centred_on_the_atoms():
+    """O2, Gaussian 09, T3 (3Sigma_u+ from X3Sigma_g-): the transition density is zero by symmetry
+    (|rho_T| <= 7e-17). Its |rho_T|-weighted centre was rounding noise, 0.156 bohr off the bond middle
+    on the cluster, elsewhere on another machine (10/12/2026, PLAN_TDIP.md); D_inf_h puts any centre
+    of the molecule at the inversion centre, the bond middle: (0, 0, 0) in the standard orientation
+    printed by Gaussian (O at z = +/-0.601312 A). T1 (a real density) keeps its weighted centre."""
+    from quchemreport.data_enrichment import isovalues
+    m = model("gaussian/o2/TD.log")
+    assert np.allclose(np.reshape(m.results.geometry.elements_3D_coords, (-1, 3)),
+                       [[0, 0, 0.601312], [0, 0, -0.601312]])
+    out, _, X = td_output(m, [0, 2])
+    assert isovalues.zero_field(out[1].transition_density)
+    assert np.allclose(out[1].centre, 0.0, rtol=0, atol=1e-12)
+    assert not isovalues.zero_field(out[0].transition_density)
+    assert abs(out[0].centre[2]) < 1e-6 and np.allclose(out[0].centre[:2], 0, atol=1e-3)
+
+
+def test_density_centre():
+    """Weighted mean of the points for a real density; centroid of the atoms for a zero one."""
+    from quchemreport.data_enrichment.transition_densities import density_centre
+    X, Y, Z = np.mgrid[-2:2:5j, -2:2:5j, -2:2:5j]
+    atoms = np.array([[0.0, 0.0, 1.0], [0.0, 3.0, -1.0], [3.0, 0.0, 0.0]])
+    rho = np.zeros(X.shape)
+    rho[4, 2, 2], rho[0, 2, 2] = 3.0, -1.0           # |rho| 3 at x = 2, 1 at x = -2
+    assert np.allclose(density_centre(rho, X, Y, Z, atoms), [1.0, 0.0, 0.0])
+    assert np.allclose(density_centre(1e-17 * rho, X, Y, Z, atoms), [1.0, 1.0, 0.0])
+    assert np.allclose(density_centre(np.zeros(X.shape), X, Y, Z, atoms.ravel()), [1.0, 1.0, 0.0])

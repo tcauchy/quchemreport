@@ -464,7 +464,8 @@ class ExcitedStateDensities:
     transition_dipole : numpy.ndarray or None
         First moment of -rho_T on the grid (e.bohr).
     centre : numpy.ndarray or None
-        Mean position weighted by |rho_T| (bohr).
+        Mean position weighted by |rho_T| (bohr); the centroid of the atoms when rho_T is zero
+        (transition_densities.density_centre, since 10/12/2026).
     edd_isovalue, transition_density_isovalue : Isovalue or None
         Iso-values of the pictures of edd and of the charge transition density
         (data_enrichment.isovalues.picture_isovalues; computed while drawing until 09/12/2026,
