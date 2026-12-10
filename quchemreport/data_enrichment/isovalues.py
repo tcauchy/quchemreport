@@ -164,7 +164,7 @@ def picture_isovalues(computed_data: ComputedData, compute_flags, images: ImageS
         for function in (fukui.f_plus, fukui.f_minus, fukui.dual_descriptor):
             if function is not None and function.voxels is not None:
                 function.isovalue = picture_isovalue(function.voxels, "fukui", images)
-    if compute_flags.compute_ES_transitions_and_EDD:
+    if compute_flags.draw_ES_EDD_pictures:
         excited = derived.excited_states
         for log_idx, densities in enumerate(excited.ES_densities):
             lambdas = excited.Tozer_lambda[log_idx]
@@ -177,7 +177,7 @@ def picture_isovalues(computed_data: ComputedData, compute_flags, images: ImageS
                 d.edd_isovalue = picture_isovalue(d.edd, "EDD", images)
                 if dipoles is not None and dipoles[k] is not None and d.transition_density is not None:
                     d.transition_density_isovalue = picture_isovalue(d.transition_density, "transition_density", images)
-    if compute_flags.compute_optimized_ES_transitions_and_EDD:
+    if compute_flags.draw_optimized_ES_EDD_pictures:
         optimized = derived.optimized_excited_states
         for log_idx, densities in enumerate(optimized.ES_densities):
             # only the emitting state (generate_visualization.output_optimized_ES_EDD)

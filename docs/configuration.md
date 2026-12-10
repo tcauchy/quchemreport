@@ -270,7 +270,7 @@ more. Both need the single points of the cation and of the anion at the referenc
 | `selection.first_n` | Number of states for `first_n`. |
 | `transitions` | Table of the states (wavelength, strengths, main excitations, charge-transfer indices). |
 | `absorption_spectrum`, `CD_spectrum` | Spectra (Gaussian broadening). The CD spectrum (and the CPL spectrum of an optimized excited state) is only drawn when the geometry of the log is chiral (not superimposable on its mirror image: more than 1.5 pm apart once superimposed) and a rotatory strength is above 0.001 × 10⁻⁴⁰ cgs; otherwise the report says why it is missing (achiral geometry, whose rotatory strengths are numerical noise, or a flat spectrum). |
-| `electron_density_difference` | 3D pictures of the density difference of each selected state. |
+| `electron_density_difference` | 3D pictures of the density difference, transition density and transition dipole of each selected state (only drawn when true, since 10/12/2026; the grids are also computed for `transitions`: Lambda, d_CT, q_CT). |
 | `natural_transition_orbitals.enabled` | Natural transition orbitals of the selected states (default `false`). |
 | `natural_transition_orbitals.max_pairs` | Pairs shown per state (default 2). |
 | `natural_transition_orbitals.min_weight` | Minimum relative weight of a pair (default 0.01). |

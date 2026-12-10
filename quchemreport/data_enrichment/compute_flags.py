@@ -28,6 +28,13 @@ class ComputeFlags:
     compute_optimized_ES_emission_spectrum: bool = True
     compute_optimized_ES_CPL_spectrum: bool = True
     compute_optimized_ES_transitions_and_EDD: bool = True
+    # Pictures of the density differences, transition densities and transition dipoles: their own
+    # option. The grids are computed for the transitions too (Lambda, d_CT, q_CT); until 10/12/2026 the
+    # pictures followed the computation and were drawn without being shown (21 for H2CO with
+    # electron_density_difference false; Thomas Cauchy, validation/audits_20261206/point_layout/PLAN.md:
+    # the transition density and dipole pictures go with the density difference, no option of their own)
+    draw_ES_EDD_pictures: bool = True
+    draw_optimized_ES_EDD_pictures: bool = True
 
 
 # COMPUTE_FLAG_RULES links each ComputeFlags field to one or more attribute paths
@@ -59,6 +66,8 @@ COMPUTE_FLAG_RULES = {
         "optimized_excited_states.transitions",
         "optimized_excited_states.electron_density_difference"
     ],
+    "draw_ES_EDD_pictures": ["excited_states.electron_density_difference"],
+    "draw_optimized_ES_EDD_pictures": ["optimized_excited_states.electron_density_difference"],
 }
 
 

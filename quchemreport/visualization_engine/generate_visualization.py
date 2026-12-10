@@ -814,7 +814,7 @@ def generate_visualization(computed_data: ComputedData, config: Config, compute_
             output_ES_absorption_and_CD_spectrum(computed_data, do_cd, do_abso, spectra)
     
     # Generate the outputs for the EDD, OIF and DIP of the excited states
-    if compute_flags.compute_ES_transitions_and_EDD :
+    if compute_flags.draw_ES_EDD_pictures:
         with messages.timed("the EDD and transition density pictures"):
             isovalues.update(output_ES_EDD_and_transition_density(computed_data, images))
 
@@ -830,7 +830,7 @@ def generate_visualization(computed_data: ComputedData, config: Config, compute_
             output_optimized_ES_emission_and_CPL_spectrum(computed_data, config, do_emi, do_CPL, spectra)
     
     # Generate the outputs for the transitions of the optimized excited states
-    if compute_flags.compute_optimized_ES_transitions_and_EDD :
+    if compute_flags.draw_optimized_ES_EDD_pictures:
         with messages.timed("the emission EDD pictures"):
             isovalues.update(output_optimized_ES_EDD(computed_data, config, images))
 

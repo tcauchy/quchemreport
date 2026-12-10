@@ -213,7 +213,8 @@ output:
         # first_n: 5 # required in mode first_n
 
       # Disabling any of the outputs below will only hide them from the final report.
-      # The data may still be computed as the transitions are needed for the electron_density_difference (EDD).
+      # The grids are computed for transitions (Lambda, d_CT, q_CT) or electron_density_difference; the
+      # pictures (density difference, transition density and dipole) only for electron_density_difference.
       transitions: true
       absorption_spectrum: true
       CD_spectrum: true
@@ -221,7 +222,8 @@ output:
 
     optimized_excited_states:
       # Disabling any of the outputs below will only hide them from the final report.
-      # The data may still be computed as the transitions are needed for the electron_density_difference (EDD).
+      # The grids are computed for transitions or electron_density_difference; the pictures of the
+      # emitting state only for electron_density_difference.
       transitions: false
       emission_spectrum: false
       CPL_spectrum: false
