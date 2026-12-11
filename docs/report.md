@@ -159,9 +159,10 @@ They are the unrelaxed density differences of the amplitudes printed in the log,
 attachment minus detachment densities, which keep the cross terms between configurations sharing
 an orbital (until November 2026 the diagonal sum C^2 (phi_a^2 - phi_i^2) left them out, up to
 50 % of the map off for the mixed states of HCFClBr). When the printed amplitudes of a state are
-incomplete (sum X^2 below 0.99), the report says that its density difference, d_CT and q_CT are
-approximate: up to about 20 % of the map and 35 pm of d_CT on acetone and HCFClBr; print all
-the amplitudes (`IOp(9/40=4)`) for complete ones. These are unrelaxed density differences (Furche
+incomplete (sum X^2 - sum Y^2 below 0.99; sum X^2 when the log prints no de-excitation Y), the
+report says that its density difference, d_CT and q_CT are approximate: up to about 20 % of the
+map and 35 pm of d_CT on acetone and HCFClBr; print all the amplitudes (`IOp(9/40=4)`) for
+complete ones. These are unrelaxed density differences (Furche
 and Ahlrichs 2002, eq. 19): the relaxation of the orbitals is not included, and beyond about 400-500
 pm of d_CT the relaxed density can give a markedly different value (Maschietto et al. 2018).
 The density differences of the optimized excited states are drawn for the emission (ground

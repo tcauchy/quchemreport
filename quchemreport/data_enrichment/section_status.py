@@ -169,7 +169,7 @@ def finalize(computed_data: ComputedData, compute_flags, config) -> None:
             # their incomplete states themselves, excited_states.compute_ES_NTO)
             if section == "excited_states" and incomplete:
                 mark(computed_data, section, "approximate",
-                     "printed excitation amplitudes incomplete (sum of their squares below "
+                     "printed excitation amplitudes incomplete (sum of the squared X minus that of the Y below "
                      f"{X_NORM_COMPLETE_THRESHOLD}): " + "; ".join(incomplete))
             else:
                 mark(computed_data, section, "computed")

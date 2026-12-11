@@ -529,9 +529,9 @@ def render_ES_EDD(section: Container, output_dir: str, computed_data: ComputedDa
 
 def incomplete_amplitudes_warning(section, computed_data: ComputedData, log_idx, indices, what):
     """Paragraph naming the states of a log whose printed excitation amplitudes are incomplete
-    (sum X^2 below nto.X_NORM_COMPLETE_THRESHOLD), followed by what (the pictures and values
-    built from them, e.g. "their density differences ... are approximate"); nothing when they
-    are all complete.
+    (nto.amplitude_norm, sum X^2 - sum Y^2, below nto.X_NORM_COMPLETE_THRESHOLD), followed by what
+    (the pictures and values built from them, e.g. "their density differences ... are approximate");
+    nothing when they are all complete.
 
     Why (27/11/2026, Thomas Cauchy): measured against the density differences from all the
     amplitudes (Gaussian IOp(9/40=4), acetone and HCFClBr), those from the amplitudes printed by
@@ -554,8 +554,8 @@ def incomplete_amplitudes_warning(section, computed_data: ComputedData, log_idx,
     if not names:
         return False
     section.append(NoEscape(r'\par\noindent{\small ' + escape_latex(
-        f"The printed excitation amplitudes of {', '.join(names)} are incomplete (sum of the squared amplitudes "
-        f"in parentheses, below {X_NORM_COMPLETE_THRESHOLD}): {what}. Rerun the "
+        f"The printed excitation amplitudes of {', '.join(names)} are incomplete (sum of the squared amplitudes X "
+        f"minus that of the de-excitations Y, in parentheses, below {X_NORM_COMPLETE_THRESHOLD}): {what}. Rerun the "
         "excited-state calculation with all the amplitudes printed (Gaussian: IOp(9/40=4); ORCA: tprint 1e-6 "
         "in the %tddft block, with TDA).") + r'}\par\medskip'))
     return True
@@ -753,8 +753,8 @@ def render_ES_NTO(section: Container, output_dir: str, computed_data: ComputedDa
                        "doi:10.1063/1.4885819), and their weights are normalized over them; the canonical "
                        "orbitals of the reference must match the TD calculation. ")
         if norms:
-            section.append("Sum of the squared printed amplitudes X (about 1, or slightly above for "
-                           "full TD-DFT, when all amplitudes are printed): " + "; ".join(norms) + ". ")
+            section.append("Completeness of the printed amplitudes, sum of the squared X minus that of the "
+                           "de-excitations Y (1 when every amplitude is printed): " + "; ".join(norms) + ". ")
         if incomplete:
             section.append(bold(f"Warning: the printed excitation amplitudes of {', '.join(incomplete)} "
                                 "are incomplete; their NTO weights and shapes are approximate. Rerun the "

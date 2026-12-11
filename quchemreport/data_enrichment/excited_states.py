@@ -541,10 +541,11 @@ def compute_nto_states(computed_data, log, ref_data, log_idx, config):
             states.append(NTOState(state=i + 1, pairs=pairs, x_norm=norm, n_amplitudes=len(transitions[i]),
                                    complete=complete))
             if not complete:
-                messages.warning(f"NTO for {name}, state {i + 1}: printed X amplitudes are incomplete "
-                      f"(sum X^2 = {norm:.3f} < {X_NORM_COMPLETE_THRESHOLD}); weights and shapes are approximate.")
+                messages.warning(f"NTO for {name}, state {i + 1}: printed amplitudes are incomplete "
+                      f"(sum X^2 - sum Y^2 = {norm:.3f} < {X_NORM_COMPLETE_THRESHOLD}); weights and shapes are "
+                      "approximate.")
                 mark(computed_data, "nto", "approximate", f"state {i + 1}: printed amplitudes incomplete "
-                     f"(sum of their squares {norm:.3f}, below {X_NORM_COMPLETE_THRESHOLD})", name)
+                     f"(sum of the squared X minus that of the Y {norm:.3f}, below {X_NORM_COMPLETE_THRESHOLD})", name)
         except (ValueError, IndexError, TypeError) as exc:
             messages.warning(f"NTO skipped for {name}, state {i + 1}: {exc}")
             mark(computed_data, "nto", "unavailable", f"state {i + 1}: {exc}", name)
