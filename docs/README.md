@@ -7,6 +7,7 @@ calculations.
 
 For users:
 
+0. [Quick start](quickstart.md): from your log files to a report, in five steps.
 1. [Capabilities and limits](capabilities.md): what QuChemReport does, and what it does not do.
 2. [Preparing the calculations](calculations.md): what to ask Gaussian and ORCA to print, with
    example inputs.

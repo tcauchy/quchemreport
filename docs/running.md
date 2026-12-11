@@ -28,7 +28,7 @@ batch job and set `resources.nproc` to the number of cores you reserve:
 #SBATCH --partition=general
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
-#SBATCH --mem=32G
+#SBATCH --mem=48G
 #SBATCH --constraint=avx2
 #SBATCH --output=%x-%j.out
 #SBATCH --error=%x-%j.err
