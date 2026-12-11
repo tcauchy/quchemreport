@@ -38,9 +38,9 @@ logfiles:
     type: sp
   - path: "examples/h2co/SPminus.log"    # anion (N+1 electrons): electron affinity, Fukui f+
     type: sp
-      #- path: "examples/h2co/OPT_ES1.log"   # an optimized excited state (tests/data/gaussian/h2co)
-      #type: opt_es
-      #excited_state_number: 1
+  #- path: "examples/h2co/OPT_ES1.log"   # an optimized excited state (tests/data/gaussian/h2co)
+  #  type: opt_es
+  #  excited_state_number: 1
 
 quality_control:
   checks:
