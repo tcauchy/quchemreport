@@ -106,3 +106,6 @@ venv.bak/
 # The logs of the example of example.yaml are tracked (audit point C1, 08/12/2026): copies of
 # tests/data/gaussian/h2co, uncompressed (the parser reads plain text)
 !examples/h2co/*.log
+# Reference pictures of the snapshots: the branch snapshot-pictures, fetched here by
+# tests/snapshot_pictures.sh fetch (audit point 4, 11/12/2026)
+tests/snapshot_pictures/

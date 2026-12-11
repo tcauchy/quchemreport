@@ -22,6 +22,17 @@ The script uses the conda environment and the cclib of the lab machine (`QUCHEMR
   versions, another cclib) the test is skipped and says which versions differ. After an approved
   change of the results, regenerate in a separate commit:
   `tests/run_tests.sh --snapshots-regenerate [case ...]`.
+- **Another machine** (portable mode, 11/12/2026): another CPU or system gives the same results up to
+  rounding, which the exact comparison reports. `QUCHEMREPORT_SNAPSHOT_MODE=portable tests/run_tests.sh all
+  -k snapshot` compares the numbers within 1e-9 of the scale of each quantity and the pictures with at most
+  2 % of their pixels differing (measurements and reasons in `tests/snapshot.py`). The reference pictures
+  live on the branch `snapshot-pictures` (one commit, replaced at each regeneration): get them with
+  `tests/snapshot_pictures.sh fetch`; without them the pictures are not compared and the test warns.
+  Libraries built on that machine (QMCkl, TREXIO) have other hashes: list those keys in
+  `QUCHEMREPORT_SNAPSHOT_IGNORE_ENV` (e.g. `libqmckl_sha256,libtrexio_sha256`).
+- **After a regeneration**, the reference pictures are in `tests/snapshot_pictures`: `tests/snapshot_pictures.sh
+  commit` checks them against `files.json` and makes the single commit of the branch; publishing it is a
+  force push of that branch only, with the maintainer's approval (CLAUDE.md rule 9).
 
 ## Cases and features
 

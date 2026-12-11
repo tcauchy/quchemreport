@@ -21,6 +21,19 @@ results (a ``[refactor]``, CONTRIBUTING.md section 1.3) can be checked exactly:
   that differ and the largest relative difference, to judge an installation elsewhere (audit
   point C2, 08/12/2026: without it every snapshot was skipped outside the cluster).
 
+Two modes (audit point 4, Thomas Cauchy, 10-11/12/2026, validation/audits_20261206/point_tolerance):
+
+- ``strict`` (default): everything exact, as above. The check of a ``[refactor]`` on the cluster.
+- ``portable`` (``QUCHEMREPORT_SNAPSHOT_MODE=portable``): another machine computes the same results up
+  to rounding (Debian 13, 10/12/2026: every array within 4e-13 relative of the cluster's, 8 of 99
+  pictures with a few pixels off). A number passes when it is within PORTABLE_RTOL of the scale of
+  its quantity (``same_within_scale``); the sha256 of the grids is not compared, their summaries are;
+  a picture passes when at most PIXEL_SHARE of its pixels differ from the reference picture
+  (``tests/snapshot_pictures/<case>/``, the branch ``snapshot-pictures`` fetched by
+  ``tests/snapshot_pictures.sh fetch``; without it the pixel comparison is skipped and the test says
+  so); results.json, a copy of numbers compared in values.json, is not compared. report.tex, text
+  files and POV-Ray scenes stay exact (identical on Debian 13).
+
 The reports run in a subprocess with fixed thread settings (``THREADS``), whatever the caller,
 because the number of threads can change the last digits of parallel sums.
 
@@ -34,6 +47,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -45,6 +59,21 @@ from tests.helpers import ROOT, report_config
 
 SNAPSHOTS = os.path.join(ROOT, "tests", "snapshots")
 THREADS = 4          # OMP / OpenBLAS / MKL threads and resources.nproc of every snapshot run
+
+MODE_VARIABLE = "QUCHEMREPORT_SNAPSHOT_MODE"           # strict (default) | portable
+PICTURES_VARIABLE = "QUCHEMREPORT_SNAPSHOT_PICTURES"   # folder of the reference pictures
+# Portable mode, numbers: |a - b| <= PORTABLE_RTOL * scale of the quantity (same_within_scale).
+# Measured on the Debian 13 runs of 9e549c1 against the cluster (point_tolerance/PLAN.md, 11/12/2026):
+# the largest rounding difference is 2.7e-13 of its scale (Fukui dual descriptor minimum), and the
+# one real defect the comparison showed (the centre of the zero transition density of O2 T3, noise,
+# fixed by 477f2c7) is 4e-4 to 1e-3 of its scale.
+PORTABLE_RTOL = 1e-9
+# Portable mode, pictures: a picture differs when more than PIXEL_SHARE of its pixels differ (any
+# channel). Measured (point_tolerance/FINDINGS.md, 10/12/2026): rounding noise <= 1.15 % of the pixels
+# (Debian 13 vs cluster; two cluster runs), real changes >= 2.67 % (grid reduction, iso-value rule,
+# TDIP centre). A second criterion (one pixel off by more than 64/255) was not adopted: tied to these
+# examples (Thomas Cauchy, 10/12/2026).
+PIXEL_SHARE = 0.02
 
 H2CO_G09 = [("gaussian/h2co/OPT.log", "opt"), ("gaussian/h2co/FREQ.log", "freq"),
             ("gaussian/h2co/TD.log", "td"), ("gaussian/h2co/TD_T.log", "td"),
@@ -246,8 +275,112 @@ def drop_provenance(values):
     return values
 
 
+def snapshot_mode():
+    """strict (default) or portable, from QUCHEMREPORT_SNAPSHOT_MODE."""
+    mode = os.environ.get(MODE_VARIABLE, "").strip() or "strict"
+    if mode not in ("strict", "portable"):
+        raise ValueError(f"{MODE_VARIABLE}={mode!r}: strict or portable")
+    return mode
+
+
+def pictures_dir():
+    """Folder of the reference pictures: QUCHEMREPORT_SNAPSHOT_PICTURES, or tests/snapshot_pictures."""
+    return os.environ.get(PICTURES_VARIABLE) or os.path.join(ROOT, "tests", "snapshot_pictures")
+
+
+def is_picture_hash(rel, digest):
+    """A picture whose reference is its sha256 (POV-Ray pictures are random: not compared)."""
+    return rel.endswith(".png") and isinstance(digest, str) and len(digest) == 64
+
+
+def quantity(path):
+    """The quantity of a value: its path with the list indices replaced by [*], e.g.
+    .computed_data.derived.excited_states.transition_dipoles[*][*].grid[*] for every state and component."""
+    return re.sub(r"\[\d+\]", "[*]", path)
+
+
+def _numbers(value, path, out):
+    if isinstance(value, dict):
+        for k, v in value.items():
+            _numbers(v, f"{path}.{k}", out)
+    elif isinstance(value, list):
+        for i, v in enumerate(value):
+            _numbers(v, f"{path}[{i}]", out)
+    elif isinstance(value, (int, float)) and not isinstance(value, bool):
+        q = quantity(path)
+        out[q] = max(out.get(q, 0.0), abs(value))
+    return out
+
+
+_SCALES = {}
+
+
+def reference_scales():
+    """Scale of each quantity: its largest |value| in the reference snapshots of all the cases.
+
+    Why all the cases, not the one compared (11/12/2026, Debian 13 runs): a quantity can be pure
+    rounding noise in one case (the grid dipole of the forbidden S1 emission of O2, 5e-14, is its only
+    value there), which a relative tolerance of that case alone takes as significant; across the cases
+    the same quantity has its physical size (0.1-1 for allowed transitions). A relative tolerance on
+    each number fails the same way on every value zero by symmetry (1.2e-19 vs -6.3e-20), and one
+    absolute tolerance cannot fit units from ~1 (bohr, hartree) to 1e-40 (rotatory strengths, cgs)."""
+    if not _SCALES:
+        for name in CASES:
+            with gzip.open(os.path.join(SNAPSHOTS, name, "values.json.gz"), "rt") as fd:
+                for q, s in _numbers(json.load(fd), "", {}).items():
+                    _SCALES[q] = max(_SCALES.get(q, 0.0), s)
+    return _SCALES
+
+
+def same_within_scale(path, a, b, scales, scale=None):
+    """Portable mode: a and b equal within PORTABLE_RTOL of the scale of their quantity (or of scale,
+    e.g. the sum of |values| of a grid for its sum); integers exact."""
+    if isinstance(a, int) and isinstance(b, int):
+        return a == b
+    s = max(scale if scale is not None else scales.get(quantity(path), 0.0), abs(a), abs(b))
+    return abs(a - b) <= PORTABLE_RTOL * s
+
+
+def pixel_share(reference_png, png):
+    """Share of the pixels that differ (any channel) between two pictures; 1.0 when the sizes differ."""
+    import numpy as np
+    from PIL import Image
+    with Image.open(reference_png) as fa, Image.open(png) as fb:
+        a, b = np.asarray(fa.convert("RGBA")), np.asarray(fb.convert("RGBA"))
+    if a.shape != b.shape:
+        return 1.0
+    return float(np.any(a != b, axis=-1).mean())
+
+
+def save_pictures(name, run_dir, files):
+    """Copy the pictures of a regenerated case into the reference pictures (pictures_dir()/<case>/),
+    to be published on the branch snapshot-pictures (tests/snapshot_pictures.sh commit)."""
+    target = os.path.join(pictures_dir(), name)
+    shutil.rmtree(target, ignore_errors=True)
+    for rel, digest in files.items():
+        if is_picture_hash(rel, digest):
+            os.makedirs(os.path.dirname(os.path.join(target, rel)), exist_ok=True)
+            shutil.copy2(os.path.join(run_dir, "output", rel), os.path.join(target, rel))
+
+
+def check_pictures(names=None):
+    """Reference pictures that do not match files.json of the snapshots: 'case/file: reason'."""
+    problems = []
+    for name in names or sorted(CASES):
+        _, _, _, files = load_reference(name)
+        for rel, digest in files.items():
+            if is_picture_hash(rel, digest):
+                path = os.path.join(pictures_dir(), name, rel)
+                if not os.path.exists(path):
+                    problems.append(f"{name}/{rel}: missing")
+                elif _sha(path) != digest:
+                    problems.append(f"{name}/{rel}: another picture than the snapshot's")
+    return problems
+
+
 def save_reference(name, run_dir):
     env, values, tex, files = collect(name, run_dir)
+    save_pictures(name, run_dir, files)
     ref = os.path.join(SNAPSHOTS, name)
     shutil.rmtree(ref, ignore_errors=True)
     os.makedirs(ref)
@@ -274,12 +407,31 @@ def load_reference(name):
     return env, values, tex, files
 
 
-def differences(a, b, path="", out=None, limit=20):
-    """First differences between two JSON values (exact comparison), as 'path: a / b'."""
+def differences(a, b, path="", out=None, limit=20, scales=None):
+    """First differences between two JSON values, as 'path: a / b': exact, or in portable mode with
+    scales (reference_scales) numbers within their scale and grid summaries without their sha256."""
     out = [] if out is None else out
     if len(out) >= limit:
         return out
-    if type(a) is not type(b) and not (isinstance(a, (int, float)) and isinstance(b, (int, float))
+    numbers = all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (a, b))
+    if scales is not None and numbers:
+        if not same_within_scale(path, a, b, scales):
+            out.append(f"{path}: {a!r} / {b!r} (beyond {PORTABLE_RTOL} of the scale "
+                       f"{scales.get(quantity(path), 0.0):.3g})")
+    elif (scales is not None and isinstance(a, dict) and isinstance(b, dict) and "sha256" in a
+          and "ndarray" in a and set(a) == set(b)):
+        # summary of a large array (tests/snapshot_run.py): the bytes differ at rounding level on
+        # another machine; the sum is compared with the sum of |values| as its scale (a grid that
+        # integrates to zero has a sum of noise, 6e-16 vs -7e-16 for a transition density on Debian 13)
+        for k in sorted(a):
+            if k == "sha256":
+                continue
+            if k == "sum" and isinstance(a.get("abs_sum"), (int, float)):
+                if not same_within_scale(f"{path}.sum", a[k], b[k], scales, scale=abs(a["abs_sum"])):
+                    out.append(f"{path}.sum: {a[k]!r} / {b[k]!r} (beyond {PORTABLE_RTOL} of abs_sum)")
+            else:
+                differences(a[k], b[k], f"{path}.{k}", out, limit, scales)
+    elif type(a) is not type(b) and not (isinstance(a, (int, float)) and isinstance(b, (int, float))
                                        and not isinstance(a, bool) and not isinstance(b, bool)):
         out.append(f"{path}: {str(a)[:80]} / {str(b)[:80]}")
     elif isinstance(a, dict):
@@ -287,13 +439,13 @@ def differences(a, b, path="", out=None, limit=20):
             if k not in a or k not in b:
                 out.append(f"{path}.{k}: {'present' if k in a else 'absent'} / {'present' if k in b else 'absent'}")
             else:
-                differences(a[k], b[k], f"{path}.{k}", out, limit)
+                differences(a[k], b[k], f"{path}.{k}", out, limit, scales)
     elif isinstance(a, list):
         if len(a) != len(b):
             out.append(f"{path}: length {len(a)} / {len(b)}")
         else:
             for i, (x, y) in enumerate(zip(a, b)):
-                differences(x, y, f"{path}[{i}]", out, limit)
+                differences(x, y, f"{path}[{i}]", out, limit, scales)
     elif a != b:
         out.append(f"{path}: {str(a)[:80]} / {str(b)[:80]}")
     return out
@@ -330,14 +482,18 @@ def numeric_summary(a, b):
     return count, largest
 
 
-def compare(name, run_dir, ignored=()):
+def compare(name, run_dir, ignored=(), mode="strict", notes=None):
     """(environment differences, list of result differences) between a run and the reference; the
     environment keys of ignored do not count (ignored_environment_keys). When some of them differ,
-    the first problem is a summary of the numbers that differ (numeric_summary)."""
+    the first problem is a summary of the numbers that differ (numeric_summary). mode: strict or
+    portable (module docstring); notes, a list, receives what portable mode could not compare."""
+    notes = [] if notes is None else notes
+    portable = mode == "portable"
     ref_env, ref_values, ref_tex, ref_files = load_reference(name)
     env, values, tex, files = collect(name, run_dir)
     env_diff = environment_differences(ref_env, env, ignored)
-    problems = [f"values {d}" for d in differences(ref_values, values)]
+    problems = [f"values {d}" for d in differences(ref_values, values,
+                                                   scales=reference_scales() if portable else None)]
     differing_ignored = [d for d in environment_differences(ref_env, env) if d not in env_diff]
     if differing_ignored and problems:
         count, largest = numeric_summary(ref_values, values)
@@ -349,6 +505,19 @@ def compare(name, run_dir, ignored=()):
         elif f not in ref_files:
             problems.append(f"new file: {f}")
         elif ref_files[f] != files[f]:
+            if portable and f.endswith("_results.json"):
+                continue                      # its numbers are compared in values.json
+            if portable and is_picture_hash(f, ref_files[f]):
+                reference = os.path.join(pictures_dir(), name, f)
+                if not os.path.exists(reference) or _sha(reference) != ref_files[f]:
+                    notes.append(f"{f}: pixel comparison skipped, no reference picture of this snapshot in "
+                                 f"{pictures_dir()} (tests/snapshot_pictures.sh fetch)")
+                    continue
+                share = pixel_share(reference, os.path.join(run_dir, "output", f))
+                if share > PIXEL_SHARE:
+                    problems.append(f"picture changed: {f} ({100 * share:.2f} % of the pixels differ, "
+                                    f"more than {100 * PIXEL_SHARE:g} %)")
+                continue
             problems.append(f"file changed: {f}")
     if ref_tex != (tex or ""):
         a, b = ref_tex.splitlines(), (tex or "").splitlines()
@@ -372,6 +541,11 @@ def regenerate(names):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] != ["regenerate"]:
-        raise SystemExit("usage: python -m tests.snapshot regenerate [case ...]")
-    regenerate(sys.argv[2:])
+    if sys.argv[1:2] == ["regenerate"]:
+        regenerate(sys.argv[2:])
+    elif sys.argv[1:2] == ["check-pictures"]:
+        found = check_pictures(sys.argv[2:])
+        print("\n".join(found) or f"reference pictures match the snapshots ({pictures_dir()})")
+        raise SystemExit(1 if found else 0)
+    else:
+        raise SystemExit("usage: python -m tests.snapshot regenerate [case ...] | check-pictures [case ...]")
