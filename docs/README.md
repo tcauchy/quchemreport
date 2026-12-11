@@ -16,6 +16,9 @@ For users:
 5. [The report](report.md): content of the sections and how to read the pictures.
 6. [Troubleshooting](troubleshooting.md): messages and what to do.
 
+For AI agents helping a user run QuChemReport: [Instructions for AI agents](for_ai_agents.md)
+(agents that change the code read `CLAUDE.md` and `CONTRIBUTING.md`).
+
 For developers:
 
 - [Development plan](roadmap.md): what is planned, with its state.

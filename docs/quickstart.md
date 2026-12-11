@@ -115,8 +115,8 @@ key and the closest correct one: fix it and run again.
 
 ## 3. Run it
 
-The pictures need a display: on the cluster, always run through `xvfb-run`. Anything but a small
-molecule goes in a Slurm job. Save this as `report.sh` in the folder of `report.yaml`:
+The pictures need a display: on the cluster, always run through `xvfb-run`. Above about 20 atoms,
+use a Slurm job. Save this as `report.sh` in the folder of `report.yaml`:
 
 ```bash
 #!/bin/bash
@@ -150,7 +150,9 @@ sbatch report.sh
   Larger molecules or more states selected need more; if a job runs out of memory, lower
   `excited_states.selection.max_selected_states` or switch off the MEP.
 
-For a small molecule, interactively on the front-end:
+A molecule of up to about 20 atoms can run directly on the front-end, even with every part of the
+report; only one QuChemReport at a time there (`pgrep -af '^[^ ]*python[^ ]* .*quchemreport/cli\.py'` prints nothing
+when none is running):
 
 ```bash
 conda activate /applis/conda_envs/quchemreport
