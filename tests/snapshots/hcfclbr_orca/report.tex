@@ -344,7 +344,7 @@ No.&State&nm&cm$^{-1}$&\textit{f}&R (len.)&R (vel.)&$\Lambda$&d$_{CT}$ (pm)&q$_{
 \end{minipage}%%
 \caption{Electron density difference (excited state minus ground state) of the excited states. Green: excited electron; cream: hole. Surfaces at $\pm$0.0025 e/bohr$^{3}$, or at the value enclosing 15\,\% (50\,\%) of $|f|$ when 0.0025 encloses less (more); under each picture, its iso-value and the share of $|f|$ it encloses. (Source: TD\_SOC.out)}%
 \end{figure}%
-\par\noindent{\small The printed excitation amplitudes of T1 (0.970), T2 (0.986), S1 (0.979), T3 (0.965), S2 (0.978), S3 (0.975), S4 (0.967), S6 (0.978), S7 (0.957) are incomplete (sum of the squared amplitudes in parentheses, below 0.99): their density differences, and their d\_CT and q\_CT in the table, are approximate. Rerun the excited{-}state calculation with all the amplitudes printed (Gaussian: IOp(9/40=4); ORCA: tprint 1e{-}6 in the \%tddft block, with TDA).}\par\medskip%
+\par\noindent{\small The printed excitation amplitudes of T1 (0.970), T2 (0.986), S1 (0.979), T3 (0.965), S2 (0.978), S3 (0.975), S4 (0.967), S6 (0.978), S7 (0.957) are incomplete (sum of the squared amplitudes X minus that of the de{-}excitations Y, in parentheses, below 0.99): their density differences, and their d\_CT and q\_CT in the table, are approximate. Rerun the excited{-}state calculation with all the amplitudes printed (Gaussian: IOp(9/40=4); ORCA: tprint 1e{-}6 in the \%tddft block, with TDA).}\par\medskip%
 \begin{figure}[H]%
 \centering%
 \begin{minipage}[t]{1.000\textwidth}\centering%
@@ -437,7 +437,7 @@ Population analysis&computed&\\%
 Frequencies and thermochemistry&computed&\\%
 Conceptual DFT indices&computed&\\%
 Fukui functions&computed&\\%
-Excited states: transitions and density differences&approximate&printed excitation amplitudes incomplete (sum of their squares below 0.99): TD\_\allowbreak{}SOC.out: states 1, 2, 3, 4, 5, 7, 9, 14, 16\\%
+Excited states: transitions and density differences&approximate&printed excitation amplitudes incomplete (sum of the squared X minus that of the Y below 0.99): TD\_\allowbreak{}SOC.out: states 1, 2, 3, 4, 5, 7, 9, 14, 16\\%
 Absorption spectrum&computed&\\%
 CD spectrum&computed&\\%
 Natural transition orbitals&not requested&\\%

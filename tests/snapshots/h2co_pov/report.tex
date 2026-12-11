@@ -320,7 +320,7 @@ T3&B1&156&64096&0.000&0.00&0.00&0.58&99.17&0.68&H-2$\to$L (99)\\%
 \end{minipage}%%
 \caption{Electron density difference (excited state minus ground state) of the excited states. Blue: excited electron; cream: hole. Surfaces at $\pm$0.0025 e/bohr$^{3}$, or at the value enclosing 15\,\% (50\,\%) of $|f|$ when 0.0025 encloses less (more); under each picture, its iso-value and the share of $|f|$ it encloses. (Source: TD.log)}%
 \end{figure}%
-\par\noindent{\small The printed excitation amplitudes of S4 (0.979) are incomplete (sum of the squared amplitudes in parentheses, below 0.99): their density differences, and their d\_CT and q\_CT in the table, are approximate. Rerun the excited{-}state calculation with all the amplitudes printed (Gaussian: IOp(9/40=4); ORCA: tprint 1e{-}6 in the \%tddft block, with TDA).}\par\medskip%
+\par\noindent{\small The printed excitation amplitudes of S4 (0.979) are incomplete (sum of the squared amplitudes X minus that of the de{-}excitations Y, in parentheses, below 0.99): their density differences, and their d\_CT and q\_CT in the table, are approximate. Rerun the excited{-}state calculation with all the amplitudes printed (Gaussian: IOp(9/40=4); ORCA: tprint 1e{-}6 in the \%tddft block, with TDA).}\par\medskip%
 \begin{figure}[H]%
 \centering%
 \begin{minipage}[t]{0.495\textwidth}\centering%
@@ -399,7 +399,7 @@ Population analysis&computed&\\%
 Frequencies and thermochemistry&computed&\\%
 Conceptual DFT indices&computed&\\%
 Fukui functions&computed&\\%
-Excited states: transitions and density differences&approximate&printed excitation amplitudes incomplete (sum of their squares below 0.99): TD.log: state 4\\%
+Excited states: transitions and density differences&approximate&printed excitation amplitudes incomplete (sum of the squared X minus that of the Y below 0.99): TD.log: state 4\\%
 Absorption spectrum&unavailable&TD\_\allowbreak{}T.log: all the oscillator strengths are zero\\%
 &computed&\\%
 CD spectrum&unavailable&TD.log: all the rotatory strengths are zero or absent\\%

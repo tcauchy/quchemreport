@@ -353,7 +353,7 @@ T3&A&201&49654&0.000&0.00&0.00&0.59&107.86&0.58&H-2$\to$L (85)\\%
 \end{minipage}%%
 \caption{Electron density difference (excited state minus ground state) of the excited states, from two points of view. Blue: excited electron; cream: hole. Surfaces at $\pm$0.0025 e/bohr$^{3}$, or at the value enclosing 15\,\% (50\,\%) of $|f|$ when 0.0025 encloses less (more); under each picture, its iso-value and the share of $|f|$ it encloses. (Source: TD.log)}%
 \end{figure}%
-\par\noindent{\small The printed excitation amplitudes of S1 (0.975), S3 (0.978), S4 (0.953), S6 (0.965), S7 (0.944), S8 (0.970) are incomplete (sum of the squared amplitudes in parentheses, below 0.99): their density differences, and their d\_CT and q\_CT in the table, are approximate. Rerun the excited{-}state calculation with all the amplitudes printed (Gaussian: IOp(9/40=4); ORCA: tprint 1e{-}6 in the \%tddft block, with TDA).}\par\medskip%
+\par\noindent{\small The printed excitation amplitudes of S1 (0.975), S3 (0.978), S4 (0.953), S6 (0.965), S7 (0.944), S8 (0.970) are incomplete (sum of the squared amplitudes X minus that of the de{-}excitations Y, in parentheses, below 0.99): their density differences, and their d\_CT and q\_CT in the table, are approximate. Rerun the excited{-}state calculation with all the amplitudes printed (Gaussian: IOp(9/40=4); ORCA: tprint 1e{-}6 in the \%tddft block, with TDA).}\par\medskip%
 \begin{figure}[H]%
 \centering%
 \begin{minipage}[t]{1.000\textwidth}\centering%
@@ -414,7 +414,7 @@ T3&A&201&49654&0.000&0.00&0.00&0.59&107.86&0.58&H-2$\to$L (85)\\%
 \end{minipage}%%
 \caption{Electron density difference (excited state minus ground state) of the excited states, from two points of view. Blue: excited electron; cream: hole. Surfaces at $\pm$0.0025 e/bohr$^{3}$, or at the value enclosing 15\,\% (50\,\%) of $|f|$ when 0.0025 encloses less (more); under each picture, its iso-value and the share of $|f|$ it encloses. (Source: TD\_T.log)}%
 \end{figure}%
-\par\noindent{\small The printed excitation amplitudes of T1 (0.956), T2 (0.982), T3 (0.967) are incomplete (sum of the squared amplitudes in parentheses, below 0.99): their density differences, and their d\_CT and q\_CT in the table, are approximate. Rerun the excited{-}state calculation with all the amplitudes printed (Gaussian: IOp(9/40=4); ORCA: tprint 1e{-}6 in the \%tddft block, with TDA).}\par\medskip
+\par\noindent{\small The printed excitation amplitudes of T1 (0.956), T2 (0.982), T3 (0.967) are incomplete (sum of the squared amplitudes X minus that of the de{-}excitations Y, in parentheses, below 0.99): their density differences, and their d\_CT and q\_CT in the table, are approximate. Rerun the excited{-}state calculation with all the amplitudes printed (Gaussian: IOp(9/40=4); ORCA: tprint 1e{-}6 in the \%tddft block, with TDA).}\par\medskip
 
 %
 \section{ATOMIC COORDINATES}%
@@ -452,7 +452,7 @@ Population analysis&computed&\\%
 Frequencies and thermochemistry&computed&\\%
 Conceptual DFT indices&computed&\\%
 Fukui functions&computed&\\%
-Excited states: transitions and density differences&approximate&printed excitation amplitudes incomplete (sum of their squares below 0.99): TD.log: states 1, 3, 4, 6, 7, 8; TD\_\allowbreak{}T.log: states 1, 2, 3\\%
+Excited states: transitions and density differences&approximate&printed excitation amplitudes incomplete (sum of the squared X minus that of the Y below 0.99): TD.log: states 1, 3, 4, 6, 7, 8; TD\_\allowbreak{}T.log: states 1, 2, 3\\%
 Absorption spectrum&unavailable&TD\_\allowbreak{}T.log: all the oscillator strengths are zero\\%
 &computed&\\%
 CD spectrum&computed&\\%
