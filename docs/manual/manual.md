@@ -1,0 +1,546 @@
+# QuChemReport manual
+
+QuChemReport turns the log files of quantum chemistry calculations on one molecule (Gaussian,
+ORCA) into a PDF report: checked, computed on a grid where needed, illustrated, with every number
+also exported. This manual is for chemists who know DFT and TD-DFT: it says what QuChemReport
+computes, how, with which conventions and thresholds, and where its limits are. Every key of the
+YAML file is described in [The YAML configuration file](../configuration.md), every message in
+[Troubleshooting](../troubleshooting.md); the values known to be wrong are in
+[Known errors](../known_errors.md).
+
+The figures come from the reports of acetone (Gaussian 09, PBE0/6-31G(d); ORCA 7.0,
+PBE0/def2-SVP) and of camphor (Gaussian 09), whose logs are in `tests/data` and whose inputs and
+YAML files are in [`examples/`](../../examples).
+
+## 1. What QuChemReport does
+
+![Four of the 14 pages of the report of acetone (Gaussian 09, 8 log files, every part on): molecule and log files, MEP, excited states and absorption spectrum, transition densities and dipoles.](figures/fig01_overview.png)
+
+1. **Reading.** The logs are read by [cclib](https://cclib.github.io) (a multi-step file, Gaussian
+   `--Link1--` or ORCA compound job, is split into its steps first).
+2. **Checks.** The logs must describe one molecule, one conformer, at one level of theory, with one
+   program: QuChemReport compares them and stops, or warns, when they do not (section 6).
+3. **Computations.** Everything that is not printed by the program is computed by QuChemReport
+   from the basis set and the molecular orbital coefficients of the logs, on a grid of 0.075 bohr
+   ([QMCkl](https://github.com/TREX-CoE/qmckl)): orbitals, electron density and electrostatic
+   potential, Fukui functions, density differences, transition densities, natural transition
+   orbitals, charge-transfer indices.
+4. **Output.** A PDF report (LaTeX), its pictures as PNG files for slides and papers, the spectra
+   as text, every number in a JSON file, and `quchemreport.log` with every message and the
+   provenance of the run.
+
+**Programs.** Tested on real calculations with Gaussian 09 D.01, ORCA 6.1 and ORCA 7.0. Gaussian
+16 and ORCA 5 are read by the same cclib code (Gaussian 16 only checked through cclib's own tests,
+ORCA 5 with one test log). The other programs read by cclib (GAMESS, NWChem, Q-Chem, Psi4...) are
+accepted but not tested: a warning and the report say so.
+
+## 2. Preparing the calculations
+
+QuChemReport can only show what the program printed, and every picture is rebuilt from the basis
+set and the MO coefficients: **these must be printed** in the reference calculation, and in every
+calculation whose densities are drawn. All the calculations must use the same functional, with the
+same dispersion correction, the same basis set and the same solvent model (or all in the gas
+phase), with one program; QuChemReport stops otherwise.
+
+| To get | Calculation (YAML `type`) | Gaussian | ORCA |
+|---|---|---|---|
+| everything: molecule, orbitals, MEP, charges | ground-state optimization, the **reference** (`opt`) | `pop=full gfprint` | `%output Print[ P_Basis ] 2 Print[ P_MOs ] 1 end` |
+| thermochemistry, IR, check of the minimum | frequencies (`freq`, or `[opt, freq]` in one file) | `freq geom=check guess=read` | `! Opt Freq` |
+| conceptual DFT indices, condensed Fukui functions | cation and anion at the optimized geometry (`sp`, one entry each) | `geom=check`, charge and multiplicity `1 2` / `-1 2` | `* xyzfile 1 2 OPT_FREQ.xyz` / `-1 2` |
+| 3D Fukui functions, dual descriptor | the same, with their orbitals | `pop=full gfprint` | `Print[ P_MOs ]` |
+| absorption spectrum, transitions, density differences, NTO, $\Lambda$, $d_{CT}$, $q_{CT}$ | vertical excited states (`td`) | `td=(nstates=10)`; triplets: `td=(triplets,nstates=10)` | `%tddft nroots 10 end`; triplets: `triplets true` |
+| exact density differences and NTO | the same, with every amplitude printed | `IOp(9/40=4)` | `tprint 1e-6` |
+| CD spectrum, $g$ | the same, chiral molecule | (printed by default) | (printed by default) |
+| emission and CPL spectra, emission density difference | optimized excited state (`opt_es` + `excited_state_number`) | `td=(nstates=10,root=1) opt` | `iroot 1` (`irootmult triplet` for T1) with `Opt` |
+| spin-orbit couplings, Jablonski diagram, phosphorescence | TD and T1 optimization with SOC (`td`, `opt_es`) | not available | `dosoc true` |
+| Hirshfeld and CM5 charges | any | `pop=hirshfeld` (both) | `! Hirshfeld` (no CM5) |
+
+**Finished calculations.** Every log must end normally (Gaussian `Normal termination`, ORCA
+`ORCA TERMINATED NORMALLY`); the last step of a file without it is ignored, with a warning.
+ORCA in parallel (`%pal`) calls the `mpirun` of the system: when a conda environment of yours
+provides MPICH, ORCA stops in `MPI_Init`; put `export PATH=/usr/bin:$PATH` in the job script before
+calling ORCA.
+
+**Same geometry, same orientation.** Start every calculation at the optimized geometry from the
+optimization itself: Gaussian `geom=check guess=read` from a copy of its checkpoint, ORCA
+`* xyzfile 0 1 OPT_FREQ.xyz`. The grids of every calculation are drawn with the atoms of the
+reference: a calculation in another orientation, or with other orbitals, loses its pictures (NTO,
+Fukui), with a warning.
+
+**Excitation amplitudes.** The density differences, transition densities and NTO are built from
+the excitation amplitudes printed in the log. By default the programs print only the large ones
+(Gaussian $|c| > 0.1$, ORCA weight $c^2 > 0.01$); the pictures can then be off by tens of % even
+when the printed amplitudes of a state sum to more than 0.99. The report gives the printing cutoff
+of each log, and says "approximate" for the states whose printed amplitudes sum to less than 0.99.
+For quantitative pictures, print every amplitude (`IOp(9/40=4)`, `tprint 1e-6`); the log is larger, the report time hardly changes.
+
+**ORCA: keep the Tamm-Dancoff approximation** (the default). With `tda false`, ORCA prints for each
+excitation the weight $X^2 - Y^2$ only, not its signed amplitude: the report then has the energies,
+strengths and spectra, but no density differences, NTO, $\Lambda$, $d_{CT}$, $q_{CT}$ or main
+excitations for these states.
+
+**`excited_state_number`** counts all the excited states of the `opt_es` log, singlets and triplets
+together, in increasing energy: 1 for S1 of a singlet-only job and for T1; for S1 of a job that
+also computes the triplets, its rank among all of them (2 or more).
+
+**Not needed.** The reference need not be a separate file (the first step of an `[opt, freq]`
+file). Frequencies, single points and TD need no orbitals for their numbers; the Fukui pictures
+need those of the single points; a TD log without orbitals uses those of the reference (fine with
+Gaussian `guess=read`, approximate with ORCA, which redoes the SCF). Effective core potentials
+(LANL2DZ, def2 on heavy atoms, `GenECP`) and implicit solvents (PCM, SMD, CPCM) are read.
+
+Complete inputs for acetone, every type of calculation, are in
+[`examples/acetone`](../../examples/acetone) (`jobs.txt` gives the order and the checkpoint or
+geometry each job starts from).
+
+## 3. The YAML file
+
+A report is described by a YAML file. Start from the commented example and change what you need;
+**every section of the example must stay in the file**, even switched off, and an unknown or
+misspelt key stops the program at once with the closest correct one.
+
+```bash
+cp /applis/quchemreport/example.yaml report.yaml
+```
+
+The parts that change from one report to the next (acetone with Gaussian, every part on;
+[`examples/acetone/gaussian/report.yaml`](../../examples/acetone/gaussian/report.yaml)):
+
+```yaml
+program: gaussian
+
+logfiles:
+  - path: "OPT.log"        # relative to the folder where the command is run
+    type: opt
+    reference: true        # exactly one: molecule, orbitals and MEP are drawn from it
+  - path: "FREQ.log"
+    type: freq
+  - path: "TD.log"
+    type: td
+  - path: "TD_T.log"
+    type: td
+  - path: "SPplus.log"     # cation at the optimized geometry
+    type: sp
+  - path: "SPminus.log"    # anion
+    type: sp
+  - path: "OPT_ES1.log"
+    type: opt_es
+    excited_state_number: 1
+
+output:
+  output_path: "./output"
+  molecule_designated_name: "acetone"   # name of the folder and of the PDF
+  if_exists: overwrite                  # ask (stops a batch job), new, overwrite or stop
+  include:
+    reactivity:
+      CDFT_indices: true
+      fukui_functions: true
+    excited_states:
+      natural_transition_orbitals:
+        enabled: true
+    optimized_excited_states:
+      transitions: true
+      emission_spectrum: true
+      CPL_spectrum: true
+      electron_density_difference: true
+
+resources:
+  nproc: 8                              # threads: the cores you reserve
+```
+
+| Section | Main keys | |
+|---|---|---|
+| `program` | `gaussian` or `orca` | all the logs come from it |
+| `logfiles` | `path`, `type` (one or a list, for a multi-step file), `reference`, `excited_state_number` | |
+| `quality_control.checks` | `formula`, `theory`, `nuclear_repulsion`, `charge`, `multiplicity`, `ground_state_optimization`, `solvent` (true: stop), `program_version` (false: warning) | section 6 |
+| `output` | `output_path`, `molecule_designated_name`, `layout` (`full`, or `minimal` for supporting information), `if_exists`, `export_json` | |
+| `output`, pictures | `image_size`, `image_grid_reduction(_sensitive)`, `camera_views`, `colors`, `isovalues`, `specular`, `renderer` (`vtk` or `povray`) | section 5.2 |
+| `output`, spectra | `spectrum_axis`, `spectrum_secondary_axis`, `spectrum_range`, `spectrum_fwhm`, `dipole_convention` | section 5.6 |
+| `output.include` | the parts of the report (`molecule`, `wavefunction`, `frequencies`, `reactivity`, `excited_states`, `optimized_excited_states`) | section 5 |
+| `logging.level` | `info` (default), `warning`, `error`, `debug` | |
+| `resources.nproc` | threads of the grid computations | |
+
+Every key, with its default, is in [The YAML configuration file](../configuration.md).
+
+## 4. Running QuChemReport
+
+::: {.site name="run"}
+**On the MOLTECH-Anjou cluster** (since 12/12/2026), the shell profile defines the alias
+`quchemreport`, which needs no `conda activate` and renders the pictures off screen:
+
+```bash
+quchemreport -c report.yaml
+# the alias stands for:
+# xvfb-run -a /applis/conda_envs/quchemreport/bin/python /applis/quchemreport/cli.py
+```
+
+Up to about 20 atoms it can run on the front-end (one QuChemReport at a time there). Otherwise use a
+Slurm job; an alias does not work in a job script, so give the full command:
+
+```bash
+#!/bin/bash
+#SBATCH -J report
+#SBATCH --partition=general
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8          # = resources.nproc
+#SBATCH --mem=48G
+#SBATCH --constraint=avx2          # cn05-cn08 have no AVX2: "Illegal instruction"
+#SBATCH --output=%x-%j.out
+#SBATCH --error=%x-%j.err
+source /etc/profile.d/chemistry.sh
+xvfb-run -a /applis/conda_envs/quchemreport/bin/python /applis/quchemreport/cli.py -c report.yaml
+```
+
+ORCA 7.0 is the default `orca` of the cluster; ORCA 6.1 is `/applis/orca6.1/bin/orca`. ORCA jobs also
+need `--constraint=avx2`.
+:::
+
+On another computer, install QuChemReport and its environment first
+([Running QuChemReport](../running.md#installing-elsewhere)); the 3D pictures need a display or
+`xvfb-run`.
+
+**Time and memory.** The grid computations and the pictures are the long part. Measured with 8
+threads, every part on (the reports of this manual, three at a time on one node): acetone, 8
+Gaussian logs: 6 min; acetone, 9 ORCA logs with spin-orbit coupling: 12 min; camphor (27 atoms),
+opt + freq, TD, optimized S1: 8 min. [6]helicene (42 atoms, 422 basis functions), opt + 40 singlets + 20
+triplets, 15 states shown, no NTO, 4 threads: 2 h 04 and 40.8 GiB. If a job runs out of memory, lower
+`excited_states.selection.max_selected_states` or switch off the MEP.
+
+**Output**, in `<output_path>/<molecule_designated_name>/`:
+
+| File | Content |
+|---|---|
+| `<name>_full_report.pdf` (`_minimal_`) | the report, and its `.tex` source |
+| `img-log<k>-*.png` | the pictures; `k` = rank of the log in the YAML file; `_cam2` = second view |
+| `log<k>-UV-*.txt` | the spectra as text |
+| `<name>_results.json` | every number of the report, units in the key names (`export_json`) |
+| `quchemreport.log` | every message with its time, the values the checks compared, iso-values, selected states, durations, and the provenance (versions, SHA-256 of the logs and of the YAML file) |
+| `<yaml file>` | a copy of the YAML file, to make the report again |
+
+**Messages.** The progress goes to the standard output, the rest to the standard error: in a job,
+**read the `.err` file first**; empty means no problem.
+
+- `Error:` the program stopped, and says why and what to change (another level of theory, another
+  molecule, a wrong key...).
+- `Warning:` the report was written, but something is missing or questionable, and the message says
+  what and why.
+- `Note:` information; nothing is missing.
+- `Unexpected error: this is a bug of QuChemReport`: send the message, the YAML file and the logs to
+  the developers.
+
+When the folder already holds a report, `if_exists: ask` asks in a terminal and stops a batch job;
+`new` writes `<name>_2`, `overwrite` replaces it.
+
+## 5. The report, section by section
+
+The report has up to eleven sections; a section without data or switched off is left out, and the
+last two sections say which and why. Values below are those of the acetone and camphor reports.
+
+### 5.1 Molecule, log files, computational details
+
+![Acetone (Gaussian): atom numbers, used in every table and picture, and the ground-state dipole.](figures/fig02_molecule.png){width=55%}
+
+- **Molecule.** Picture with the atom numbers, formula, monoisotopic mass (of the ion, for an ion),
+  InChI and SMILES deduced from the reference geometry and charge with RDKit (left out, with the
+  reason, when no bond orders fit: radicals, many ions, metals). The ground-state dipole
+  (`ground_state_dipole`) is drawn from the origin of the program (Gaussian: centre of nuclear
+  charges; ORCA: centre of mass), 1 D = 1 bohr, from - to + as the program prints it
+  (`dipole_convention: chemistry` reverses it); for an ion it depends on that origin.
+- **Log files.** The calculations in the order of a study, with charge, multiplicity, geometry
+  (optimized, or "of OPT.log") and states; then warnings on the structures: optimization not
+  converged, imaginary frequencies.
+- **Computational details.** Program and version, method, functional with its dispersion
+  correction (`B3LYP + D3(BJ)`), basis set, solvent (model, solvent, dielectric constant; "unknown"
+  when the input asks for a model cclib does not read), SCF criteria; per log: convergence of the
+  optimization against its thresholds, nuclear repulsion energy, temperature, excited states read
+  and the **printing cutoff of the excitation amplitudes** (section 2).
+
+### 5.2 Orbitals, and how the 3D pictures are drawn
+
+![Frontier orbitals of acetone (Gaussian, PBE0/6-31G(d)); under each picture, the iso-value (bohr$^{-3/2}$) and the share of $\psi^2$ it encloses.](figures/fig03_orbitals.png)
+
+The energy table gives the total energy and the energies of the orbitals of `MO_list` (alpha and
+beta rows, and alpha and beta pictures side by side, for an unrestricted calculation; for an
+optimized excited state, see 5.8). The pictures
+of all the iso-surfaces follow the same rules:
+
+- **Grid.** Every density is computed by QMCkl on a grid of 0.075 bohr around the molecule, from the
+  basis set and the MO coefficients of the log (spherical or Cartesian functions up to g, effective
+  core potentials). `image_grid_reduction` draws the surfaces on every k-th point; the numbers of the
+  report always use the full grid.
+- **Iso-values.** One value $\pm c$ for both signs: 0.05 bohr$^{-3/2}$ for orbitals and NTO, kept
+  while the surfaces enclose 30-80 % of $\psi^2$; 0.0025 e/bohr$^3$ for density differences,
+  transition densities and Fukui functions, kept while they enclose 15-50 % of $|f|$; beyond, the
+  value enclosing the bound. The caption gives the value and the share for every picture
+  (HOMO above: $\pm 0.0618$, since 0.05 would enclose more than 80 %). A field below $10^{-6}$
+  everywhere is drawn as zero. `output.isovalues` changes the rule
+  ([decision record](../decisions/2026-12-08-isovalues.md)).
+- **Views.** Chosen from the geometry, not from the orientation of the program: atoms spread,
+  heteroatoms in front, flat molecules face-on, long axis horizontal; the same view for every
+  picture, and the other geometries (ions, excited states) superimposed on the reference first. A
+  second view, at about 90$^\circ$, only when one is not enough (`camera_views`).
+- **Degenerate orbitals** (within 0.01 eV) are named in the caption and drawn as two equivalent
+  combinations seen alike.
+- **Rendering.** VTK, or POV-Ray (`renderer: povray`, ray-traced, same scene); colours of every kind
+  of surface in `output.colors`.
+
+### 5.3 Molecular electrostatic potential
+
+![MEP of acetone on the 0.001 e/bohr$^3$ surface (Gaussian). Minima (white spheres) and maxima (black) numbered as in the table.](figures/fig04_mep.png){width=45%}
+
+The MEP is computed on the grid and mapped on the 0.001 e/bohr$^3$ density surface (Bader et al.
+1987, as used by Politzer and Murray 2002). The colour scale is **fixed**, so that compounds of the
+same charge can be compared: $\pm 0.05$ a.u. ($\pm 31$ kcal/mol) for neutral molecules, $\pm 0.20$
+a.u. per unit of charge for ions (calibrated on 141 calculations of the laboratory: about 2 % of
+the surface of a neutral molecule saturates). Red is negative (lone pairs, $\pi$ systems), blue
+positive (acidic hydrogens, $\sigma$-holes), green near zero. An ion has the sign of its charge
+everywhere: a cation is all blue, an anion all red.
+
+The **local minima and maxima** on the surface are listed with their value and nearest atom,
+$V_{S,min}$ and $V_{S,max}$ in bold. An extremum is kept when a saddle at least 0.5 kcal/mol deep
+separates it from any stronger one (topological prominence on the surface mesh), which removes the
+shoulders of a stronger site and keeps weak isolated ones ($\sigma$-holes). Equivalent extrema (equivalent
+atoms in the molecular graph, values within 0.3 kcal/mol) share one number, marked $\times n$. Acetone:
+minimum -36.4 kcal/mol $\times 2$ near O3 (the two lone pairs, 172 pm from O), maxima +19.5 $\times 4$ and +10.9 $\times 2$
+on the methyl hydrogens. Extrema on the hidden side are in the table, not numbered in the picture.
+The values agree with Gaussian `cubegen` within 0.75 kcal/mol.
+
+### 5.4 Atomic charges, thermochemistry, IR
+
+- **Charges.** For each charge model of the logs (Mulliken; Hirshfeld and CM5 with Gaussian
+  `pop=hirshfeld`; Hirshfeld with ORCA), the atoms whose charge departs from the mean by more than
+  one standard deviation. Mulliken charges depend strongly on the basis set: O3 of acetone is
+  -0.43 e with 6-31G(d), -0.22 e with def2-SVP.
+- **Thermochemistry** of the frequency log, as printed by the program (zero-point energy, thermal
+  energy, enthalpy, free energy, entropy at its temperature); for `freq_es`, from the energy of the
+  excited state.
+- **IR.** The vibrations above 50 km/mol (acetone: C=O stretching, 1861 cm$^{-1}$, 160 km/mol);
+  otherwise the most intense one, or a sentence when none is IR-active.
+
+### 5.5 Reactivity: conceptual DFT
+
+From the energies of the reference (N electrons) and of the single points of the cation and anion
+at the same geometry: $A = E(N) - E(N+1)$, $I = E(N-1) - E(N)$, $\chi = (I + A)/2$, $\eta = I - A$,
+$\omega = \chi^2/2\eta$, $\Delta N = \chi/\eta$ (Parr, Szentpály, Liu 1999; note that Parr and Pearson
+1983 define $\eta = (I - A)/2$). A warning is given when $A < 0$, an anion above the neutral molecule
+(acetone, -2.36 eV: no diffuse functions in 6-31G(d)).
+
+**Condensed Fukui functions** (`CDFT_indices`) from the Mulliken and Hirshfeld charges of the three
+logs (Yang and Mortier 1986): $f^+$, $f^-$ and the dual descriptor $f^+ - f^-$ for every atom up to
+20 atoms, otherwise the atoms whose dual descriptor departs by more than one standard deviation.
+**3D Fukui functions** (`fukui_functions`): finite differences of the densities, $f^+ = \rho_{N+1} -
+\rho_N$, $f^- = \rho_N - \rho_{N-1}$ (Parr and Yang 1984), and the dual descriptor (Morell et al.
+2005), from the orbitals of the three logs.
+
+![Fukui functions of acetone (Gaussian). f+ and f-: blue = most electrophilic / nucleophilic regions; dual descriptor: blue electrophilic, cream nucleophilic.](figures/fig05_fukui.png){width=85%}
+
+Acetone: the dual descriptor is +0.16 on C2 (electrophilic carbonyl carbon) and -0.15 on O3
+(nucleophilic).
+
+### 5.6 Excited states
+
+**Table.** For each selected state: name (S$n$/T$n$, with its rank in the log when singlets and
+triplets are mixed), symmetry, wavelength, wavenumber, oscillator strength $f$, rotatory strength
+$R$ in the length and velocity gauges (5.7), the charge-transfer indices and the main excitations
+(H-1$\to$L...). The indices come from the density difference built from the printed amplitudes:
+$\Lambda$, the hole-electron overlap (Peach et al. 2008, eq. 4, over every printed pair with $X+Y$;
+small for a charge transfer); $d_{CT}$, the distance between the barycentres of the density increase
+and decrease, and $q_{CT}$, the charge transferred (Le Bahers et al. 2011). The density difference
+is unrelaxed (Furche and Ahlrichs 2002): beyond about 400-500 pm, a relaxed density can give a
+markedly different $d_{CT}$ (Maschietto et al. 2018).
+
+**Selection of the states** (`selection.mode: relevant`, default): the three lowest states of each
+multiplicity, even dark; for each band of the absorption spectrum, and of the positive and negative
+CD bands, at least 20 % of the largest band (`band_share`), the states making half of it at its
+maximum; with spin-orbit coupling, T1 and the triplets within 0.3 eV of S1 coupled to it; the states
+of `selection.states`; at most 15 (`max_selected_states`). The note under the table gives the reason
+for each state (acetone, Gaussian: S1-S3 lowest, S5 and S7 the bands at 135 and 126 nm).
+
+![Absorption spectrum of acetone (Gaussian, 10 singlets): Gaussian bands of 3000 cm$^{-1}$ FWHM, sticks below; open circles are states too weak to be seen.](figures/fig06_absorption.png){width=45%}
+
+**Spectra.** One Gaussian band per state, FWHM 3000 cm$^{-1}$ (`spectrum_fwhm`), heights from the
+oscillator strengths as in Gaussian's technical note on UV/visible plots; main axis in cm$^{-1}$,
+eV or nm (`spectrum_axis`), another unit on top; from the lowest computed state, even dark, to the
+last visible band (`spectrum_range` to fix it); the spectrum is cut near the last computed state.
+The spectra are also written as text files.
+
+![Acetone (ORCA, TDA): S1 ($n \to \pi^*$, forbidden) and S2 (H$\to$L+1). Density difference (blue: electron, cream: hole), transition density (orange positive, cream negative) and transition dipole.](figures/fig07_states.png){width=80%}
+
+**Density differences** (`electron_density_difference`): excited minus ground state, blue where the
+electron goes, cream for the hole: attachment minus detachment densities of the printed amplitudes
+$X$ and $Y$, cross terms included. States with the same excitation (S1 and T1, both H$\to$L) look alike.
+
+**Transition densities and dipoles**, side by side for each selected singlet: the density
+$\sum (X+Y)\,\varphi_i\varphi_a$, given the sign that matches the transition dipole printed in the
+log (the sign of a transition density is arbitrary), and that dipole as a blue arrow (1 e$\cdot$bohr
+drawn as 4 bohr, constant thickness, value written in the corner, $\odot$/$\otimes$ for an arrow along the line
+of sight, then a second view), or a blue sphere for a forbidden transition; $f = \frac{2}{3}\,\Delta E\,|\mu|^2$ (atomic units). Restricted
+triplets have no charge transition density (spin-forbidden). A bright state has
+large regions of opposite signs on either side of the molecule; the $n \to \pi^*$ state of acetone has none
+(f = 0.000). The report lists the states whose density gives a dipole more than 35 % away from that
+of the log: with Gaussian's default printing, S5 of acetone (the brightest, f = 0.16) is 90 % off;
+print every amplitude (section 2) for exact densities.
+
+![Natural transition orbitals of acetone S1 and S2 (ORCA): hole and electron of the main pair.](figures/fig08_nto.png){width=85%}
+
+**Natural transition orbitals** (`natural_transition_orbitals.enabled`): the singular vectors of
+the printed $X + Y$ (Plasser et al. 2014, eq. 53), hole and electron of the main pairs (`max_pairs`,
+`min_weight`), with their weights normalized over all the printed amplitudes. They refer to the
+orbitals of the TD log, or of the reference after a check of geometry, spin, basis and orbital
+energies (which cannot prove the same phases: prefer a TD log with its own orbitals).
+
+**Open-shell references** (e.g. triplet O$_2$): the states have the spin projection of the
+reference, named after its multiplicity, with their $\langle S^2 \rangle$, in bold when more than 0.1
+from the pure value.
+
+### 5.7 Chirality: CD, magnetic transition dipoles, g
+
+The CD spectrum (and CPL, 5.8) is drawn only when the geometry is chiral, more than 1.5 pm from its
+mirror image once superimposed, and a rotatory strength exceeds $0.001 \times 10^{-40}$ cgs; otherwise
+the report says why (acetone: superimposable on its mirror image within 0.0007 pm with Gaussian and
+0.6 pm with ORCA, whose rotatory strengths up to 0.4 are then numerical noise, as a note says).
+
+![Camphor (Gaussian): CD spectrum, and the $n \to \pi^*$ state S1, whose small electric dipole (blue, 0.049 e$\cdot$a$_0$) and large magnetic dipole (magenta, 1.14 $\mu_B$) give g = 0.10.](figures/fig09_chirality.png){width=85%}
+
+$R$ is given in the length gauge (read by cclib; it depends on the origin of the program) and in
+the velocity gauge (computed from the printed velocity and magnetic transition dipoles; origin
+independent); when they have opposite signs, the label says "sign uncertain" (frequent with TDA).
+The magnetic transition dipole is drawn in magenta, oriented so that $R > 0$ when the two arrows
+make an acute angle; 1 $\mu_B$ is drawn as 4 bohr like 1 e$\cdot$bohr, i.e. magnified $2/\alpha = 274$
+times, so that the picture is quantitative: $g = 4R/D$ = (4/274) $\times$ (projection of the magenta arrow
+on the blue one) / (length of the blue one). Camphor S1: $R$ = 4.06 (length) and 4.87 (velocity),
+$f$ = 0.0003, $g$ = 0.10.
+
+### 5.8 Optimized excited states: emission
+
+For an `opt_es` log the energy table gives two values: the ground state at the excited-state
+geometry, and the optimized state itself (SCF energy plus its excitation energy); their difference
+is the vertical emission. The table of the emitting state has the columns of 5.6 (acetone S1, ORCA:
+384 nm, f = 0.001; T1: 530 nm).
+
+![Left: emission density difference of acetone S1 (ORCA), ground minus excited state at the S1 geometry: blue where the electron goes back. Right: CPL spectrum of camphor S1 (Gaussian), g = 6.8 $\times$ 10$^{-3}$.](figures/fig10_emission.png){width=80%}
+
+The emission density difference is drawn **ground minus excited** state, so its colours are the
+reverse of the absorption picture of the same transition; the transition density and dipole of the
+emitting state are drawn as in 5.6. Emission and CPL spectra use the same bands as absorption.
+Emission is vertical, without vibronic structure.
+
+### 5.9 Spin-orbit coupling and phosphorescence (ORCA)
+
+With `dosoc true` in a TD calculation the report gives the couplings $|\langle T_n|H_{SO}|S_m\rangle|$
+(cm$^{-1}$, norm over the three $M_S$ components) between the first triplets and S0-S3, and a
+Jablonski-Perrin diagram of the vertical states with the couplings of the intersystem crossings
+from S1 (triplets below S1 + 0.3 eV) and from T1 to S0. The couplings follow El-Sayed's rules:
+acetone $\langle T_1|H_{SO}|S_1\rangle$ = 0.0 cm$^{-1}$ (both $n \to \pi^*$), $\langle T_2|H_{SO}|S_1\rangle$ = 41.3
+cm$^{-1}$. The diagram shows the allowed channels, not their rates.
+
+![Acetone (ORCA 7.0): Jablonski-Perrin diagram at the ground-state geometry, and phosphorescence spectrum of T1 at its optimized geometry.](figures/fig11_soc.png){width=85%}
+
+For a T1 optimization with `dosoc true` (`opt_es`), the **phosphorescence**: energy, wavelength,
+oscillator strength to S0 and radiative rate of the three sublevels of T1, $k_r = 0.6670\,f\,\tilde\nu^2$
+s$^{-1}$ ($\tilde\nu$ in cm$^{-1}$; Strickler and Berg 1962, refractive index 1: in a medium of index $n$
+the rate is $n^2$ times larger), and their mean (sublevels in thermal equilibrium) with its inverse,
+the **radiative** lifetime; the measured lifetime is shorter (non-radiative decay is not computed).
+Acetone T1: 530 nm, mean radiative rate 95.8 s$^{-1}$, radiative lifetime 10.4 ms. Gaussian does not
+compute these couplings.
+
+### 5.10 Coordinates, status of the sections, provenance, JSON export
+
+The **atomic coordinates** (pm) of the reference, then of each geometry that differs from it
+(optimized ions or excited states); calculations at the same geometry share a table. All the
+lengths of the report are in pm.
+
+Every report ends with the **status of each section**: *computed*; *approximate* (in the report, with
+the limit given, e.g. incomplete printed amplitudes); *unavailable* (not possible with these logs:
+no MO coefficients, no single point of an ion, achiral geometry, not enough memory...); *not
+requested*; *failed* (an error of QuChemReport: report it). Then the **provenance**: QuChemReport
+commit, versions of cclib and the libraries, threads, SHA-256 of every log and of the YAML file.
+`export_json` writes every number of the report, with the section status, in `<name>_results.json`.
+
+## 6. The checks
+
+Before any computation, QuChemReport compares the logs, every step of a multi-step file included.
+A failed check stops the program with the value of each log and what to change; the values compared
+are written in `quchemreport.log` even when the check passes. A check switched off in
+`quality_control.checks` lets a mixture through: the report then combines what it was given.
+
+| Compared | How | When they differ | Key (default) |
+|--------------|-------------------------------------------|---------------------|-------------------------|
+| Program | as cclib names it | stop; a warning when it is not `program`, or not Gaussian or ORCA | — |
+| Program version | full version (ORCA 7.0.0 $\neq$ 7.0.1; Gaussian revision); a step without version takes that of its file | warning, or stop | `program_version` (false) |
+| Medium | solvent, solvation model and dielectric constant, or gas phase | stop, or warning | `solvent` (true) |
+| Molecule | formula without the charge | stop | `formula` (true) |
+| Level of theory | functional with its dispersion correction; basis set (exponents and coefficients) | stop | `theory` (true) |
+| Conformer | ground-state logs (optimized excited states left out): nuclear repulsion energy within $5 \times 10^{-6}$ (relative), then RMSD $\leq$ 0.01 Å after superposition by rotation; the mirror image is named | stop | `nuclear_repulsion` (true) |
+| Charge, multiplicity | logs other than single points; all single points: stop | stop | `charge`, `multiplicity` (true) |
+| Ground state | at least one `opt` or `freq` | stop | `ground_state_optimization` (true) |
+| Reference | exactly one `reference: true` | stop | — |
+
+**Why these thresholds and defaults.**
+
+- *Conformer.* The nuclear repulsion energy does not depend on the orientation: a rotated copy of a
+  geometry changes it by up to $1.3 \times 10^{-6}$ (coordinates rounded to $10^{-5}$ Å), a 0.001 Å
+  change of one bond length by $1.6 \times 10^{-5}$ or more. It is the same for a geometry and its
+  mirror image: a TD of CHFClBr computed on the other enantiomer passed this test with rotatory
+  strengths of opposite sign, hence the superposition, which also separated the one pair of distinct
+  conformers (out of 1094, 13 flexible molecules) that had the same nuclear repulsion energy.
+  A log of the same conformer whose atoms are listed in another order is put in the order of the
+  reference (atoms matched through the bonds), with a note.
+- *Medium, stop by default.* The CDFT indices and Fukui functions combine the reference with its
+  ions: formaldehyde with a gas-phase reference and ions in water has I and A shifted by the
+  solvation energy of the neutral molecule (-0.05 to -0.15 eV) and Fukui functions changed more
+  than by the solvent itself ([decision record](../decisions/2026-12-04-solvent-consistency.md)).
+  A solvation model that cclib does not read (Gaussian `scrf=dipole`, ORCA `COSMORS`) gives an
+  "unknown" medium and a warning: check the log.
+- *Program version, warning by default.* The reports of acetone with ORCA 6.1 and 7.0 agree within
+  numerical noise except the spin-orbit couplings (phosphorescence lifetime 0.4 % apart); a newer
+  version may change a default, so the warning lists the version of each log.
+
+**Then, while the report is made**, warnings or flags in the report (the report is written; the
+message says what is missing):
+
+- optimization not converged, imaginary frequencies (log files section, and the table of 5.4);
+- the last step of a file without normal termination: ignored;
+- `excited_state_number` not among the states of its log: no emission part for that log;
+- printed amplitudes incomplete or missing (ORCA `tda false`): densities flagged approximate, or
+  left out (5.6);
+- a log in another orientation, or whose orbitals do not match the reference: its Fukui functions
+  or NTO are left out;
+- $A < 0$ (5.5); spin contamination of the states of an open-shell reference, in bold (5.6);
+- not enough memory for a grid (MEP, density differences): the part is left out, with its status.
+
+QuChemReport does not judge the method: whether the functional, basis set, solvent model or number
+of states suit the molecule is for the user to decide.
+
+## 7. Limits
+
+The full list is in [Capabilities and limits](../capabilities.md); the values known to be wrong are
+in [Known errors](../known_errors.md).
+
+- **One molecule, one conformer per report.** No Boltzmann average over conformers, no comparison
+  of molecules.
+- **Programs.** Gaussian and ORCA are tested; other programs read by cclib are accepted untested:
+  check their reports against the logs. Outside the laboratory installation, cclib must include the
+  changes made for QuChemReport ([README](../../README.md#requirements)).
+- **Only what is printed.** Density differences, transition densities, NTO, $\Lambda$, $d_{CT}$ and
+  $q_{CT}$ come from the printed amplitudes: approximate with the default printing (section 2).
+  With ORCA, full TD-DFT (`tda false`) prints weights only: no densities for these states.
+- **Unrelaxed densities.** The density differences do not include orbital relaxation; for long-range
+  charge transfer (above about 400-500 pm) a relaxed density can give a different $d_{CT}$.
+- **Origin dependence.** $R$ (length gauge), the magnetic transition dipoles and the dipole moment
+  of an ion depend on the origin chosen by the program; $R$ (velocity gauge) does not. With TDA the
+  two gauges can disagree, even in sign.
+- **Spectra.** Vertical transitions broadened by one Gaussian width: no vibronic structure, no
+  solvent broadening; nothing above the last computed state. Emission from one optimized state
+  per log, no analysis between several optimized states.
+- **Spin-orbit coupling and phosphorescence**: ORCA only. **Open-shell references**: only the states
+  with the spin projection of the reference (no spin-flip).
+- **Rates.** Radiative rates only (refractive index 1); no intersystem crossing or internal
+  conversion rates.
+- **CDFT.** Vertical ions at the neutral geometry; without diffuse functions $A$ can come out
+  negative (5.5).
+- **Selection of the states.** Its thresholds were calibrated on four molecules (acetone, CHFClBr, a
+  dye, [6]helicene); `selection.states` adds any state.
+- **Not shown yet.** NMR (`type: nmr` is accepted, the section is not written).
+- **Size.** Memory and time grow quickly with the molecule (MEP and grids; section 4); the pictures are
+  rendered in software. The report is in English only.
