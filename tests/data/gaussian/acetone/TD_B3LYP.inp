@@ -1,0 +1,9 @@
+%Chk=TD_B3LYP
+%NProcShared=4
+%mem=2GB
+#p B3LYP/6-31G(d) pop=full gfprint td=(nstates=10) geom=check guess=read
+
+TD_B3LYP acetone: deliberately wrong (other functional than the series, PBE0)
+
+0 1
+

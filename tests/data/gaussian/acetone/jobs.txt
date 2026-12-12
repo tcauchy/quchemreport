@@ -1,0 +1,13 @@
+# job [checkpoint to start from]; PBE0/6-31G(d), Gaussian 09 D.01 (validation/calculs_20261123/acetone, 24/11/2026)
+OPT
+FREQ OPT
+TD OPT
+TD_T OPT
+SPplus OPT
+SPminus OPT
+OPT_ES1 TD
+OPT_ET1 TD_T
+# deliberately wrong logs for the checks chapter of the tutorial (validation/tutorial_20261212/wrong_logs, 12/12/2026)
+TD_B3LYP OPT
+SPplus_startgeom
+OPT_noMO

@@ -1,0 +1,14 @@
+# job [geometry to start from]; PBE0/def2-SVP, ORCA 7.0.0 (validation/orca7_20261212/acetone/v70, 12/12/2026)
+OPT_FREQ
+TD OPT_FREQ
+TD_T OPT_FREQ
+TD_SOC OPT_FREQ
+SPplus OPT_FREQ
+SPminus OPT_FREQ
+OPT_ES1 OPT_FREQ
+OPT_ET1 OPT_FREQ
+OPT_ET1_SOC OPT_ET1
+# deliberately wrong logs for the checks chapter of the tutorial (validation/tutorial_20261212/wrong_logs, 12/12/2026)
+TD_B3LYP OPT_FREQ
+SPplus_startgeom
+OPT_FREQ_noMO
