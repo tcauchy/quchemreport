@@ -103,6 +103,11 @@ class QualityChecks(BaseModel):
     # mixing changes the CDFT indices and Fukui functions more than the solvent itself does,
     # see docs/decisions/2026-12-04-solvent-consistency.md.
     solvent: bool = True
+    # Same program version for all the log files; true stops, false (default) warns with the
+    # version of each log (conformity.check_program_version). Added 12/12/2026 (Thomas Cauchy) with
+    # ORCA 7.0 beside 6.1 on the cluster: the acetone reports of both versions agree within noise
+    # except the spin-orbit couplings (validation/orca7_20261212/FINDINGS.md), so a warning only.
+    program_version: bool = False
 
 class QualityControl(BaseModel):
     """``quality_control`` section: the conformity tests to run. ``method_consistency`` (strict

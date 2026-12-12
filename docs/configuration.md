@@ -86,8 +86,9 @@ the program with the values that differ.
 | `checks.multiplicity` | `true`/`false` | Same multiplicity, single points apart. |
 | `checks.ground_state_optimization` | `true`/`false` | At least one `opt` or `freq` calculation. |
 | `checks.solvent` | `true`/`false` | Same medium: same implicit solvent, solvation model and dielectric constant, or all in the gas phase. `false` accepts a mixture (for instance a gas-phase optimization with a TD-DFT in a solvent): the program goes on with a warning listing the medium of each log. |
+| `checks.program_version` | `true`/`false` | Same version of the program, as the report writes it (ORCA 6.1.0, Gaussian 09 revision D.01): ORCA 7.0.0 and 7.0.1 differ. `false` (default) goes on with a warning listing the version of each log; `true` stops. A program can change its defaults between versions: the ORCA 7.0 and 6.1 reports of acetone agree within numerical noise except the spin-orbit couplings (phosphorescence lifetime 0.4 % different; measured on 12/12/2026). |
 
-All checks default to `true`.
+All checks default to `true`, except `checks.program_version` (`false`).
 
 Why `checks.solvent` stops by default: the conceptual DFT indices and Fukui functions combine
 the reference with its cation and anion. Measured on formaldehyde (PBE0, a gas-phase reference

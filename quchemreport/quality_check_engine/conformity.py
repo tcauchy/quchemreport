@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from typing import List
 
 from quchemreport.config.config import Config, TESTED_PROGRAMS
-from quchemreport.utility_services.log_data import LogData, functional_label
+from quchemreport.utility_services.log_data import LogData, functional_label, program_version_label
 from quchemreport.utility_services.errors import QuchemreportError
 import numpy as np
 
@@ -61,10 +61,12 @@ class ExtractedData:
     ``formulas_nocharges`` are the formulas without the charge signs that
     molecule_graph.formula appends (as Open Babel did). ``solvents`` are the descriptions of
     scanlog.solvent_description ("none (gas phase)", "water (SMD-IEFPCM, dielectric constant
-    78.36)").
+    78.36)"). ``program_versions`` are the program and version as the report writes them
+    (log_data.program_version_label, "ORCA 6.1.0"), "unknown" when cclib reads no version.
     """
     nb_files: int
     packages: List[str]
+    program_versions: List[str]
     formulas: List[str]
     formulas_nocharges: List[str]
     functionals: List[str]
@@ -113,6 +115,7 @@ def extract_data_models(list_data_models: List[LogData]):
         (log_data.functional_label), so that B3LYP and B3LYP + D3(BJ) differ.
     """
     packages = []
+    program_versions = []
     formulas = []
     functionals = []
     ao_names = []
@@ -133,6 +136,9 @@ def extract_data_models(list_data_models: List[LogData]):
     for data_model in list_data_models: 
         data_model: LogData = data_model
         packages.append(data_model.comp_details.general.package.lower())
+        program_versions.append(program_version_label(data_model.comp_details.general.package,
+                                                      data_model.comp_details.general.package_version)
+                                if data_model.comp_details.general.package_version is not None else "unknown")
         formulas.append(data_model.molecule.formula)
         nres.append(data_model.results.geometry.nuclear_repulsion_energy_from_xyz)
         
@@ -200,6 +206,7 @@ def extract_data_models(list_data_models: List[LogData]):
     return ExtractedData(
         nb_files=len(list_data_models),
         packages=packages,
+        program_versions=program_versions,
         formulas=formulas,
         formulas_nocharges=formulas_nocharges,
         functionals=functionals,
@@ -245,6 +252,52 @@ def check_package(data: ExtractedData, config: Config):
         messages.warning(f"the logs of {packages[0]} are read by cclib but QuChemReport is tested with Gaussian "
                          "and ORCA only: check the report against the logs (docs/capabilities.md).")
         
+
+def check_program_version(data: ExtractedData, enabled: bool) -> None:
+    """Compare the program versions of the log files (run after check_package: one program).
+
+    Versions are compared through the labels of the report (log_data.program_version_label), so
+    that ORCA '6.1.0.post0' and '6.1.0' are one version, and the full version is compared (ORCA
+    7.0.0 and 7.0.1 differ; Gaussian 09 revisions D.01 and E.01 differ). With several versions, a
+    warning lists the version of each log, or the program stops when ``enabled``
+    (quality_control.checks.program_version, false by default). A log whose version cclib does not
+    read counts as the version "unknown".
+
+    Why (Thomas Cauchy, 12/12/2026, after ORCA 7.0 was installed beside ORCA 6.1 on the cluster):
+    a program can change its defaults between versions, and a report mixing versions combines
+    values computed differently. Measured on acetone (validation/orca7_20261212/FINDINGS.md, job
+    62831): the ORCA 7.0 logs give the same report as the ORCA 6.1 logs within numerical noise,
+    except the spin-orbit couplings (SOMF default of ORCA 7.0: phosphorescence lifetime 0.4 %
+    different). Hence a warning by default, not a stop. Before this check, a mixture went through
+    without a message (the report showed the version of each log in its computational details).
+
+    Parameters
+    ----------
+    data : ExtractedData
+    enabled : bool
+        Stop the program when the versions differ (otherwise a warning).
+
+    Raises
+    ------
+    ConformityError
+        Several versions and ``enabled`` (cli.py prints the message and exits with status 1).
+    """
+    versions = sorted(set(data.program_versions))
+    if len(versions) <= 1:
+        messages.info("\tDetected program version:                        ... ", versions[0] if versions else None)
+        messages.info("\tSame program version for all logfiles:           ...  Test OK")
+        return
+    listing = _per_log(data, data.program_versions)
+    if enabled:
+        raise ConformityError(
+            "The log files were computed with different versions of the program:\n" + listing + "\n"
+            "Provide log files computed with the same version, or set quality_control: checks: "
+            "program_version: false in the YAML file to accept the mixture.")
+    messages.warning("the log files were computed with different versions of the program:\n" + listing + "\n"
+                     "A version can change the defaults of the program (ORCA 7.0: spin-orbit operator), "
+                     "so the report combines values computed differently. Set quality_control: checks: "
+                     "program_version: true in the YAML file to stop in this case.")
+
 
 def check_formula(data: ExtractedData):
     """Stop the program if the log files are not of the same molecule (formula without charge).
@@ -563,7 +616,8 @@ def check_ground_state_presence(data: ExtractedData):
 def run_selected_tests(data: ExtractedData, config: Config):
     """Run the program test, then the tests enabled in ``quality_control.checks``.
 
-    The solvent check always runs: disabled, it warns instead of stopping (check_solvent).
+    The program version and solvent checks always run: disabled, they warn instead of stopping
+    (check_program_version, check_solvent).
 
     Parameters
     ----------
@@ -571,6 +625,7 @@ def run_selected_tests(data: ExtractedData, config: Config):
     config : Config
     """
     check_package(data, config)
+    check_program_version(data, config.quality_control.checks.program_version)
     check_solvent(data, config.quality_control.checks.solvent)
 
     tests_map = {

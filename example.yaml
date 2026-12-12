@@ -53,6 +53,9 @@ quality_control:
     # same solvent, solvation model and dielectric constant (or all gas phase); false accepts
     # a mixture with a warning (see docs/configuration.md)
     solvent: true
+    # same program version (ORCA 6.1.0, Gaussian 09 revision D.01...); false gives a warning
+    # listing the version of each log, true stops (see docs/configuration.md)
+    program_version: false
 
 output:
   output_path: "./output"
