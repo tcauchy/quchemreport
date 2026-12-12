@@ -18,6 +18,7 @@ about ten units.
 Assignments are validated (``validate_assignment``), so a value of the wrong type is refused.
 """
 
+import re
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 from pydantic import BaseModel
@@ -49,6 +50,30 @@ def functional_label(functional, dispersion=None):
     if dispersion is None:
         return functional
     return f"{functional} + {DISPERSION_LABELS.get(dispersion, dispersion)}"
+
+
+def program_version_label(package, version):
+    """Program and version as chemists write them: 'Gaussian 09, revision D.01' (cclib
+    package_version '2009+D.01'), 'ORCA 6.1.0' ('6.1.0.post0'); None without a program nor a version.
+
+    Shared by the report (report_generator.computational_details.program_label, which adds
+    '(not tested with QuChemReport)' for a program outside config.TESTED_PROGRAMS) and the
+    conformity check of the program versions, which compares these labels so that '6.1.0.post0'
+    and '6.1.0' are one version. Moved out of computational_details on 12/12/2026: the
+    quality_check_engine layer must not import report_generator (tests/test_layers.py), and
+    TESTED_PROGRAMS lives in config, above this layer, hence the split."""
+    names = {"gaussian": "Gaussian", "orca": "ORCA", "gamess": "GAMESS"}
+    name = names.get(str(package).lower(), str(package)) if package else ""
+    if version is None:
+        return name or None
+    v = str(version)
+    if name == "Gaussian":
+        m = re.match(r"(\d{4})\+(\S+)", v)
+        if m:
+            return f"Gaussian {m.group(1)[2:]}, revision {m.group(2)}"
+    if name == "ORCA":
+        v = v.split(".post")[0]
+    return f"{name} {v}".strip()
 
 
 class CustomModel(BaseModel):
