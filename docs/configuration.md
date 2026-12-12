@@ -52,7 +52,7 @@ Types:
 
 The **reference** is the ground state optimization of the molecule: the molecule section, the
 orbitals, the MEP and the Fukui functions are drawn from it. It must contain the basis set and
-the MO coefficients (see [Preparing the calculations](calculations.md)); if it does not, a log
+the MO coefficients (see [the manual, section 2](manual/manual.md#2-preparing-the-calculations)); if it does not, a log
 at the same geometry that has them is used for the pictures.
 
 ```yaml
@@ -120,7 +120,7 @@ phase is a mixture). A log without solvation keyword is in the gas phase.
 | `spectrum_fwhm` | 3000 | Full width at half maximum of the Gaussian bands of the spectra, in cm⁻¹ (absorption, CD, emission, CPL, phosphorescence); the selection of the excited states (`relevant`) finds its bands with the same width, so that the bands selected are those of the spectra. |
 | `spectrum_secondary_axis` | `auto` | Unit of the top axis of the spectra: `auto` (nm, or cm⁻¹ when the main axis is in nm), `wavenumber`/`cm-1`, `energy`/`eV`, `wavelength`/`nm` (different from the main axis), or `none` (no top axis). |
 | `spectrum_range` | automatic | Range of the spectra on the main axis, in its unit (cm⁻¹, eV or nm), for example `[200, 600]` in nm. Automatic: from the lowest computed state, even a dark one (shown as an open circle), to the last band that can be seen (curve or stick above 0.5 % of the largest), with a margin of 10 % of that range on each side. A dark state above the visible bands is left out: the states above the last computed one, which could cover it, are unknown. |
-| `camera_views` | `auto` | Views of the 3D pictures: `auto` (a second picture, at 60-90 degrees, only when one view is not enough, see [The report](report.md)), `1` (never a second picture) or `2` (always, for example to show a stereocentre from two sides; linear molecules keep one view, their side views being all the same). |
+| `camera_views` | `auto` | Views of the 3D pictures: `auto` (a second picture, at 60-90 degrees, only when one view is not enough, see [the manual, section 5.2](manual/manual.md#52-orbitals-and-how-the-3d-pictures-are-drawn)), `1` (never a second picture) or `2` (always, for example to show a stereocentre from two sides; linear molecules keep one view, their side views being all the same). |
 | `colors` | see below | Colours of the iso-surfaces of the 3D pictures, below. |
 | `isovalues` | see below | Iso-values of the iso-surfaces of the 3D pictures, below. |
 | `renderer` | `vtk` | Renderer of the 3D pictures: `vtk`, or `povray` for ray-traced pictures (anti-aliased edges, soft shadows, ambient occlusion), about 4 s more per 1200 px picture with 16 threads. The scene and camera are those of VTK, so the framing and the labels are the same. Without POV-Ray, a warning is printed and VTK renders the pictures. |
@@ -248,7 +248,7 @@ correction), basis set, solvent and convergence criteria of each log file.
 | `MO_analysis.MO_list` | Orbitals to analyse: `homo`, `lumo`, with an offset (`homo-1`, `lumo+2`). Required when `energies` or `MO_diagrams` is true. |
 | `MO_analysis.energies` | Energies of these orbitals. |
 | `MO_analysis.MO_diagrams` | Pictures of these orbitals. |
-| `MEP_maps` | Molecular electrostatic potential on the molecular surface, with its minima and maxima (see [The report](report.md)). Memory-hungry for large molecules: if it fails, the report goes on without it. |
+| `MEP_maps` | Molecular electrostatic potential on the molecular surface, with its minima and maxima (see [the manual, section 5.3](manual/manual.md#53-molecular-electrostatic-potential)). Memory-hungry for large molecules: if it fails, the report goes on without it. |
 | `population_analysis` | Atomic charges that deviate from the mean (Mulliken, Hirshfeld, CM5 when available). |
 
 **`frequencies`**: `thermo_data` (thermochemistry) and `IR_spectrum` (intense IR vibrations).
@@ -299,7 +299,7 @@ These keys, still present in older YAML files, are accepted and ignored. They gi
 only a Note with `logging.level: debug`.
 
 - `camera_view`: the points of view of the pictures are chosen automatically from the geometry
-  (see [The report](report.md)); only their number can be set, with `output.camera_views`.
+  (see [the manual, section 5.2](manual/manual.md#52-orbitals-and-how-the-3d-pictures-are-drawn)); only their number can be set, with `output.camera_views`.
 - `output.include.NMR`: not shown in the report yet.
 - Removed on 06/12/2026 because they were never read (the planned ones are in the
   [development plan](roadmap.md)): `quality_control.method_consistency` (a strict or lax

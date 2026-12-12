@@ -1,15 +1,14 @@
 # Capabilities and limits
 
 What QuChemReport does today (version of 08/12/2026), and what it does not do or does only
-approximately. For how to prepare the calculations, see [calculations.md](calculations.md); for
-the content of each section of the report, [report.md](report.md); for what is planned,
-[roadmap.md](roadmap.md).
+approximately. For how to prepare the calculations and the content of each section of the report,
+see the [manual](manual/manual.md); for what is planned, [roadmap.md](roadmap.md).
 
 ## What it reads
 
-- **Programs**: Gaussian (09 and 16) and ORCA (5 and 6), through cclib. Tested on real
-  calculations with Gaussian 09 D.01 and ORCA 6.1 (ORCA 5: one frozen test output; Gaussian 16:
-  only through cclib's own tests). The other programs that cclib reads (ADF, Dalton, GAMESS,
+- **Programs**: Gaussian (09 and 16) and ORCA (5, 6 and 7), through cclib. Tested on real
+  calculations with Gaussian 09 D.01, ORCA 6.1 and ORCA 7.0 (ORCA 5: one frozen test output;
+  Gaussian 16: only through cclib's own tests). The other programs that cclib reads (ADF, Dalton, GAMESS,
   Molpro, NWChem, Psi4, Q-Chem, Turbomole...) are accepted but not tested: the computational
   details of the report say so.
 - **Calculations on one molecule (one conformer)**: ground-state optimization and frequencies,
@@ -99,7 +98,7 @@ that are only approximate.
 - Choice of the states drawn (`selection.mode: relevant`, the default): the three lowest states
   of each multiplicity, the states that make the bands of the spectra, the triplets coupled to S1
   with spin-orbit couplings, and those given in `selection.states`, at most 15, each with its reason
-  ([report.md](report.md)); the share of the bands and the cap were calibrated on four molecules
+  ([manual, section 5.6](manual/manual.md#56-excited-states)); the share of the bands and the cap were calibrated on four molecules
   only (acetone, CHFClBr, a dye and [6]helicene).
 
 ### Spectra

@@ -3,20 +3,17 @@
 ## On the MOLTECH-Anjou cluster
 
 QuChemReport is installed in `/applis/quchemreport`, with its Python environment in
-`/applis/conda_envs/quchemreport`. The shell profile of the cluster defines the alias
-`quchemreport` (`python /applis/quchemreport/cli.py`), which needs that environment:
+`/applis/conda_envs/quchemreport`. Since 12/12/2026 the shell profile of the cluster
+(`/etc/profile.d/chemistry.sh`) defines the alias `quchemreport`, which needs no
+`conda activate` and renders the 3D pictures off screen through a virtual display:
 
 ```bash
-conda activate /applis/conda_envs/quchemreport
 quchemreport -c report.yaml
+# the alias stands for:
+# xvfb-run -a /applis/conda_envs/quchemreport/bin/python /applis/quchemreport/cli.py
 ```
 
-The 3D pictures are rendered off-screen. Without a graphical display (ssh without X, batch
-jobs), run it through a virtual display:
-
-```bash
-xvfb-run -a python /applis/quchemreport/cli.py -c report.yaml
-```
+An alias is not expanded in a job script: there, give the full command (script below).
 
 The grid computations (orbitals, MEP, densities) are the long part: a few minutes for a small
 molecule, much more for large ones with the MEP and the Fukui functions. For those, use a

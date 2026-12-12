@@ -107,7 +107,7 @@ colors = {"GSDIP" : (0.1, 0.1, 0.1),
 
 # Colours of the iso-surfaces of the 3D pictures, positive and negative parts, as "#RRGGBB";
 # output.colors in the YAML overrides them (settings.surface_colors). The names are those of the
-# captions of the report and of docs/report.md.
+# captions of the report and of docs/manual/manual.md.
 #  - MO: positive and negative lobes (the former colors["OM"] and colors["NEG"]).
 #  - EDD: electron gain (excited electron) and loss (hole); the charge-transfer dipole arrow
 #    (CTDIP) takes the gain colour.

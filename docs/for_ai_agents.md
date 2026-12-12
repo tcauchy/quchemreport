@@ -5,15 +5,15 @@ ORCA results into a QuChemReport report. These instructions are for **using** Qu
 you are asked to change its code, stop here and read `CLAUDE.md` and `CONTRIBUTING.md` at the root
 of the repository instead.
 
-The human version of this procedure is [Quick start](quickstart.md). Before the first run, read
+The human version of this procedure is [the manual](manual/manual.md). Before the first run, read
 it and these pages, which are the reference for every option and message: quote them, do not
 paraphrase from memory:
 
-- [Preparing the calculations](calculations.md): what the logs must contain;
+- [The manual, section 2](manual/manual.md#2-preparing-the-calculations): what the logs must contain;
 - [The YAML configuration file](configuration.md): every key;
 - [Troubleshooting](troubleshooting.md): every message and its fix.
 
-Read [The report](report.md), [Capabilities and limits](capabilities.md) and
+Read [the manual, sections 5-7](manual/manual.md#5-the-report-section-by-section), [Capabilities and limits](capabilities.md) and
 [Known errors](known_errors.md) when the user asks about the content of a report.
 
 To make an agent read this page, the user adds one line to the instruction file their agent reads
@@ -101,7 +101,7 @@ charge and multiplicity, method and basis, orbitals printed (yes/no), all TD amp
 last column, read the route (`geom=check`, `* xyzfile`): the log cannot show which checkpoint or
 `.xyz` file it read, and QuChemReport itself checks that the `sp` and `td` logs are at the geometry of
 the reference (same nuclear repulsion energy, same conformer; the `opt_es` logs are left out). Check
-against [Quick start, step 1](quickstart.md#1-check-your-log-files):
+against [the manual, section 2](manual/manual.md#2-preparing-the-calculations):
 
 - all files from one program, with the same method, dispersion, basis and solvent;
 - one ground state optimization (or `Opt Freq` job) of the neutral molecule with the orbitals
@@ -116,7 +116,7 @@ of theory stops it. Do not go on with a set you know will stop without telling t
 
 A calculation that is simply absent (no ions, no TD, no optimized excited state) is not a problem:
 the report has no such part. Say which part is missing and which calculation would add it
-([Preparing the calculations](calculations.md)). With a TD log, switch the NTO on; without all
+([the manual, section 2](manual/manual.md#2-preparing-the-calculations)). With a TD log, switch the NTO on; without all
 the TD amplitudes, say that they may be approximate (the report then warns `printed X amplitudes
 are incomplete`, X being the excitation amplitudes). Leave the parts that need no extra log
 (MEP, CD spectrum...) as in the example: when one cannot be made, the report says why.
@@ -124,7 +124,7 @@ are incomplete`, X being the excitation amplitudes). Leave the parts that need n
 ### 2. The YAML file
 
 1. Copy the example into the user's report folder: `cp /applis/quchemreport/example.yaml report.yaml`.
-2. Change only the keys listed in [Quick start, step 2](quickstart.md#2-write-the-yaml-file):
+2. Change only the keys shown in [the manual, section 3](manual/manual.md#3-the-yaml-file):
    `program`, `logfiles`, `output.output_path`, `output.molecule_designated_name`,
    `output.if_exists`, the switches of `output.include` that match the logs, `resources.nproc`.
    Keep every section of the example, even the ones switched off: they are required. You may add
@@ -175,7 +175,7 @@ The full path of the Python of the environment replaces `conda activate`; the pr
 cluster (Gaussian, ORCA, the `quchemreport` alias) is already loaded in a login shell, and the Slurm
 script loads it with `source /etc/profile.d/chemistry.sh`.
 
-**Larger molecules, in a Slurm job.** Use the script of [Quick start, step 3](quickstart.md#3-run-it), in the folder of `report.yaml`.
+**Larger molecules, in a Slurm job.** Use the script of [the manual, section 4](manual/manual.md#4-running-quchemreport), in the folder of `report.yaml`.
 Keep `#SBATCH --constraint=avx2` (nodes without AVX2 crash at the first picture) and set
 `resources.nproc` to `--cpus-per-task`. For a molecule larger than the measured cases of that
 page, or with many excited states shown, tell the user that the memory may not be enough.
@@ -214,7 +214,7 @@ End with a short account, in this order:
 1. **Outcome**: report written (path) or stopped (the error, quoted).
 2. **What is missing from the report, and why**: one line per warning.
 3. **What the user can do**: for each missing part, the calculation or keyword that would add it
-   ([Preparing the calculations](calculations.md)); for an error, the fix. Do not rerun anything
+   ([the manual, section 2](manual/manual.md#2-preparing-the-calculations)); for an error, the fix. Do not rerun anything
    yourself without asking.
 4. **Before using a number in a paper**: point to [Capabilities and limits](capabilities.md) and
    [Known errors](known_errors.md) when a result falls in one of their cases (for instance ORCA

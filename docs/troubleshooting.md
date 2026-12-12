@@ -100,7 +100,7 @@ exited with status 0; until 06/12/2026 the message started with `engine error:`.
 **`no log file with MO coefficients and basis set matches the reference ... no MO, MEP, Fukui or
 EDD pictures`** The reference, and every log at its geometry, lack the orbitals: add
 `pop=full gfprint` (Gaussian) or `Print[ P_Basis ] 2` and `Print[ P_MOs ] 1` (ORCA)
-([Preparing the calculations](calculations.md)). The logs must have the same geometry in the same
+([the manual, section 2](manual/manual.md#2-preparing-the-calculations)). The logs must have the same geometry in the same
 orientation.
 
 **`MO data of ... could not be read`** The orbitals of this log are incomplete; its pictures are

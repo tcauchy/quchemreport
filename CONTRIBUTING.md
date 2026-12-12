@@ -103,7 +103,7 @@ change when it is a clear improvement; there are few users and they will adapt.
   their meaning, the content of the report, the names of the files in the report folder
   (pictures and spectra are reused in talks and papers). But each such change is a change of
   its own (`[presentation]`, `[science]` or `[calibration]`), approved by the maintainer and
-  explained in the user documentation (`docs/configuration.md`, `docs/report.md`). A renamed
+  explained in the user documentation (`docs/configuration.md`, `docs/manual/manual.md`). A renamed
   YAML key gives a clear error message, never a silent default.
 - Once the refactoring is done, the maintainer decides what becomes stable, and this section
   is rewritten as a promise to the users (it will define the version numbers).

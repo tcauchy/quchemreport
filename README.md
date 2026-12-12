@@ -17,26 +17,26 @@ at the same level of theory, then reports:
 ## Quick start (MOLTECH-Anjou cluster)
 
 ```bash
-conda activate /applis/conda_envs/quchemreport
 cp /applis/quchemreport/example.yaml report.yaml     # then edit the log files and options
-xvfb-run -a python /applis/quchemreport/cli.py -c report.yaml
+quchemreport -c report.yaml
 ```
 
-The report is written in `<output_path>/<molecule_designated_name>/`. Step by step, with what
-the log files must contain: [Quick start](docs/quickstart.md).
-In a Slurm job, add `#SBATCH --constraint=avx2`: on cn05 to cn08 the pictures cannot be drawn
-([Running QuChemReport](docs/running.md)).
+The alias `quchemreport` of the cluster profile stands for `xvfb-run -a
+/applis/conda_envs/quchemreport/bin/python /applis/quchemreport/cli.py` (no `conda activate`);
+in a Slurm job, give that full command and add `#SBATCH --constraint=avx2`: on cn05 to cn08 the
+pictures cannot be drawn. The report is written in `<output_path>/<molecule_designated_name>/`.
+What the log files must contain, the YAML file, the report section by section and the checks:
+the [manual](docs/manual/manual.md).
 
 ## Documentation
 
 See [docs/](docs/README.md):
 
+- [The manual](docs/manual/manual.md): preparing the calculations, the YAML file, running, the
+  report section by section, the checks, the limits (example inputs and YAML files in `examples/`);
 - [Capabilities and limits](docs/capabilities.md), and the [development plan](docs/roadmap.md);
-- [Preparing the calculations](docs/calculations.md) (Gaussian and ORCA keywords, example
-  inputs in `examples/acetone`);
 - [Running QuChemReport](docs/running.md);
 - [The YAML configuration file](docs/configuration.md);
-- [The report](docs/report.md);
 - [Troubleshooting](docs/troubleshooting.md);
 - [Architecture](docs/architecture.md), for developers. Tests: `tests/README.md`.
 
