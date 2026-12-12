@@ -1,0 +1,241 @@
+# Report of the QuChemReport manual (docs/manual/manual.md): camphor, Gaussian 09 (no ion: reactivity off).
+# Its log files are in tests/data/gaussian/camphor (gunzip them into this folder); the inputs are beside
+# this file, jobs.txt gives their order. Run: quchemreport -c report.yaml
+#
+# ==============================================================================
+# QuChemReport YAML Input File
+# ==============================================================================
+# Controls how log files are parsed, analyzed, and turned into publication-ready
+# reports. Requires outputs from quantum chemistry tools like Gaussian or Orca.
+#
+# INSTRUCTIONS:
+# - Only edit values after colons.
+# - Indent with spaces (no tabs).
+# - Use true/false (without quotes) for options.
+# - Any output option will be ignored if the necessary data is not present.
+#
+# Supported log file types: sp, opt, opt_es, freq, freq_es, td, nmr
+# Documentation: docs/README.md (options: docs/configuration.md)
+# ==============================================================================
+
+# Program of all the log files: gaussian or orca (key common_solver until 07/12/2026).
+# ⚠️ All files must come from this program.
+program: gaussian
+  
+
+# type can be a single job or a list of jobs (ex: [opt, freq, td])
+# Paths are relative to the folder where the command is run: this example runs from the root of the
+# repository, "quchemreport -c example.yaml" (formaldehyde, Gaussian 09, PBE0/6-31G(d): the logs of
+# examples/h2co, copies of tests/data/gaussian/h2co).
+logfiles:
+  - path: "OPT.log"
+    type: [opt, freq]
+    reference: true
+  - path: "TD.log"
+    type: td
+  - path: "OPT_ES1.log"
+    type: opt_es
+    excited_state_number: 1
+
+quality_control:
+  checks:
+    formula: true
+    theory: true
+    nuclear_repulsion: true
+    charge: true
+    multiplicity: true
+    ground_state_optimization: true
+    # same solvent, solvation model and dielectric constant (or all gas phase); false accepts
+    # a mixture with a warning (see docs/configuration.md)
+    solvent: true
+    # same program version (ORCA 6.1.0, Gaussian 09 revision D.01...); false gives a warning
+    # listing the version of each log, true stops (see docs/configuration.md)
+    program_version: false
+
+output:
+  output_path: "./output"
+  molecule_designated_name: "camphor"
+
+  # layout : full | minimal (the form of the report; its content follows output.include)
+  layout: full
+
+  # Side of the square 3D images (MO, MEP, EDD, Fukui, NTO...) in pixels. Default 1200.
+  # 1200 px = 360 dpi in an 8.5 cm journal column (reports, slides);
+  # 2000 px = 600 dpi (publication figures). Larger images take longer to render.
+  image_size: 1200
+
+  # The 3D images are drawn on every k-th point of the computation grid (0.075 bohr):
+  # 1 = full grid, 2 = 0.15 bohr (1.2 to 4.6 times faster to draw, the most for the NTO),
+  # 3 = 0.225 bohr (faster still, but faceted surfaces).
+  # The numerical results (MEP, Fukui, charge-transfer indices) always use the full grid.
+  # For the figures of a publication, set both to 1 (docs/configuration.md).
+  # Smooth surfaces: MO, MEP, NTO (at 2, small lobes slightly angular in a zoom).
+  image_grid_reduction: 2
+  # Sensitive surfaces (facets from 2): EDD, transition density, Fukui functions, dual descriptor.
+  image_grid_reduction_sensitive: 1
+  # Folder <output_path>/<molecule_designated_name> already holding a report: ask (in a terminal;
+  # without one, e.g. a Slurm job, stop), new (<name>_2...), overwrite or stop.
+  if_exists: overwrite
+  # Every number of the report (energies, excited states, indices, MEP extrema...) in
+  # <name>_results.json beside the PDF, units in the names of the keys (format "0.1 (draft)").
+  export_json: true
+  # Main axis of the spectra: wavenumber (cm-1) or energy (eV), linear in energy, or wavelength (nm).
+  spectrum_axis: wavenumber
+
+  # Dipole arrows (include.molecule.ground_state_dipole): physics (default, from - to +, as the
+  # programs print the vector) or chemistry (from + to -)
+  dipole_convention: physics
+  # Full width at half maximum of the bands of the spectra (cm-1), also used to find the bands
+  # of the selection of the excited states (selection.mode relevant).
+  spectrum_fwhm: 3000
+  # Unit of the top axis: auto (nm, or cm-1 when the main axis is in nm), cm-1, eV, nm or none.
+  spectrum_secondary_axis: auto
+  # Range of the spectra, in the unit of spectrum_axis (e.g. [200, 600] in nm); omitted = automatic.
+  # spectrum_range: [200, 600]
+  # Views of the 3D pictures: auto (a second view only when one is not enough), 1 or 2.
+  camera_views: auto
+  # Colours of the iso-surfaces of the 3D pictures (positive / negative part); the values below
+  # are the defaults, and any of them may be omitted. A colour is "#RRGGBB", a colour name
+  # (teal, lightpink...) or [r, g, b] in 0-1. The captions name the colours: add e.g.
+  # positive_name: "dark red" when a "#RRGGBB" colour should not be named automatically.
+  # Prefer pairs that differ in lightness (dark / light): they stay distinct for colour-blind
+  # readers and in grey-scale prints. Avoid pure white: the hydrogens are white.
+  colors:
+    MO:    {positive: "#66003C", negative: "#FFEBDC"}  # purple / cream: orbital phases
+    EDD:   {positive: "#008080", negative: "#FFEBDC"}  # blue / cream: excited electron / hole
+    fukui: {positive: "#008080", negative: "#FFEBDC"}  # blue / cream: F+, F- and dual descriptor
+    NTO:   {positive: "#5B6A8F", negative: "#FFEBDC"}  # blue-grey / cream: orbital phases
+    transition_density: {positive: "#F28000", negative: "#FFEBDC"}  # orange / cream: signs of the transition density
+  # Iso-values of the iso-surfaces: one common +/-value per picture (atomic units: bohr^-3/2 for
+  # MO and NTO, e/bohr^3 for the others), kept while the surfaces enclose min_share-max_share %
+  # of psi^2 (orbitals) or of |f| (densities); beyond, the iso-value enclosing the bound
+  # (diffuse orbitals, small molecules). min_share 0 and max_share 100: always the fixed value.
+  isovalues:
+    MO:    {value: 0.05, min_share: 30, max_share: 80}
+    NTO:   {value: 0.05, min_share: 30, max_share: 80}
+    EDD:   {value: 0.0025, min_share: 15, max_share: 50}
+    transition_density: {value: 0.0025, min_share: 15, max_share: 50}
+    fukui: {value: 0.0025, min_share: 15, max_share: 50}  # also the dual descriptor
+  # Specular reflections (white highlights, glossy look) of the atoms, bonds and iso-surfaces:
+  # intensity 0-1, 0 = diffuse light only. Default 0.5. Not applied to the MEP surface.
+  specular: 0.5
+  # Renderer of the 3D pictures: vtk (default) or povray: ray-traced pictures (smooth edges,
+  # soft shadows, ambient occlusion), about 4 s more per picture with 16 threads. POV-Ray is
+  # looked for in the PATH and in the conda environment; else give povray_executable. Without
+  # it, a warning is printed and the pictures are rendered by VTK.
+  renderer: vtk
+  # povray_executable: /path/to/bin/povray
+
+  include:
+    molecule:
+      # The image of the molecule topology that come from the reference logfile is display at the top in the Molecule Section
+      # While the different topologies from the rest of the logfiles are displayed at the end of the report
+      molecule_representation: true
+
+      # Tables of the atomic coordinates, in the last section of the report (the reference first)
+      atomic_coordinates: true
+
+      # Picture of the ground-state dipole moment beside the topology (optional, false by default);
+      # direction of the arrow: output.dipole_convention
+      ground_state_dipole: true
+
+    # Display all the computational details for each logfiles
+    computational_details: true
+
+    wavefunction:
+      MO_analysis:
+        # List of molecular orbitals to be analyzed
+        # Using the keywords "homo" or "lumo", optionally followed by a signed integer offset.
+        # Used by both energies (text) and MO_diagrams. If omitted, neither output will be generated.
+        # This list is required if the Energies output or the MO Diagrams output is enabled
+        MO_list: ["homo-1", "homo", "lumo", "lumo+1" ]
+
+        # Display the energies of the selected orbitals from the MO_list if they are available in the data
+        energies: true
+
+        # Display the MO diagrams generated on the data from the reference logfile
+        MO_diagrams: true
+
+      # Display the MEP Map generated on the data from the reference logfile: MEP on the
+      # 0.001 e-/bohr3 density surface, fixed colour scale, numbered minima and maxima and their table
+      # ⚠️ Warning: Computing the MEP Map can be very memory-consuming and may cause the computation of the MEP map to crash. 
+      # If a crash occurs, the program will continue running, but the MEP Map will be skipped.
+      MEP_maps: true
+
+      # Display a population analysis highlighting atoms with significant charge deviations.
+      # If multiple charge analysis methods are available (Mulliken, Hirshfeld, CM5_partial), 
+      # the standard deviation range (±1σ) is computed separately for each method.
+      # For each method, atoms whose charge lies outside that range are identified.
+      # The final set of atoms shown is the union of these outliers across all available methods.
+      population_analysis: true
+
+    frequencies:
+      thermo_data: true
+      IR_spectrum: true
+
+    # ⚠️ Warning : The NMR section has yet to be implemented.
+    # Even if the NMR outputs are enabled, they won't appear in the final report
+    NMR:
+      NMR_shifts:
+        enabled: false
+        elements: ["H", "C"]
+      NMR_couplings:
+        enabled: false
+        elements: ["H"]
+
+    # Computation of the Fukui functions requires comparing a reference state
+    # (neutral molecule) with either an anion state (one electron more)
+    # and/or a cation state (one electron less), using the same molecular geometry.
+    # CDFT_indices: global indices and condensed Fukui functions (no grid);
+    # fukui_functions: 3D Fukui functions on a grid (sets CDFT_indices to true).
+    reactivity:
+      CDFT_indices: false
+      fukui_functions: false
+
+    excited_states:
+      # Natural transition orbitals, computed from printed excitation amplitudes.
+      # For Gaussian, use IOp(9/40=4) in the TD calculation to print more coefficients.
+      natural_transition_orbitals:
+        enabled: true
+        max_pairs: 2       # maximum displayed pairs per state, across spins
+        min_weight: 0.01  # minimum relative weight (0 to 1)
+      # Selection of the excited state is necessary when enabling
+      # the output of the transitions and the electron_density_difference
+      selection:
+        # relevant: lowest states, states making the absorption and CD bands, triplets coupled
+        # to S1; dominant_only (former rule) | first_n | all_states
+        mode: relevant
+        band_share: 0.20 # smallest band, as a share of the largest of the same spectrum
+        max_selected_states: 15 # largest number of states shown (not of states computed)
+        states: [] # states always shown, e.g. [S4, T2]
+        # first_n: 5 # required in mode first_n
+
+      # Disabling any of the outputs below will only hide them from the final report.
+      # The grids are computed for transitions (Lambda, d_CT, q_CT) or electron_density_difference; the
+      # pictures (density difference, transition density and dipole) only for electron_density_difference.
+      transitions: true
+      absorption_spectrum: true
+      CD_spectrum: true
+      electron_density_difference: true
+
+    optimized_excited_states:
+      # Disabling any of the outputs below will only hide them from the final report.
+      # The grids are computed for transitions or electron_density_difference; the pictures of the
+      # emitting state only for electron_density_difference.
+      transitions: true
+      emission_spectrum: true
+      CPL_spectrum: true
+      electron_density_difference: true
+
+logging:
+  # Messages shown in the terminal: info = progress, notes, warnings and errors; warning = only
+  # the warnings and errors; error = only the errors; debug also prints the details of the tests,
+  # the tracebacks and the pdflatex output, and keeps the LaTeX auxiliary files (.aux, .log).
+  level: info # debug | info | warning | error
+
+# The points of view of the 3D pictures are chosen automatically from the geometry
+# (quchemreport/utility_services/camera.py); a former camera_view section is ignored.
+# Only their number can be set, with output.camera_views.
+
+resources:
+  nproc: 8 # threads for the grid computations (orbitals, MEP, densities); omitted = 20

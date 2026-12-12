@@ -10,7 +10,6 @@ end
  triplets true
  iroot 1
  irootmult triplet
- dosoc true
  printlevel 3
 end
 * xyzfile 0 1 OPT_FREQ.xyz

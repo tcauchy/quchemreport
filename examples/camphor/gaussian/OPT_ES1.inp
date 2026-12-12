@@ -1,0 +1,9 @@
+%Chk=OPT_ES1
+%NProcShared=4
+%mem=4GB
+#p PBE1PBE/6-31G(d) pop=full gfprint td=(nstates=5,root=1) opt geom=check guess=read
+
+OPT_ES1 (1R,4R)-camphor
+
+0 1
+

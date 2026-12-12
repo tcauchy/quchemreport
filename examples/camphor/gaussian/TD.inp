@@ -1,0 +1,9 @@
+%Chk=TD
+%NProcShared=4
+%mem=4GB
+#p PBE1PBE/6-31G(d) pop=full gfprint td=(nstates=10) geom=check guess=read
+
+TD (1R,4R)-camphor
+
+0 1
+
