@@ -59,8 +59,9 @@ that are only approximate.
   occlusion); one or two views chosen from the shape of the molecule, the same for all the
   geometries of a molecule; a second view when a dipole arrow points at the viewer.
 - Spectra with the main axis in cm-1, eV or nm, and another unit (or none) on the top axis.
-- Report in PDF (LaTeX), in three levels of detail (full, SI, text); the pictures are kept as PNG
-  files for talks and papers.
+- Report in PDF (LaTeX), in two layouts (`output.layout`): `full` (title page, headers) or
+  `minimal` (plain, easy to convert to a word processor for supporting information); the content
+  is chosen part by part (`output.include`). The pictures are kept as PNG files for talks and papers.
 - A folder that already holds a report is not overwritten unless asked (`output.if_exists`).
 
 ## Limits
