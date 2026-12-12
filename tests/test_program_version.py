@@ -20,6 +20,7 @@ ORCA61 = "orca6/acetone_soc/OPT_FREQ.out"
 ORCA70_TD = "orca7/acetone/TD.out"
 ORCA70_SP = "orca7/acetone/SPplus.out"
 TYPES = {"OPT_FREQ": ["opt", "freq"], "TD": ["td"], "SPplus": ["sp"]}
+GAUSSIAN_LINK1 = "gaussian/hcn_ts/OPT_FREQ.log"   # optimization + frequencies in one file (Link1)
 
 
 def models(*paths, solver="orca"):
@@ -48,6 +49,18 @@ def output(function, *args):
 def test_the_versions_are_read_as_the_report_writes_them():
     assert data(ORCA61, ORCA70_TD).program_versions == ["ORCA 6.1.0", "ORCA 7.0.0"]
     assert data("gaussian/acetone/TD.log", solver="gaussian").program_versions == ["Gaussian 09, revision D.01"]
+
+
+def test_the_steps_of_a_gaussian_file_have_the_version_of_their_file():
+    # Gaussian prints its version in the first step only: cclib reads none after the Link1. Until the
+    # fix of 12/12/2026 (before the check was pushed) step 2 was "unknown" and the check warned of mixed
+    # versions on every multi-step Gaussian file (snapshots hcn_ts and camphor_g09).
+    found_models = models(GAUSSIAN_LINK1, solver="gaussian")
+    assert [m.comp_details.general.package_version for m in found_models] == ["2009+D.01", None]
+    found = conformity.extract_data_models(found_models)
+    assert found.program_versions == ["Gaussian 09, revision D.01"] * 2
+    out = output(conformity.check_program_version, found, True)
+    assert "Test OK" in out and "Warning" not in out
 
 
 def test_one_version_passes():

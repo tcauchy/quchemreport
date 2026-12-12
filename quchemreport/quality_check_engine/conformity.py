@@ -62,7 +62,8 @@ class ExtractedData:
     molecule_graph.formula appends (as Open Babel did). ``solvents`` are the descriptions of
     scanlog.solvent_description ("none (gas phase)", "water (SMD-IEFPCM, dielectric constant
     78.36)"). ``program_versions`` are the program and version as the report writes them
-    (log_data.program_version_label, "ORCA 6.1.0"), "unknown" when cclib reads no version.
+    (log_data.program_version_label, "ORCA 6.1.0"); a step without a version takes the version of
+    another step of its log file (Gaussian prints it in the first step only), else "unknown".
     """
     nb_files: int
     packages: List[str]
@@ -138,7 +139,7 @@ def extract_data_models(list_data_models: List[LogData]):
         packages.append(data_model.comp_details.general.package.lower())
         program_versions.append(program_version_label(data_model.comp_details.general.package,
                                                       data_model.comp_details.general.package_version)
-                                if data_model.comp_details.general.package_version is not None else "unknown")
+                                if data_model.comp_details.general.package_version is not None else None)
         formulas.append(data_model.molecule.formula)
         nres.append(data_model.results.geometry.nuclear_repulsion_energy_from_xyz)
         
@@ -184,6 +185,19 @@ def extract_data_models(list_data_models: List[LogData]):
         if ('sp' not in jt):
             multiplicities_noSP.append(data_model.molecule.multiplicity)
             
+    # A step of a multi-step log file has the version of its file: Gaussian prints the version once,
+    # in the header of the first step, so cclib reads none in the steps after a Link1 (found on
+    # 12/12/2026 by the snapshots hcn_ts and camphor_g09: "OPT_FREQ.log (step 2): unknown" gave a
+    # wrong warning of mixed versions). "unknown" only when no step of the file has a version.
+    file_versions = {}
+    for data_model, version in zip(list_data_models, program_versions):
+        if version is not None and data_model.metadata.config_idx is not None:
+            file_versions.setdefault(data_model.metadata.config_idx, version)
+    program_versions = [version if version is not None
+                        else file_versions.get(data_model.metadata.config_idx, "unknown")
+                        if data_model.metadata.config_idx is not None else version or "unknown"
+                        for data_model, version in zip(list_data_models, program_versions)]
+
     # Problem in the formula: the charges appear and direct comparison fails
     # example : [u'C4H7NO', u'C4H7NO', u'C4H7NO+', u'C4H7NO', u'C4H7NO-']
     # Clean the charges in the formula to compare them later
