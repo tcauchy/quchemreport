@@ -3,7 +3,8 @@ per section, with its reason; in the JSON export and in a table at the end of th
 
 A status is one of STATUSES:
 - computed: the results are there;
-- approximate: there, but known to be approximate (incomplete printed amplitudes);
+- approximate: there, but known to be approximate (incomplete printed amplitudes, printing cutoff of a Gaussian
+  full TD-DFT log: _printing_limits);
 - unavailable: not possible with these logs (no MO coefficients, no excited states, not enough memory...);
 - not requested: switched off in the YAML file;
 - failed: an error stopped it (a bug of QuChemReport: the run says so).
@@ -16,6 +17,7 @@ for another); several marks of one section (several logs) are all kept.
 from quchemreport.data_enrichment.nto import X_NORM_COMPLETE_THRESHOLD
 from quchemreport.utility_services.computed_data import ComputedData, SectionStatus
 from quchemreport.utility_services.parameters import CHIRAL_MIRROR_RMSD, CHIRAL_ROTATORY_STRENGTH
+from quchemreport.utility_services import messages
 
 STATUSES = ("computed", "approximate", "unavailable", "not requested", "failed")
 
@@ -133,6 +135,46 @@ def _incomplete_amplitudes(cd: ComputedData):
     return out
 
 
+def _any_dipole(dipoles) -> bool:
+    """Whether one state of a log has a transition dipole, i.e. a transition density picture
+    (report_generator.excited_states.render_transition_densities draws the states that have one)."""
+    return any(d is not None for d in (dipoles or []))
+
+
+def _printing_limits(cd: ComputedData, compute_flags) -> dict:
+    """section -> [(reason, log file)] of the Gaussian full TD-DFT logs whose printing cutoff makes a part of
+    the section approximate (comp_details.excited_states.printing_limits, Thomas Cauchy's rule of 14/12/2026:
+    above 1e-3 the density differences, Lambda, d_CT, q_CT and NTO; above 1e-4 the transition densities,
+    counted only where their pictures are drawn: picture option on and a transition dipole for one state at
+    least, which a log of triplets of a restricted calculation has not). Each is also a warning of the run."""
+    out = {}
+    limits = cd.comp_details.excited_states.printing_limits
+    for i, limit in enumerate(limits or []):
+        if limit is None:
+            continue
+        below = f"amplitudes below {limit.cutoff:g} not printed (full TD-DFT; IOp(9/40=4) prints them)"
+        absorption, emission = cd.derived.excited_states, cd.derived.optimized_excited_states
+        parts = {
+            "excited_states": (absorption.ES_densities[i] is not None, "density differences, Lambda, d_CT and q_CT",
+                               compute_flags.draw_ES_EDD_pictures and _any_dipole(absorption.transition_dipoles[i])),
+            "nto": (bool(absorption.nto_pairs[i]), "NTO", False),
+            "emission": (emission.ES_densities[i] is not None, "emission density difference, Lambda, d_CT and q_CT",
+                         compute_flags.draw_optimized_ES_EDD_pictures
+                         and _any_dipole(emission.transition_dipoles[i])),
+        }
+        for section, (present, values, densities_drawn) in parts.items():
+            if not present:
+                continue
+            what = ([values] if limit.values else []) + (["transition densities"]
+                                                         if densities_drawn and limit.transition_density else [])
+            if not what:
+                continue
+            reason = f"{' and '.join(what)}: {below}"
+            out.setdefault(section, []).append((reason, cd.metadata.log_files[i]))
+            messages.warning(f"{cd.metadata.log_files[i]}: {reason}; they are approximate.")
+    return out
+
+
 # Reason of an unavailable section without a mark (nothing in the logs for it)
 UNAVAILABLE_REASON = {
     "thermochemistry": "no frequency calculation",
@@ -159,10 +201,14 @@ def finalize(computed_data: ComputedData, compute_flags, config) -> None:
     for s in computed_data.derived.section_status or []:
         marks.setdefault(s.section, set()).add(s.status)
     incomplete = _incomplete_amplitudes(computed_data)
+    printing = _printing_limits(computed_data, compute_flags)
     for section in SECTIONS:
         if section not in marks and not _requested(section, compute_flags, config):
             mark(computed_data, section, "not requested")
         elif _present(computed_data, section):
+            # Gaussian full TD-DFT printed above the cutoffs of printing_limits, beside the other marks
+            for reason, log_file in printing.get(section, []):
+                mark(computed_data, section, "approximate", reason, log_file)
             if {"computed", "approximate"} & marks.get(section, set()):
                 continue
             # the EDD, Lambda, d_CT and q_CT of a state come from its printed amplitudes (the NTO mark
@@ -171,7 +217,7 @@ def finalize(computed_data: ComputedData, compute_flags, config) -> None:
                 mark(computed_data, section, "approximate",
                      "printed excitation amplitudes incomplete (sum of the squared X minus that of the Y below "
                      f"{X_NORM_COMPLETE_THRESHOLD}): " + "; ".join(incomplete))
-            else:
+            elif section not in printing:
                 mark(computed_data, section, "computed")
         elif section not in marks:
             not_drawn = _not_drawn(computed_data, section) if section in ("cd_spectrum", "cpl_spectrum") else []

@@ -1,0 +1,8 @@
+# SHA-256 of the 7 Gaussian 09 logs printed with IOp(9/40=4) used as reference (14/12/2026); paths of the cluster (tools/cases.txt).
+7df0efc479be9d258d573910776d8cf7bb790fda669554756ecebd7e8edb612c  /home/mcadmin/quchemreport_qmckl_20261119/validation/revue_complete_20261128/point_2b/runs/o2_g09/TD_all.log
+5e14c167e79669f2d9e7d7e7a5c8ea0dc4eed1a02bed17813c7c59fe7ee8f76d  /home/mcadmin/quchemreport_qmckl_20261119/validation/revue_complete_20261128/point_2b/runs/pushpull_n1/TD_all.log
+f7810a9a0710b18da030862caebf43817dcbdf4e1f28b535c993cf2b1d5ae92a  /home/mcadmin/quchemreport_qmckl_20261119/validation/revue_complete_20261128/point_2b/runs/pushpull_n6/TD_all.log
+a6fe90c5153f768ab927bab2b3d4851e6da60adc980626be75e2ba00ae5b648e  /home/mcadmin/quchemreport_qmckl_20261119/validation/revue_complete_20261128/point_2b/runs/ferrocene/TD_all.log
+c2f9249ff5cbeb330e59865a18dfc112144dbd7b11ee94a5f34489f76dd02e46  /home/mcadmin/quchemreport_qmckl_20261119/validation/revue_complete_20261128/point_2b/existing/g09_h2co_TD_full.log
+daeeaa89b30fce6ceb0f037c10d1e9645933a3faf1b336b7853990700c1ea191  /home/mcadmin/quchemreport_qmckl_20261119/validation/revue_complete_20261128/point_2b/existing/g09_hcfclbr_TD_full.log
+f4bae559d736915e16f374b49f4ea8d9de0b1fb7327c7e34a62287e6933b4c8f  /home/mcadmin/quchemreport_qmckl_20261119/validation/calculs_20261127/tdip/acetone_TDfull.log

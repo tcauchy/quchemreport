@@ -35,6 +35,7 @@ from quchemreport.utility_services.settings import Settings
 from quchemreport.utility_services.parameters import (GRID_STEP)
 from quchemreport.data_enrichment.excited_states import (
     checked_print_cutoff,
+    printing_limits,
     compute_excited_states,
     compute_amplitude_norms,
     compute_velocity_rotatory_strengths)
@@ -191,6 +192,10 @@ def extract_simple_data(list_data_models: List[LogData], ref_data:LogData, compu
         computed_data.comp_details.excited_states.amplitude_print_cutoff[i] = checked_print_cutoff(
             log.comp_details.excited_states.amplitude_print_cutoff, log.results.excited_states.et_transitions,
             log.results.excited_states.et_deexcitations, log.comp_details.general.package, log.metadata.log_file)
+        computed_data.comp_details.excited_states.full_tddft[i] = log.comp_details.excited_states.full_tddft
+        computed_data.comp_details.excited_states.printing_limits[i] = printing_limits(
+            computed_data.comp_details.excited_states.amplitude_print_cutoff[i],
+            log.comp_details.excited_states.full_tddft)
         
         # Extract Wavefunction Results
         computed_data.results.wavefunction.total_molecular_energy[i] = log.results.wavefunction.total_molecular_energy

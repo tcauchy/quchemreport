@@ -561,11 +561,21 @@ def incomplete_amplitudes_warning(section, computed_data: ComputedData, log_idx,
     return True
 
 
+def printing_cutoff_sentence(cutoff: float) -> str:
+    """Sentence (plain text) for the pictures or values of a Gaussian full TD-DFT log printed above a cutoff
+    (data_enrichment.excited_states.printing_limits). Wording of Thomas Cauchy, 14/12/2026: the cutoff found
+    in the log (checked_print_cutoff), not "Y not printed", since Gaussian prints Y above it like X."""
+    return (f"Amplitudes below {cutoff:g} not printed: approximate shapes; for more resilient results print in "
+            "Gaussian every amplitude with IOp(9/40=4).")
+
+
 def transition_density_caption(two_views: bool, without_log: Sequence[str], source: str, emission: bool = False,
                                chiral: bool = False, *, colors: SurfaceColors, pictures: PictureManifest,
-                               zero: Sequence[str] = ()) -> str:
+                               zero: Sequence[str] = (), printing_cutoff: float | None = None) -> str:
     """Caption (LaTeX) of the transition density pictures (render_transition_densities); zero: the
-    states whose transition density is zero (drawn without surface, parameters.ZERO_FIELD)."""
+    states whose transition density is zero (drawn without surface, parameters.ZERO_FIELD); printing_cutoff:
+    the printing cutoff of a Gaussian full TD-DFT log that makes the transition densities approximate
+    (PrintingLimits.transition_density), said with printing_cutoff_sentence."""
     positive, negative = color_of('transition_density', 'positive', colors=colors), color_of('transition_density', 'negative', colors=colors)
     states = "of the emitting states, at their optimized geometry" if emission else "of the excited states"
     text = escape_latex(
@@ -603,6 +613,8 @@ def transition_density_caption(two_views: bool, without_log: Sequence[str], sour
     if without_log:
         text += escape_latex(" The log gives no transition dipole: the arrows are computed from the printed "
                              f"amplitudes ({', '.join(without_log)}).")
+    if printing_cutoff is not None:
+        text += escape_latex(" " + printing_cutoff_sentence(printing_cutoff))
     return text + escape_latex(f" (Source: {source})")
 
 
@@ -686,8 +698,11 @@ def render_transition_densities(section: Container, output_dir: str, computed_da
     if not cells:
         return False
     two_views = any(len(pngs) == 4 for pngs, _ in cells)
+    limits = computed_data.comp_details.excited_states.printing_limits[log_idx]
     caption = transition_density_caption(two_views, without_log, source, emission, chiral, colors=colors,
-                                         pictures=pictures, zero=zero)
+                                         pictures=pictures, zero=zero,
+                                         printing_cutoff=limits.cutoff if limits and limits.transition_density
+                                         else None)
     # one state per row with two views, else two states (density | dipole) per row, as the NTO pairs
     figure_grid(section, cells, 1 if two_views else 2, caption, escapeCaption=False, output_dir=output_dir)
     warning = transition_density_warning(deviating)
@@ -755,6 +770,10 @@ def render_ES_NTO(section: Container, output_dir: str, computed_data: ComputedDa
         if norms:
             section.append("Completeness of the printed amplitudes, sum of the squared X minus that of the "
                            "de-excitations Y (1 when every amplitude is printed): " + "; ".join(norms) + ". ")
+        # Gaussian full TD-DFT printed above parameters.FULL_TDDFT_VALUES_CUTOFF (printing_limits)
+        limits = computed_data.comp_details.excited_states.printing_limits[log_idx]
+        if limits and limits.values:
+            section.append(printing_cutoff_sentence(limits.cutoff) + " ")
         if incomplete:
             section.append(bold(f"Warning: the printed excitation amplitudes of {', '.join(incomplete)} "
                                 "are incomplete; their NTO weights and shapes are approximate. Rerun the "

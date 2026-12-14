@@ -1,0 +1,47 @@
+# Printing cutoff of the amplitudes of Gaussian full TD-DFT (December 2026)
+
+Study behind `parameters.FULL_TDDFT_VALUES_CUTOFF` (1e-3) and `FULL_TDDFT_TRANSITION_DENSITY_CUTOFF` (1e-4),
+used by `data_enrichment.excited_states.printing_limits`. Full TD-DFT has de-excitation amplitudes Y, which
+Gaussian prints, like X, only above the printing cutoff `IOp(9/40=N)` (|c| > 10^-N, default 0.1). The question:
+from which cutoff are the pictures and values built from the printed amplitudes approximate? Run on
+14/12/2026 on the cluster of the maintainer with the installed code ab30d67; the paths in `tools/` are those
+of that cluster. Continues [the study of 08/12/2026](../2026-12-08-amplitude-completeness/), whose logs
+printed with every amplitude are reused. `FINDINGS.md` gives the numbers.
+
+## Decision (Thomas Cauchy, 14/12/2026)
+
+For a Gaussian full TD-DFT log (route keyword TD, `scanlog.full_tddft`):
+
+| printing cutoff |c| | density differences, Lambda, d_CT, q_CT, norm, NTO | transition densities |
+|---|---|---|---|
+| above 1e-3 (default 0.1) | approximate | approximate |
+| 1e-4 < c <= 1e-3 (`IOp(9/40=3)`) | computed | approximate |
+| at most 1e-4 (`IOp(9/40=4)` or more) | computed | computed |
+
+Two thresholds, so that values that are almost exact at 1e-3 are not called approximate. The status of the
+sections (excited states, NTO, emission) and the captions say it, with the sentence "Amplitudes below X not
+printed: approximate shapes; for more resilient results print in Gaussian every amplitude with
+IOp(9/40=4)", X the cutoff found in the log. ORCA and Gaussian TDA are not covered (separate point: the
+transition density from X truncated at |c| 1e-3, which `tprint 1e-6` gives, may be approximate too).
+
+## Contents
+
+- `tools/cases.txt`: the 7 Gaussian 09 logs printed with `IOp(9/40=4)` (65 states): O2, push-pull
+  H2N-(CH=CH)n-NO2 n = 1 and 6, ferrocene (runs of the study of 08/12), H2CO and HCFClBr (also in
+  `tests/data/gaussian/*/TD_full.log.gz`), acetone. `tools/logs.sha256`: their SHA-256 (logs not kept here).
+- `tools/compare_cut.py`, `tools/compare_cut.slurm`: the report's `ES_densities` with every printed amplitude
+  (reference) and with X and Y truncated to |c| > 0.001 and > 0.1 as Gaussian prints them (|c| x sqrt(2) in
+  cclib for a restricted calculation), same orbitals, grid 0.15 bohr: relative L2 error of the transition
+  density and of the density difference, Lambda, d_CT, norm. `tools/analyse_cut.py` -> `results/analyse_cut.txt`.
+- `tools/compare_nto.py`, `tools/compare_nto.slurm`: the report's `nto.build_nto_pairs` (X + Y) the same way:
+  weight of the first pair, overlaps of its hole and electron with the reference (MO basis).
+  `tools/analyse_nto.py` -> `results/analyse_nto.txt`.
+- `results/<case>.jsonl`, `results/nto/<case>.jsonl`: one JSON line per state.
+
+To rerun: `sbatch --array=0-6 tools/compare_cut.slurm` and `tools/compare_nto.slurm` (paths of `cases.txt`
+and of the output folder to adapt), then the two analysis scripts.
+
+## Not measured
+
+The residual error of `IOp(9/40=4)` itself (the reference stops at 1e-4); a run with `IOp(9/40=5)` of the
+push-pull n = 6 would give it.

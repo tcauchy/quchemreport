@@ -89,11 +89,36 @@ class FrequencyCompDetails:
 
 
 @dataclass
+class PrintingLimits:
+    """What the printing cutoff of the amplitudes of a Gaussian full TD-DFT log makes approximate
+    (data_enrichment.excited_states.printing_limits; Thomas Cauchy, 14/12/2026).
+
+    Attributes
+    ----------
+    cutoff : float
+        Printing cutoff |c| of the log, as printed (checked_print_cutoff).
+    values : bool
+        The density differences, Lambda, d_CT, q_CT, the completeness norm and the NTO are approximate
+        (cutoff above parameters.FULL_TDDFT_VALUES_CUTOFF).
+    transition_density : bool
+        The transition densities are approximate (cutoff above
+        parameters.FULL_TDDFT_TRANSITION_DENSITY_CUTOFF).
+    """
+    cutoff: float
+    values: bool
+    transition_density: bool
+
+
+@dataclass
 class ExcitedStatesCompDetails:
-    """Number of excited states of each model, and the printing cutoff of their amplitudes
-    (data_enrichment.excited_states.checked_print_cutoff)."""
+    """Number of excited states of each model, the printing cutoff of their amplitudes
+    (data_enrichment.excited_states.checked_print_cutoff), whether they come from full TD-DFT
+    (scanlog.full_tddft) and what the cutoff makes approximate (printing_limits: None when nothing,
+    or when the program or the method is not concerned)."""
     nb_et_states: List[Optional[int]]
     amplitude_print_cutoff: List[Optional[Any]]
+    full_tddft: List[Optional[bool]]
+    printing_limits: List[Optional[PrintingLimits]]
 
 
 @dataclass

@@ -84,7 +84,9 @@ that are only approximate.
 
 - The programs print by default only the main excitation amplitudes (|X| > 0.1, no de-excitation
   amplitudes Y): density differences, NTO and transition densities are then approximate (the
-  report says so). Gaussian `IOp(9/40=4)` or ORCA `tprint 1e-6` print all of them.
+  report says so). Gaussian `IOp(9/40=4)` or ORCA `tprint 1e-6` print all of them. Gaussian full
+  TD-DFT: with `IOp(9/40=3)` the density differences, Lambda, d_CT and NTO are exact, the transition
+  densities not yet (up to 25 % off; studies/2026-12-14-full-tddft-printing-cutoff).
 - ORCA without TDA (`tda false`) prints only the weights of the excitations: no transition density
   for these states. With TDA (ORCA's default), the rotatory strengths of the length and velocity
   gauges can differ strongly, even in sign (marked "sign uncertain").

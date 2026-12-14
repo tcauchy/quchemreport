@@ -71,7 +71,9 @@ Fukui), with a warning.
 the excitation amplitudes printed in the log. By default the programs print only the large ones
 (Gaussian $|c| > 0.1$, ORCA weight $c^2 > 0.01$); the pictures can then be off by tens of % even
 when the printed amplitudes of a state sum to more than 0.99. The report gives the printing cutoff
-of each log, and says "approximate" for the states whose printed amplitudes sum to less than 0.99.
+of each log, and says "approximate" for the states whose printed amplitudes sum to less than 0.99,
+and, for a Gaussian full TD-DFT log, for the density differences, $\Lambda$, $d_{CT}$ and NTO when the cutoff is above
+$10^{-3}$ and for the transition densities when it is above $10^{-4}$ (the de-excitations Y are printed like X).
 For quantitative pictures, print every amplitude (`IOp(9/40=4)`, `tprint 1e-6`); the log is larger, the report time hardly changes.
 
 **ORCA: keep the Tamm-Dancoff approximation** (the default). With `tda false`, ORCA prints for each

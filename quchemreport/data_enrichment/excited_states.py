@@ -10,11 +10,13 @@ from quchemreport.config.config import Config
 from quchemreport.data_enrichment import spectra, transition_densities
 from quchemreport.data_enrichment.nto import amplitude_norm, build_nto_pairs, X_NORM_COMPLETE_THRESHOLD
 from quchemreport.data_enrichment.compute_flags import ComputeFlags
-from quchemreport.utility_services.computed_data import ComputedData, NTOState
+from quchemreport.utility_services.computed_data import ComputedData, NTOState, PrintingLimits
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services.settings import Settings
 from quchemreport.utility_services.parameters import (SPECTRUM_FWHM, SELECTION_BAND_SHARE,
-                                                       SELECTION_MAX_STATES, SAME_GEOMETRY_ATOL)
+                                                       SELECTION_MAX_STATES, SAME_GEOMETRY_ATOL,
+                                                       FULL_TDDFT_VALUES_CUTOFF,
+                                                       FULL_TDDFT_TRANSITION_DENSITY_CUTOFF)
 from quchemreport.data_enrichment import state_selection
 from quchemreport.data_enrichment.chiroptics import (transition_dipole, rotatory_strengths_velocity,
                                                      dissymmetry_factor)
@@ -62,6 +64,33 @@ def checked_print_cutoff(cutoff, transitions, deexcitations, package, log_name):
                          "computational details give the smallest printed amplitude instead.")
         return {"quantity": "abs", "value": smallest, "source": "smallest printed amplitude"}
     return dict(cutoff)
+
+
+def printing_limits(cutoff, full_tddft):
+    """What the printing cutoff of a Gaussian full TD-DFT log makes approximate (PrintingLimits), or None
+    when nothing is (cutoff at or below FULL_TDDFT_TRANSITION_DENSITY_CUTOFF), for TDA / CIS, for another
+    program, and without amplitudes.
+
+    Why (Thomas Cauchy, 14/12/2026; parameters.FULL_TDDFT_VALUES_CUTOFF, studies/2026-12-14-full-tddft-
+    printing-cutoff): full TD-DFT has de-excitation amplitudes Y, printed like X only above the cutoff
+    (almost none with the default |c| > 0.1). Above 1e-3 the density differences, Lambda, d_CT, the norm and
+    the NTO are approximate; between 1e-4 and 1e-3 only the transition densities are, which are linear in
+    the amplitudes and add thousands of small ones. The status of the sections (section_status.finalize,
+    which also warns, for the sections the report has) and the captions of the report say so.
+
+    Parameters
+    ----------
+    cutoff : dict or None
+        checked_print_cutoff of the log ({"quantity": "abs", "value", "source"} for Gaussian).
+    full_tddft : bool or None
+        scanlog.full_tddft of the log.
+    """
+    if not full_tddft or not cutoff or cutoff.get("quantity") != "abs":
+        return None
+    value = float(cutoff["value"])
+    limits = PrintingLimits(cutoff=value, values=value > FULL_TDDFT_VALUES_CUTOFF,
+                            transition_density=value > FULL_TDDFT_TRANSITION_DENSITY_CUTOFF)
+    return limits if limits.transition_density else None
 
 
 def add_dissymmetry(tdm, et_rot, k):

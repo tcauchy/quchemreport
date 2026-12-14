@@ -1,0 +1,37 @@
+
+## acetone_g09: 10 states
+  cut3: |d w1| median/max 0.0002 / 0.0003; hole overlap median/min 1.0000 / 1.0000; electron overlap median/min 1.0000 / 1.0000; spin changed 0
+  cut1: |d w1| median/max 0.0091 / 0.1063; hole overlap median/min 0.9989 / 0.9845; electron overlap median/min 0.9985 / 0.9928; spin changed 0
+
+## ferrocene: 10 states
+  cut3: |d w1| median/max 0.0003 / 0.0003; hole overlap median/min 1.0000 / 0.0000; electron overlap median/min 1.0000 / 0.0000; spin changed 0
+  cut1: |d w1| median/max 0.0090 / 0.0246; hole overlap median/min 0.9978 / 0.0000; electron overlap median/min 0.9972 / 0.0000; spin changed 0
+
+## h2co_g09: 5 states
+  cut3: |d w1| median/max 0.0000 / 0.0001; hole overlap median/min 1.0000 / 1.0000; electron overlap median/min 1.0000 / 1.0000; spin changed 0
+  cut1: |d w1| median/max 0.0029 / 0.1122; hole overlap median/min 0.9991 / 0.9973; electron overlap median/min 0.9993 / 0.9985; spin changed 0
+
+## hcfclbr_g09: 10 states
+  cut3: |d w1| median/max 0.0005 / 0.0007; hole overlap median/min 1.0000 / 1.0000; electron overlap median/min 1.0000 / 1.0000; spin changed 0
+  cut1: |d w1| median/max 0.0153 / 0.0638; hole overlap median/min 0.9914 / 0.9393; electron overlap median/min 0.9945 / 0.9656; spin changed 0
+
+## o2_g09: 10 states
+  cut3: |d w1| median/max 0.0000 / 0.0000; hole overlap median/min 1.0000 / 0.0000; electron overlap median/min 1.0000 / 0.0000; spin changed 0
+  cut1: |d w1| median/max 0.0098 / 0.0600; hole overlap median/min 1.0000 / 0.9992; electron overlap median/min 0.9990 / 0.9982; spin changed 0
+
+## pushpull_n1: 10 states
+  cut3: |d w1| median/max 0.0005 / 0.0012; hole overlap median/min 1.0000 / 1.0000; electron overlap median/min 1.0000 / 1.0000; spin changed 0
+  cut1: |d w1| median/max 0.0072 / 0.0865; hole overlap median/min 0.9960 / 0.9902; electron overlap median/min 0.9966 / 0.9889; spin changed 0
+
+## pushpull_n6: 10 states
+  cut3: |d w1| median/max 0.0019 / 0.0036; hole overlap median/min 1.0000 / 1.0000; electron overlap median/min 1.0000 / 0.9999; spin changed 0
+  cut1: |d w1| median/max 0.0099 / 0.0529; hole overlap median/min 0.9949 / 0.9361; electron overlap median/min 0.9925 / 0.9542; spin changed 0
+
+## ALL: 65 states
+  cut3: |d w1| median/max 0.0003 / 0.0036; hole overlap median/min 1.0000 / 0.0000; electron overlap median/min 1.0000 / 0.0000; spin changed 0
+  cut1: |d w1| median/max 0.0110 / 0.1122; hole overlap median/min 0.9979 / 0.0000; electron overlap median/min 0.9976 / 0.0000; spin changed 0
+
+States with an overlap < 0.99 at cut3 (pair 1; a degenerate pair can rotate):
+  ferrocene S7 Singlet-?Sym: hole 0.1741 electron 0.1741, w ref [0.43783306797860616, 0.4378330679786057] cut3 [0.4378469095690607, 0.4378469095690602]
+  ferrocene S9 Singlet-?Sym: hole 0.0000 electron 0.0000, w ref [0.43633706510619213, 0.43633706510619136] cut3 [0.4363328851973458, 0.4363328851973456]
+  o2_g09 S3 Triplet: hole 0.0000 electron 0.0000, w ref [0.5000000000000001, 0.4999999999999999] cut3 [0.5, 0.5]

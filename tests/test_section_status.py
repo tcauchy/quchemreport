@@ -30,6 +30,8 @@ def present(monkeypatch):
     monkeypatch.setattr(section_status, "_present", lambda cd, section: section in sections)
     monkeypatch.setattr(section_status, "_incomplete_amplitudes", lambda cd: [])
     monkeypatch.setattr(section_status, "_not_drawn", lambda cd, section: [])
+    # no Gaussian full TD-DFT printed above the cutoffs (test_full_tddft_printing.py tests that rule)
+    monkeypatch.setattr(section_status, "_printing_limits", lambda cd, flags: {})
     return sections
 
 
@@ -133,6 +135,7 @@ def test_cd_spectrum_not_drawn_says_why(present, monkeypatch):
     monkeypatch.undo()
     monkeypatch.setattr(section_status, "_present", lambda cd, section: False)
     monkeypatch.setattr(section_status, "_incomplete_amplitudes", lambda cd: [])
+    monkeypatch.setattr(section_status, "_printing_limits", lambda cd, flags: {})
     section_status.finalize(computed, ComputeFlags(compute_optimized_ES_CPL_spectrum=False), _config())
     [(status, reason, log_file)] = _statuses(computed)["cd_spectrum"]
     assert status == "unavailable" and log_file == "TD.log"

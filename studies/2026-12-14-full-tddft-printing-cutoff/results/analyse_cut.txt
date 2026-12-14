@@ -1,0 +1,48 @@
+
+## acetone_g09: 10 states
+  cut3: rhoT 0.0335 / 0.0695 (n=10); EDD 0.0008 / 0.0040 (n=10); |dLambda| 0.0000 / 0.0001 (n=10); |d dCT| pm 0.0259 / 0.1658 (n=10); 1 - norm -0.0000 / 0.0000 (n=10)
+  cut1: rhoT 0.2648 / 1.0966 (n=10); EDD 0.0562 / 0.2135 (n=10); |dLambda| 0.0023 / 0.0318 (n=10); |d dCT| pm 3.5638 / 35.2319 (n=10); 1 - norm 0.0227 / 0.0587 (n=10)
+
+## ferrocene: 7 states
+  cut3: rhoT 0.0093 / 0.0207 (n=7); EDD 0.0010 / 0.0039 (n=7); |dLambda| 0.0000 / 0.0001 (n=7); |d dCT| pm 0.0009 / 0.0362 (n=7); 1 - norm 0.0000 / 0.0000 (n=7)
+  cut1: rhoT 0.0727 / 0.1744 (n=7); EDD 0.0743 / 0.0772 (n=7); |dLambda| 0.0032 / 0.0044 (n=7); |d dCT| pm 0.0008 / 1.4788 (n=7); 1 - norm 0.0027 / 0.0165 (n=7)
+
+## h2co_g09: 5 states
+  cut3: rhoT 0.0079 / 0.0194 (n=5); EDD 0.0008 / 0.0015 (n=5); |dLambda| 0.0000 / 0.0000 (n=5); |d dCT| pm 0.0052 / 0.0223 (n=5); 1 - norm 0.0000 / 0.0000 (n=5)
+  cut1: rhoT 0.2027 / 0.6325 (n=5); EDD 0.0722 / 0.1240 (n=5); |dLambda| 0.0004 / 0.0295 (n=5); |d dCT| pm 5.2886 / 8.3118 (n=5); 1 - norm 0.0030 / 0.0207 (n=5)
+
+## hcfclbr_g09: 10 states
+  cut3: rhoT 0.0558 / 0.0958 (n=10); EDD 0.0029 / 0.0038 (n=10); |dLambda| 0.0000 / 0.0001 (n=10); |d dCT| pm 0.1092 / 0.2632 (n=10); 1 - norm -0.0000 / 0.0000 (n=10)
+  cut1: rhoT 0.3807 / 0.5131 (n=10); EDD 0.1259 / 0.2108 (n=10); |dLambda| 0.0033 / 0.0142 (n=10); |d dCT| pm 10.0578 / 34.2158 (n=10); 1 - norm 0.0369 / 0.0943 (n=10)
+
+## o2_g09: 9 states
+  cut3: rhoT 0.0011 / 0.0041 (n=9); EDD 0.0004 / 0.0025 (n=9); |dLambda| 0.0000 / 0.0000 (n=9); |d dCT| pm 0.0000 / 0.0000 (n=9); 1 - norm 0.0000 / 0.0000 (n=9)
+  cut1: rhoT 0.1752 / 0.7947 (n=9); EDD 0.0794 / 0.1643 (n=9); |dLambda| 0.0006 / 0.0214 (n=9); |d dCT| pm 0.0000 / 0.0002 (n=9); 1 - norm 0.0033 / 0.0065 (n=9)
+
+## pushpull_n1: 10 states
+  cut3: rhoT 0.0536 / 0.1128 (n=10); EDD 0.0027 / 0.0044 (n=10); |dLambda| 0.0001 / 0.0005 (n=10); |d dCT| pm 0.1215 / 0.2012 (n=10); 1 - norm 0.0000 / 0.0001 (n=10)
+  cut1: rhoT 0.3078 / 0.8983 (n=10); EDD 0.1369 / 0.2796 (n=10); |dLambda| 0.0022 / 0.0222 (n=10); |d dCT| pm 9.0137 / 27.3074 (n=10); 1 - norm 0.0230 / 0.0501 (n=10)
+
+## pushpull_n6: 10 states
+  cut3: rhoT 0.1397 / 0.2529 (n=10); EDD 0.0042 / 0.0077 (n=10); |dLambda| 0.0005 / 0.0012 (n=10); |d dCT| pm 0.2416 / 1.1994 (n=10); 1 - norm 0.0001 / 0.0002 (n=10)
+  cut1: rhoT 0.6663 / 1.2576 (n=10); EDD 0.1586 / 0.2515 (n=10); |dLambda| 0.0009 / 0.0163 (n=10); |d dCT| pm 62.1997 / 247.5996 (n=10); 1 - norm 0.0116 / 0.0475 (n=10)
+
+## ALL (rhoT >= 5 % of the log maximum): 61 states
+  cut3: rhoT 0.0336 / 0.2529 (n=61); EDD 0.0020 / 0.0077 (n=61); |dLambda| 0.0000 / 0.0012 (n=61); |d dCT| pm 0.0362 / 1.1994 (n=61); 1 - norm 0.0000 / 0.0002 (n=61)
+  cut1: rhoT 0.2488 / 1.2576 (n=61); EDD 0.0875 / 0.2796 (n=61); |dLambda| 0.0015 / 0.0318 (n=61); |d dCT| pm 5.2886 / 247.5996 (n=61); 1 - norm 0.0104 / 0.0943 (n=61)
+
+## forbidden-like states (rhoT < 5 %): 4 states
+  cut3: rhoT 0.0358 / 1.6282 (n=4); EDD 0.0015 / 0.0066 (n=4); |dLambda| 0.0000 / 0.0000 (n=4); |d dCT| pm 0.0001 / 0.0001 (n=4); 1 - norm 0.0000 / 0.0000 (n=4)
+  cut1: rhoT 0.1370 / 1.0335 (n=4); EDD 0.0537 / 0.1334 (n=4); |dLambda| 0.0014 / 0.0031 (n=4); |d dCT| pm 0.0004 / 0.0013 (n=4); 1 - norm 0.0073 / 0.0278 (n=4)
+
+Worst 10 states for cut3 (rhoT):
+  pushpull_n6 S6 Singlet-A: cut3 0.2529 (kept X 91/1779, Y 19/1337), cut1 0.3343, smallest printed 0.00010
+  pushpull_n6 S2 Singlet-A: cut3 0.2092 (kept X 366/2824, Y 200/2474), cut1 0.6406, smallest printed 0.00010
+  pushpull_n6 S7 Singlet-A: cut3 0.1851 (kept X 633/3464, Y 325/2968), cut1 0.7004, smallest printed 0.00010
+  pushpull_n6 S1 Singlet-A: cut3 0.1708 (kept X 344/2874, Y 227/2602), cut1 0.7044, smallest printed 0.00010
+  pushpull_n6 S8 Singlet-A: cut3 0.1480 (kept X 370/2584, Y 155/2147), cut1 1.2576, smallest printed 0.00010
+  pushpull_n6 S10 Singlet-A: cut3 0.1315 (kept X 690/3469, Y 412/2940), cut1 0.7122, smallest printed 0.00010
+  pushpull_n6 S4 Singlet-A: cut3 0.1283 (kept X 572/3163, Y 340/2749), cut1 0.6920, smallest printed 0.00010
+  pushpull_n1 S10 Singlet-A: cut3 0.1128 (kept X 58/443, Y 4/280), cut1 0.4337, smallest printed 0.00010
+  hcfclbr_g09 S6 Singlet-A: cut3 0.0958 (kept X 129/406, Y 56/346), cut1 0.5131, smallest printed 0.00010
+  pushpull_n1 S5 Singlet-A: cut3 0.0704 (kept X 132/596, Y 58/493), cut1 0.1819, smallest printed 0.00010
