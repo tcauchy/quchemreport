@@ -1,11 +1,15 @@
 # Completeness threshold of the printed excitation amplitudes
 
 - Date: 2026-12-08
-- Status: accepted
+- Status: accepted (08/12/2026), revised 10/12/2026 and 14/12/2026
 - Kind: calibration (see CONTRIBUTING.md): the threshold is kept, and the printing cutoff of each
-  log is shown (presentation)
-- Code: `nto.X_NORM_COMPLETE_THRESHOLD` (0.99), `excited_states.incomplete_amplitudes_warning`
-- Study: [studies/2026-12-08-amplitude-completeness](../../studies/2026-12-08-amplitude-completeness/README.md)
+  log is shown (presentation); 10/12 science (the norm); 14/12 calibration (two printing cutoffs of
+  Gaussian full TD-DFT)
+- Code: `nto.X_NORM_COMPLETE_THRESHOLD` (0.99), `nto.amplitude_norm`, `excited_states.incomplete_amplitudes_warning`,
+  `parameters.FULL_TDDFT_VALUES_CUTOFF` (1e-3), `parameters.FULL_TDDFT_TRANSITION_DENSITY_CUTOFF` (1e-4),
+  `excited_states.printing_limits`
+- Studies: [studies/2026-12-08-amplitude-completeness](../../studies/2026-12-08-amplitude-completeness/README.md),
+  [studies/2026-12-14-full-tddft-printing-cutoff](../../studies/2026-12-14-full-tddft-printing-cutoff/README.md)
 
 ## Problem
 
@@ -54,12 +58,52 @@ printing cutoff read from its input (Gaussian `IOp(9/40=N)`: |c| > 10^-N, defaul
 `tprint`: weight c^2 above it, default 0.01), so that the reader knows how complete the amplitudes
 of every log are.
 
+## Revision of 10/12/2026: the norm is sum X^2 - sum Y^2
+
+Full TD-DFT is normalized as sum (X^2 - Y^2) = 1, so a complete set of X sums to 1 + sum Y^2 > 1 and
+sum X^2 hid missing X: 4 of the 33 Gaussian states called complete missed more than 0.01 of X weight
+(push-pull n = 6 S4 0.032, O2 S6 0.026). With every amplitude printed, sum X^2 - sum Y^2 = 0.9995-1.0000
+on the 100 states of the study (H2CO TD_full: 1.0000 for every state, against 1.0020-1.0155 for sum X^2).
+Decision of Thomas Cauchy: the completeness is sum X^2 - sum Y^2 over the printed amplitudes (sum X^2 when
+none is printed, exactly in TDA), for the warning, the status of the sections, the JSON export and the NTO
+(commits 77b4fe5, e67239d). The threshold stays 0.99.
+
+## Revision of 14/12/2026: two printing cutoffs for Gaussian full TD-DFT
+
+The de-excitations Y that the log does not print still escape the norm, and with the default cutoff
+almost none is printed. Measured on 65 states of 7 Gaussian 09 logs printed with IOp(9/40=4), truncated
+as Gaussian prints ([study](../../studies/2026-12-14-full-tddft-printing-cutoff/README.md)); relative L2
+error, median / maximum:
+
+| cutoff | transition density | density difference | abs dLambda max | abs d d_CT max | NTO weight of pair 1, max |
+|---|---|---|---|---|---|
+| 0.001 (IOp(9/40=3)) | 0.034 / 0.25 | 0.002 / 0.008 | 0.0012 | 1.2 pm | 0.004 |
+| 0.1 (default) | 0.25 / 1.26 | 0.09 / 0.28 | 0.032 | 248 pm | 0.11 |
+
+At 0.001 the transition density stays off on large molecules (13-25 % for every state of the push-pull
+n = 6): thousands of amplitudes between 1e-4 and 1e-3, negligible in weight, add linearly in it.
+
+Decision of Thomas Cauchy, for a Gaussian log whose method, as cclib reads it, has de-excitations (TD-DFT,
+RPA): above 1e-3 the density differences, Lambda, d_CT, q_CT and the NTO are "approximate"; above 1e-4 the
+transition densities (where they are drawn). Two thresholds, so that values almost exact at 1e-3 are not
+called approximate. The status of the excited states, NTO and emission sections gives the reason; the
+captions of the transition densities and the NTO paragraph say "Amplitudes below <cutoff> not printed:
+approximate shapes; for more resilient results print in Gaussian every amplitude with IOp(9/40=4)",
+<cutoff> being the one found in the log. Not adopted: a note "Y not printed" in the computational details
+(Gaussian prints Y above the cutoff like X, and the cutoff is already given there). The method is the one
+cclib reads in the output (metadata `excited_states_method`), not a reading of the route by QuChemReport
+(Thomas Cauchy); the cutoff itself stays read from the input echo that cclib stores (decision of 08/12,
+confirmed 14/12). Commit 79e51fa.
+
 ## When to reconsider
 
 - A program whose default printing differs (Q-Chem, Turbomole, ORCA 7 full TD-DFT once cclib reads
   its X and Y).
 - If the report draws pictures for which the transition density error matters more (e.g. a
   quantitative use of the transition density beyond its picture).
+- TDA and ORCA: the transition density from X truncated at |c| 1e-3, which ORCA `tprint 1e-6` gives, is
+  likely approximate too (separate point, to measure).
+- The residual error of IOp(9/40=4) itself is not measured (IOp(9/40=5) on the push-pull n = 6 would give it).
 
 ## References
 
