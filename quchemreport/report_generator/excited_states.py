@@ -142,6 +142,11 @@ ABSORPTION_BANDS_SOURCE = (" Band heights from the oscillator strengths as in th
                            "(gaussian.com/uvvisplot).")
 CD_BANDS_SOURCE = (" Band heights from the rotatory strengths: Stephens and Harada, Chirality 2010, 22, 229, "
                    "doi:10.1002/chir.20733.")
+# Gauge of the rotatory strengths of the CD and CPL spectra, named in their captions (audit finding F-SCI-3,
+# 14/12/2026: the captions did not say it, while the table gives both gauges and the two can differ, even in
+# sign, with TDA: validation/audits_20261206/point_fsci3/FINDINGS.md).
+CD_GAUGE_LENGTH = (" Rotatory strengths in the length gauge, R(length), which depends on the origin of the "
+                   "program.")
 
 
 def fwhm_text(computed_data: ComputedData):
@@ -444,7 +449,8 @@ def render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data: Com
         if pictures.drawn(imgNameCD):
             figure_one_col(section, imgNameCD, taillePng="10cm", 
                 caption=(f"Calculated circular dichroism spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)})."
-                         + CD_BANDS_SOURCE + dark_states_note(computed_data.results.excited_states.et_rot[log_idx])
+                         + CD_BANDS_SOURCE + CD_GAUGE_LENGTH
+                         + dark_states_note(computed_data.results.excited_states.et_rot[log_idx])
                          + f" (Source: {log_file})")
             , output_dir=output_dir)
             content_added = True
