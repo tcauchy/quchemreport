@@ -36,7 +36,7 @@ def printed_energy(relpath):
     if double_hybrid:
         return float(double_hybrid[-1].replace("D", "E"))
     archive = "".join(line.strip() for line in text.splitlines()[-200:])
-    for key in ("CCSD(T)", "MP2"):
+    for key in ("CCSD(T)", "MP2", "HF"):      # HF last: an MP2 or CCSD(T) archive has HF= too
         values = re.findall(r"\\" + re.escape(key) + r"=(-?\d+\.\d+)", archive)
         if values:
             return float(values[-1])
@@ -92,3 +92,27 @@ def test_note_under_the_energy_table():
     section = Section("x")
     section.append(note)
     assert "B2PLYP" in section.dumps()
+
+
+@pytest.mark.parametrize("relpath, method", [
+    ("orca6/postscf/HF.out", "SCF"),
+    ("orca6/postscf/RI_MP2.out", "MP2"),
+    ("orca6/postscf/CCSD_T.out", "CCSD(T)"),
+    ("orca7/postscf/HF.out", "SCF"),
+    ("orca7/postscf/MP2.out", "MP2"),
+    ("orca7/postscf/RI_MP2.out", "MP2"),
+    ("orca7/postscf/CCSD_T.out", "CCSD(T)"),
+    ("orca7/postscf/B2PLYP.out", "double hybrid"),
+    ("gaussian/postscf/HF.log", "SCF"),
+    ("gaussian/postscf/MP2.log", "MP2"),
+])
+def test_whole_reading_of_logs_without_dft(relpath, method):
+    """Audit F-ENG-1 (14/12/2026): the ORCA logs without DFT stopped scanlog.logfile_to_obj with a
+    ValidationError (functional None), although the test above, which reads the energy section only, passed
+    for them. The whole reading now gives the energy printed in the log, and no functional."""
+    model = scanlog.logfile_to_obj(log(relpath))
+    general, wavefunction_results = model.comp_details.general, model.results.wavefunction
+    assert wavefunction_results.total_molecular_energy == pytest.approx(printed_energy(relpath), abs=1e-7)
+    assert wavefunction_results.total_energy_method == method
+    if method != "double hybrid":
+        assert general.functional is None

@@ -140,7 +140,11 @@ class CompDetailsGeneral(CustomModel):
     all_unique_theory: List[str] = None
     last_theory: str = None
     list_theory: List[str] = None
-    functional: str = None
+    # None for a method without a functional (HF, MP2, coupled cluster). Declared Optional since 14/12/2026
+    # (audit F-ENG-1): with validate_assignment, scanlog.logfile_to_obj stopped every ORCA log without DFT
+    # (HF, MP2, RI-MP2, CCSD(T), ORCA 6.1 and 7.0) with a ValidationError when it set the functional that
+    # _orca_functional reads in the log (None without a DFT block); the user read "Reading ... failed in cclib".
+    functional: Optional[str] = None
     # Dispersion model from cclib (metadata["dispersion"]): d2, d3zero, d3bj, d4 or vv10
     dispersion: str = None
     basis_set_name: str = None
