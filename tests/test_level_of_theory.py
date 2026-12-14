@@ -104,3 +104,15 @@ def test_real_log_without_level_of_theory_alone(tmp_path, caplog):
     assert not stopped, output[-2000:]
     assert any("SP_COSMORS.out" in r.getMessage() and "made from this log file alone" in r.getMessage()
                for r in caplog.records)
+
+
+def test_method_label_in_the_computational_details():
+    from quchemreport.report_generator.computational_details import method_label
+    assert method_label("DFT", "PBE1PBE") == "DFT"                          # every snapshot log: unchanged
+    assert method_label("MP2", "B2PLYP") == "DFT (double hybrid)"          # cclib: methods DFT, MP2
+    assert method_label("MP2", None) == "MP2"
+    assert method_label("CCSD-T", None) == "CCSD(T)"                        # Gaussian, as cclib names it
+    assert method_label("CCSD(T)", None) == "CCSD(T)"                       # ORCA
+    assert method_label("HF", None) == "HF"
+    assert method_label("DFT", None) == "DFT (functional not read)"
+    assert method_label("N/A", None) == "not read"

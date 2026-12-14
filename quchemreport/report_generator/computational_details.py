@@ -32,6 +32,34 @@ GEOMETRY_CRITERIA = {
 }
 
 
+# Names of cclib methods as the report writes them (Gaussian CCSD(T) is "CCSD-T" in cclib, ORCA "CCSD(T)")
+METHOD_NAMES = {"CCSD-T": "CCSD(T)"}
+
+
+def method_label(method, functional):
+    """Computational method as the report writes it (Thomas Cauchy, 14/12/2026, audit F-SCI-2).
+
+    cclib gives the last method it reads: "MP2" for a double hybrid (methods DFT, MP2), "CCSD-T" for the
+    CCSD(T) of Gaussian, "DFT" without a functional when the functional is not read, and scanlog writes "N/A"
+    when cclib gives no method. The report writes "DFT (double hybrid)", "CCSD(T)", "DFT (functional not
+    read)" and "not read" (a log file alone whose level of theory is not read: scanlog.process_logfile).
+
+    Parameters
+    ----------
+    method : str or None
+        comp_details.general.last_theory of the log.
+    functional : str or None
+        Its functional (None without one).
+    """
+    if method in (None, "N/A"):
+        return "not read"
+    if functional is not None and method == "MP2":
+        return "DFT (double hybrid)"
+    if functional is None and method == "DFT":
+        return "DFT (functional not read)"
+    return METHOD_NAMES.get(method, method)
+
+
 def latex_number(value):
     """0.1, 0.01, 0.001 as decimals; smaller values as powers of ten ($10^{-6}$, $2 \\times 10^{-5}$)."""
     if value >= 1e-3:
@@ -88,7 +116,8 @@ def fill_computational_details_section(doc, computed_data: ComputedData):
         doc.append(NoEscape(r'\begin{footnotesize}'))
         with doc.create(LongTable("p{0.3\\textwidth} " + RAGGED + "{0.66\\textwidth}")) as param_table:
             render_grouped_values_with_logs(param_table, 'Program', programs, log_files, ref_id, table_col=2)
-            render_grouped_values_with_logs(param_table, 'Computational method', general.last_theory, log_files, ref_id, table_col=2)
+            methods = [method_label(m, f) for m, f in zip(general.last_theory, general.functional)]
+            render_grouped_values_with_logs(param_table, 'Computational method', methods, log_files, ref_id, table_col=2)
             render_grouped_values_with_logs(param_table, 'Functional', functional, log_files, ref_id, table_col=2)
             render_grouped_values_with_logs(param_table, 'Basis set', general.basis_set_name, log_files, ref_id, table_col=2)
             render_grouped_values_with_logs(param_table, 'Number of basis functions', general.basis_set_size, log_files, ref_id, table_col=2)
