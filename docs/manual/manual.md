@@ -484,7 +484,7 @@ are written in `quchemreport.log` even when the check passes. A check switched o
 | Program version | full version (ORCA 7.0.0 $\neq$ 7.0.1; Gaussian revision); a step without version takes that of its file | warning, or stop | `program_version` (false) |
 | Medium | solvent, solvation model and dielectric constant, or gas phase | stop, or warning | `solvent` (true) |
 | Molecule | formula without the charge | stop | `formula` (true) |
-| Level of theory | functional with its dispersion correction; basis set: number of basis functions, printed basis set (exponents and coefficients), and its name when a log does not print it | stop | `theory` (true) |
+| Level of theory | functional with its dispersion correction, or the method of a log without a functional (HF, MP2, CCSD(T); MP2 and RI-MP2 are not told apart); basis set: number of basis functions, printed basis set (exponents and coefficients), and its name when a log does not print it | stop | `theory` (true) |
 | Conformer | ground-state logs (optimized excited states left out): nuclear repulsion energy within $5 \times 10^{-6}$ (relative), then RMSD $\leq$ 0.01 Å after superposition by rotation; the mirror image is named | stop | `nuclear_repulsion` (true) |
 | Charge, multiplicity | logs other than single points; all single points: stop | stop | `charge`, `multiplicity` (true) |
 | Ground state | at least one `opt` or `freq` | stop | `ground_state_optimization` (true) |

@@ -23,7 +23,8 @@ see the [manual](manual/manual.md); for what is planned, [roadmap.md](roadmap.md
 
 The log files must describe the same molecule at the same level of theory: same atoms and
 topology, same conformer (nuclear repulsion energy, then superposition: an enantiomer stops),
-consistent charges and multiplicities, same functional with the same dispersion correction, same
+consistent charges and multiplicities, same functional with the same dispersion correction (or the same
+method for logs without a functional: HF, MP2, CCSD(T)), same
 basis set (number of basis functions, printed basis set, and its name when a log does not print it) and
 solvent. A log of the same conformer whose atoms are listed in another order is put
 in the order of the reference (bonds matched with RDKit), with a note. The report stops with

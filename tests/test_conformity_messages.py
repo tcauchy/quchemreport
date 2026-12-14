@@ -53,8 +53,8 @@ def test_level_of_theory():
 def test_level_of_theory_without_names():
     models = [model("a.log", basis_set_name=None, basis_set_size=None), model("b.log")]
     text = message(conformity.check_theory,
-                   data(models, functionals=["ERROR reading functionals", "PBE0"], basis_sets=["b1", "b2"]))
-    assert "  a.log: functional not found in the log / basis set name not found in the log\n" in text
+                   data(models, functionals=[conformity.LEVEL_NOT_READ, "PBE0"], basis_sets=["b1", "b2"]))
+    assert "  a.log: level of theory not read / basis set name not found in the log\n" in text
 
 
 def test_geometry():

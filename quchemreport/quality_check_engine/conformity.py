@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from typing import List
 
 from quchemreport.config.config import Config, TESTED_PROGRAMS
-from quchemreport.utility_services.log_data import LogData, functional_label, program_version_label
+from quchemreport.utility_services.log_data import LogData, level_of_theory, program_version_label
 from quchemreport.utility_services.errors import QuchemreportError
 import numpy as np
 
@@ -113,7 +113,7 @@ def extract_data_models(list_data_models: List[LogData]):
     -------
     ExtractedData
         The values to compare. Functionals are given with their dispersion correction
-        (log_data.functional_label), so that B3LYP and B3LYP + D3(BJ) differ.
+        (log_data.level_of_theory), so that B3LYP and B3LYP + D3(BJ) differ, and the method of a log without a functional.
     """
     packages = []
     program_versions = []
@@ -152,13 +152,12 @@ def extract_data_models(list_data_models: List[LogData]):
         else :
             nres_noES.append(data_model.results.geometry.nuclear_repulsion_energy_from_xyz)
             
-        # The dispersion correction is part of the level of theory: B3LYP and B3LYP + D3(BJ)
-        # must not be mixed
-        if data_model.comp_details.general.functional != None:
-            functionals.append(functional_label(data_model.comp_details.general.functional,
-                                                data_model.comp_details.general.dispersion))
-        else:
-            functionals.append("ERROR reading functionals")
+        # Level of theory (log_data.level_of_theory): the functional with its dispersion correction
+        # (B3LYP and B3LYP + D3(BJ) must not be mixed), or the method without a functional (HF, MP2,
+        # CCSD(T)). A log without either reaches this test only when it is the only log file of the
+        # YAML file (scanlog.process_logfile): its steps then share that label.
+        level = level_of_theory(data_model.comp_details.general)
+        functionals.append(level if level is not None else LEVEL_NOT_READ)
             
         solvents.append(data_model.comp_details.general.solvent)
 
@@ -338,6 +337,10 @@ def check_formula(data: ExtractedData):
         raise ConformityError("No molecular formula could be read from the log files. " + REPORT_THE_BUG)
 
 
+# Label of a log whose functional and method are not read (log_data.level_of_theory is None)
+LEVEL_NOT_READ = "level of theory not read"
+
+
 def _basis_set_differences(data: ExtractedData) -> List[str]:
     """Why the log files do not share one basis set (empty when they do).
 
@@ -376,10 +379,11 @@ def _basis_set_differences(data: ExtractedData) -> List[str]:
 
 
 def check_theory(data: ExtractedData):
-    """Stop the program if the log files mix functionals or basis sets.
+    """Stop the program if the log files mix levels of theory (functionals, methods) or basis sets.
 
     The functional includes its dispersion correction (``B3LYP + D3(BJ)``), so that
-    calculations with and without dispersion are not mixed. The basis sets are compared by
+    calculations with and without dispersion are not mixed; a log without a functional is
+    compared by its method (HF, MP2, CCSD(T): log_data.level_of_theory). The basis sets are compared by
     _basis_set_differences: number of basis functions, printed basis set, and name when a log
     does not print its basis set.
 
@@ -392,17 +396,16 @@ def check_theory(data: ExtractedData):
         levels = []
         for model, functional in zip(data.list_data_models, data.functionals):
             general = model.comp_details.general
-            if functional == "ERROR reading functionals":
-                functional = "functional not found in the log"
             name = general.basis_set_name or "basis set name not found in the log"
             size = f" ({general.basis_set_size} basis functions)" if general.basis_set_size else ""
             levels.append(f"{functional} / {name}{size}")
         why = f" ({'; '.join(basis_reasons)})" if basis_reasons else ""
         raise ConformityError(
-            "The log files were not computed at the same level of theory (functional, with its "
-            f"dispersion correction, and basis set){why}:\n" + _per_log(data, levels) + "\n"
+            "The log files were not computed at the same level of theory (functional with its "
+            f"dispersion correction, or method without a functional, and basis set){why}:\n"
+            + _per_log(data, levels) + "\n"
             "A report compares calculations at one level of theory: recompute the log files that "
-            "differ with the functional, dispersion correction and basis set of the others.")
+            "differ with the functional (or method), dispersion correction and basis set of the others.")
     else:
         messages.info("\tDetected number of basis sets:                   ... ", len(set(data.basis_sets)))
         # one name per functional, not one per log (8 times PBE1PBE for h2co until 07/12/2026)

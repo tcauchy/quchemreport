@@ -21,7 +21,7 @@ import cclib
 import numpy as np
 
 from quchemreport.config.config import Config
-from quchemreport.utility_services.log_data import LogData
+from quchemreport.utility_services.log_data import LogData, level_of_theory
 from quchemreport.utility_services import atom_order, molecule_graph, units
 from quchemreport.parser_engine.orca_soc import read_orca_soc
 from quchemreport.utility_services.errors import QuchemreportError
@@ -1218,6 +1218,27 @@ def process_logfile(config: Config, logfile, logfile_idx, log_storage_path=""):
         data_model.comp_details.general.job_type = config.logfiles[logfile_idx].type   
         # job_type_guess(res_json) # jobtype logique replaced and metadata.discretizable moved over to metadata section
         quality_check_lvl2(data_model, program)
+        # A log whose level of theory is not read (no functional and no method, or "DFT" without the
+        # functional: log_data.level_of_theory) cannot be compared with other logs (conformity.check_theory).
+        # Rule of Thomas Cauchy (14/12/2026, audit F-SCI-2): what matters is not to mix heterogeneous data.
+        # Alone in the YAML file (its steps included), it gives a report, with a warning; among other files
+        # it is left out, with a warning; as the reference among other files, the report stops (leaving
+        # out every other file would silently drop most of what was asked).
+        if level_of_theory(data_model.comp_details.general) is None:
+            what = (f"neither the functional nor the method of '{data_model.metadata.log_file}' is read "
+                    f"(cclib: method {data_model.comp_details.general.last_theory or 'none'}, no functional)")
+            if len(config.logfiles) == 1:
+                messages.warning(f"{what}: the report is made from this log file alone, whose level of theory "
+                                 "is not checked.")
+            elif config.logfiles[logfile_idx].reference:
+                raise ScanlogException(
+                    f"The reference log: {what}, so the level of theory of the other log files cannot be "
+                    "checked against it. Make the report of this log file alone, or choose another "
+                    "reference log.")
+            else:
+                messages.warning(f"{what}, so its level of theory cannot be compared with that of the other "
+                                 "log files: it is left out of the report.")
+                continue
         data_list.append(data_model)
         
     return (log_files, data_list)

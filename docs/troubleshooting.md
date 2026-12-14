@@ -39,6 +39,12 @@ the end of the log. An interrupted last step of a multi-step log only gives the 
 **`Reading of '...' (step k/n) failed in cclib`** The log could not be read. Check
 that it is a complete output of the program declared in `program`.
 
+**`The reference log: neither the functional nor the method of '...' is read`** The level of theory
+of the other log files cannot be checked against that of the reference, and they must not be mixed
+with it. Make the report of this log file alone (it is then made, with a warning), or choose another
+reference. Another log file in this case is left out of the report, with the warning `neither the
+functional nor the method of '...' is read ...: it is left out of the report`.
+
 The conformity errors below list the value of each log file (a multi-step log appears once per
 step).
 
@@ -46,9 +52,10 @@ step).
 
 **`The log files are not all of the same molecule`** The formulas (without the charge) differ.
 
-**`The log files were not computed at the same level of theory`** The functionals or the basis
-sets differ. The functional includes the dispersion correction: a B3LYP and a B3LYP-D3(BJ)
-calculation are not mixed. The basis sets differ when their numbers of basis functions differ
+**`The log files were not computed at the same level of theory`** The functionals, the methods or
+the basis sets differ. The functional includes the dispersion correction: a B3LYP and a B3LYP-D3(BJ)
+calculation are not mixed. A log without a functional is compared by its method (HF, MP2, CCSD(T)),
+so that an MP2 and a CCSD(T) log are not mixed. The basis sets differ when their numbers of basis functions differ
 (also spherical and Cartesian functions: Gaussian `5D 10F` and the default `6D 7F` give 62 and 60
 functions for 6-31G(2df) on formaldehyde), when the basis sets printed in the logs differ, or, when a
 log does not print its basis set, when their names differ; the reason is given in parentheses.

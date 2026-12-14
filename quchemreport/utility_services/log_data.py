@@ -52,6 +52,35 @@ def functional_label(functional, dispersion=None):
     return f"{functional} + {DISPERSION_LABELS.get(dispersion, dispersion)}"
 
 
+# Methods of cclib (metadata["methods"]) that do not name the level of theory by themselves: "DFT" without the
+# functional, and the placeholder of scanlog when cclib gives no method.
+UNNAMED_METHODS = (None, "N/A", "DFT")
+
+
+def level_of_theory(general) -> Optional[str]:
+    """Level of theory of a log, compared between the log files (conformity.check_theory): the functional with
+    its dispersion correction (functional_label) when the log has one, otherwise the method that cclib reads
+    last (HF, MP2, CCSD-T for Gaussian, CCSD(T) for ORCA: the target method; Gaussian lists the by-products
+    MP3, MP4 before it), with the dispersion correction if any; None when neither is read.
+
+    Why (Thomas Cauchy, 14/12/2026; audit F-SCI-2, docs/decisions/2026-12-14-level-of-theory.md): until
+    then every log without a functional had the same label, so that an MP2 and a CCSD(T) log, or HF and MP2,
+    passed the check, and the ionization potential or electron affinity could mix two methods. A log whose
+    level of theory is not read (None: no functional and no method, or "DFT" without its functional) cannot be
+    checked against the others (scanlog.process_logfile: a report from it alone; left out among other files;
+    a stop when it is the reference among other files).
+
+    Parameters
+    ----------
+    general : CompDetailsGeneral
+    """
+    if general.functional is not None:
+        return functional_label(general.functional, general.dispersion)
+    if general.last_theory not in UNNAMED_METHODS:
+        return functional_label(general.last_theory, general.dispersion)
+    return None
+
+
 def program_version_label(package, version):
     """Program and version as chemists write them: 'Gaussian 09, revision D.01' (cclib
     package_version '2009+D.01'), 'ORCA 6.1.0' ('6.1.0.post0'); None without a program nor a version.
