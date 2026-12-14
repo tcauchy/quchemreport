@@ -1218,6 +1218,19 @@ def process_logfile(config: Config, logfile, logfile_idx, log_storage_path=""):
         data_model.comp_details.general.job_type = config.logfiles[logfile_idx].type   
         # job_type_guess(res_json) # jobtype logique replaced and metadata.discretizable moved over to metadata section
         quality_check_lvl2(data_model, program)
+        # A log without any SCF energy (cclib scfenergies) is not the output of an electronic-structure
+        # calculation (Thomas Cauchy, 14/12/2026): the openCOSMO-RS output of ORCA 6.1 (tests/data/orca6/solvent/
+        # SP_COSMORS) writes its calculations to other files, and cclib reads in it only coordinates (those of
+        # the solvent, H2 for water). Alone or as the reference the report stops; among other files it is
+        # left out, with a warning.
+        if data_model.results.wavefunction.total_molecular_energy is None:
+            what = (f"'{data_model.metadata.log_file}' has no SCF energy (cclib): it is not the output of an "
+                    "electronic-structure calculation")
+            if len(config.logfiles) == 1 or config.logfiles[logfile_idx].reference:
+                raise ScanlogException(f"{what}. A workflow that writes its calculations to other files "
+                                       "(openCOSMO-RS of ORCA) is read from those files.")
+            messages.warning(f"{what}: it is left out of the report.")
+            continue
         # A log whose level of theory is not read (no functional and no method, or "DFT" without the
         # functional: log_data.level_of_theory) cannot be compared with other logs (conformity.check_theory).
         # Rule of Thomas Cauchy (14/12/2026, audit F-SCI-2): what matters is not to mix heterogeneous data.

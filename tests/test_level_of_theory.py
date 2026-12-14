@@ -97,12 +97,19 @@ def test_log_file_alone_without_level_of_theory_gives_a_report(monkeypatch, tmp_
     assert any("the report is made from this log file alone" in w for w in warnings), warnings
 
 
-def test_real_log_without_level_of_theory_alone(tmp_path, caplog):
-    # openCOSMO-RS of ORCA 6.1: cclib reads no method (its own level of theory); it stopped the reading
-    # until 14/12/2026 (F-ENG-1)
-    output, stopped = _theory_check(["orca6/solvent/SP_COSMORS.out"], tmp_path, solver="orca")
+def test_log_without_scf_energy_alone_stops(tmp_path):
+    # openCOSMO-RS of ORCA 6.1: its calculations go to other files; cclib reads no energy and no method, and the
+    # coordinates of the solvent (H2 for water). Its reading stopped until 14/12/2026 (F-ENG-1); a report from
+    # it alone would describe H2 without any energy (Thomas Cauchy, 14/12/2026: such a log is refused)
+    with pytest.raises(scanlog.ScanlogException, match="has no SCF energy"):
+        _theory_check(["orca6/solvent/SP_COSMORS.out"], tmp_path, solver="orca")
+
+
+def test_log_without_scf_energy_among_others_is_left_out(tmp_path, caplog):
+    output, stopped = _theory_check(["orca6/solvent/SP_CPCM.out", "orca6/solvent/SP_COSMORS.out"], tmp_path,
+                                    solver="orca")
     assert not stopped, output[-2000:]
-    assert any("SP_COSMORS.out" in r.getMessage() and "made from this log file alone" in r.getMessage()
+    assert any("SP_COSMORS.out' has no SCF energy" in r.getMessage() and "left out of the report" in r.getMessage()
                for r in caplog.records)
 
 

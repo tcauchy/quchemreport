@@ -31,8 +31,14 @@ one without comparing it.
   reference among other log files the report stops (leaving every other file out would silently drop most of what
   was asked), and the message proposes a report of this file alone or another reference.
 
-In `tests/data` only `orca6/solvent/SP_COSMORS.out` (openCOSMO-RS, its own level of theory) is such a log; its
-reading stopped until the same day (F-ENG-1).
+- A log without any SCF energy is not the output of an electronic-structure calculation: alone or as the reference
+  the report stops; among other log files it is left out, with a warning. Found the same day: the openCOSMO-RS
+  output of ORCA 6.1 (`orca6/solvent/SP_COSMORS.out`) writes its calculations to other files, and cclib reads in
+  it neither energy nor method, only the coordinates of the solvent (H2 for water: a coordinate block without
+  the dashed line loses its first atom, to fix in cclib); the rule above alone would have made a report of H2.
+
+In `tests/data` only `SP_COSMORS.out` has neither energy nor level of theory; its reading stopped until the same
+day (F-ENG-1).
 
 ## When to reconsider
 

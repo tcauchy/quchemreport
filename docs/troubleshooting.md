@@ -39,6 +39,11 @@ the end of the log. An interrupted last step of a multi-step log only gives the 
 **`Reading of '...' (step k/n) failed in cclib`** The log could not be read. Check
 that it is a complete output of the program declared in `program`.
 
+**`'...' has no SCF energy (cclib): it is not the output of an electronic-structure calculation`**
+The log holds no energy that cclib reads, for instance the main output of openCOSMO-RS (ORCA), whose
+calculations go to other files. Alone or as the reference the report stops; another log file in this
+case is left out of the report, with a warning.
+
 **`The reference log: neither the functional nor the method of '...' is read`** The level of theory
 of the other log files cannot be checked against that of the reference, and they must not be mixed
 with it. Make the report of this log file alone (it is then made, with a warning), or choose another
