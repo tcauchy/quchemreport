@@ -287,14 +287,14 @@ No circularly polarized luminescence spectrum: the geometry of OPT\_ES1.out is s
 \end{minipage}%%
 \caption{Electron density difference of the excited states at their optimized geometry, drawn for the emission (excited state to ground state). Blue: region the electron returns to in the emission; cream: region it leaves (the reverse of the absorption pictures). Surfaces at $\pm$0.0025 e/bohr$^{3}$, or at the value enclosing 15\,\% (50\,\%) of $|f|$ when 0.0025 encloses less (more); under each picture, its iso-value and the share of $|f|$ it encloses.}%
 \end{figure}%
-\par\noindent{\small The printed excitation amplitudes of T1 (0.987) are incomplete (sum of the squared amplitudes X minus that of the de{-}excitations Y, in parentheses, below 0.99): the emission density difference (OPT\_ET1\_SOC.out) is approximate. Rerun the excited{-}state calculation with all the amplitudes printed (Gaussian: IOp(9/40=4); ORCA: tprint 1e{-}6 in the \%tddft block, with TDA).}\par\medskip%
+\par\noindent{\small The printed excitation amplitudes of T1 (0.987) are incomplete (sum of the squared amplitudes X minus that of the de{-}excitations Y, in parentheses, below 0.99): the emission density difference (OPT\_ET1\_SOC.out) is approximate. Rerun the excited{-}state calculation with all the amplitudes printed (Gaussian: IOp(9/40=4); ORCA: tprint 1e{-}8 in the \%tddft block, with TDA).}\par\medskip%
 \begin{figure}[H]%
 \centering%
 \begin{minipage}[t]{0.495\textwidth}\centering%
 \includegraphics[width=0.500\linewidth,trim=0.0bp 29.0bp 7.0bp 1.0bp,clip]{img-log2-emi-TDEN-S1.png}\includegraphics[width=0.500\linewidth,trim=0.0bp 29.0bp 7.0bp 1.0bp,clip]{img-log2-emi-TDIP-S1.png}%%
 \\[-1mm]{\footnotesize S1: f = 0.0009 ($\pm$0.0109, 50\,\%)}%
 \end{minipage}%%
-\caption{Transition density (charge) of the emitting states, at their optimized geometry, left, and transition dipole, right. Left: orange positive, cream negative. Surfaces at $\pm$0.0025 e/bohr$^{3}$, or at the value enclosing 15\,\% (50\,\%) of $|f|$ when 0.0025 encloses less (more); under each picture, its iso-value and the share of $|f|$ it encloses. Right: electric transition dipole (blue arrow, from the cream to the orange regions, through the centre of the density; 1 e.bohr = 2.54 D drawn as 4 bohr); its square gives the oscillator strength, $f = \frac{2}{3}\,\Delta E\,|\mu|^2$. A blue sphere marks a forbidden transition: the dipoles of the positive and negative regions cancel. The lengths of the arrows are proportional to the dipoles (thin skeleton, arrows of constant thickness); their values are written in the corner, with $\odot$ / $\otimes$ for an arrow pointing towards / away from the viewer (within 30 degrees of the line of sight), the state being then also shown from a second point of view. (Source: OPT\_ES1.out)}%
+\caption{Transition density (charge) of the emitting states, at their optimized geometry, left, and transition dipole, right. Left: orange positive, cream negative. Surfaces at $\pm$0.0025 e/bohr$^{3}$, or at the value enclosing 15\,\% (50\,\%) of $|f|$ when 0.0025 encloses less (more); under each picture, its iso-value and the share of $|f|$ it encloses. Right: electric transition dipole (blue arrow, from the cream to the orange regions, through the centre of the density; 1 e.bohr = 2.54 D drawn as 4 bohr); its square gives the oscillator strength, $f = \frac{2}{3}\,\Delta E\,|\mu|^2$. A blue sphere marks a forbidden transition: the dipoles of the positive and negative regions cancel. The lengths of the arrows are proportional to the dipoles (thin skeleton, arrows of constant thickness); their values are written in the corner, with $\odot$ / $\otimes$ for an arrow pointing towards / away from the viewer (within 30 degrees of the line of sight), the state being then also shown from a second point of view. Amplitudes of weight below 0.01 not printed: approximate shapes; for more resilient results print in ORCA every amplitude with tprint 1e{-}8 in the \%tddft block. (Source: OPT\_ES1.out)}%
 \end{figure}
 
 %
@@ -388,7 +388,8 @@ Excited states: transitions and density differences&unavailable&no excited state
 Absorption spectrum&unavailable&no excited state calculation\\%
 CD spectrum&unavailable&no excited state with rotatory strengths\\%
 Natural transition orbitals&not requested&\\%
-Optimized excited states: emission&computed&\\%
+Optimized excited states: emission&approximate&OPT\_\allowbreak{}ES1.out: emission density difference, Lambda, d\_\allowbreak{}CT and q\_\allowbreak{}CT and transition densities: amplitudes of weight below 0.01 not printed (tprint 1e{-}8 in the \%tddft block prints them)\\%
+&approximate&OPT\_\allowbreak{}ET1\_\allowbreak{}SOC.out: emission density difference, Lambda, d\_\allowbreak{}CT and q\_\allowbreak{}CT: amplitudes of weight below 0.01 not printed (tprint 1e{-}8 in the \%tddft block prints them)\\%
 Emission spectrum&computed&\\%
 CPL spectrum&unavailable&OPT\_\allowbreak{}ET1\_\allowbreak{}SOC.out: the rotatory strength of the emitting state is zero or absent\\%
 Phosphorescence&computed&\\%
