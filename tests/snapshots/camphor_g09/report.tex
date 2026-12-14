@@ -97,8 +97,8 @@ Log file&Max force&RMS force&Max displ.&RMS displ.&$E_{\mathrm{nuc}}$ (hartrees)
 \textit{Threshold}&0.000450&0.000300&0.001800&0.001200&&\\%
 OPT.log (step 1)&0.000016&0.000002&0.000452&0.000087&688.25375&\\%
 OPT.log (step 2)&0.000016&0.000002&0.000571&0.000105&688.25375&T = 298.15 K\\%
-TD.log&&&&&688.25375&10 singlets; amplitudes printed: $|c| > 0.1$ (default)\\%
-OPT\_ES1.log&0.000052&0.000010&0.001491&0.000343&686.79493&5 singlets; amplitudes printed: $|c| > 0.1$ (default)\\%
+TD.log&&&&&688.25375&10 singlets; amplitudes printed: $|c| > 10^{-4}$ (IOp(9/40=4))\\%
+OPT\_ES1.log&0.000052&0.000010&0.001491&0.000343&686.79493&5 singlets; amplitudes printed: $|c| > 10^{-4}$ (IOp(9/40=4))\\%
 \hline%
 \end{tabular}%
 \end{center}%
@@ -229,9 +229,9 @@ Wavenumber (cm$^{-1}$)&Intensity (km/mol)&Symmetry\\%
 \hline%
 State&Sym.&nm&cm$^{-1}$&\textit{f}&R (len.)&R (vel.)&$\Lambda$&d$_{CT}$ (pm)&q$_{CT}$ (e)&Main excitations (\%)\\%
 \hline%
-S1&A&289&34562&0.000&4.06&4.87&0.55&38.12&0.70&H$\to$L (98)\\%
-S2&A&176&56612&0.012&{-}4.99&{-}4.92&0.40&209.80&0.85&H-2$\to$L (5), H-1$\to$L (92)\\%
-S3&A&166&60078&0.018&{-}6.21&{-}5.69&0.48&185.78&0.72&H-2$\to$L (83)\\%
+S1&A&289&34562&0.000&4.06&4.87&0.55&44.80&0.73&H$\to$L (98)\\%
+S2&A&176&56612&0.012&{-}4.99&{-}4.92&0.40&203.98&0.87&H-2$\to$L (5), H-1$\to$L (92)\\%
+S3&A&166&60078&0.018&{-}6.21&{-}5.69&0.48&175.34&0.73&H-2$\to$L (83)\\%
 \hline%
 \multicolumn{11}{>{\raggedright\arraybackslash}p{0.95\textwidth}}{\footnotesize H: HOMO (orbital 42), L: LUMO. \textit{f}: oscillator strength; R: rotatory strength ($10^{-40}$ erg.esu.cm/G) in the length and velocity gauges (velocity: computed from the printed velocity and magnetic transition dipoles, within 0.04); R(length) depends on the origin of the program, R(velocity) does not. $\Lambda$: hole-electron overlap (0 to 1, small for charge transfer; Peach et al., J. Chem. Phys. 2008, 128, 044118, doi:10.1063/1.2831900); d$_{CT}$, q$_{CT}$: charge-transfer distance and charge (Le Bahers et al., J. Chem. Theory Comput. 2011, 7, 2498, doi:10.1021/ct200308m), from the unrelaxed density difference (Furche and Ahlrichs, J. Chem. Phys. 2002, 117, 7433, doi:10.1063/1.1508368); beyond about 400-500 pm the relaxed density can give a markedly different d$_{CT}$ (Maschietto et al., J. Comput. Chem. 2018, 39, 735, doi:10.1002/jcc.25144). States shown (3 of 10): S1: lowest, CD + band 289 nm; S2: lowest, CD {-} band 176 nm, absorption band 176 nm; S3: lowest, absorption band 165 nm, CD {-} band 165 nm.}\\%
 \end{tabular}%
@@ -254,40 +254,38 @@ S3&A&166&60078&0.018&{-}6.21&{-}5.69&0.48&185.78&0.72&H-2$\to$L (83)\\%
 \centering%
 \begin{minipage}[t]{0.495\textwidth}\centering%
 \includegraphics[width=0.500\linewidth,trim=10.0bp 7.0bp 24.0bp 7.0bp,clip]{img-log3-EDD-S1.png}\includegraphics[width=0.500\linewidth,trim=10.0bp 7.0bp 24.0bp 7.0bp,clip]{img-log3-EDD-S1_cam2.png}%%
-\\[-1mm]{\footnotesize S1 ($\pm$0.0148, 50\,\%)}%
+\\[-1mm]{\footnotesize S1 ($\pm$0.0184, 50\,\%)}%
 \end{minipage}%%
 \hspace{0.01\textwidth}%%
 \begin{minipage}[t]{0.495\textwidth}\centering%
 \includegraphics[width=0.500\linewidth,trim=10.0bp 7.0bp 24.0bp 7.0bp,clip]{img-log3-EDD-S2.png}\includegraphics[width=0.500\linewidth,trim=10.0bp 7.0bp 24.0bp 7.0bp,clip]{img-log3-EDD-S2_cam2.png}%%
-\\[-1mm]{\footnotesize S2 ($\pm$0.00785, 50\,\%)}%
+\\[-1mm]{\footnotesize S2 ($\pm$0.0086, 50\,\%)}%
 \end{minipage}%%
 \\[2mm]%
 \begin{minipage}[t]{0.495\textwidth}\centering%
 \includegraphics[width=0.500\linewidth,trim=10.0bp 7.0bp 24.0bp 7.0bp,clip]{img-log3-EDD-S3.png}\includegraphics[width=0.500\linewidth,trim=10.0bp 7.0bp 24.0bp 7.0bp,clip]{img-log3-EDD-S3_cam2.png}%%
-\\[-1mm]{\footnotesize S3 ($\pm$0.00824, 50\,\%)}%
+\\[-1mm]{\footnotesize S3 ($\pm$0.00845, 50\,\%)}%
 \end{minipage}%%
 \caption{Electron density difference (excited state minus ground state) of the excited states, from two points of view. Blue: excited electron; cream: hole. Surfaces at $\pm$0.0025 e/bohr$^{3}$, or at the value enclosing 15\,\% (50\,\%) of $|f|$ when 0.0025 encloses less (more); under each picture, its iso-value and the share of $|f|$ it encloses. (Source: TD.log)}%
 \end{figure}%
-\par\noindent{\small The printed excitation amplitudes of S1 (0.982), S2 (0.979), S3 (0.972) are incomplete (sum of the squared amplitudes X minus that of the de{-}excitations Y, in parentheses, below 0.99): their density differences, and their d\_CT and q\_CT in the table, are approximate. Rerun the excited{-}state calculation with all the amplitudes printed (Gaussian: IOp(9/40=4); ORCA: tprint 1e{-}8 in the \%tddft block, with TDA).}\par\medskip%
 \begin{figure}[H]%
 \centering%
 \begin{minipage}[t]{1.000\textwidth}\centering%
 \includegraphics[width=0.250\linewidth,trim=0.0bp 7.0bp 16.0bp 1.0bp,clip]{img-log3-TDEN-S1.png}\includegraphics[width=0.250\linewidth,trim=0.0bp 7.0bp 16.0bp 1.0bp,clip]{img-log3-TDIP-S1.png}\includegraphics[width=0.250\linewidth,trim=0.0bp 7.0bp 16.0bp 1.0bp,clip]{img-log3-TDEN-S1_cam2.png}\includegraphics[width=0.250\linewidth,trim=0.0bp 7.0bp 16.0bp 1.0bp,clip]{img-log3-TDIP-S1_cam2.png}%%
-\\[-1mm]{\footnotesize S1: f = 0.0003 ($\pm$0.00683, 50\,\%), $g = 1.0\times10^{-1}$}%
+\\[-1mm]{\footnotesize S1: f = 0.0003 ($\pm$0.0076, 50\,\%), $g = 1.0\times10^{-1}$}%
 \end{minipage}%%
 \\[2mm]%
 \begin{minipage}[t]{1.000\textwidth}\centering%
 \includegraphics[width=0.250\linewidth,trim=0.0bp 7.0bp 16.0bp 1.0bp,clip]{img-log3-TDEN-S2.png}\includegraphics[width=0.250\linewidth,trim=0.0bp 7.0bp 16.0bp 1.0bp,clip]{img-log3-TDIP-S2.png}\includegraphics[width=0.250\linewidth,trim=0.0bp 7.0bp 16.0bp 1.0bp,clip]{img-log3-TDEN-S2_cam2.png}\includegraphics[width=0.250\linewidth,trim=0.0bp 7.0bp 16.0bp 1.0bp,clip]{img-log3-TDIP-S2_cam2.png}%%
-\\[-1mm]{\footnotesize S2: f = 0.0123 ($\pm$0.0025, 41\,\%), $g = -4.3\times10^{-3}$}%
+\\[-1mm]{\footnotesize S2: f = 0.0123 ($\pm$0.0025, 38\,\%), $g = -4.3\times10^{-3}$}%
 \end{minipage}%%
 \\[2mm]%
 \begin{minipage}[t]{1.000\textwidth}\centering%
 \includegraphics[width=0.250\linewidth,trim=0.0bp 7.0bp 16.0bp 1.0bp,clip]{img-log3-TDEN-S3.png}\includegraphics[width=0.250\linewidth,trim=0.0bp 7.0bp 16.0bp 1.0bp,clip]{img-log3-TDIP-S3.png}\includegraphics[width=0.250\linewidth,trim=0.0bp 7.0bp 16.0bp 1.0bp,clip]{img-log3-TDEN-S3_cam2.png}\includegraphics[width=0.250\linewidth,trim=0.0bp 7.0bp 16.0bp 1.0bp,clip]{img-log3-TDIP-S3_cam2.png}%%
-\\[-1mm]{\footnotesize S3: f = 0.0185 ($\pm$0.00269, 50\,\%), $g = -3.8\times10^{-3}$}%
+\\[-1mm]{\footnotesize S3: f = 0.0185 ($\pm$0.0025, 48\,\%), $g = -3.8\times10^{-3}$}%
 \end{minipage}%%
-\caption{Transition density (charge) of the excited states, from two points of view, left, and transition dipole, right. Left: orange positive, cream negative. Surfaces at $\pm$0.0025 e/bohr$^{3}$, or at the value enclosing 15\,\% (50\,\%) of $|f|$ when 0.0025 encloses less (more); under each picture, its iso-value and the share of $|f|$ it encloses. Right: electric transition dipole (blue arrow, from the cream to the orange regions, through the centre of the density; 1 e.bohr = 2.54 D drawn as 4 bohr); its square gives the oscillator strength, $f = \frac{2}{3}\,\Delta E\,|\mu|^2$. A blue sphere marks a forbidden transition: the dipoles of the positive and negative regions cancel. The lengths of the arrows are proportional to the dipoles (thin skeleton, arrows of constant thickness); their values are written in the corner, with $\odot$ / $\otimes$ for an arrow pointing towards / away from the viewer (within 30 degrees of the line of sight), the state being then also shown from a second point of view. Magenta arrow: magnetic transition dipole m, 1 Bohr magneton drawn as 4 bohr: in common units (1 Bohr magneton = alpha/2 e.bohr) it is magnified 2/alpha = 274 times relative to the electric dipole. It is oriented so that the rotatory strength R is positive when the two arrows make an acute angle (E{-}M angle of Gaussian); then g = 4R/D = (4/274) x (projection of the magenta arrow on the blue one) / (length of the blue one). g is given with R(length) (rotatory strengths in the table of the excited states); m and R(length) depend on the origin of the program, R(velocity) does not: when the two gauges give opposite signs, the sign of g is not reliable. Amplitudes below 0.1 not printed: approximate shapes; for more resilient results print in Gaussian every amplitude with IOp(9/40=4). (Source: TD.log)}%
-\end{figure}%
-\par\noindent{\small Transition densities built from the excitation amplitudes printed in the log: their dipoles depart from the transition dipoles of the log for S1 (0.7), S2 (1.1), S3 (1.4) (relative deviation in parentheses), so their shapes are approximate. The amplitudes below the printing threshold, and the de{-}excitation amplitudes Y of TD{-}DFT, are missing. Rerun the excited{-}state calculation with all the amplitudes printed (Gaussian: IOp(9/40=4); ORCA: tprint 1e{-}8 in the \%tddft block, with TDA) for exact transition densities.}\par\medskip
+\caption{Transition density (charge) of the excited states, from two points of view, left, and transition dipole, right. Left: orange positive, cream negative. Surfaces at $\pm$0.0025 e/bohr$^{3}$, or at the value enclosing 15\,\% (50\,\%) of $|f|$ when 0.0025 encloses less (more); under each picture, its iso-value and the share of $|f|$ it encloses. Right: electric transition dipole (blue arrow, from the cream to the orange regions, through the centre of the density; 1 e.bohr = 2.54 D drawn as 4 bohr); its square gives the oscillator strength, $f = \frac{2}{3}\,\Delta E\,|\mu|^2$. A blue sphere marks a forbidden transition: the dipoles of the positive and negative regions cancel. The lengths of the arrows are proportional to the dipoles (thin skeleton, arrows of constant thickness); their values are written in the corner, with $\odot$ / $\otimes$ for an arrow pointing towards / away from the viewer (within 30 degrees of the line of sight), the state being then also shown from a second point of view. Magenta arrow: magnetic transition dipole m, 1 Bohr magneton drawn as 4 bohr: in common units (1 Bohr magneton = alpha/2 e.bohr) it is magnified 2/alpha = 274 times relative to the electric dipole. It is oriented so that the rotatory strength R is positive when the two arrows make an acute angle (E{-}M angle of Gaussian); then g = 4R/D = (4/274) x (projection of the magenta arrow on the blue one) / (length of the blue one). g is given with R(length) (rotatory strengths in the table of the excited states); m and R(length) depend on the origin of the program, R(velocity) does not: when the two gauges give opposite signs, the sign of g is not reliable. (Source: TD.log)}%
+\end{figure}
 
 %
 \section{OPTIMIZED EXCITED STATES}%
@@ -299,7 +297,7 @@ S3&A&166&60078&0.018&{-}6.21&{-}5.69&0.48&185.78&0.72&H-2$\to$L (83)\\%
 \hline%
 State&Sym.&nm&cm$^{-1}$&\textit{f}&R (len.)&R (vel.)&$\Lambda$&d$_{CT}$ (pm)&q$_{CT}$ (e)&Main excitations (\%)\\%
 \hline%
-S1&A&412&24232&0.001&2.12&2.08&0.56&50.68&0.69&H$\to$L (98)\\%
+S1&A&412&24232&0.001&2.12&2.08&0.56&63.35&0.72&H$\to$L (98)\\%
 \hline%
 \multicolumn{11}{>{\raggedright\arraybackslash}p{0.95\textwidth}}{\footnotesize H: HOMO (orbital 42), L: LUMO. \textit{f}: oscillator strength; R: rotatory strength ($10^{-40}$ erg.esu.cm/G) in the length and velocity gauges (velocity: computed from the printed velocity and magnetic transition dipoles, within 0.04); R(length) depends on the origin of the program, R(velocity) does not. $\Lambda$: hole-electron overlap (0 to 1, small for charge transfer; Peach et al., J. Chem. Phys. 2008, 128, 044118, doi:10.1063/1.2831900); d$_{CT}$, q$_{CT}$: charge-transfer distance and charge (Le Bahers et al., J. Chem. Theory Comput. 2011, 7, 2498, doi:10.1021/ct200308m), from the unrelaxed density difference (Furche and Ahlrichs, J. Chem. Phys. 2002, 117, 7433, doi:10.1063/1.1508368); beyond about 400-500 pm the relaxed density can give a markedly different d$_{CT}$ (Maschietto et al., J. Comput. Chem. 2018, 39, 735, doi:10.1002/jcc.25144).}\\%
 \end{tabular}%
@@ -322,20 +320,18 @@ S1&A&412&24232&0.001&2.12&2.08&0.56&50.68&0.69&H$\to$L (98)\\%
 \centering%
 \begin{minipage}[t]{1.000\textwidth}\centering%
 \includegraphics[width=0.500\linewidth,trim=10.0bp 7.0bp 24.0bp 7.0bp,clip]{img-log4-emi-EDD-S1.png}\includegraphics[width=0.500\linewidth,trim=10.0bp 7.0bp 24.0bp 7.0bp,clip]{img-log4-emi-EDD-S1_cam2.png}%%
-\\[-1mm]{\footnotesize S1 (OPT\_ES1.log) ($\pm$0.0152, 50\,\%)}%
+\\[-1mm]{\footnotesize S1 (OPT\_ES1.log) ($\pm$0.0187, 50\,\%)}%
 \end{minipage}%%
 \caption{Electron density difference of the excited states at their optimized geometry, from two points of view, drawn for the emission (excited state to ground state). Blue: region the electron returns to in the emission; cream: region it leaves (the reverse of the absorption pictures). Surfaces at $\pm$0.0025 e/bohr$^{3}$, or at the value enclosing 15\,\% (50\,\%) of $|f|$ when 0.0025 encloses less (more); under each picture, its iso-value and the share of $|f|$ it encloses.}%
 \end{figure}%
-\par\noindent{\small The printed excitation amplitudes of S1 (0.986) are incomplete (sum of the squared amplitudes X minus that of the de{-}excitations Y, in parentheses, below 0.99): the emission density difference (OPT\_ES1.log) is approximate. Rerun the excited{-}state calculation with all the amplitudes printed (Gaussian: IOp(9/40=4); ORCA: tprint 1e{-}8 in the \%tddft block, with TDA).}\par\medskip%
 \begin{figure}[H]%
 \centering%
 \begin{minipage}[t]{1.000\textwidth}\centering%
-\includegraphics[width=0.250\linewidth,trim=0.0bp 7.0bp 21.0bp 1.0bp,clip]{img-log4-emi-TDEN-S1.png}\includegraphics[width=0.250\linewidth,trim=0.0bp 7.0bp 21.0bp 1.0bp,clip]{img-log4-emi-TDIP-S1.png}\includegraphics[width=0.250\linewidth,trim=0.0bp 7.0bp 21.0bp 1.0bp,clip]{img-log4-emi-TDEN-S1_cam2.png}\includegraphics[width=0.250\linewidth,trim=0.0bp 7.0bp 21.0bp 1.0bp,clip]{img-log4-emi-TDIP-S1_cam2.png}%%
-\\[-1mm]{\footnotesize S1: f = 0.0014 ($\pm$0.00868, 50\,\%), $g = 6.8\times10^{-3}$}%
+\includegraphics[width=0.250\linewidth,trim=0.0bp 7.0bp 23.0bp 1.0bp,clip]{img-log4-emi-TDEN-S1.png}\includegraphics[width=0.250\linewidth,trim=0.0bp 7.0bp 23.0bp 1.0bp,clip]{img-log4-emi-TDIP-S1.png}\includegraphics[width=0.250\linewidth,trim=0.0bp 7.0bp 23.0bp 1.0bp,clip]{img-log4-emi-TDEN-S1_cam2.png}\includegraphics[width=0.250\linewidth,trim=0.0bp 7.0bp 23.0bp 1.0bp,clip]{img-log4-emi-TDIP-S1_cam2.png}%%
+\\[-1mm]{\footnotesize S1: f = 0.0014 ($\pm$0.00808, 50\,\%), $g = 6.8\times10^{-3}$}%
 \end{minipage}%%
-\caption{Transition density (charge) of the emitting states, at their optimized geometry, from two points of view, left, and transition dipole, right. Left: orange positive, cream negative. Surfaces at $\pm$0.0025 e/bohr$^{3}$, or at the value enclosing 15\,\% (50\,\%) of $|f|$ when 0.0025 encloses less (more); under each picture, its iso-value and the share of $|f|$ it encloses. Right: electric transition dipole (blue arrow, from the cream to the orange regions, through the centre of the density; 1 e.bohr = 2.54 D drawn as 4 bohr); its square gives the oscillator strength, $f = \frac{2}{3}\,\Delta E\,|\mu|^2$. A blue sphere marks a forbidden transition: the dipoles of the positive and negative regions cancel. The lengths of the arrows are proportional to the dipoles (thin skeleton, arrows of constant thickness); their values are written in the corner, with $\odot$ / $\otimes$ for an arrow pointing towards / away from the viewer (within 30 degrees of the line of sight), the state being then also shown from a second point of view. Magenta arrow: magnetic transition dipole m, 1 Bohr magneton drawn as 4 bohr: in common units (1 Bohr magneton = alpha/2 e.bohr) it is magnified 2/alpha = 274 times relative to the electric dipole. It is oriented so that the rotatory strength R is positive when the two arrows make an acute angle (E{-}M angle of Gaussian); then g = 4R/D = (4/274) x (projection of the magenta arrow on the blue one) / (length of the blue one). g is given with R(length) (rotatory strengths in the table of the excited states); m and R(length) depend on the origin of the program, R(velocity) does not: when the two gauges give opposite signs, the sign of g is not reliable. Amplitudes below 0.1 not printed: approximate shapes; for more resilient results print in Gaussian every amplitude with IOp(9/40=4). (Source: OPT\_ES1.log)}%
-\end{figure}%
-\par\noindent{\small Transition densities built from the excitation amplitudes printed in the log: their dipoles depart from the transition dipoles of the log for S1 (1.1) (relative deviation in parentheses), so their shapes are approximate. The amplitudes below the printing threshold, and the de{-}excitation amplitudes Y of TD{-}DFT, are missing. Rerun the excited{-}state calculation with all the amplitudes printed (Gaussian: IOp(9/40=4); ORCA: tprint 1e{-}8 in the \%tddft block, with TDA) for exact transition densities.}\par\medskip
+\caption{Transition density (charge) of the emitting states, at their optimized geometry, from two points of view, left, and transition dipole, right. Left: orange positive, cream negative. Surfaces at $\pm$0.0025 e/bohr$^{3}$, or at the value enclosing 15\,\% (50\,\%) of $|f|$ when 0.0025 encloses less (more); under each picture, its iso-value and the share of $|f|$ it encloses. Right: electric transition dipole (blue arrow, from the cream to the orange regions, through the centre of the density; 1 e.bohr = 2.54 D drawn as 4 bohr); its square gives the oscillator strength, $f = \frac{2}{3}\,\Delta E\,|\mu|^2$. A blue sphere marks a forbidden transition: the dipoles of the positive and negative regions cancel. The lengths of the arrows are proportional to the dipoles (thin skeleton, arrows of constant thickness); their values are written in the corner, with $\odot$ / $\otimes$ for an arrow pointing towards / away from the viewer (within 30 degrees of the line of sight), the state being then also shown from a second point of view. Magenta arrow: magnetic transition dipole m, 1 Bohr magneton drawn as 4 bohr: in common units (1 Bohr magneton = alpha/2 e.bohr) it is magnified 2/alpha = 274 times relative to the electric dipole. It is oriented so that the rotatory strength R is positive when the two arrows make an acute angle (E{-}M angle of Gaussian); then g = 4R/D = (4/274) x (projection of the magenta arrow on the blue one) / (length of the blue one). g is given with R(length) (rotatory strengths in the table of the excited states); m and R(length) depend on the origin of the program, R(velocity) does not: when the two gauges give opposite signs, the sign of g is not reliable. (Source: OPT\_ES1.log)}%
+\end{figure}
 
 %
 \section{ATOMIC COORDINATES}%
@@ -436,12 +432,11 @@ Conceptual DFT indices&unavailable&no single point of the anion (charge {-}1)\\%
 &unavailable&no single point of the cation (charge 1)\\%
 Fukui functions&unavailable&no single point of the anion (charge {-}1)\\%
 &unavailable&no single point of the cation (charge 1)\\%
-Excited states: transitions and density differences&approximate&TD.log: density differences, Lambda, d\_\allowbreak{}CT and q\_\allowbreak{}CT and transition densities: amplitudes below 0.1 not printed (IOp(9/40=4) prints them)\\%
-&approximate&printed excitation amplitudes incomplete (sum of the squared X minus that of the Y below 0.99): TD.log: states 1, 2, 3; OPT\_\allowbreak{}ES1.log: states 1, 2, 3, 4, 5\\%
+Excited states: transitions and density differences&computed&\\%
 Absorption spectrum&computed&\\%
 CD spectrum&computed&\\%
 Natural transition orbitals&not requested&\\%
-Optimized excited states: emission&approximate&OPT\_\allowbreak{}ES1.log: emission density difference, Lambda, d\_\allowbreak{}CT and q\_\allowbreak{}CT and transition densities: amplitudes below 0.1 not printed (IOp(9/40=4) prints them)\\%
+Optimized excited states: emission&computed&\\%
 Emission spectrum&computed&\\%
 CPL spectrum&computed&\\%
 Phosphorescence&unavailable&no optimized triplet state with spin{-}orbit coupled sublevels\\%
