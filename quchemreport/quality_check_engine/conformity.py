@@ -338,19 +338,57 @@ def check_formula(data: ExtractedData):
         raise ConformityError("No molecular formula could be read from the log files. " + REPORT_THE_BUG)
 
 
+def _basis_set_differences(data: ExtractedData) -> List[str]:
+    """Why the log files do not share one basis set (empty when they do).
+
+    Three comparisons, each between the logs that give the value (Thomas Cauchy, 14/12/2026, audit F-SCI-1;
+    docs/decisions/2026-12-14-basis-set-check.md):
+
+    1. the number of basis functions (cclib nbasis, read in every log of the probe, 160 steps): it tells the
+       5D / 6D variants apart, which the printed basis set does not (cclib's gbasis does not record pure or
+       Cartesian functions: Gaussian 6-31G(2df) 5D10F, 62 functions, and 6D7F, 60, have the same printed basis);
+       one molecule (the report checks one formula) with one basis set has one number of functions;
+    2. the printed basis set (exponents and coefficients, as before), between the logs that print it;
+    3. the name of the basis set (cclib metadata, compared in lower case), only for a pair of logs of which one
+       at least does not print its basis set: two printed basis sets decide by themselves, whereas their names
+       can be synonyms (ORCA gives the keyword as typed: 6-31G* and 6-31G(d)). A missing name (Gaussian Gen,
+       pseudo=read) is not compared.
+
+    Before 14/12/2026 only 2 was done: a log without gfprint / Print[P_Basis] escaped the check (B3LYP/SVP with
+    B3LYP/6-31G(d) passed, 24 and 19 functions), and so did a 5D log among 6D logs.
+    """
+    generals = [model.comp_details.general for model in data.list_data_models]
+    reasons = []
+    sizes = {g.basis_set_size for g in generals if getattr(g, "basis_set_size", None)}
+    if len(sizes) > 1:
+        reasons.append("different numbers of basis functions")
+    printed = {g.basis_set for g in generals if getattr(g, "basis_set", None) is not None}
+    if len(printed) > 1:
+        reasons.append("different basis sets printed in the logs")
+    for i, a in enumerate(generals):
+        for b in generals[i + 1:]:
+            names = [getattr(g, "basis_set_name", None) for g in (a, b)]
+            both_printed = all(getattr(g, "basis_set", None) is not None for g in (a, b))
+            if all(names) and not both_printed and names[0].lower() != names[1].lower():
+                reasons.append("different basis set names (a log does not print its basis set)")
+                return reasons
+    return reasons
+
+
 def check_theory(data: ExtractedData):
     """Stop the program if the log files mix functionals or basis sets.
 
     The functional includes its dispersion correction (``B3LYP + D3(BJ)``), so that
-    calculations with and without dispersion are not mixed.
+    calculations with and without dispersion are not mixed. The basis sets are compared by
+    _basis_set_differences: number of basis functions, printed basis set, and name when a log
+    does not print its basis set.
 
     Parameters
     ----------
     data : ExtractedData
     """
-    if (len(set(data.functionals)) > 1) or (len(set(data.basis_sets)) > 1):
-        # The basis sets are compared as cclib gives them (exponents and coefficients); their
-        # name and number of functions are shown, the name being missing in some logs.
+    basis_reasons = _basis_set_differences(data)
+    if (len(set(data.functionals)) > 1) or basis_reasons:
         levels = []
         for model, functional in zip(data.list_data_models, data.functionals):
             general = model.comp_details.general
@@ -359,9 +397,10 @@ def check_theory(data: ExtractedData):
             name = general.basis_set_name or "basis set name not found in the log"
             size = f" ({general.basis_set_size} basis functions)" if general.basis_set_size else ""
             levels.append(f"{functional} / {name}{size}")
+        why = f" ({'; '.join(basis_reasons)})" if basis_reasons else ""
         raise ConformityError(
             "The log files were not computed at the same level of theory (functional, with its "
-            "dispersion correction, and basis set):\n" + _per_log(data, levels) + "\n"
+            f"dispersion correction, and basis set){why}:\n" + _per_log(data, levels) + "\n"
             "A report compares calculations at one level of theory: recompute the log files that "
             "differ with the functional, dispersion correction and basis set of the others.")
     else:
@@ -369,8 +408,6 @@ def check_theory(data: ExtractedData):
         # one name per functional, not one per log (8 times PBE1PBE for h2co until 07/12/2026)
         messages.info("\tDetected functionals:                            ... ", ", ".join(sorted(set(map(str, data.functionals)))))
         messages.info("\tSame functional and basis set for all logfiles:  ...  Test OK")
-        
-    
 
 
 def check_solvent(data: ExtractedData, enabled: bool) -> None:

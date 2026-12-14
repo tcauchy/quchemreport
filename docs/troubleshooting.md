@@ -48,7 +48,10 @@ step).
 
 **`The log files were not computed at the same level of theory`** The functionals or the basis
 sets differ. The functional includes the dispersion correction: a B3LYP and a B3LYP-D3(BJ)
-calculation are not mixed.
+calculation are not mixed. The basis sets differ when their numbers of basis functions differ
+(also spherical and Cartesian functions: Gaussian `5D 10F` and the default `6D 7F` give 62 and 60
+functions for 6-31G(2df) on formaldehyde), when the basis sets printed in the logs differ, or, when a
+log does not print its basis set, when their names differ; the reason is given in parentheses.
 
 **`The ground state log files are not at the same geometry`** The nuclear repulsion energies
 differ. Start the frequencies, single points and TD from the optimized geometry (Gaussian

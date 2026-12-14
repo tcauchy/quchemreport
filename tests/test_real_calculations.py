@@ -185,7 +185,7 @@ def test_functional_label():
     assert functional_label("APFD", "unidentified") == "APFD + dispersion (model not identified)"
 
 
-def _theory_check(paths, tmp_path):
+def _theory_check(paths, tmp_path, solver="gaussian"):
     """Output of the 'theory' conformity test on SP logs, and whether it stopped the run."""
     import yaml
     from quchemreport.config.config import Config
@@ -193,7 +193,7 @@ def _theory_check(paths, tmp_path):
     import quchemreport.quality_check_engine.conformity as conformity
     from tests.helpers import report_config
     cfg = report_config([{"path": p, "type": "sp", **({"reference": True} if i == 0 else {})}
-                         for i, p in enumerate(paths)])
+                         for i, p in enumerate(paths)], solver=solver)
     config = Config(**yaml.safe_load(yaml.safe_dump(cfg)))
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
