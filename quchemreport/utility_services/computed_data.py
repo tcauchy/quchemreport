@@ -90,21 +90,29 @@ class FrequencyCompDetails:
 
 @dataclass
 class PrintingLimits:
-    """What the printing cutoff of the amplitudes of a Gaussian full TD-DFT log makes approximate
+    """What the printing cutoff of the excitation amplitudes of a log makes approximate
     (data_enrichment.excited_states.printing_limits; Thomas Cauchy, 14/12/2026).
 
     Attributes
     ----------
     cutoff : float
-        Printing cutoff |c| of the log, as printed (checked_print_cutoff).
+        Printing cutoff of the log as the program states it (checked_print_cutoff): |c| for Gaussian, the
+        weight c^2 for ORCA (tprint).
+    quantity : str
+        "abs" (|c|) or "weight" (c^2).
+    package : str
+        cclib package name in lower case ("gaussian", "orca"): what prints every amplitude
+        (parameters.PRINT_EVERY_AMPLITUDE).
     values : bool
         The density differences, Lambda, d_CT, q_CT, the completeness norm and the NTO are approximate
-        (cutoff above parameters.FULL_TDDFT_VALUES_CUTOFF).
+        (|c| cutoff above parameters.PRINTED_AMPLITUDE_VALUES_CUTOFF).
     transition_density : bool
-        The transition densities are approximate (cutoff above
-        parameters.FULL_TDDFT_TRANSITION_DENSITY_CUTOFF).
+        The transition densities are approximate (|c| cutoff above
+        parameters.PRINTED_AMPLITUDE_TRANSITION_DENSITY_CUTOFF).
     """
     cutoff: float
+    quantity: str
+    package: str
     values: bool
     transition_density: bool
 
@@ -112,12 +120,10 @@ class PrintingLimits:
 @dataclass
 class ExcitedStatesCompDetails:
     """Number of excited states of each model, the printing cutoff of their amplitudes
-    (data_enrichment.excited_states.checked_print_cutoff), whether they come from full TD-DFT
-    (scanlog.full_tddft) and what the cutoff makes approximate (printing_limits: None when nothing,
-    or when the program or the method is not concerned)."""
+    (data_enrichment.excited_states.checked_print_cutoff) and what it makes approximate (printing_limits:
+    None when nothing, or without amplitudes)."""
     nb_et_states: List[Optional[int]]
     amplitude_print_cutoff: List[Optional[Any]]
-    full_tddft: List[Optional[bool]]
     printing_limits: List[Optional[PrintingLimits]]
 
 

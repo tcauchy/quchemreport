@@ -30,7 +30,7 @@ def present(monkeypatch):
     monkeypatch.setattr(section_status, "_present", lambda cd, section: section in sections)
     monkeypatch.setattr(section_status, "_incomplete_amplitudes", lambda cd: [])
     monkeypatch.setattr(section_status, "_not_drawn", lambda cd, section: [])
-    # no Gaussian full TD-DFT printed above the cutoffs (test_full_tddft_printing.py tests that rule)
+    # no log printed above the cutoffs of the amplitudes (test_printing_limits.py tests that rule)
     monkeypatch.setattr(section_status, "_printing_limits", lambda cd, flags: {})
     return sections
 

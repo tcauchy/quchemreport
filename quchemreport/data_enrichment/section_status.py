@@ -3,8 +3,8 @@ per section, with its reason; in the JSON export and in a table at the end of th
 
 A status is one of STATUSES:
 - computed: the results are there;
-- approximate: there, but known to be approximate (incomplete printed amplitudes, printing cutoff of a Gaussian
-  full TD-DFT log: _printing_limits);
+- approximate: there, but known to be approximate (incomplete printed amplitudes, printing cutoff of the
+  amplitudes: _printing_limits);
 - unavailable: not possible with these logs (no MO coefficients, no excited states, not enough memory...);
 - not requested: switched off in the YAML file;
 - failed: an error stopped it (a bug of QuChemReport: the run says so).
@@ -16,7 +16,8 @@ for another); several marks of one section (several logs) are all kept.
 """
 from quchemreport.data_enrichment.nto import X_NORM_COMPLETE_THRESHOLD
 from quchemreport.utility_services.computed_data import ComputedData, SectionStatus
-from quchemreport.utility_services.parameters import CHIRAL_MIRROR_RMSD, CHIRAL_ROTATORY_STRENGTH
+from quchemreport.utility_services.parameters import (CHIRAL_MIRROR_RMSD, CHIRAL_ROTATORY_STRENGTH,
+                                                       PRINT_EVERY_AMPLITUDE)
 from quchemreport.utility_services import messages
 
 STATUSES = ("computed", "approximate", "unavailable", "not requested", "failed")
@@ -142,7 +143,7 @@ def _any_dipole(dipoles) -> bool:
 
 
 def _printing_limits(cd: ComputedData, compute_flags) -> dict:
-    """section -> [(reason, log file)] of the Gaussian full TD-DFT logs whose printing cutoff makes a part of
+    """section -> [(reason, log file)] of the logs whose printing cutoff of the amplitudes makes a part of
     the section approximate (comp_details.excited_states.printing_limits, Thomas Cauchy's rule of 14/12/2026:
     above 1e-3 the density differences, Lambda, d_CT, q_CT and NTO; above 1e-4 the transition densities,
     counted only where their pictures are drawn: picture option on and a transition dipole for one state at
@@ -152,7 +153,9 @@ def _printing_limits(cd: ComputedData, compute_flags) -> dict:
     for i, limit in enumerate(limits or []):
         if limit is None:
             continue
-        below = f"amplitudes below {limit.cutoff:g} not printed (full TD-DFT; IOp(9/40=4) prints them)"
+        below = (f"amplitudes {'of weight ' if limit.quantity == 'weight' else ''}below {limit.cutoff:g} not printed"
+                 + (f" ({PRINT_EVERY_AMPLITUDE[limit.package]} prints them)" if limit.package in PRINT_EVERY_AMPLITUDE
+                    else ""))
         absorption, emission = cd.derived.excited_states, cd.derived.optimized_excited_states
         parts = {
             "excited_states": (absorption.ES_densities[i] is not None, "density differences, Lambda, d_CT and q_CT",
@@ -206,7 +209,7 @@ def finalize(computed_data: ComputedData, compute_flags, config) -> None:
         if section not in marks and not _requested(section, compute_flags, config):
             mark(computed_data, section, "not requested")
         elif _present(computed_data, section):
-            # Gaussian full TD-DFT printed above the cutoffs of printing_limits, beside the other marks
+            # logs printed above the cutoffs of printing_limits, beside the other marks
             for reason, log_file in printing.get(section, []):
                 mark(computed_data, section, "approximate", reason, log_file)
             if {"computed", "approximate"} & marks.get(section, set()):

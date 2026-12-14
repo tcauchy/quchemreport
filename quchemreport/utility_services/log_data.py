@@ -184,8 +184,6 @@ class CompDetailsExcitedStates(CustomModel):
     # printing cutoff of the excitation amplitudes, read from the input echo
     # (scanlog.amplitude_print_cutoff): {"quantity": "abs" | "weight", "value", "source"}
     amplitude_print_cutoff: Dict[str, Any] = None
-    # full TD-DFT (True), TDA or CIS (False), not known (None): scanlog.full_tddft, Gaussian only
-    full_tddft: Optional[bool] = None
     # et_sym_constraints: str = None # TODO: Maybe Later
 
 

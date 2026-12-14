@@ -199,7 +199,7 @@ output:
 
     excited_states:
       # Natural transition orbitals, computed from printed excitation amplitudes.
-      # For Gaussian, use IOp(9/40=4) in the TD calculation to print more coefficients.
+      # Print every coefficient: Gaussian IOp(9/40=4) in the TD route, ORCA tprint 1e-8 in the %tddft block.
       natural_transition_orbitals:
         enabled: false
         max_pairs: 2       # maximum displayed pairs per state, across spins

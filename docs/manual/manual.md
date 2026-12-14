@@ -49,7 +49,7 @@ phase), with one program; QuChemReport stops otherwise.
 | conceptual DFT indices, condensed Fukui functions | cation and anion at the optimized geometry (`sp`, one entry each) | `geom=check`, charge and multiplicity `1 2` / `-1 2` | `* xyzfile 1 2 OPT_FREQ.xyz` / `-1 2` |
 | 3D Fukui functions, dual descriptor | the same, with their orbitals | `pop=full gfprint` | `Print[ P_MOs ]` |
 | absorption spectrum, transitions, density differences, NTO, $\Lambda$, $d_{CT}$, $q_{CT}$ | vertical excited states (`td`) | `td=(nstates=10)`; triplets: `td=(triplets,nstates=10)` | `%tddft nroots 10 end`; triplets: `triplets true` |
-| exact density differences and NTO | the same, with every amplitude printed | `IOp(9/40=4)` | `tprint 1e-6` |
+| exact density differences, NTO and transition densities | the same, with every amplitude printed | `IOp(9/40=4)` | `tprint 1e-8` |
 | CD spectrum, $g$ | the same, chiral molecule | (printed by default) | (printed by default) |
 | emission and CPL spectra, emission density difference | optimized excited state (`opt_es` + `excited_state_number`) | `td=(nstates=10,root=1) opt` | `iroot 1` (`irootmult triplet` for T1) with `Opt` |
 | spin-orbit couplings, Jablonski diagram, phosphorescence | TD and T1 optimization with SOC (`td`, `opt_es`) | not available | `dosoc true` |
@@ -72,9 +72,10 @@ the excitation amplitudes printed in the log. By default the programs print only
 (Gaussian $|c| > 0.1$, ORCA weight $c^2 > 0.01$); the pictures can then be off by tens of % even
 when the printed amplitudes of a state sum to more than 0.99. The report gives the printing cutoff
 of each log, and says "approximate" for the states whose printed amplitudes sum to less than 0.99,
-and, for a Gaussian full TD-DFT log, for the density differences, $\Lambda$, $d_{CT}$ and NTO when the cutoff is above
-$10^{-3}$ and for the transition densities when it is above $10^{-4}$ (the de-excitations Y are printed like X).
-For quantitative pictures, print every amplitude (`IOp(9/40=4)`, `tprint 1e-6`); the log is larger, the report time hardly changes.
+for the density differences, $\Lambda$, $d_{CT}$ and NTO when the cutoff is above $|c| = 10^{-3}$
+(`IOp(9/40=3)`, `tprint 1e-6`) and for the transition densities when it is above $|c| = 10^{-4}$ (`IOp(9/40=4)`,
+`tprint 1e-8`). For quantitative pictures, print every amplitude (`IOp(9/40=4)`, `tprint 1e-8`); the log is larger,
+the report time hardly changes.
 
 **ORCA: keep the Tamm-Dancoff approximation** (the default). With `tda false`, ORCA prints for each
 excitation the weight $X^2 - Y^2$ only, not its signed amplitude: the report then has the energies,

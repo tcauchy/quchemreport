@@ -1,0 +1,9 @@
+%Chk=TD_ref
+%NProcShared=4
+%mem=12GB
+#p PBE1PBE/6-31G(d) pop=full gfprint tda=(nstates=10) geom=check guess=read IOp(9/40=5)
+
+TDA push-pull n=6
+
+0 1
+

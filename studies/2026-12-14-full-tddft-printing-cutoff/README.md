@@ -1,7 +1,8 @@
-# Printing cutoff of the amplitudes of Gaussian full TD-DFT (December 2026)
+# Printing cutoff of the excitation amplitudes: Gaussian full TD-DFT, TDA, ORCA (December 2026)
 
-Study behind `parameters.FULL_TDDFT_VALUES_CUTOFF` (1e-3) and `FULL_TDDFT_TRANSITION_DENSITY_CUTOFF` (1e-4),
-used by `data_enrichment.excited_states.printing_limits`. Full TD-DFT has de-excitation amplitudes Y, which
+Study behind `parameters.PRINTED_AMPLITUDE_VALUES_CUTOFF` (1e-3) and `PRINTED_AMPLITUDE_TRANSITION_DENSITY_CUTOFF`
+(1e-4), used by `data_enrichment.excited_states.printing_limits`. Part 1 (this folder): Gaussian full TD-DFT.
+Part 2 (`tda/`): Gaussian and ORCA TDA, and the residual error of IOp(9/40=4). Full TD-DFT has de-excitation amplitudes Y, which
 Gaussian prints, like X, only above the printing cutoff `IOp(9/40=N)` (|c| > 10^-N, default 0.1). The question:
 from which cutoff are the pictures and values built from the printed amplitudes approximate? Run on
 14/12/2026 on the cluster of the maintainer with the installed code ab30d67; the paths in `tools/` are those
@@ -10,7 +11,7 @@ printed with every amplitude are reused. `FINDINGS.md` gives the numbers.
 
 ## Decision (Thomas Cauchy, 14/12/2026)
 
-For a Gaussian full TD-DFT log (route keyword TD, `scanlog.full_tddft`):
+For a Gaussian full TD-DFT log (route keyword TD; part 1 restricted the rule to it with `scanlog.full_tddft`, removed when part 2 extended it to every log with signed amplitudes):
 
 | printing cutoff |c| | density differences, Lambda, d_CT, q_CT, norm, NTO | transition densities |
 |---|---|---|---|
@@ -21,8 +22,19 @@ For a Gaussian full TD-DFT log (route keyword TD, `scanlog.full_tddft`):
 Two thresholds, so that values that are almost exact at 1e-3 are not called approximate. The status of the
 sections (excited states, NTO, emission) and the captions say it, with the sentence "Amplitudes below X not
 printed: approximate shapes; for more resilient results print in Gaussian every amplitude with
-IOp(9/40=4)", X the cutoff found in the log. ORCA and Gaussian TDA are not covered (separate point: the
-transition density from X truncated at |c| 1e-3, which `tprint 1e-6` gives, may be approximate too).
+IOp(9/40=4)", X the cutoff found in the log.
+
+## Part 2: TDA and ORCA (Thomas Cauchy, 14/12/2026)
+
+`tda/FINDINGS.md`: ORCA 7.0 TDA (45 states; `tprint 1e-10` reference) and Gaussian 09 TDA (25 states;
+`IOp(9/40=5)`, which Gaussian 09 TDA prints down to 1e-4 only) behave as full TD-DFT: at |c| = 1e-3 the values
+and NTO are exact, the transition density up to 15-16 % off; at 1e-4 within 1.3 %. The residual error of
+`IOp(9/40=4)` in full TD-DFT (push-pull n = 6 against `IOp(9/40=5)`) is at most 3.5 % on the transition density.
+Decision: the same two thresholds for every log with signed amplitudes; ORCA states its cutoff on the weight,
+so `tprint 1e-6` (|c| 1e-3) for everything but the transition densities and `tprint 1e-8` (|c| 1e-4) for all;
+the report advises `tprint 1e-8` (it advised `tprint 1e-6` before). Contents: `tda/inputs/<case>/TD_ref.inp`,
+`tda/tools/` (tprint_test.slurm, run_references.slurm, compare_tda.py and .slurm, cases.txt, analyse_tda.py,
+logs.sha256), `tda/results/`.
 
 ## Contents
 
@@ -43,5 +55,4 @@ and of the output folder to adapt), then the two analysis scripts.
 
 ## Not measured
 
-The residual error of `IOp(9/40=4)` itself (the reference stops at 1e-4); a run with `IOp(9/40=5)` of the
-push-pull n = 6 would give it.
+Gaussian TDA below 1e-4 (Gaussian 09 does not print it).

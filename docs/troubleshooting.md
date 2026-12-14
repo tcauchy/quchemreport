@@ -125,7 +125,11 @@ functional, basis set...). Run the TD from the checkpoint of the reference (Gaus
 `geom=check guess=read`) or print the orbitals in the TD calculation.
 
 **`printed X amplitudes are incomplete`** The NTO weights and shapes are approximate: with
-Gaussian, add `IOp(9/40=4)` to the TD route.
+Gaussian, add `IOp(9/40=4)` to the TD route; with ORCA, `tprint 1e-8` in the `%tddft` block.
+
+**`amplitudes below ... not printed`** The log prints only the amplitudes above a cutoff: above
+|c| = 1e-3 the density differences, Lambda, d_CT and NTO are approximate, above 1e-4 the transition
+densities. Print every amplitude: Gaussian `IOp(9/40=4)`, ORCA `tprint 1e-8`.
 
 **`logfiles entry N (...): excited_state_number K, but this log has M excited states`** The
 `excited_state_number` of an `opt_es` or `freq_es` entry is not among the states of its log: the

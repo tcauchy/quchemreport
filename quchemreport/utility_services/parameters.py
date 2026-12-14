@@ -7,7 +7,7 @@ defaults of YAML options and the thresholds used by several modules are written 
 (review step 3c, 29/11/2026; before, each was repeated in two to four modules): SPECTRUM_FWHM,
 SELECTION_BAND_SHARE, SELECTION_MAX_STATES, DEFAULT_NPROC, IMAGE_SIZE, ISC_WINDOW_EV,
 CHIRAL_ROTATORY_STRENGTH, CHIRAL_MIRROR_RMSD, SAME_GEOMETRY_ATOL, SAME_CONFORMER_RMSD,
-FULL_TDDFT_VALUES_CUTOFF, FULL_TDDFT_TRANSITION_DENSITY_CUTOFF. DEFAULT_SURFACE_COLORS the default colours of the
+PRINTED_AMPLITUDE_VALUES_CUTOFF, PRINTED_AMPLITUDE_TRANSITION_DENSITY_CUTOFF, PRINT_EVERY_AMPLITUDE. DEFAULT_SURFACE_COLORS the default colours of the
 iso-surfaces (output.colors overrides them: settings.surface_colors), DEFAULT_ISOVALUES and
 ISOVALUE_TOLERANCE their iso-values (output.isovalues: settings.isovalue_rules), colors those of the dipole
 arrows, scale the scale factors of the arrows. The camera views are chosen from the
@@ -85,18 +85,24 @@ SAME_GEOMETRY_ATOL = 1e-4
 # repulsion energy does not separate (1,3-butanediol, MMFF, 1.5e-6 relative) is 0.35 A apart,
 # and the mirror image of HCFClBr 1.23 A. 0.01 A is 18 times above the first and 35 below the second.
 SAME_CONFORMER_RMSD = 0.01
-# Gaussian full TD-DFT (route keyword TD): printing cutoff |c| of the excitation and de-excitation amplitudes
-# above which the pictures and values built from the printed amplitudes are approximate
-# (data_enrichment.excited_states.printing_limits). Thomas Cauchy's decision of 14/12/2026, from the
-# measurement on 65 states of 7 Gaussian logs printed with IOp(9/40=4), truncated as Gaussian prints
-# (studies/2026-12-14-full-tddft-printing-cutoff): at 1e-3 (IOp(9/40=3)) the density difference is within
-# 0.8 %, Lambda 0.0012, d_CT 1.2 pm, the norm 2e-4, the NTO weights 0.004 (overlaps >= 0.9999), but the
-# transition density is off by 3.4 % (median) to 25 % (push-pull n = 6: thousands of amplitudes between
-# 1e-4 and 1e-3, negligible in weight, adding linearly); at the default 0.1 everything is off (transition
-# density median 25 %, density difference up to 28 %). Two thresholds, so that values that are almost exact
-# are not called approximate (Thomas Cauchy).
-FULL_TDDFT_VALUES_CUTOFF = 1e-3
-FULL_TDDFT_TRANSITION_DENSITY_CUTOFF = 1e-4
+# Printing cutoff |c| of the excitation (and de-excitation) amplitudes above which the pictures and values
+# built from the printed amplitudes are approximate (data_enrichment.excited_states.printing_limits): Gaussian
+# IOp(9/40=N) prints |c| > 10^-N; ORCA tprint t prints the weights c^2 > t, i.e. |c| > sqrt(t). Thomas Cauchy's
+# decisions of 14/12/2026 (studies/2026-12-14-full-tddft-printing-cutoff), from the logs printed with every
+# amplitude truncated as the programs print them:
+# - Gaussian full TD-DFT, 65 states: at 1e-3 (IOp(9/40=3)) the density difference is within 0.8 %, Lambda
+#   0.0012, d_CT 1.2 pm, the norm 2e-4, the NTO weights 0.004 (overlaps >= 0.9999), but the transition density
+#   is off by 3.4 % (median) to 25 % (push-pull n = 6: thousands of amplitudes between 1e-4 and 1e-3,
+#   negligible in weight, adding linearly); at 1e-4 (IOp(9/40=4)) at most 3.5 % against 1e-5;
+# - TDA, ORCA 7.0 (45 states) and Gaussian 09 (25): the same at 1e-3 (ORCA tprint 1e-6): values and NTO exact
+#   (density difference <= 0.9 %, d_CT <= 0.8 pm), transition density up to 15-16 %; at 1e-4 (ORCA tprint 1e-8)
+#   at most 1.3 %; at the default printing (|c| 0.1, ORCA tprint 0.01) everything is off.
+# Two thresholds, so that values that are almost exact are not called approximate (Thomas Cauchy).
+PRINTED_AMPLITUDE_VALUES_CUTOFF = 1e-3
+PRINTED_AMPLITUDE_TRANSITION_DENSITY_CUTOFF = 1e-4
+# What prints every amplitude that matters (below PRINTED_AMPLITUDE_TRANSITION_DENSITY_CUTOFF), per program
+# (cclib package name in lower case), said by the report when the printed amplitudes are not enough.
+PRINT_EVERY_AMPLITUDE = {"gaussian": "IOp(9/40=4)", "orca": "tprint 1e-8 in the %tddft block"}
 
 
 ## Mayavi parameters

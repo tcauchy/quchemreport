@@ -1,0 +1,13 @@
+%Chk=TD_ref
+%NProcShared=4
+%mem=4GB
+#p PBE1PBE/6-31G(d) pop=full gfprint tda=(nstates=5) IOp(9/40=5)
+
+TDA h2co, every amplitude printed
+
+0 1
+C      0.00000000     0.00000000    -0.52714800
+O      0.00000000     0.00000000     0.67536400
+H      0.00000000     0.93803300    -1.12001400
+H      0.00000000    -0.93803300    -1.12001400
+

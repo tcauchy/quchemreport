@@ -10,9 +10,9 @@ from pylatex import Document, Section, MultiColumn,Tabular, LongTable
 from pylatex.base_classes import Container
 from pylatex.utils import italic, bold, NoEscape, escape_latex
 from quchemreport.utility_services.picture_manifest import PictureManifest
-from quchemreport.utility_services.parameters import ZERO_FIELD
+from quchemreport.utility_services.parameters import ZERO_FIELD, PRINT_EVERY_AMPLITUDE
 from quchemreport.config.config import OutputInclude
-from quchemreport.utility_services.computed_data import ComputedData
+from quchemreport.utility_services.computed_data import ComputedData, PrintingLimits
 from quchemreport.utility_services.settings import SurfaceColors
 from quchemreport.utility_services.units import (NM_PER_CM, CM1_PER_EV)
 from quchemreport.utility_services.naming import (absorption_spectrum_picture, cd_spectrum_picture,
@@ -556,25 +556,30 @@ def incomplete_amplitudes_warning(section, computed_data: ComputedData, log_idx,
     section.append(NoEscape(r'\par\noindent{\small ' + escape_latex(
         f"The printed excitation amplitudes of {', '.join(names)} are incomplete (sum of the squared amplitudes X "
         f"minus that of the de-excitations Y, in parentheses, below {X_NORM_COMPLETE_THRESHOLD}): {what}. Rerun the "
-        "excited-state calculation with all the amplitudes printed (Gaussian: IOp(9/40=4); ORCA: tprint 1e-6 "
+        "excited-state calculation with all the amplitudes printed (Gaussian: IOp(9/40=4); ORCA: tprint 1e-8 "
         "in the %tddft block, with TDA).") + r'}\par\medskip'))
     return True
 
 
-def printing_cutoff_sentence(cutoff: float) -> str:
-    """Sentence (plain text) for the pictures or values of a Gaussian full TD-DFT log printed above a cutoff
-    (data_enrichment.excited_states.printing_limits). Wording of Thomas Cauchy, 14/12/2026: the cutoff found
-    in the log (checked_print_cutoff), not "Y not printed", since Gaussian prints Y above it like X."""
-    return (f"Amplitudes below {cutoff:g} not printed: approximate shapes; for more resilient results print in "
-            "Gaussian every amplitude with IOp(9/40=4).")
+def printing_cutoff_sentence(limits: PrintingLimits) -> str:
+    """Sentence (plain text) for the pictures or values of a log printed above a cutoff
+    (data_enrichment.excited_states.printing_limits). Wording of Thomas Cauchy, 14/12/2026, with the cutoff found
+    in the log (checked_print_cutoff; ORCA states it on the weight c^2) and what prints every amplitude in its
+    program (parameters.PRINT_EVERY_AMPLITUDE)."""
+    weight = "of weight " if limits.quantity == "weight" else ""
+    how = PRINT_EVERY_AMPLITUDE.get(limits.package)
+    program = {"gaussian": "Gaussian", "orca": "ORCA"}.get(limits.package, "")
+    advice = f"print in {program} every amplitude with {how}" if how else "print every amplitude"
+    return (f"Amplitudes {weight}below {limits.cutoff:g} not printed: approximate shapes; for more resilient "
+            f"results {advice}.")
 
 
 def transition_density_caption(two_views: bool, without_log: Sequence[str], source: str, emission: bool = False,
                                chiral: bool = False, *, colors: SurfaceColors, pictures: PictureManifest,
-                               zero: Sequence[str] = (), printing_cutoff: float | None = None) -> str:
+                               zero: Sequence[str] = (), printing_limits: PrintingLimits | None = None) -> str:
     """Caption (LaTeX) of the transition density pictures (render_transition_densities); zero: the
-    states whose transition density is zero (drawn without surface, parameters.ZERO_FIELD); printing_cutoff:
-    the printing cutoff of a Gaussian full TD-DFT log that makes the transition densities approximate
+    states whose transition density is zero (drawn without surface, parameters.ZERO_FIELD); printing_limits:
+    those of the log when its printing cutoff makes the transition densities approximate
     (PrintingLimits.transition_density), said with printing_cutoff_sentence."""
     positive, negative = color_of('transition_density', 'positive', colors=colors), color_of('transition_density', 'negative', colors=colors)
     states = "of the emitting states, at their optimized geometry" if emission else "of the excited states"
@@ -613,8 +618,8 @@ def transition_density_caption(two_views: bool, without_log: Sequence[str], sour
     if without_log:
         text += escape_latex(" The log gives no transition dipole: the arrows are computed from the printed "
                              f"amplitudes ({', '.join(without_log)}).")
-    if printing_cutoff is not None:
-        text += escape_latex(" " + printing_cutoff_sentence(printing_cutoff))
+    if printing_limits is not None:
+        text += escape_latex(" " + printing_cutoff_sentence(printing_limits))
     return text + escape_latex(f" (Source: {source})")
 
 
@@ -643,7 +648,7 @@ def transition_density_warning(deviating):
             "from the transition dipoles of the log for " + ", ".join(deviating) + " (relative deviation in "
             "parentheses), so their shapes are approximate. The amplitudes below the printing threshold, and the "
             "de-excitation amplitudes Y of TD-DFT, are missing. Rerun the excited-state calculation with all the "
-            "amplitudes printed (Gaussian: IOp(9/40=4); ORCA: tprint 1e-6 in the %tddft block, with TDA) for exact "
+            "amplitudes printed (Gaussian: IOp(9/40=4); ORCA: tprint 1e-8 in the %tddft block, with TDA) for exact "
             "transition densities.")
 
 
@@ -701,8 +706,7 @@ def render_transition_densities(section: Container, output_dir: str, computed_da
     limits = computed_data.comp_details.excited_states.printing_limits[log_idx]
     caption = transition_density_caption(two_views, without_log, source, emission, chiral, colors=colors,
                                          pictures=pictures, zero=zero,
-                                         printing_cutoff=limits.cutoff if limits and limits.transition_density
-                                         else None)
+                                         printing_limits=limits if limits and limits.transition_density else None)
     # one state per row with two views, else two states (density | dipole) per row, as the NTO pairs
     figure_grid(section, cells, 1 if two_views else 2, caption, escapeCaption=False, output_dir=output_dir)
     warning = transition_density_warning(deviating)
@@ -770,15 +774,15 @@ def render_ES_NTO(section: Container, output_dir: str, computed_data: ComputedDa
         if norms:
             section.append("Completeness of the printed amplitudes, sum of the squared X minus that of the "
                            "de-excitations Y (1 when every amplitude is printed): " + "; ".join(norms) + ". ")
-        # Gaussian full TD-DFT printed above parameters.FULL_TDDFT_VALUES_CUTOFF (printing_limits)
+        # printed above parameters.PRINTED_AMPLITUDE_VALUES_CUTOFF (printing_limits)
         limits = computed_data.comp_details.excited_states.printing_limits[log_idx]
         if limits and limits.values:
-            section.append(printing_cutoff_sentence(limits.cutoff) + " ")
+            section.append(printing_cutoff_sentence(limits) + " ")
         if incomplete:
             section.append(bold(f"Warning: the printed excitation amplitudes of {', '.join(incomplete)} "
                                 "are incomplete; their NTO weights and shapes are approximate. Rerun the "
                                 "excited-state calculation with a lower printing threshold "
-                                "(Gaussian: IOp(9/40=4); ORCA: TPrint in the %tddft block). "))
+                                "(Gaussian: IOp(9/40=4); ORCA: tprint 1e-8 in the %tddft block). "))
         for line in text_lines:
             section.append(NoEscape(r'\par '))
             section.append(line)

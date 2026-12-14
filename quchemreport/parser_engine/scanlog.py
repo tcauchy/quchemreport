@@ -564,33 +564,6 @@ def amplitude_print_cutoff(metadata):
     return None
 
 
-# Excited-state methods with de-excitation amplitudes Y (cclib metadata "excited_states_method", which cclib
-# reads in the Gaussian output, line "MDV= ... DFT=T/F ... DoRPA=T/F": TD-DFT, TDA, RPA (TD-HF) or CIS).
-METHODS_WITH_DEEXCITATIONS = ("TD-DFT", "RPA")
-METHODS_WITHOUT_DEEXCITATIONS = ("TDA", "CIS")
-
-
-def full_tddft(metadata):
-    """Whether the excited states of a Gaussian log have de-excitation amplitudes Y (full TD-DFT, or RPA,
-    i.e. TD-HF): True; TDA or CIS: False; another program or method, or none read: None.
-
-    Why (Thomas Cauchy, 14/12/2026, studies/2026-12-14-full-tddft-printing-cutoff): Gaussian prints the Y,
-    like X, only above the printing cutoff (amplitude_print_cutoff); with the default cutoff almost none is
-    printed, and the pictures and values built from the printed amplitudes are approximate
-    (data_enrichment.excited_states.printing_limits). The method is the one cclib reads in the output
-    (metadata "excited_states_method"), not our reading of the route (Thomas Cauchy, 14/12/2026: the
-    logs are read through cclib); each step of a Link1 file is parsed on its own. ORCA is not concerned:
-    without TDA its log gives the weights only, without signed amplitudes."""
-    if metadata.get("package") != "Gaussian":
-        return None
-    method = metadata.get("excited_states_method")
-    if method in METHODS_WITH_DEEXCITATIONS:
-        return True
-    if method in METHODS_WITHOUT_DEEXCITATIONS:
-        return False
-    return None
-
-
 def solvent_description(metadata):
     """(description, model) of the implicit solvent read by cclib.
 
@@ -642,7 +615,6 @@ def td_param_subsection(data_model: LogData, data_json, data):
     # data_enrichment.excited_states.checked_print_cutoff)
     if getattr(data, "etsecs", None):
         data_model.comp_details.excited_states.amplitude_print_cutoff = amplitude_print_cutoff(data.metadata)
-        data_model.comp_details.excited_states.full_tddft = full_tddft(data.metadata)
     ## TODO:
     # data_model.comp_details.excited_states.et_sym_constraints = 'N/A/'
 

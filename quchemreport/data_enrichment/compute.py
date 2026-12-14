@@ -192,10 +192,8 @@ def extract_simple_data(list_data_models: List[LogData], ref_data:LogData, compu
         computed_data.comp_details.excited_states.amplitude_print_cutoff[i] = checked_print_cutoff(
             log.comp_details.excited_states.amplitude_print_cutoff, log.results.excited_states.et_transitions,
             log.results.excited_states.et_deexcitations, log.comp_details.general.package, log.metadata.log_file)
-        computed_data.comp_details.excited_states.full_tddft[i] = log.comp_details.excited_states.full_tddft
         computed_data.comp_details.excited_states.printing_limits[i] = printing_limits(
-            computed_data.comp_details.excited_states.amplitude_print_cutoff[i],
-            log.comp_details.excited_states.full_tddft)
+            computed_data.comp_details.excited_states.amplitude_print_cutoff[i], log.comp_details.general.package)
         
         # Extract Wavefunction Results
         computed_data.results.wavefunction.total_molecular_energy[i] = log.results.wavefunction.total_molecular_energy
