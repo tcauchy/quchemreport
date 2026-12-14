@@ -1,13 +1,13 @@
 # Completeness threshold of the printed excitation amplitudes
 
 - Date: 2026-12-08
-- Status: accepted (08/12/2026), revised 10/12/2026 and 14/12/2026
+- Status: accepted (08/12/2026), revised 10/12/2026 and 14/12/2026 (two revisions)
 - Kind: calibration (see CONTRIBUTING.md): the threshold is kept, and the printing cutoff of each
   log is shown (presentation); 10/12 science (the norm); 14/12 calibration (two printing cutoffs of
-  Gaussian full TD-DFT)
+  Gaussian full TD-DFT, then of every log with signed amplitudes: TDA, ORCA)
 - Code: `nto.X_NORM_COMPLETE_THRESHOLD` (0.99), `nto.amplitude_norm`, `excited_states.incomplete_amplitudes_warning`,
-  `parameters.FULL_TDDFT_VALUES_CUTOFF` (1e-3), `parameters.FULL_TDDFT_TRANSITION_DENSITY_CUTOFF` (1e-4),
-  `excited_states.printing_limits`
+  `parameters.PRINTED_AMPLITUDE_VALUES_CUTOFF` (1e-3), `parameters.PRINTED_AMPLITUDE_TRANSITION_DENSITY_CUTOFF`
+  (1e-4), `parameters.PRINT_EVERY_AMPLITUDE`, `excited_states.printing_limits` (named `FULL_TDDFT_*` in 79e51fa)
 - Studies: [studies/2026-12-08-amplitude-completeness](../../studies/2026-12-08-amplitude-completeness/README.md),
   [studies/2026-12-14-full-tddft-printing-cutoff](../../studies/2026-12-14-full-tddft-printing-cutoff/README.md)
 
@@ -95,15 +95,44 @@ cclib reads in the output (metadata `excited_states_method`), not a reading of t
 (Thomas Cauchy); the cutoff itself stays read from the input echo that cclib stores (decision of 08/12,
 confirmed 14/12). Commit 79e51fa.
 
+## Revision of 14/12/2026 (part 2): TDA and ORCA
+
+Without de-excitations the truncated X alone still miss weight in the transition density. Measured on ORCA
+7.0 TDA (45 states, reference `tprint 1e-10`), Gaussian 09 TDA (25 states, reference IOp(9/40=5), which
+Gaussian 09 TDA prints down to 1e-4 only) and the residual of IOp(9/40=4) in Gaussian full TD-DFT (push-pull
+n = 6 against IOp(9/40=5)) ([study, part 2](../../studies/2026-12-14-full-tddft-printing-cutoff/tda/FINDINGS.md));
+relative L2 error, median / maximum:
+
+| group | cutoff abs c | transition density | density difference | abs d d_CT max | NTO weight of pair 1, max |
+|---|---|---|---|---|---|
+| ORCA TDA | 0.1 (default tprint 0.01) | 0.28 / 0.65 | 0.072 / 0.23 | 161 pm | 0.032 |
+| | 1e-3 (tprint 1e-6) | 0.017 / 0.15 | 0.001 / 0.007 | 0.38 pm | 0.0005 |
+| | 1e-4 (tprint 1e-8) | 0.0015 / 0.013 | 0.0001 / 0.0007 | 0.03 pm | 0.0000 |
+| Gaussian TDA | 1e-3 (IOp(9/40=3)) | 0.017 / 0.16 | 0.0015 / 0.009 | 0.81 pm | 0.0008 |
+| Gaussian full TD-DFT, push-pull n = 6 | 1e-4 (IOp(9/40=4)) | 0.014 / 0.035 | 0.0006 / 0.0011 | 0.11 pm | 0.0001 |
+
+TDA behaves as full TD-DFT: the same two thresholds hold. ORCA applies `tprint` to the weight c^2 (checked
+with ORCA 7.0: `tprint 1e-6` prints |c| down to 1.0e-3), so the `tprint 1e-6` that the report advised gives
+approximate transition densities on medium and large molecules.
+
+Decision of Thomas Cauchy: the two thresholds (|c| above 1e-3: values and NTO approximate; above 1e-4:
+transition densities approximate, where drawn) apply to every log whose printing cutoff is read, whatever
+the method, compared on |c| (ORCA: |c| = sqrt(tprint)). The test on the method read by cclib
+(`scanlog.full_tddft`) is removed. The sentence of the captions and NTO paragraphs names the program and its
+quantity: "Amplitudes of weight below 0.01 not printed: approximate shapes; for more resilient results print
+in ORCA every amplitude with tprint 1e-8 in the %tddft block" (ORCA wording approved by Thomas Cauchy). The
+report, the manual and the docs advise `tprint 1e-8` instead of `1e-6`. IOp(9/40=4) stays the advice for
+Gaussian (residual at most 3.5 % on the transition density). ORCA without TDA gives weights without signed
+amplitudes: `checked_print_cutoff` returns no cutoff for them, and no limit applies. Commit ebe43f6.
+
 ## When to reconsider
 
 - A program whose default printing differs (Q-Chem, Turbomole, ORCA 7 full TD-DFT once cclib reads
   its X and Y).
 - If the report draws pictures for which the transition density error matters more (e.g. a
   quantitative use of the transition density beyond its picture).
-- TDA and ORCA: the transition density from X truncated at |c| 1e-3, which ORCA `tprint 1e-6` gives, is
-  likely approximate too (separate point, to measure).
-- The residual error of IOp(9/40=4) itself is not measured (IOp(9/40=5) on the push-pull n = 6 would give it).
+- Gaussian TDA below 1e-4 is not measured (Gaussian 09 does not print it); a later Gaussian version that
+  prints it would give the residual of IOp(9/40=4) in TDA.
 
 ## References
 
