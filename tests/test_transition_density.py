@@ -260,3 +260,29 @@ def test_density_centre():
     assert np.allclose(density_centre(rho, X, Y, Z, atoms), [1.0, 0.0, 0.0])
     assert np.allclose(density_centre(1e-17 * rho, X, Y, Z, atoms), [1.0, 1.0, 0.0])
     assert np.allclose(density_centre(np.zeros(X.shape), X, Y, Z, atoms.ravel()), [1.0, 1.0, 0.0])
+
+
+def test_only_the_selected_states_are_computed():
+    """[refactor] 14/12/2026, audit finding F-ENG-2: ES_densities computes the grids and Lambda of the
+    states asked for only (indices, the selected states); the others give None, and the computed
+    ones equal those of a run over every state (the values of a state do not depend on the others).
+    H2CO printed with every amplitude (X and Y)."""
+    from quchemreport.data_enrichment import transition_densities
+    m = model("gaussian/h2co/TD_full.log")
+    es = m.results.excited_states
+    states = range(len(es.et_transitions))
+    every, *_ = transition_densities.ES_densities(m, es.et_transitions, grid_step=0.2, nproc=4,
+                                                  deexcitations=es.et_deexcitations)
+    some, *_ = transition_densities.ES_densities(m, es.et_transitions, grid_step=0.2, nproc=4,
+                                                 deexcitations=es.et_deexcitations, indices=[1, 3])
+    assert len(some) == len(every) == len(states)
+    assert [k for k in states if some[k] is not None] == [1, 3]
+    for k in (1, 3):
+        assert some[k].lambda_index == pytest.approx(every[k].lambda_index, rel=1e-10)
+        np.testing.assert_allclose(some[k].edd, every[k].edd, rtol=0, atol=1e-12)
+        np.testing.assert_allclose(some[k].transition_density, every[k].transition_density, rtol=0, atol=1e-12)
+        assert some[k].d_ct_pm == pytest.approx(every[k].d_ct_pm, rel=1e-10)
+        assert some[k].q_ct == pytest.approx(every[k].q_ct, rel=1e-10)
+    none, *_ = transition_densities.ES_densities(m, es.et_transitions, grid_step=0.2, nproc=4,
+                                                 deexcitations=es.et_deexcitations, indices=[])
+    assert none == [None] * len(states)

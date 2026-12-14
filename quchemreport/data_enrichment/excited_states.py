@@ -413,7 +413,8 @@ def compute_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
     # computed_data.derived.excited_states.hole_barycenter = ["N/A"] * len(et_energies)    
     
     
-    ## Discretization of all MO used in the transitions
+    ## Discretization of the MO used in the transitions of the selected states: only them are read
+    ## below and drawn (audit finding F-ENG-2, 14/12/2026; every state had its grids before)
     ES_densities = None
     grid_X = None
     grid_Y = None
@@ -437,7 +438,8 @@ def compute_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
     try:
         ES_densities, grid_X, grid_Y, grid_Z = transition_densities.ES_densities(
             ref_data, et_transitions, grid_step=step, nproc=nproc,
-            deexcitations=computed_data.results.excited_states.et_deexcitations[log_idx])
+            deexcitations=computed_data.results.excited_states.et_deexcitations[log_idx],
+            indices=selected_indices)
     except MemoryError :
         messages.warning(f"not enough memory for the electron density differences (grid step {step} "
                          "bohr): no EDD, Lambda, d_CT and q_CT. Run the report on a node with more "

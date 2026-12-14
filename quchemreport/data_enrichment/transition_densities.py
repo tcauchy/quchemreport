@@ -250,7 +250,7 @@ def transition_density_factor(transitions):
     return np.sqrt(2.0) if spins <= {0} else 1.0
 
 
-def ES_densities(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4, deexcitations=None):
+def ES_densities(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4, deexcitations=None, indices=None):
     """Density differences and charge-transfer descriptors of excited states.
 
     For each state, from its excitation amplitudes X (orbital i -> a) and de-excitation
@@ -287,6 +287,16 @@ def ES_densities(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4,
     deexcitations : list, optional
         De-excitation amplitudes Y of the states, (occupied, virtual, Y)
         (scanlog.split_deexcitations); none when the log does not print them.
+    indices : iterable of int, optional
+        States to compute (0-based); the others give None. Default: every state.
+
+    Why indices (audit finding F-ENG-2, 14/12/2026): every state got its two full grids (density
+    difference, transition density) and its Lambda, and only the selected states were read
+    (excited_states.compute_ES_transitions_and_EDD, the pictures, the table, the JSON export). In the
+    snapshots camphor_g09 kept the grids of 10 states for 3 selected; each state holds two grids of
+    277 MiB for [6]helicene, whose report peaked at 40.8 GiB (validation/audits_20261206/point_memory).
+    The values of a state do not depend on the other states (lambda_indices sums pair by pair), so
+    computing the selected ones only changes nothing in the report.
 
     Returns
     -------
@@ -310,6 +320,12 @@ def ES_densities(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4,
 
     if deexcitations is None or len(deexcitations) != len(transitions):
         deexcitations = [[] for _ in transitions]
+    # The states not asked for are computed as states without amplitudes: None, and their orbitals are
+    # not put on the grid by lambda_indices (F-ENG-2, see above)
+    if indices is not None:
+        wanted = {int(k) for k in indices}
+        transitions = [t if k in wanted else [] for k, t in enumerate(transitions)]
+        deexcitations = [d if k in wanted else [] for k, d in enumerate(deexcitations)]
     # States without a finite amplitude in the log give None (no EDD, Lambda, d_CT, q_CT)
     if not any(lambda_pairs(t, d) for t, d in zip(transitions, deexcitations)):
         return [None] * len(transitions), None, None, None
@@ -322,12 +338,11 @@ def ES_densities(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4,
     all_transitions = transitions
 
     out = []
+    messages.info("Calculating transitions...")
     for i in range(len(transitions)):
         if len(all_transitions[i]) == 0:
             out.append(None)
             continue
-        if i == 0:
-            messages.info("Calculating transitions...")
         # Density difference: exact unrelaxed formula from all the printed amplitudes
         vox_data = difference_density(data_model, all_transitions[i], deexcitations[i], X, grid_step, nproc)
         if vox_data is None:
