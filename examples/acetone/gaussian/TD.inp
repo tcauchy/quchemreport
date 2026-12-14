@@ -1,7 +1,7 @@
 %Chk=TD
 %NProcShared=4
 %mem=2GB
-#p PBE1PBE/6-31G(d) pop=full gfprint td=(nstates=10) geom=check guess=read
+#p PBE1PBE/6-31G(d) pop=full gfprint td=(nstates=10) geom=check guess=read IOp(9/40=4)
 
 TD acetone
 

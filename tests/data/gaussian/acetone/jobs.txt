@@ -1,4 +1,4 @@
-# job [checkpoint to start from]; PBE0/6-31G(d), Gaussian 09 D.01 (validation/calculs_20261123/acetone, 24/11/2026)
+# job [checkpoint to start from]; PBE0/6-31G(d), Gaussian 09 D.01 (validation/calculs_20261123/acetone, 24/11/2026); TD, TD_T, OPT_ES1, OPT_ET1 with every amplitude printed, IOp(9/40=4), from a recomputed OPT identical to this one (validation/manual_update_20261214/calcs, 14/12/2026)
 OPT
 FREQ OPT
 TD OPT

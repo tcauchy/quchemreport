@@ -6,6 +6,7 @@
  Print[ P_MOs ] 1
 end
 %tddft
+ tprint 1e-8
  nroots 10
  dosoc true
  printlevel 3

@@ -1,4 +1,4 @@
-# job [checkpoint to start from]
+# job [checkpoint to start from]; TD and OPT_ES1 with every amplitude printed, IOp(9/40=4), from a recomputed OPT identical to this one (validation/manual_update_20261214/calcs, 14/12/2026)
 OPT
 TD OPT
 OPT_ES1 TD
