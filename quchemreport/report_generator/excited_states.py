@@ -33,7 +33,18 @@ from quchemreport.report_generator.layout import (
     fmt_signed)
 
 
-def build_CIS_string(transitions, homo_ind, filter_threshold=5):
+# Smallest weight (%, C^2 x 100, truncated) of an excitation in the "Main excitations" column: 5 for the
+# vertical states, 1 for the optimized (emitting) states. Why 1 (Thomas Cauchy, 14/12/2026): the emitting states
+# showed every printed excitation (threshold 0, code of 2025, no reason recorded), harmless with the default
+# printing (Gaussian |c| > 0.1, ORCA weight > 0.01: every printed weight is at least 1 %) but hundreds of "(0)"
+# entries once every amplitude is printed (IOp(9/40=4), tprint 1e-8; 2402 in the report of camphor). 1 keeps the
+# reports of logs printed by default unchanged; 5 as for absorption was not chosen, since it would drop the
+# excitations of 1 to 5 % from the emission tables made so far.
+MAIN_EXCITATION_MIN_WEIGHT = 5
+EMITTING_MAIN_EXCITATION_MIN_WEIGHT = 1
+
+
+def build_CIS_string(transitions, homo_ind, filter_threshold=MAIN_EXCITATION_MIN_WEIGHT):
     """Main excitations of a state as LaTeX, e.g. ``H$\to$L (95)``: orbitals named from the
     HOMO (H) and LUMO (L) of their spin, alpha/beta for unrestricted calculations, and weight
     in % (C^2 x 100), for the weights of at least filter_threshold %.
@@ -276,7 +287,8 @@ def render_excited_state_transitions_table(doc, computed_data: ComputedData, log
                 rot_val = fmt_signed(et_rot[idx], 2) if et_rot[idx] is not None else "N/A"
 
             trans = et_transitions[idx]
-            CIS = build_CIS_string(trans, homo_ind, filter_threshold=0 if is_optimized else 5)
+            CIS = build_CIS_string(trans, homo_ind, filter_threshold=EMITTING_MAIN_EXCITATION_MIN_WEIGHT
+                                   if is_optimized else MAIN_EXCITATION_MIN_WEIGHT)
 
             # S<n>/T<n> within the multiplicity (as the images)
             row = ([f"{idx + 1}"] if mixed else []) + [state_label(et_sym, idx)] \

@@ -13,7 +13,8 @@ import re
 
 import pytest
 
-from quchemreport.report_generator.excited_states import build_CIS_string
+from quchemreport.report_generator.excited_states import (build_CIS_string, MAIN_EXCITATION_MIN_WEIGHT,
+                                                          EMITTING_MAIN_EXCITATION_MIN_WEIGHT)
 from tests.helpers import WITHOUT_PICTURES, run_report
 from tests.test_real_calculations import _td_without_amplitudes
 
@@ -37,6 +38,21 @@ def test_main_excitations_without_coefficients():
     assert build_CIS_string([((7, 0), (8, 0), math.nan)], [7]) == "N/A"
     assert build_CIS_string([((7, 0), (8, 0), math.nan), ((6, 0), (8, 0), 0.9)], [7]) == "H-1$\\to$L (81)"
     assert build_CIS_string([((7, 0), (8, 0), 0.99)], [7]) == "H$\\to$L (98)"
+
+
+def test_main_excitations_of_the_emitting_states_from_one_percent():
+    # Emitting states (14/12/2026): with every amplitude printed, the weights below 1 % (shown as "(0)"
+    # with threshold 0, 2402 times in the camphor report) are left out; with the default printing every
+    # printed weight is at least 1 % (|c| > 0.1, smallest printed 0.10012), so nothing changes.
+    printed_by_default = [((7, 0), (8, 0), 0.98), ((6, 0), (8, 0), 0.10012)]
+    every_amplitude = printed_by_default + [((2, 0), (8, 0), 0.0021), ((7, 0), (12, 0), -0.0001)]
+    assert build_CIS_string(printed_by_default, [7], filter_threshold=EMITTING_MAIN_EXCITATION_MIN_WEIGHT) == \
+        build_CIS_string(printed_by_default, [7], filter_threshold=0) == "H$\\to$L (96), H-1$\\to$L (1)"
+    assert build_CIS_string(every_amplitude, [7], filter_threshold=EMITTING_MAIN_EXCITATION_MIN_WEIGHT) == \
+        "H$\\to$L (96), H-1$\\to$L (1)"
+    assert "(0)" in build_CIS_string(every_amplitude, [7], filter_threshold=0)
+    # the vertical states keep 5 %
+    assert build_CIS_string(every_amplitude, [7], filter_threshold=MAIN_EXCITATION_MIN_WEIGHT) == "H$\\to$L (96)"
 
 
 def test_full_report_without_mo_coefficients_keeps_the_rows():
