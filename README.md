@@ -52,11 +52,16 @@ made (tested with cclib master on the whole test suite), with these losses:
 | cclib change | Without it |
 |---|---|
 | core electrons with ECPs (PR #1972) | no MEP map for molecules with effective core potentials (skipped with a message) |
-| dispersion model (PR #1973) | the dispersion is not compared: B3LYP and B3LYP-D3(BJ) logs are not told apart |
+| dispersion model (PR #1973), with the Petersson-Frisch model of APFD | the dispersion is not compared: B3LYP and B3LYP-D3(BJ) logs are not told apart |
 | Gaussian de-excitation amplitudes Y | transition densities from the X amplitudes only (marked approximate) |
 | ORCA transition dipoles | ORCA: transition dipoles computed from the amplitudes |
 | ORCA velocity and magnetic transition dipoles | ORCA: no magnetic dipole arrow and no R(velocity) |
 | ORCA negative RPA weights | ORCA `tda false` with `tprint` below the default: cclib stops |
+| total energy of the double hybrids | Gaussian double hybrids (B2PLYP...): the SCF energy is reported as the total energy, without a message |
+| origin of the ORCA moments | ORCA 6 and 7: the ground-state dipole arrow is drawn from (0, 0, 0) instead of the centre of mass (the dipole of an ion depends on its origin) |
+| ORCA 7.0 MOIST solvation | ORCA 7.0 implicit solvent of the MOIST module (`IEFPCM SOLVENT(water)`, `%moist` block) shown as gas phase; `CPCM(water)` with a MOIST option shown as unknown |
+| total MP2 energy of ORCA MP3 and coupled cluster outputs | none in the report (it uses the highest method); cclib's `mpenergies` holds the MP2 correlation energy |
+| solute coordinates of ORCA openCOSMO-RS outputs | none in the report (the output, which has no SCF energy, is refused); cclib reads the coordinates of the solvent |
 
 The installation of the laboratory (`/applis/cclib`) has all of them.
 
