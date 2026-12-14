@@ -1,0 +1,6 @@
+# job; H2O def2-SVP, geometry of gaussian/postscf, ORCA 7.0.0 (audit F-SCI-2 / F-ENG-1, 14/12/2026)
+HF
+MP2
+RI_MP2
+CCSD_T
+B2PLYP
