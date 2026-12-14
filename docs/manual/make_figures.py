@@ -1,5 +1,5 @@
-"""Figures of the manual (docs/manual/figures), composed from three reports (QuChemReport f9e8a67,
-12/12/2026):
+"""Figures of the manual (docs/manual/figures), composed from three reports (QuChemReport ebe43f6,
+14/12/2026; logs of tests/data at 888d2ab: every excitation amplitude printed):
 
 - R1_acetone_gaussian: examples/acetone/gaussian/report.yaml with the logs of tests/data/gaussian/acetone;
 - R2_acetone_orca: examples/acetone/orca/report.yaml with the logs of tests/data/orca7/acetone;

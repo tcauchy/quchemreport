@@ -177,8 +177,18 @@ quchemreport -c report.yaml
 # xvfb-run -a /applis/conda_envs/quchemreport/bin/python /applis/quchemreport/cli.py
 ```
 
-Up to about 20 atoms it can run on the front-end (one QuChemReport at a time there). Otherwise use a
-Slurm job; an alias does not work in a job script, so give the full command:
+Up to about 20 atoms it can run on the front-end (one QuChemReport at a time there). It then runs in
+your SSH session: keep the terminal (MobaXterm...) open until it ends, since closing it, a sleeping
+computer or a network cut stops the report. To close the terminal meanwhile, start it with `nohup`
+and the full command (the alias does not work after `nohup`; no `tmux` or `screen` on the front-end):
+
+```bash
+nohup xvfb-run -a /applis/conda_envs/quchemreport/bin/python /applis/quchemreport/cli.py \
+      -c report.yaml > report.out 2> report.err &
+```
+
+Otherwise use a Slurm job, which runs on a compute node whether the terminal stays open or not
+(follow it with `squeue -u $USER`); an alias does not work in a job script, so give the full command:
 
 ```bash
 #!/bin/bash
@@ -381,8 +391,9 @@ of sight, then a second view), or a blue sphere for a forbidden transition; $f =
 triplets have no charge transition density (spin-forbidden). A bright state has
 large regions of opposite signs on either side of the molecule; the $n \to \pi^*$ state of acetone has none
 (f = 0.000). The report lists the states whose density gives a dipole more than 35 % away from that
-of the log: with Gaussian's default printing, S5 of acetone (the brightest, f = 0.16) is 90 % off;
-print every amplitude (section 2) for exact densities.
+of the log: with Gaussian's default printing, S5 of acetone (the brightest, f = 0.16) is 90 % off.
+With every amplitude printed (section 2), as in the logs of the examples, no state of acetone or camphor
+is listed, and no section of their reports is approximate.
 
 ![Natural transition orbitals of acetone S1 and S2 (ORCA): hole and electron of the main pair.](figures/fig08_nto.png){width=85%}
 
