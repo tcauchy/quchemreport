@@ -1,0 +1,10 @@
+%chk=H2O_SP3minus.chk
+#P B3LYP SP 6-31G* Direct gfprint pop=(full)
+
+H2O charge -3 doublet at the geometry of H2O_OPT.log (known error OB1)
+
+-3 2
+ O      0.00000000     0.00000000     0.11980900
+ H      0.00000000     0.76128300    -0.47923600
+ H      0.00000000    -0.76128300    -0.47923600
+

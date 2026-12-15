@@ -101,6 +101,20 @@ class ReferenceData:
     package_ref: str
     data_for_discretization: object
 
+
+def formula_without_charge(formula: str) -> str:
+    """The formula without its charge signs: molecule_graph.formula writes one sign per unit
+    (C4H7NO+, C4H7NO--, C4H7NO+++), and no element symbol contains "+" or "-", so stripping them is
+    right for every charge, whatever the charge read.
+
+    Why (known error OB1, fixed 15/12/2026): until then extract_data_models removed as many signs as
+    the charge has characters when written in digits ("+2" -> 2 signs), right for |charge| <= 2 only:
+    a trication C4H7NO+++ became C4H7NO+, and a set mixing an ion of charge 3 or more with another
+    charge (a trication complex with its Fukui single points at 2+ and 4+) stopped on "not all of the
+    same molecule". Test on real logs: tests/test_formula_charge.py (H2O at charges +3 and -3)."""
+    return formula.rstrip("+-")
+
+
 def extract_data_models(list_data_models: List[LogData]):
     """Gather the values of the parsed models needed by the conformity tests.
 
@@ -197,25 +211,9 @@ def extract_data_models(list_data_models: List[LogData]):
                         if data_model.metadata.config_idx is not None else version or "unknown"
                         for data_model, version in zip(list_data_models, program_versions)]
 
-    # Problem in the formula: the charges appear and direct comparison fails
-    # example : [u'C4H7NO', u'C4H7NO', u'C4H7NO+', u'C4H7NO', u'C4H7NO-']
-    # Clean the charges in the formula to compare them later
-    formulas_nocharges = []
-    # If no charge, get formula, 
-    # If monocationic remove last caracter (+) because 1 is implicit
-    # If charge > 1, remove length of charge and the plus sign
-    # If charge is negative, length of charge include the minus sign
+    # The ions of the single points must compare equal to the neutral molecule (formula_without_charge)
+    formulas_nocharges = [formula_without_charge(formula) for formula in formulas]
 
-    for i, charge in enumerate(charges) :
-        if (int(charge) == 0) :
-            formulas_nocharges.append(formulas[i])
-        elif (int(charge) == 1) or (int(charge) < -1) :
-            formulas_nocharges.append(formulas[i][:-len(str(charges[i]))])
-        elif (int(charge) > 1) :
-            formulas_nocharges.append(formulas[i][:-(len(str(charges[i]))+1)])
-        elif (int(charge) == -1) :
-            formulas_nocharges.append(formulas[i][:-(len(str(charges[i]))-1)])
-            
     return ExtractedData(
         nb_files=len(list_data_models),
         packages=packages,
