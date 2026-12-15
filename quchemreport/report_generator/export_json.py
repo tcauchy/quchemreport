@@ -73,6 +73,10 @@ def _excited_states(cd: ComputedData, i: int, optimized: bool = False):
             # no Y is printed, which overstates it in full TD-DFT); null without coefficients (ORCA
             # without TDA). Named sum_x2_printed (sum X^2) until 10/12/2026
             "amplitude_norm_printed": _at(cd.derived.excited_states.amplitude_norms[i], k),
+            # dissymmetry factors g = 4 R / D of the states with a transition density, chiral molecule
+            # (excited_states.add_dissymmetry; F-SCI-3, 15/12/2026)
+            "dissymmetry_factor_length": (_at(derived.transition_dipoles[i], k) or {}).get("dissymmetry_length"),
+            "dissymmetry_factor_velocity": (_at(derived.transition_dipoles[i], k) or {}).get("dissymmetry_velocity"),
             "selected": (k in selected) if not optimized else None,
             "selection_reasons": reasons.get(k) if not optimized else None,
         })

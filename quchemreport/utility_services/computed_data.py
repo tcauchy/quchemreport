@@ -557,7 +557,8 @@ class ExcitedStatesDerivedData:
     grid_Y: List[Optional[Any]]
     grid_Z: List[Optional[Any]]
     # transition density and dipole of each selected state (chiroptics.transition_dipole); for
-    # a chiral molecule, "dissymmetry" is the factor g = 4 R / D of the state (compute)
+    # a chiral molecule, "dissymmetry_length" and "dissymmetry_velocity" are the factors g = 4 R / D of the state
+    # in the two gauges (excited_states.add_dissymmetry)
     transition_dipoles: List[Optional[List[Any]]]
     # rotatory strengths in the velocity gauge (10^-40 cgs) of every log that has the velocity
     # and magnetic transition dipoles, vertical and optimized excited states alike
@@ -660,7 +661,7 @@ class OptimizedExcitedStatesDerivedData:
     grid_Y: List[Optional[Any]]
     grid_Z: List[Optional[Any]]
     # transition density and dipole of the emitting state (chiroptics.transition_dipole), with
-    # "dissymmetry" (g) for a chiral molecule
+    # "dissymmetry_length" and "dissymmetry_velocity" (g) for a chiral molecule
     transition_dipoles: List[Optional[List[Any]]]
     # spectra on the wavenumbers xvalues (cm-1), with the band shapes of the absorption: emission
     # as epsilon of the emitting transition, CPL as Delta epsilon, L mol-1 cm-1

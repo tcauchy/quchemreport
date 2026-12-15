@@ -22,7 +22,7 @@ from quchemreport.data_enrichment import state_selection
 from quchemreport.data_enrichment.chiroptics import (transition_dipole, rotatory_strengths_velocity,
                                                      spectrum_rotatory_strengths, other_gauge_rotatory_strengths,
                                                      gauge_disagreement, gauges_disagree,
-                                                     dissymmetry_factor)
+                                                     dissymmetry_factor, dissymmetry_factor_velocity)
 from quchemreport.utility_services.geometry import same_geometry
 from quchemreport.utility_services import messages
 from quchemreport.data_enrichment.section_status import mark
@@ -102,15 +102,17 @@ def printing_limits(cutoff, package):
     return limits if limits.transition_density else None
 
 
-def add_dissymmetry(tdm, et_rot, k):
-    """Dissymmetry factor g = 4 R(length) / D of state k (chiroptics.dissymmetry_factor), stored
-    in its transition dipole dict as "dissymmetry" when the molecule is chiral (magnetic dipole
-    drawn); None without a rotatory strength. Computed by the report until 30/11/2026 (review
-    step 4d: every number is computed in data_enrichment)."""
+def add_dissymmetry(tdm, et_rot, k, r_velocity=None, veldips=None, energies=None):
+    """Dissymmetry factors of state k, stored in its transition dipole dict when the molecule is chiral
+    (magnetic dipole drawn): "dissymmetry_length" = 4 R(length) / D(length) (chiroptics.dissymmetry_factor,
+    the g of the arrows drawn) and "dissymmetry_velocity" = 4 R(velocity) / D(velocity)
+    (chiroptics.dissymmetry_factor_velocity); None when a value is missing. Computed by the report until
+    30/11/2026 (review step 4d); one key "dissymmetry" (length) until 15/12/2026 (audit finding F-SCI-3)."""
     if tdm is None or tdm.get("magnetic") is None:
         return
-    r_length = et_rot[k] if et_rot is not None and k < len(et_rot) else None
-    tdm["dissymmetry"] = dissymmetry_factor(r_length, tdm["dipole"])
+    at = lambda values: values[k] if values is not None and k < len(values) else None
+    tdm["dissymmetry_length"] = dissymmetry_factor(at(et_rot), tdm["dipole"])
+    tdm["dissymmetry_velocity"] = dissymmetry_factor_velocity(at(r_velocity), at(veldips), at(energies))
 
 
 def compute_velocity_rotatory_strengths(computed_data: ComputedData):
@@ -501,7 +503,10 @@ def compute_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
             magdip = (et_magdips_raw[k] if et_magdips_raw is not None and k < len(et_magdips_raw)
                       and computed_data.derived.excited_states.chiroptical[log_idx] else None)
             tdm = transition_dipole(ES_densities[k], eldip, et_sym[k], et_transitions[k], magdip)
-            add_dissymmetry(tdm, computed_data.results.excited_states.et_rot[log_idx], k)
+            es = computed_data.results.excited_states
+            add_dissymmetry(tdm, es.et_rot[log_idx], k,
+                            computed_data.derived.excited_states.rotatory_strengths_velocity[log_idx],
+                            es.et_veldips[log_idx], es.et_energies[log_idx])
             computed_data.derived.excited_states.transition_dipoles[log_idx][k] = tdm
 
             # The picture of the dipole arrows of each state (img-log<k>-DIP-<state>, ground state dipole,

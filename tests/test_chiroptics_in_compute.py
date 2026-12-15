@@ -24,11 +24,17 @@ def test_velocity_rotatory_strengths_stored_for_every_log():
 
 def test_dissymmetry_only_for_a_chiral_state():
     chiral = {"dipole": [0.1, 0.2, 0.0], "magnetic": [0.0, 0.1, 0.3]}
-    excited_states.add_dissymmetry(chiral, [1.5, -2.0], 1)
-    assert chiral["dissymmetry"] == chiroptics.dissymmetry_factor(-2.0, [0.1, 0.2, 0.0])
+    excited_states.add_dissymmetry(chiral, [1.5, -2.0], 1, [1.4, -1.8], [[0.0, 0.1, 0.0], [0.2, 0.0, 0.1]],
+                                   [30000.0, 40000.0])
+    assert chiral["dissymmetry_length"] == chiroptics.dissymmetry_factor(-2.0, [0.1, 0.2, 0.0])
+    assert chiral["dissymmetry_velocity"] == chiroptics.dissymmetry_factor_velocity(-1.8, [0.2, 0.0, 0.1], 40000.0)
+    # without velocity dipoles: g(length) only
+    alone = {"dipole": [0.1, 0.2, 0.0], "magnetic": [0.0, 0.1, 0.3]}
+    excited_states.add_dissymmetry(alone, [1.5, -2.0], 1)
+    assert alone["dissymmetry_velocity"] is None and alone["dissymmetry_length"] is not None
     achiral = {"dipole": [0.1, 0.2, 0.0], "magnetic": None}
     excited_states.add_dissymmetry(achiral, [1.5, -2.0], 1)
-    assert "dissymmetry" not in achiral
+    assert "dissymmetry_length" not in achiral and "dissymmetry_velocity" not in achiral
     excited_states.add_dissymmetry(None, [1.5], 0)   # no transition density: nothing to do
 
 

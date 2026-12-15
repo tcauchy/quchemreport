@@ -135,3 +135,29 @@ def test_captions_of_the_dashed_curve():
         "two gauges (R(length) +3.11, R(velocity) -3.73): the sign of the CPL is uncertain.")
     es.CD_gauges_disagree, opt.CPL_gauges_disagree = [False], [False]
     assert cd_disagreement_sentence(data, 0) == "" and cpl_disagreement_sentence(data, 0) == ""
+
+
+# --- commit 4/5: both dissymmetry factors (Thomas Cauchy, 15/12/2026)
+
+def test_velocity_dipole_strength_gives_the_velocity_oscillator_strength_printed_by_orca():
+    """D(velocity) = |p|^2 / dE^2 of chiroptics.dissymmetry_factor_velocity, recovered from g with R = 1, gives
+    f(velocity) = 2/3 dE D(velocity) (atomic units), which ORCA prints in "ABSORPTION SPECTRUM VIA TRANSITION
+    VELOCITY DIPOLE MOMENTS" (orca6/camphor/TD.out: S2 0.001674141, S3 0.001740915, S5 0.000764702; the
+    velocity dipoles are printed with 5 decimals, hence 1 %)."""
+    from quchemreport.data_enrichment.chiroptics import dissymmetry_factor_velocity
+    from quchemreport.utility_services.units import DIPOLE_STRENGTH_PER_EBOHR2, hartree_from_cm1_cclib
+    es = read_steps("orca6/camphor/TD.out", "orca")[-1].results.excited_states
+    for k, printed in ((1, 0.001674141), (2, 0.001740915), (4, 0.000764702)):
+        d_au = 4.0 / dissymmetry_factor_velocity(1.0, es.et_veldips[k], es.et_energies[k]) / DIPOLE_STRENGTH_PER_EBOHR2
+        assert 2.0 / 3.0 * hartree_from_cm1_cclib(es.et_energies[k]) * d_au == pytest.approx(printed, rel=0.01)
+    assert dissymmetry_factor_velocity(1.0, [0.0, 0.0, 0.0], 30000.0) is None        # forbidden
+    assert dissymmetry_factor_velocity(None, [0.1, 0.0, 0.0], 30000.0) is None
+
+
+def test_label_gives_both_g():
+    from quchemreport.report_generator.excited_states import dissymmetry_label
+    both = dissymmetry_label(3.1, -3.7, 0.096, -0.12)
+    assert both.startswith(r"$g(\mathrm{length}) = 9.6\times10^{-2}$, $g(\mathrm{velocity}) = -1.2\times10^{-1}$")
+    assert "sign uncertain" in both
+    assert dissymmetry_label(3.1, None, 0.096, None) == r"$g = 9.6\times10^{-2}$"
+    assert dissymmetry_label(None, None, None, None) == ""

@@ -259,7 +259,10 @@ def compute_optimized_ES_transitions_and_EDD(computed_data: ComputedData, ref_da
                   and computed_data.derived.excited_states.chiroptical[log_idx] else None)
         tdm = transition_dipole(ES_densities[0], eldips[emi_index] if eldips is not None and emi_index < len(eldips) else None,
                                 et_sym[emi_index] if et_sym else None, emi_transition, magdip)
-        add_dissymmetry(tdm, computed_data.results.excited_states.et_rot[log_idx], emi_index)
+        es = computed_data.results.excited_states
+        add_dissymmetry(tdm, es.et_rot[log_idx], emi_index,
+                        computed_data.derived.excited_states.rotatory_strengths_velocity[log_idx],
+                        es.et_veldips[log_idx], es.et_energies[log_idx])
         computed_data.derived.optimized_excited_states.transition_dipoles[log_idx] = [None] * len(et_transitions)
         computed_data.derived.optimized_excited_states.transition_dipoles[log_idx][emi_index] = tdm
 

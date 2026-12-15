@@ -672,9 +672,10 @@ def transition_density_caption(two_views: bool, without_log: Sequence[str], sour
             "(1 Bohr magneton = alpha/2 e.bohr) it is magnified 2/alpha = 274 times relative to the electric "
             "dipole. It is oriented so that the rotatory strength R is positive when the two arrows make an acute "
             "angle (E-M angle of Gaussian); then g = 4R/D = (4/274) x (projection of the magenta arrow on the blue "
-            "one) / (length of the blue one). g is given with R(length) (rotatory strengths in the table of the "
-            "excited states); m and R(length) depend on the origin of the program, R(velocity) does not: when "
-            "the two gauges give opposite signs, the sign of g is not reliable.")
+            "one) / (length of the blue one): g(length), the g of the arrows drawn. g(velocity) = 4R(velocity)/"
+            "D(velocity), D(velocity) = |p|^2/dE^2 from the velocity transition dipole p, does not depend on the "
+            "origin; m and R(length) depend on the origin of the program: when the two gauges give opposite "
+            "signs, the sign of g is not reliable.")
     if zero:
         # O2 T3 (3Sigma_u+ from X3Sigma_g-): zero by symmetry, Thomas Cauchy 08/12/2026
         # (studies/2026-12-08-zero-transition-density). Its sphere is at the centroid of the atoms
@@ -691,17 +692,27 @@ def transition_density_caption(two_views: bool, without_log: Sequence[str], sour
     return text + escape_latex(f" (Source: {source})")
 
 
-def dissymmetry_label(r_length, r_velocity, g):
-    """Part of the label of a chiral state (LaTeX): the dissymmetry factor g, with "(sign
-    uncertain)" when the rotatory strengths of the two gauges have opposite signs; "" without g.
+def dissymmetry_label(r_length, r_velocity, g_length, g_velocity=None):
+    """Part of the label of a chiral state (LaTeX): the dissymmetry factors g(length) and g(velocity), with
+    "(sign uncertain)" when the rotatory strengths of the two gauges have opposite signs; "" without g.
 
     Why only g (27/11/2026, Thomas Cauchy): the rotatory strengths are in the table of the
     excited states; under the pictures, f and g are the relevant numbers (absorption and its
-    dissymmetry). A first version gave R in both gauges there too."""
-    if g is None:
+    dissymmetry). A first version gave R in both gauges there too. Both g since 15/12/2026 (audit finding
+    F-SCI-3, Thomas Cauchy: "afficher les deux g"); g(length) alone, written "g", when the log gives no
+    velocity dipoles."""
+    def scientific(g):
+        mantissa, exponent = f"{g:.1e}".split("e")
+        return mantissa + r"\times10^{" + str(int(exponent)) + r"}"
+    if g_length is None and g_velocity is None:
         return ""
-    mantissa, exponent = f"{g:.1e}".split("e")
-    text = r"$g = " + mantissa + r"\times10^{" + str(int(exponent)) + r"}$"
+    if g_velocity is None:
+        text = r"$g = " + scientific(g_length) + r"$"
+    elif g_length is None:
+        text = r"$g(\mathrm{velocity}) = " + scientific(g_velocity) + r"$"
+    else:
+        text = (r"$g(\mathrm{length}) = " + scientific(g_length) + r"$, $g(\mathrm{velocity}) = "
+                + scientific(g_velocity) + r"$")
     if r_length is not None and r_velocity is not None and r_length * r_velocity < 0:
         text += escape_latex(" (sign uncertain)")
     return text
@@ -757,7 +768,7 @@ def render_transition_densities(section: Container, output_dir: str, computed_da
         if tdm.get("magnetic") is not None:
             r_length = et_rot[k] if et_rot is not None and k < len(et_rot) else None
             r_velocity = r_vel[k] if r_vel is not None and k < len(r_vel) else None
-            g = dissymmetry_label(r_length, r_velocity, tdm.get("dissymmetry"))
+            g = dissymmetry_label(r_length, r_velocity, tdm.get("dissymmetry_length"), tdm.get("dissymmetry_velocity"))
             if g:
                 label += ", " + g
         cells.append((pngs, label))

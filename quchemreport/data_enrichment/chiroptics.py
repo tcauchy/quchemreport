@@ -213,6 +213,30 @@ def dissymmetry_factor(rotatory_strength, dipole):
     return 4.0 * rotatory_strength / d
 
 
+def dissymmetry_factor_velocity(rotatory_strength_velocity, veldip, energy_cm):
+    """Dissymmetry factor in the velocity gauge, g(velocity) = 4 R(velocity) / D(velocity), with the dipole
+    strength D(velocity) = |p|^2 / dE^2 (atomic units: p = <0|del|n> in bohr^-1 as cclib reads it, etveldips;
+    dE in hartree), converted like D(length) (DIPOLE_STRENGTH_PER_EBOHR2); None when a value is missing or
+    the transition is forbidden.
+
+    Why (audit finding F-SCI-3, Thomas Cauchy 14-15/12/2026, "afficher les deux g"): a TDIP picture in the
+    velocity gauge has no density behind it (the velocity dipole is not the moment of a density), so the pictures
+    stay in the length gauge and both g are given. D(velocity) is the dipole strength of the velocity
+    oscillator strength f(velocity) = 2/3 |p|^2 / dE (atomic units), the one ORCA prints in "ABSORPTION SPECTRUM
+    VIA TRANSITION VELOCITY DIPOLE MOMENTS": camphor ORCA 6.1 full TD-DFT S2, 2/3 x 0.00466 / 0.257480 = 0.01207
+    for 0.012075615 printed (validation/audits_20261206/point_fsci3/FINDINGS.md). In full TD-DFT with a
+    converged basis D(velocity) = D(length); in TDA they differ, like the two R."""
+    if rotatory_strength_velocity is None or veldip is None or energy_cm is None or energy_cm <= 0:
+        return None
+    p = np.asarray(veldip, dtype=float)
+    if not np.all(np.isfinite(p)) or not np.isfinite(rotatory_strength_velocity):
+        return None
+    d = float(p @ p) / hartree_from_cm1_cclib(energy_cm) ** 2 * DIPOLE_STRENGTH_PER_EBOHR2
+    if d <= 0:
+        return None
+    return 4.0 * rotatory_strength_velocity / d
+
+
 def dipole_angle(dipole, magnetic):
     """Angle (degrees) between the electric transition dipole and the magnetic one as drawn
     (chiroptics.transition_dipole: acute for R > 0); None when either is missing or zero."""

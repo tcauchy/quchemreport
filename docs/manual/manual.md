@@ -429,8 +429,10 @@ bands is uncertain; for CPL, when the emitting state has opposite signs in the t
 The magnetic transition dipole is drawn in magenta, oriented so that $R > 0$ when the two arrows
 make an acute angle; 1 $\mu_B$ is drawn as 4 bohr like 1 e$\cdot$bohr, i.e. magnified $2/\alpha = 274$
 times, so that the picture is quantitative: $g = 4R/D$ = (4/274) $\times$ (projection of the magenta arrow
-on the blue one) / (length of the blue one). Camphor S1: $R$ = 4.06 (length) and 4.87 (velocity),
-$f$ = 0.0003, $g$ = 0.10.
+on the blue one) / (length of the blue one), i.e. $g$(length). The label also gives $g$(velocity) =
+$4R$(velocity)$/D$(velocity), $D$(velocity) $= |p|^2/\Delta E^2$ from the velocity transition dipole
+$p$ (atomic units), which does not depend on the origin. Camphor S1: $R$ = 4.06 (length) and 4.87
+(velocity), $f$ = 0.0003, $g$ = 0.10 (length) and 0.07 (velocity).
 
 ### 5.8 Optimized excited states: emission
 
