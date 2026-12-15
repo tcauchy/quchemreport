@@ -18,6 +18,7 @@ from quchemreport.utility_services.parameters import GAUGE_DISAGREEMENT_THRESHOL
 from quchemreport.utility_services.settings import SurfaceColors
 from quchemreport.utility_services.units import (NM_PER_CM, CM1_PER_EV)
 from quchemreport.utility_services.naming import (absorption_spectrum_picture, cd_spectrum_picture,
+                                                  cpl_spectrum_picture,
                                                   edd_picture, jablonski_picture, nto_picture,
                                                   orbital_name, second_view, state_caption,
                                                   state_label, state_name, state_number,
@@ -196,6 +197,43 @@ def cpl_disagreement_sentence(computed_data: ComputedData, log_idx: int) -> str:
     return (f" Dashed: the curve from R({OTHER_GAUGE[gauge]}); the rotatory strength of the emitting state has "
             f"opposite signs in the two gauges (R({gauge}) {main:+.2f}, R({OTHER_GAUGE[gauge]}) {other:+.2f}): "
             "the sign of the CPL is uncertain.")
+
+
+def tda_chiroptics_logs(computed_data: ComputedData, pictures: PictureManifest) -> list:
+    """(log index, file, CD drawn) of the Tamm-Dancoff logs (method TDA or CIS) whose CD or CPL spectrum is drawn,
+    for tda_chiroptics_note."""
+    out = []
+    for i, name in enumerate(computed_data.metadata.log_files):
+        if computed_data.comp_details.excited_states.method[i] not in TAMM_DANCOFF_REFERENCE:
+            continue
+        cd = pictures.drawn(cd_spectrum_picture(i))
+        if cd or pictures.drawn(cpl_spectrum_picture(i)):
+            out.append((i, name, cd))
+    return out
+
+
+def tda_chiroptics_note(logs) -> NoEscape | None:
+    """Paragraph, once per report, for the Tamm-Dancoff logs with a CD or CPL spectrum (tda_chiroptics_logs): why
+    their gauges stay ambiguous and how to remove it, with what ORCA's full TD-DFT costs; None without such logs.
+
+    Why (audit finding F-SCI-3; Thomas Cauchy, 14-15/12/2026: then say that tda false, on the other hand, does
+    not allow the EDD to be computed): measured (validation/audits_20261206/point_fsci3/FINDINGS.md), in full TD-DFT
+    R(length) and R(velocity) converge to each other with the basis (within 3 % from def2-TZVP, HCFClBr and
+    camphor), in TDA they never do, so a full TD-DFT calculation removes the ambiguity of the dashed curves. It is
+    not said that full TD-DFT is closer to experiment: not established. ORCA 6.1 and 7.0 with tda false print the
+    weights of the excitations only, not their signed amplitudes (review finding 1.3; point_fsci3/FINDINGS.md,
+    "ORCA 7.0 with tda false"; docs/manual/manual.md, "ORCA: keep the Tamm-Dancoff approximation"). One report
+    with both logs works: validation/audits_20261206/point_fsci3/two_td (job 63343)."""
+    if not logs:
+        return None
+    files = ", ".join(name for _, name, _ in logs)
+    return NoEscape(escape_latex(
+        f"The excited states of {files} were computed with the Tamm-Dancoff approximation, in which the length and "
+        "velocity rotatory strengths do not converge to each other with the basis set; in full TD-DFT they do. "
+        "For CD and CPL, a full TD-DFT calculation removes this ambiguity (Gaussian: the default; ORCA: tda false "
+        "in the %tddft block). With ORCA, tda false prints only the weights of the excitations: that log gives the "
+        "energies, strengths and spectra, but no density difference, transition density, NTO, ")
+        + r"$\Lambda$, d$_{CT}$ or q$_{CT}$" + escape_latex("; keep the TDA log for them.") + "\n")
 
 
 def fwhm_text(computed_data: ComputedData):
@@ -699,7 +737,7 @@ def dissymmetry_label(r_length, r_velocity, g_length, g_velocity=None):
     Why only g (27/11/2026, Thomas Cauchy): the rotatory strengths are in the table of the
     excited states; under the pictures, f and g are the relevant numbers (absorption and its
     dissymmetry). A first version gave R in both gauges there too. Both g since 15/12/2026 (audit finding
-    F-SCI-3, Thomas Cauchy: "afficher les deux g"); g(length) alone, written "g", when the log gives no
+    F-SCI-3, Thomas Cauchy: show both g); g(length) alone, written "g", when the log gives no
     velocity dipoles."""
     def scientific(g):
         mantissa, exponent = f"{g:.1e}".split("e")
@@ -896,6 +934,11 @@ def fill_excited_states_section(doc: Document, output_dir: str, computed_data: C
     ):
         added_ES_absorption_and_CD = render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data, layout,
                                                                           pictures=pictures)
+        # Tamm-Dancoff logs with a CD or CPL spectrum: one paragraph, here after the CD spectra when one of them
+        # has its CD drawn, else in the optimized excited states section (F-SCI-3, 15/12/2026)
+        logs = tda_chiroptics_logs(computed_data, pictures)
+        if any(cd for _, _, cd in logs):
+            section.append(tda_chiroptics_note(logs))
     
     # Render excited states EDD for each available TD logfile
     if config_output.excited_states.electron_density_difference:

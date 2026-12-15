@@ -21,6 +21,8 @@ from quchemreport.report_generator.excited_states import (
     CD_BANDS_SOURCE,
     cd_gauge_sentence,
     cpl_disagreement_sentence,
+    tda_chiroptics_logs,
+    tda_chiroptics_note,
     chiroptical_note,
     fwhm_text,
     incomplete_amplitudes_warning,
@@ -324,6 +326,11 @@ def fill_optimized_excited_states_section(doc: Document, output_dir: str, comput
     if config_output.optimized_excited_states.CPL_spectrum:
         added_optimized_ES_CPL_spectrum = render_optimized_ES_CPL_spectrum(section, output_dir, computed_data, layout,
                                                                             pictures=pictures)
+        # The Tamm-Dancoff paragraph, when no CD of such a log is drawn in the excited states section, where it
+        # goes otherwise (excited_states.fill_excited_states_section; F-SCI-3, 15/12/2026)
+        logs = tda_chiroptics_logs(computed_data, pictures)
+        if logs and not any(cd for _, _, cd in logs) and added_optimized_ES_CPL_spectrum:
+            section.append(tda_chiroptics_note(logs))
         
     # Render optimized excited states EDD for each available TD logfile
     if config_output.optimized_excited_states.electron_density_difference:

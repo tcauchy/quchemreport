@@ -161,3 +161,21 @@ def test_label_gives_both_g():
     assert "sign uncertain" in both
     assert dissymmetry_label(3.1, None, 0.096, None) == r"$g = 9.6\times10^{-2}$"
     assert dissymmetry_label(None, None, None, None) == ""
+
+
+# --- commit 5/5: the Tamm-Dancoff paragraph (Thomas Cauchy, 15/12/2026)
+
+def test_tda_paragraph_once_for_the_tamm_dancoff_logs_with_a_chiroptical_spectrum():
+    from quchemreport.report_generator.excited_states import tda_chiroptics_logs, tda_chiroptics_note
+    from quchemreport.utility_services.naming import cd_spectrum_picture, cpl_spectrum_picture
+    drawn = {cd_spectrum_picture(1), cpl_spectrum_picture(2), cd_spectrum_picture(3)}
+    pictures = SimpleNamespace(drawn=lambda name: name in drawn)
+    data = SimpleNamespace(metadata=SimpleNamespace(log_files=["OPT.out", "TD.out", "OPT_ES1.out", "TD_full.out"]),
+                           comp_details=SimpleNamespace(excited_states=SimpleNamespace(
+                               method=[None, "TDA", "TDA", "TD-DFT"])))
+    logs = tda_chiroptics_logs(data, pictures)
+    assert logs == [(1, "TD.out", True), (2, "OPT_ES1.out", False)]       # not the full TD-DFT log
+    text = str(tda_chiroptics_note(logs))
+    assert text.startswith("The excited states of TD.out, OPT\\_ES1.out were computed with the Tamm{-}Dancoff")
+    assert "tda false" in text and "no density difference, transition density, NTO, $\\Lambda$" in text
+    assert tda_chiroptics_note([]) is None

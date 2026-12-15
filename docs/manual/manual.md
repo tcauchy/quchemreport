@@ -81,6 +81,11 @@ the report time hardly changes.
 excitation the weight $X^2 - Y^2$ only, not its signed amplitude: the report then has the energies,
 strengths and spectra, but no density differences, NTO, $\Lambda$, $d_{CT}$, $q_{CT}$ or main
 excitations for these states.
+Exception, the CD and CPL of a chiral molecule: in TDA the length and velocity rotatory strengths do
+not converge to each other with the basis set (in full TD-DFT they do), and the report draws both
+curves where they disagree. To remove the ambiguity, add a second calculation with `tda false` at the
+same geometry, given as another `td` log of the same YAML file: the report then has the TDA log for
+the densities and the full TD-DFT log for the CD (velocity gauge).
 
 **`excited_state_number`** counts all the excited states of the `opt_es` log, singlets and triplets
 together, in increasing energy: 1 for S1 of a singlet-only job and for T1; for S1 of a job that
