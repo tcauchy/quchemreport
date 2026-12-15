@@ -66,3 +66,72 @@ def test_caption_names_the_gauge_and_its_reason(gauge, method, expected):
     data = SimpleNamespace(derived=SimpleNamespace(excited_states=SimpleNamespace(spectrum_gauge=[gauge])),
                            comp_details=SimpleNamespace(excited_states=SimpleNamespace(method=[method])))
     assert cd_gauge_sentence(data, 0).endswith(expected)
+
+
+# --- commit 3/5: the curve of the other gauge and the "gauges disagree" flag (calibrated 14/12/2026, threshold
+# parameters.GAUGE_DISAGREEMENT_THRESHOLD; validation/audits_20261206/point_fsci3/calibrate.tsv)
+
+def test_gauge_disagreement_measure():
+    import numpy as np
+    from quchemreport.data_enrichment.chiroptics import gauge_disagreement, gauges_disagree
+    x = np.linspace(-6, 6, 601)
+    band = lambda centre, height: height * np.exp(-(x - centre) ** 2)
+    main = band(-2, 1.0) + band(2, -0.5)
+    assert gauge_disagreement(main, 0.8 * main) == (0.0, None)              # same signs: nothing contradicted
+    fraction, where = gauge_disagreement(main, -main)                         # every band contradicted
+    assert fraction == pytest.approx(1.0) and x[where] == pytest.approx(-2.0)
+    small = gauge_disagreement(main, band(-2, 1.0) + band(2, 0.05))           # the -0.5 band changes sign
+    assert small[0] == pytest.approx(0.5, abs=0.01) and gauges_disagree(small[0])
+    assert not gauges_disagree(0.067) and gauges_disagree(0.10) and not gauges_disagree(None)
+    assert gauge_disagreement(main, None) == (None, None)
+
+
+def _cd_disagreement(relpath, solver):
+    """The measure on the CD curves of the report (default grid and width), as calibrate.py computed it."""
+    from quchemreport.data_enrichment import spectra
+    from quchemreport.data_enrichment.chiroptics import gauge_disagreement, other_gauge_rotatory_strengths
+    from quchemreport.utility_services.parameters import SPECTRUM_FWHM
+    es, r_velocity, method, (values, gauge) = _gauge_of(relpath, solver)
+    other = other_gauge_rotatory_strengths(es.et_rot, r_velocity, gauge)
+    start, end, n = spectra.spectrum_grid(list(es.et_energies), SPECTRUM_FWHM, None)
+    curve = lambda r: spectra.gaussian_spectrum(start, end, n, list(es.et_energies),
+                                                [spectra.CD_heights(list(es.et_energies), list(r), SPECTRUM_FWHM)],
+                                                SPECTRUM_FWHM)[1]
+    return gauge_disagreement(curve(values), curve(other))[0]
+
+
+def test_calibration_values_reproduced():
+    # calibrate.tsv: ORCA TDA camphor TD 100.0 %, Gaussian full TD-DFT camphor TD 0.0 %
+    assert _cd_disagreement("orca6/camphor/TD.out", "orca") == pytest.approx(1.0)
+    assert _cd_disagreement("gaussian/camphor/TD.log", "gaussian") == 0.0
+
+
+def test_text_file_has_the_column_of_the_other_gauge(tmp_path):
+    import numpy as np
+    from quchemreport.visualization_engine.spectrum_text import textfile_absorption_and_CD
+    x = [20000.0, 30000.0]
+    eps, cd, other = np.array([[10.0, 20.0]]), np.array([[1.5, -2.0]]), np.array([[-0.5, -1.0]])
+    textfile_absorption_and_CD(x, eps, cd, file_name=str(tmp_path / "a-"), CDother=other, gauge="velocity")
+    lines = (tmp_path / "a-UV-Abso-CD-Spectrum.txt").read_text().splitlines()
+    assert "R(velocity)" in lines[0] and lines[0].rstrip().endswith("R(length))")
+    assert lines[1].split() == ["20000", "500.0", "10", "1.50", "-0.50"]
+    # without the other gauge the column is still there (fixed format), as nan
+    textfile_absorption_and_CD(x, eps, cd, file_name=str(tmp_path / "b-"), CDother=None, gauge="length")
+    rows = np.loadtxt(tmp_path / "b-UV-Abso-CD-Spectrum.txt", skiprows=1)
+    assert rows.shape == (2, 5) and np.isnan(rows[:, 4]).all()
+
+
+def test_captions_of_the_dashed_curve():
+    from quchemreport.report_generator.excited_states import cd_disagreement_sentence, cpl_disagreement_sentence
+    es = SimpleNamespace(spectrum_gauge=["length"], gauge_disagreement=[1.0], gauge_disagreement_cm=[60240.96],
+                         CD_gauges_disagree=[True])
+    opt = SimpleNamespace(CPL_gauges_disagree=[True], CPL_rotatory_strengths=[[3.11, -3.73]])
+    data = SimpleNamespace(derived=SimpleNamespace(excited_states=es, optimized_excited_states=opt))
+    assert cd_disagreement_sentence(data, 0) == (
+        " Dashed: the curve from R(velocity); the two gauges give opposite signs for a band of 100 % of the largest, "
+        "at 166 nm (threshold 10 %): the sign of such bands is uncertain.")
+    assert cpl_disagreement_sentence(data, 0) == (
+        " Dashed: the curve from R(velocity); the rotatory strength of the emitting state has opposite signs in the "
+        "two gauges (R(length) +3.11, R(velocity) -3.73): the sign of the CPL is uncertain.")
+    es.CD_gauges_disagree, opt.CPL_gauges_disagree = [False], [False]
+    assert cd_disagreement_sentence(data, 0) == "" and cpl_disagreement_sentence(data, 0) == ""

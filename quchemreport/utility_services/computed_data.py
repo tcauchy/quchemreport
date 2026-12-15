@@ -568,6 +568,9 @@ class ExcitedStatesDerivedData:
     # finding F-SCI-3, 15/12/2026: R(length) until then)
     spectrum_rotatory_strengths: List[Optional[List[Any]]]
     spectrum_gauge: List[Optional[str]]
+    # rotatory strengths of the other gauge (chiroptics.other_gauge_rotatory_strengths), None when the log does
+    # not give them for every state: the dashed curve and the last column of the spectrum text files (F-SCI-3)
+    other_gauge_rotatory_strengths: List[Optional[List[Any]]]
     # chirality of each log with rotatory strengths, from its geometry (chiroptics.compute_chirality,
     # audit point A3, 06/12/2026): RMSD (A) to its mirror image once superimposed (inf: chiral, no
     # bond-keeping numbering), and whether the CD / CPL spectra, magnetic transition dipoles and
@@ -578,6 +581,14 @@ class ExcitedStatesDerivedData:
     # epsilon, CD as Delta epsilon, both L mol-1 cm-1 (data_enrichment.spectra)
     absorption_spectrum: List[Optional[Any]]
     CD_spectrum: List[Optional[Any]]
+    # CD from the other gauge (other_gauge_rotatory_strengths), and how much the two curves contradict each
+    # other (chiroptics.gauge_disagreement: fraction, and wavenumber of the worst contradicted band, cm-1);
+    # None without the other gauge. Flagged from parameters.GAUGE_DISAGREEMENT_THRESHOLD (F-SCI-3, 15/12/2026)
+    CD_spectrum_other_gauge: List[Optional[Any]]
+    gauge_disagreement: List[Optional[float]]
+    gauge_disagreement_cm: List[Optional[float]]
+    # chiroptics.gauges_disagree(gauge_disagreement): the dashed curve, the caption sentence and the JSON flag
+    CD_gauges_disagree: List[Optional[bool]]
     xvalues: List[Optional[Any]]
     # largest |R| (10^-40 cgs) of each log with rotatory strengths (chiroptics.compute_chirality),
     # quoted when a CD / CPL spectrum is not drawn; computed by the report until 10/12/2026 (audit
@@ -655,6 +666,13 @@ class OptimizedExcitedStatesDerivedData:
     # as epsilon of the emitting transition, CPL as Delta epsilon, L mol-1 cm-1
     emission_spectrum: List[Optional[Any]]
     CPL_spectrum: List[Optional[Any]]
+    # CPL from the other gauge, the R of the emitting state in the gauge of the CPL and in the other one
+    # (10^-40 cgs, for the caption) and the disagreement of the two curves (1 when these two R have opposite
+    # signs, else 0; chiroptics.gauge_disagreement); None without the other gauge (F-SCI-3, 15/12/2026)
+    CPL_spectrum_other_gauge: List[Optional[Any]]
+    CPL_rotatory_strengths: List[Optional[List[float]]]
+    CPL_gauge_disagreement: List[Optional[float]]
+    CPL_gauges_disagree: List[Optional[bool]]
     xvalues: List[Optional[Any]]
     # index of the log whose orbitals and geometry gave the emission EDD (the opt_es log
     # itself when it has MO coefficients, else the ground-state reference)

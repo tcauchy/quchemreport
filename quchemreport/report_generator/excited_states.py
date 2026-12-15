@@ -14,6 +14,7 @@ from quchemreport.utility_services.parameters import ZERO_FIELD, PRINT_EVERY_AMP
 from quchemreport.config.config import OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData, PrintingLimits
 from quchemreport.data_enrichment.chiroptics import FULL_LINEAR_RESPONSE_METHODS
+from quchemreport.utility_services.parameters import GAUGE_DISAGREEMENT_THRESHOLD
 from quchemreport.utility_services.settings import SurfaceColors
 from quchemreport.utility_services.units import (NM_PER_CM, CM1_PER_EV)
 from quchemreport.utility_services.naming import (absorption_spectrum_picture, cd_spectrum_picture,
@@ -167,6 +168,34 @@ def cd_gauge_sentence(computed_data: ComputedData, log_idx: int) -> str:
     if method in FULL_LINEAR_RESPONSE_METHODS:
         return CD_GAUGE_LENGTH[:-1] + "; the log gives no velocity transition dipoles."
     return CD_GAUGE_LENGTH
+
+
+OTHER_GAUGE = {"velocity": "length", "length": "velocity"}
+
+
+def cd_disagreement_sentence(computed_data: ComputedData, log_idx: int) -> str:
+    """Caption sentence of the dashed curve of a CD spectrum whose two gauges disagree (CD_gauges_disagree;
+    audit finding F-SCI-3, 15/12/2026), "" otherwise."""
+    es = computed_data.derived.excited_states
+    fraction = es.gauge_disagreement[log_idx]
+    if not es.CD_gauges_disagree[log_idx]:
+        return ""
+    return (f" Dashed: the curve from R({OTHER_GAUGE[es.spectrum_gauge[log_idx]]}); the two gauges give opposite "
+            f"signs for a band of {100 * fraction:.0f} % of the largest, at {NM_PER_CM / es.gauge_disagreement_cm[log_idx]:.0f} "
+            f"nm (threshold {100 * GAUGE_DISAGREEMENT_THRESHOLD:.0f} %): the sign of such bands is uncertain.")
+
+
+def cpl_disagreement_sentence(computed_data: ComputedData, log_idx: int) -> str:
+    """Caption sentence of the dashed curve of a CPL spectrum whose emitting state has opposite rotatory strengths
+    in the two gauges (CPL_gauges_disagree; F-SCI-3, 15/12/2026), "" otherwise."""
+    opt = computed_data.derived.optimized_excited_states
+    if not opt.CPL_gauges_disagree[log_idx]:
+        return ""
+    gauge = computed_data.derived.excited_states.spectrum_gauge[log_idx]
+    main, other = opt.CPL_rotatory_strengths[log_idx]
+    return (f" Dashed: the curve from R({OTHER_GAUGE[gauge]}); the rotatory strength of the emitting state has "
+            f"opposite signs in the two gauges (R({gauge}) {main:+.2f}, R({OTHER_GAUGE[gauge]}) {other:+.2f}): "
+            "the sign of the CPL is uncertain.")
 
 
 def fwhm_text(computed_data: ComputedData):
@@ -470,6 +499,7 @@ def render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data: Com
             figure_one_col(section, imgNameCD, taillePng="10cm", 
                 caption=(f"Calculated circular dichroism spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)})."
                          + CD_BANDS_SOURCE + cd_gauge_sentence(computed_data, log_idx)
+                         + cd_disagreement_sentence(computed_data, log_idx)
                          + dark_states_note(computed_data.derived.excited_states.spectrum_rotatory_strengths[log_idx])
                          + f" (Source: {log_file})")
             , output_dir=output_dir)

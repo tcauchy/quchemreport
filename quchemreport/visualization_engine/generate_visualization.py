@@ -351,6 +351,11 @@ def output_fukui_functions(computed_data: ComputedData, images: ImageSettings) -
 
 
 
+def _gauge_pair(gauge):
+    """(gauge of the curve, other gauge) for the legend of a CD or CPL picture; None without gauge."""
+    return {"velocity": ("velocity", "length"), "length": ("length", "velocity")}.get(gauge)
+
+
 def output_ES_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: bool, do_abso: bool,
                                          spectra: SpectrumSettings) -> None:
     
@@ -394,10 +399,17 @@ def output_ES_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: boo
                    and et_rotats is not None and computed_data.derived.excited_states.chiroptical[log_idx])
         if draw_cd:
             # Write both Absorption and Circular dichroism spectra in text file to compare with experimental data
-            spectrum_text.textfile_absorption_and_CD(xvalues, absorption_spectrum, CD_spectrum, file_name=output_dir+f"log{log_idx + 1}-",)                        
-            # IF CD plot CD spectrum 
+            # (and the CD of the other gauge, always, for the user's own plots: F-SCI-3, 15/12/2026)
+            derived = computed_data.derived.excited_states
+            gauge = derived.spectrum_gauge[log_idx]
+            CD_other = derived.CD_spectrum_other_gauge[log_idx]
+            spectrum_text.textfile_absorption_and_CD(xvalues, absorption_spectrum, CD_spectrum, file_name=output_dir+f"log{log_idx + 1}-",
+                                                     CDother=CD_other, gauge=gauge)
+            # IF CD plot CD spectrum, with the curve of the other gauge dashed when the two disagree
             spectrum_plots.plot_CD(et_energies, et_rotats, xvalues, CD_spectrum,
-                              file_name=output_dir + naming.cd_spectrum_picture(log_idx), spectra=spectra)
+                              file_name=output_dir + naming.cd_spectrum_picture(log_idx), spectra=spectra,
+                              other=CD_other if derived.CD_gauges_disagree[log_idx] else None,
+                              gauges=_gauge_pair(gauge))
             messages.info(f"Circular dichroism spectrum done for {log_file}.")
         
         # Output calculated Absorption spectra in text files and figures
@@ -562,6 +574,9 @@ def output_optimized_ES_emission_and_CPL_spectrum(computed_data: ComputedData, c
         xvalues = computed_data.derived.optimized_excited_states.xvalues[log_idx]
         emission_spectrum = computed_data.derived.optimized_excited_states.emission_spectrum[log_idx]
         CPL_spectrum = computed_data.derived.optimized_excited_states.CPL_spectrum[log_idx]
+        # the CPL of the other gauge (F-SCI-3, 15/12/2026): text file always, dashed curve when they disagree
+        CPL_other = computed_data.derived.optimized_excited_states.CPL_spectrum_other_gauge[log_idx]
+        gauge = computed_data.derived.excited_states.spectrum_gauge[log_idx]
         
         # Skip if no data
         if (
@@ -579,7 +594,8 @@ def output_optimized_ES_emission_and_CPL_spectrum(computed_data: ComputedData, c
         ):
             if draw_cpl:
                 # Write both Emission and CPL spectra in text file to compare with experimental data
-                spectrum_text.textfile_emission_and_CPL(xvalues, emission_spectrum, CPL_spectrum, file_name=output_dir+f"log{log_idx + 1}-") 
+                spectrum_text.textfile_emission_and_CPL(xvalues, emission_spectrum, CPL_spectrum, file_name=output_dir+f"log{log_idx + 1}-",
+                                                        CDother=CPL_other, gauge=gauge)
             # If no CPL write only Emission spectrum in text file to compare with experimental data
             else :
                 spectrum_text.textfile_emission(xvalues, emission_spectrum, file_name=output_dir+f"log{log_idx + 1}-")   
@@ -592,7 +608,9 @@ def output_optimized_ES_emission_and_CPL_spectrum(computed_data: ComputedData, c
         if draw_cpl:
             # plot CPL spectrum 
             spectrum_plots.plot_CPL([emi_energy], [emi_rotat], xvalues, CPL_spectrum,
-                             file_name=output_dir + naming.cpl_spectrum_picture(log_idx), spectra=spectra)
+                             file_name=output_dir + naming.cpl_spectrum_picture(log_idx), spectra=spectra,
+                             other=CPL_other if computed_data.derived.optimized_excited_states.CPL_gauges_disagree[log_idx] else None,
+                             gauges=_gauge_pair(gauge))
             messages.info(f"CPL spectrum done for {log_file}.") 
 
 

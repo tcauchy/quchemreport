@@ -143,7 +143,8 @@ def _fit_ylim(axis, values, signed):
 
 def spectrum_figure(wavenumbers: np.ndarray, curve: np.ndarray, stick_positions: Sequence[float],
                     stick_heights: Sequence[float], ylabel: str, stick_label: str, file_name: str | None,
-                    signed: bool = False, sci_sticks: bool = False, *, spectra: SpectrumSettings) -> None:
+                    signed: bool = False, sci_sticks: bool = False, *, spectra: SpectrumSettings,
+                    other_curve: np.ndarray | None = None, gauges: tuple[str, str] | None = None) -> None:
     """Draw and save a spectrum (curve above, sticks below) on the chosen main axis, with the
     chosen unit on the top axis; dark states are open circles on the base line of the sticks.
 
@@ -166,6 +167,11 @@ def spectrum_figure(wavenumbers: np.ndarray, curve: np.ndarray, stick_positions:
     spectra : settings.SpectrumSettings
         Main axis, top axis and range (output.spectrum_axis, spectrum_secondary_axis,
         spectrum_range).
+    other_curve : numpy.ndarray, optional
+        CD or CPL curve of the other gauge, drawn dashed grey with a legend when the two gauges disagree
+        (audit finding F-SCI-3, 15/12/2026); the sticks stay those of the curve.
+    gauges : (str, str), optional
+        Gauges of curve and other_curve ("length", "velocity"), for the legend.
     """
     plt.close("all")
     fig, ax = plt.subplots(nrows=2, sharex=True, gridspec_kw={'height_ratios': [3, 1]})
@@ -177,7 +183,12 @@ def spectrum_figure(wavenumbers: np.ndarray, curve: np.ndarray, stick_positions:
     sticks = np.asarray(stick_positions, dtype=float)
     heights = np.asarray(stick_heights, dtype=float)
     x, sx = unit["from_cm"](wavenumbers), unit["from_cm"](sticks)
-    ax[0].plot(x, y)
+    ax[0].plot(x, y, label=f"R({gauges[0]})" if gauges else None)
+    if other_curve is not None:
+        y_other = np.asarray(other_curve, dtype=float)[keep]
+        ax[0].plot(x, y_other, color="grey", ls="--", label=f"R({gauges[1]})" if gauges else None)
+        if gauges:
+            ax[0].legend(fontsize="small", frameon=False)
     if unit["reciprocal"]:
         # lines, not bars: a bar width in nm would not be the same in energy across the axis
         ax[1].vlines(sx, 0, heights, linewidth=2)
@@ -200,7 +211,9 @@ def spectrum_figure(wavenumbers: np.ndarray, curve: np.ndarray, stick_positions:
         ax[1].set_xlim(lo, hi)
         inside = (x >= lo) & (x <= hi)
         if inside.any():
-            _fit_ylim(ax[0], y[inside], signed)
+            # the dashed curve of the other gauge inside the frame too
+            both = y[inside] if other_curve is None else np.concatenate([y[inside], y_other[inside]])
+            _fit_ylim(ax[0], both, signed)
         in_sticks = (sx >= lo) & (sx <= hi)
         if in_sticks.any():
             _fit_ylim(ax[1], heights[in_sticks], True)
@@ -281,23 +294,27 @@ def plot_emission(et_energies: Sequence[float], et_oscs: Sequence[float], xvalue
 
 
 def plot_CD(et_energies: Sequence[float], et_rotats: Sequence[float], xvalues: np.ndarray, CDspectrum: np.ndarray,
-           file_name: str | None = None, *, spectra: SpectrumSettings) -> None:
+           file_name: str | None = None, *, spectra: SpectrumSettings, other: np.ndarray | None = None,
+           gauges: tuple[str, str] | None = None) -> None:
     """CD spectrum: Delta epsilon and rotatory strengths; saved as file_name
-    (naming.cd_spectrum_picture; parameters as plot_absorption, with the rotatory strengths)."""
+    (naming.cd_spectrum_picture; parameters as plot_absorption, with the rotatory strengths; other and gauges:
+    the dashed curve of the other gauge, see spectrum_figure)."""
     spectrum_figure(xvalues, CDspectrum[0], et_energies, et_rotats,
                     r'$\Delta \epsilon$ / L mol$^{-1}$ cm$^{-1}$', 'Rotatory strength',
                     file_name, signed=True,
-                    spectra=spectra)
+                    spectra=spectra, other_curve=None if other is None else other[0], gauges=gauges)
 
 
 def plot_CPL(et_energies: Sequence[float], et_rotats: Sequence[float], xvalues: np.ndarray, CDspectrum: np.ndarray,
-          file_name: str | None = None, *, spectra: SpectrumSettings) -> None:
-    """CPL spectrum of an optimized excited state; saved as file_name (naming.cpl_spectrum_picture)."""
+          file_name: str | None = None, *, spectra: SpectrumSettings, other: np.ndarray | None = None,
+          gauges: tuple[str, str] | None = None) -> None:
+    """CPL spectrum of an optimized excited state; saved as file_name (naming.cpl_spectrum_picture; other and
+    gauges: the dashed curve of the other gauge, see spectrum_figure)."""
     # the former label '$\Delta molar emission...' had an unclosed $ (raw mathtext text)
     spectrum_figure(xvalues, CDspectrum[0], et_energies, et_rotats,
                     r'$\Delta$ molar emission / L mol$^{-1}$ cm$^{-1}$', 'Rotatory strength',
                     file_name, signed=True,
-                    spectra=spectra)
+                    spectra=spectra, other_curve=None if other is None else other[0], gauges=gauges)
 
 
 

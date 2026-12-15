@@ -20,6 +20,7 @@ from quchemreport.report_generator.excited_states import (
     ABSORPTION_BANDS_SOURCE,
     CD_BANDS_SOURCE,
     cd_gauge_sentence,
+    cpl_disagreement_sentence,
     chiroptical_note,
     fwhm_text,
     incomplete_amplitudes_warning,
@@ -210,6 +211,7 @@ def render_optimized_ES_CPL_spectrum(section, output_dir, computed_data: Compute
         figure_one_col(section, imgNamePng, taillePng="10cm", 
             caption=f"Calculated circularly polarized luminescence spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)})."
                     + CD_BANDS_SOURCE + cd_gauge_sentence(computed_data, log_idx)
+                    + cpl_disagreement_sentence(computed_data, log_idx)
         , output_dir=output_dir)
         
         if (isContentAdded == False):

@@ -17,9 +17,11 @@ from quchemreport.utility_services.parameters import (SPECTRUM_FWHM, SELECTION_B
                                                        SELECTION_MAX_STATES, SAME_GEOMETRY_ATOL,
                                                        PRINTED_AMPLITUDE_VALUES_CUTOFF,
                                                        PRINTED_AMPLITUDE_TRANSITION_DENSITY_CUTOFF)
+from quchemreport.utility_services.units import NM_PER_CM
 from quchemreport.data_enrichment import state_selection
 from quchemreport.data_enrichment.chiroptics import (transition_dipole, rotatory_strengths_velocity,
-                                                     spectrum_rotatory_strengths,
+                                                     spectrum_rotatory_strengths, other_gauge_rotatory_strengths,
+                                                     gauge_disagreement, gauges_disagree,
                                                      dissymmetry_factor)
 from quchemreport.utility_services.geometry import same_geometry
 from quchemreport.utility_services import messages
@@ -124,6 +126,8 @@ def compute_velocity_rotatory_strengths(computed_data: ComputedData):
         derived.spectrum_rotatory_strengths[log_idx], derived.spectrum_gauge[log_idx] = spectrum_rotatory_strengths(
             es.et_rot[log_idx], derived.rotatory_strengths_velocity[log_idx],
             computed_data.comp_details.excited_states.method[log_idx])
+        derived.other_gauge_rotatory_strengths[log_idx] = other_gauge_rotatory_strengths(
+            es.et_rot[log_idx], derived.rotatory_strengths_velocity[log_idx], derived.spectrum_gauge[log_idx])
 
 
 def compute_amplitude_norms(computed_data: ComputedData):
@@ -339,6 +343,26 @@ def compute_ES_absorption_and_CD_spectrum(computed_data: ComputedData, log_idx: 
     xvalues, CD_spectrum = spectra.gaussian_spectrum(td_start,td_end,numpts,et_energies,[heights], spectrum_fwhm(computed_data))
     computed_data.derived.excited_states.xvalues[log_idx] = xvalues
     computed_data.derived.excited_states.CD_spectrum[log_idx] = CD_spectrum
+
+    # The same curve from the other gauge, and whether the two contradict each other (audit finding F-SCI-3,
+    # 15/12/2026): the sign of a band that changes with the gauge is uncertain, which the report shows
+    derived = computed_data.derived.excited_states
+    other = derived.other_gauge_rotatory_strengths[log_idx]
+    if other is not None and len(other) == len(et_energies):
+        heights = spectra.CD_heights(et_energies, other, spectrum_fwhm(computed_data))
+        _, CD_other = spectra.gaussian_spectrum(td_start, td_end, numpts, et_energies, [heights],
+                                                spectrum_fwhm(computed_data))
+        derived.CD_spectrum_other_gauge[log_idx] = CD_other
+        fraction, where = gauge_disagreement(CD_spectrum, CD_other)
+        derived.gauge_disagreement[log_idx] = fraction
+        derived.gauge_disagreement_cm[log_idx] = float(xvalues[where]) if where is not None else None
+        derived.CD_gauges_disagree[log_idx] = gauges_disagree(fraction)
+        if derived.CD_gauges_disagree[log_idx] and derived.chiroptical[log_idx]:
+            messages.warning(
+                f"CD spectrum of {computed_data.metadata.log_files[log_idx]}: the length and velocity gauges give "
+                f"opposite signs for a band of {100 * fraction:.0f} % of the largest "
+                f"({NM_PER_CM / derived.gauge_disagreement_cm[log_idx]:.0f} nm): its sign is uncertain; the curve "
+                f"of the other gauge is drawn dashed.")
 
 
 def compute_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogData, config: Config, log_idx, step, nproc):

@@ -12,7 +12,8 @@ from quchemreport.data_enrichment import transition_densities
 from quchemreport.utility_services.naming import spin_letter
 from quchemreport.utility_services import messages
 from quchemreport.utility_services.atom_order import best_match
-from quchemreport.utility_services.parameters import CHIRAL_MIRROR_RMSD, CHIRAL_ROTATORY_STRENGTH
+from quchemreport.utility_services.parameters import (CHIRAL_MIRROR_RMSD, CHIRAL_ROTATORY_STRENGTH,
+                                                       GAUGE_DISAGREEMENT_THRESHOLD)
 from quchemreport.utility_services.units import (hartree_from_cm1_cclib, ROTATORY_STRENGTH_PER_EBOHR_BOHR_MAGNETON,
                                                   DIPOLE_STRENGTH_PER_EBOHR2)
 
@@ -117,6 +118,55 @@ def spectrum_rotatory_strengths(r_length, r_velocity, method):
     if r_length is not None:
         return list(r_length), "length"
     return None, None
+
+
+def other_gauge_rotatory_strengths(r_length, r_velocity, gauge):
+    """Rotatory strengths (10^-40 cgs) of the gauge the spectra do not use (gauge from spectrum_rotatory_strengths),
+    for the dashed curve and the text files (audit finding F-SCI-3, commit 3); None when the log does not give
+    them for every state."""
+    other = r_length if gauge == "velocity" else r_velocity if gauge == "length" else None
+    if other is None or len(other) == 0:
+        return None
+    if not all(v is not None and np.isfinite(float(v)) for v in other):
+        return None
+    return list(other)
+
+
+def gauge_disagreement(main_curve, other_curve):
+    """How much the CD (or CPL) curves of the two gauges contradict each other: the largest height, as a fraction
+    of the largest |value| of its own curve, of a band of either curve where the other curve has the opposite
+    sign, and the index of that band in the curves; (0.0, None) when no band is contradicted, (None, None)
+    without the other curve. A band is a local maximum of |curve|.
+
+    Why this measure (audit finding F-SCI-3, calibrated on 14/12/2026 with
+    validation/audits_20261206/point_fsci3/calibrate.py, which this reproduces): it is what a reader compares
+    between two spectra, the sign of the bands, weighted by how visible the band is; a per-state comparison
+    flagged states too weak to be seen. Its threshold is parameters.GAUGE_DISAGREEMENT_THRESHOLD. For the one
+    band of a CPL spectrum it is 1 when the two R of the emitting state have opposite signs, else 0."""
+    if main_curve is None or other_curve is None:
+        return None, None
+    main = np.asarray(main_curve, dtype=float).ravel()
+    other = np.asarray(other_curve, dtype=float).ravel()
+    if main.size != other.size or main.size < 3:
+        return None, None
+    worst, where = 0.0, None
+    for a, b in ((main, other), (other, main)):
+        peak = np.max(np.abs(a))
+        if peak == 0:
+            continue
+        m = np.abs(a)
+        bands = np.nonzero((m[1:-1] >= m[:-2]) & (m[1:-1] >= m[2:]) & (m[1:-1] > 0) & (a[1:-1] * b[1:-1] < 0))[0] + 1
+        for i in bands:
+            if m[i] / peak > worst:
+                worst, where = float(m[i] / peak), int(i)
+    return worst, where
+
+
+def gauges_disagree(fraction):
+    """Whether a CD or CPL spectrum is flagged: its gauge_disagreement reaches GAUGE_DISAGREEMENT_THRESHOLD
+    (False without the other gauge). The one test of the flag, for the warning, the dashed curve, the caption
+    and the JSON file."""
+    return fraction is not None and fraction >= GAUGE_DISAGREEMENT_THRESHOLD
 
 
 def rotatory_strengths_velocity(energies_cm, veldips, magdips):

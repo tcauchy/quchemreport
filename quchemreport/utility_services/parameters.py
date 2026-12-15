@@ -6,7 +6,7 @@ GRID_STEP is the step of the grids (bohr) and GRID_MARGIN their margin around th
 defaults of YAML options and the thresholds used by several modules are written here once
 (review step 3c, 29/11/2026; before, each was repeated in two to four modules): SPECTRUM_FWHM,
 SELECTION_BAND_SHARE, SELECTION_MAX_STATES, DEFAULT_NPROC, IMAGE_SIZE, ISC_WINDOW_EV,
-CHIRAL_ROTATORY_STRENGTH, CHIRAL_MIRROR_RMSD, SAME_GEOMETRY_ATOL, SAME_CONFORMER_RMSD,
+CHIRAL_ROTATORY_STRENGTH, CHIRAL_MIRROR_RMSD, GAUGE_DISAGREEMENT_THRESHOLD, SAME_GEOMETRY_ATOL, SAME_CONFORMER_RMSD,
 PRINTED_AMPLITUDE_VALUES_CUTOFF, PRINTED_AMPLITUDE_TRANSITION_DENSITY_CUTOFF, PRINT_EVERY_AMPLITUDE. DEFAULT_SURFACE_COLORS the default colours of the
 iso-surfaces (output.colors overrides them: settings.surface_colors), DEFAULT_ISOVALUES and
 ISOVALUE_TOLERANCE their iso-values (output.isovalues: settings.isovalue_rules), colors those of the dipole
@@ -70,6 +70,14 @@ CHIRAL_ROTATORY_STRENGTH = 1.0e-3
 # twisted dye, R up to 7.1 with Gaussian), chiral molecules 1 to 12 A. The maintainer chose
 # 0.015 A (2.7 times the largest noise, 2.3 times below the weakest chiral case).
 CHIRAL_MIRROR_RMSD = 0.015
+# The CD or CPL spectrum of a log is flagged "gauges disagree", and the curve of the other gauge is drawn dashed,
+# when a band of either curve whose height is at least this fraction of the largest |value| of its own curve has
+# the opposite sign in the other curve (data_enrichment.chiroptics.gauge_disagreement). Calibrated on 14/12/2026
+# (audit finding F-SCI-3, validation/audits_20261206/point_fsci3/calibrate.py, calibrate.tsv, FINDINGS.md) on the
+# chiral logs of tests/data and of the gauge experiment: every TDA log 58.7 to 100 % (ORCA 6.1 and Gaussian 09,
+# camphor and HCFClBr), every full TD-DFT log 0 to 6.7 % (ORCA camphor_TD_full, a band at 154 nm); 10 % proposed
+# and approved by Thomas Cauchy (14-15/12/2026) as the first round value above 6.7 %.
+GAUGE_DISAGREEMENT_THRESHOLD = 0.10
 # Two models have the same geometry for the grids (the grids of one are drawn with the atoms of
 # the other, and a TD log is used with the orbitals of the reference) when no coordinate differs
 # by more than this (Angstrom, same orientation): utility_services.geometry.same_geometry

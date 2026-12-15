@@ -16,6 +16,7 @@ import numpy as np
 
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.utility_services.picture_manifest import PictureManifest
+from quchemreport.utility_services.parameters import GAUGE_DISAGREEMENT_THRESHOLD
 from quchemreport.utility_services.units import (DEBYE_PER_EBOHR, KCAL_MOL_PER_HARTREE, NM_PER_CM, PM_PER_BOHR,
                                                  ev_from_cm1_cclib)
 
@@ -78,6 +79,31 @@ def _excited_states(cd: ComputedData, i: int, optimized: bool = False):
     return out
 
 
+def _chiroptical_spectra(cd: ComputedData, i: int):
+    """Gauge of the CD and CPL spectra of a log and whether the two gauges disagree (audit finding F-SCI-3,
+    15/12/2026; chiroptics.spectrum_rotatory_strengths and gauge_disagreement); None without rotatory strengths.
+    gauges_disagree: null when the other gauge is missing, else whether the CD or CPL measure reaches the
+    threshold."""
+    es = cd.derived.excited_states
+    gauge = es.spectrum_gauge[i]
+    if gauge is None:
+        return None
+    cd_value = es.gauge_disagreement[i]
+    cpl_value = cd.derived.optimized_excited_states.CPL_gauge_disagreement[i]
+    flags = [f for f in (es.CD_gauges_disagree[i], cd.derived.optimized_excited_states.CPL_gauges_disagree[i])
+             if f is not None]
+    where = es.gauge_disagreement_cm[i]
+    return {
+        "gauge": gauge,
+        "drawn": bool(es.chiroptical[i]),
+        "cd_gauge_disagreement": cd_value,
+        "cd_gauge_disagreement_nm": NM_PER_CM / where if where else None,
+        "cpl_gauge_disagreement": cpl_value,
+        "gauge_disagreement_threshold": GAUGE_DISAGREEMENT_THRESHOLD,
+        "gauges_disagree": any(flags) if flags else None,
+    }
+
+
 def _log_entry(cd: ComputedData, i: int):
     """Everything of one model (step of a log file)."""
     g, w, f = cd.comp_details.general, cd.results.wavefunction, cd.results.freq
@@ -111,6 +137,8 @@ def _log_entry(cd: ComputedData, i: int):
         "enthalpy_hartree": f.enthalpy[i],
         "free_energy_hartree": f.free_energy[i],
         "entropy_hartree_per_K": f.entropy[i],
+        "excited_states_method": cd.comp_details.excited_states.method[i],
+        "chiroptical_spectra": _chiroptical_spectra(cd, i),
         "excited_states": _excited_states(cd, i),
     }
     if cd.derived.optimized_excited_states.Tozer_lambda[i] is not None:

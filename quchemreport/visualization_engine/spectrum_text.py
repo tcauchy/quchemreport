@@ -1,5 +1,6 @@
 """Text files of the spectra (columns: wavenumber in cm-1, wavelength in nm, epsilon and, for the
-CD and CPL spectra, Delta epsilon in L mol-1 cm-1), written next to the pictures.
+CD and CPL spectra, Delta epsilon in L mol-1 cm-1 in the gauge of the picture, then in the other gauge),
+written next to the pictures.
 """
 
 from quchemreport.utility_services import units
@@ -16,16 +17,26 @@ def textfile_absorption(xvalues, spectrum, file_name=None):
     outputfile.close()                                                 
 
 
-def textfile_absorption_and_CD(xvalues, spectrum, CDspectrum, file_name=None):
-    """Write ``<file_name>UV-Abso-CD-Spectrum.txt``: absorption and CD spectra."""
-    outputfile=open("{}UV-Abso-CD-Spectrum.txt".format(file_name),"w")
-    outputfile.write(" cm-1    nm    Epsilon (L.mol-1.cm-1)  Delta-Epsilon (L.mol-1.cm-1)    \n")
-    x_index = 0 
-    for x in xvalues:
-        outputfile.write("%d    %.1f         %d               %.2f\n" %(x, units.wnb2nm(x), spectrum[0,x_index], CDspectrum[0,x_index]))
-        x_index += 1
+def _signed_columns(outputfile, xvalues, spectrum, CDspectrum, CDother, gauge):
+    """Rows of a CD or CPL text file: cm-1, nm, epsilon, Delta epsilon of the spectrum (gauge of the picture) and
+    Delta epsilon of the other gauge (nan when the log does not give it). The last column is always written, so
+    that the format does not depend on the log and the user can plot both curves (audit finding F-SCI-3,
+    Thomas Cauchy 15/12/2026; four columns until then)."""
+    other = {"velocity": "length", "length": "velocity"}.get(gauge, "other gauge")
+    outputfile.write(f" cm-1    nm    Epsilon (L.mol-1.cm-1)  Delta-Epsilon (L.mol-1.cm-1, R({gauge}))  "
+                     f"Delta-Epsilon (L.mol-1.cm-1, R({other}))\n")
+    for x_index, x in enumerate(xvalues):
+        last = "%.2f" % CDother[0, x_index] if CDother is not None else "nan"
+        outputfile.write("%d    %.1f         %d               %.2f               %s\n"
+                         % (x, units.wnb2nm(x), spectrum[0, x_index], CDspectrum[0, x_index], last))
     outputfile.write("\n")
-    outputfile.close()  
+
+
+def textfile_absorption_and_CD(xvalues, spectrum, CDspectrum, file_name=None, CDother=None, gauge=None):
+    """Write ``<file_name>UV-Abso-CD-Spectrum.txt``: absorption and CD spectra, and the CD of the other gauge."""
+    with open("{}UV-Abso-CD-Spectrum.txt".format(file_name), "w") as outputfile:
+        _signed_columns(outputfile, xvalues, spectrum, CDspectrum, CDother, gauge)
+
 
 def textfile_emission(xvalues, spectrum, file_name=None):
     """Write ``<file_name>UV-Emi-Spectrum.txt``: emission spectrum."""
@@ -39,13 +50,7 @@ def textfile_emission(xvalues, spectrum, file_name=None):
     outputfile.close()                                                 
 
 
-def textfile_emission_and_CPL(xvalues, spectrum, CDspectrum, file_name=None):
-    """Write ``<file_name>UV-Abso-CD-Emi-Spectrum.txt``: emission and CPL spectra."""
-    outputfile=open("{}UV-Abso-CD-Emi-Spectrum.txt".format(file_name),"w")
-    outputfile.write(" cm-1    nm    Epsilon (L.mol-1.cm-1)  Delta-Epsilon (L.mol-1.cm-1)    \n")
-    x_index = 0 
-    for x in xvalues:
-        outputfile.write("%d    %.1f         %d               %.2f\n" %(x, units.wnb2nm(x), spectrum[0,x_index], CDspectrum[0,x_index]))
-        x_index += 1
-    outputfile.write("\n")
-    outputfile.close()  
+def textfile_emission_and_CPL(xvalues, spectrum, CDspectrum, file_name=None, CDother=None, gauge=None):
+    """Write ``<file_name>UV-Abso-CD-Emi-Spectrum.txt``: emission and CPL spectra, and the CPL of the other gauge."""
+    with open("{}UV-Abso-CD-Emi-Spectrum.txt".format(file_name), "w") as outputfile:
+        _signed_columns(outputfile, xvalues, spectrum, CDspectrum, CDother, gauge)

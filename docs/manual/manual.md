@@ -375,7 +375,8 @@ for each state (acetone, Gaussian: S1-S3 lowest, S5 and S7 the bands at 135 and 
 oscillator strengths as in Gaussian's technical note on UV/visible plots; main axis in cm$^{-1}$,
 eV or nm (`spectrum_axis`), another unit on top; from the lowest computed state, even dark, to the
 last visible band (`spectrum_range` to fix it); the spectrum is cut near the last computed state.
-The spectra are also written as text files.
+The spectra are also written as text files; those of the CD and CPL end with the curve of the
+other gauge (`nan` when the log does not give it), so that both can be plotted.
 
 ![Acetone (ORCA, TDA): S1 ($n \to \pi^*$, forbidden) and S2 (H$\to$L+1). Density difference (blue: electron, cream: hole), transition density (orange positive, cream negative) and transition dipole.](figures/fig07_states.png){width=80%}
 
@@ -421,7 +422,10 @@ the velocity gauge (computed from the printed velocity and magnetic transition d
 independent); when they have opposite signs, the label says "sign uncertain" (frequent with TDA).
 The CD and CPL spectra are drawn from $R$ (velocity) for full TD-DFT (or RPA), whose two gauges
 converge with the basis, and from $R$ (length) with TDA (or CIS), where $R$ (velocity) is farther from
-full TD-DFT, and for any other method; the caption names the gauge and why.
+full TD-DFT, and for any other method; the caption names the gauge and why. When the two gauges give
+opposite signs for a band of at least 10 % of the largest (every TDA log tested, 59-100 %; full
+TD-DFT 0-7 %), the curve of the other gauge is drawn dashed and the caption says the sign of such
+bands is uncertain; for CPL, when the emitting state has opposite signs in the two gauges.
 The magnetic transition dipole is drawn in magenta, oriented so that $R > 0$ when the two arrows
 make an acute angle; 1 $\mu_B$ is drawn as 4 bohr like 1 e$\cdot$bohr, i.e. magnified $2/\alpha = 274$
 times, so that the picture is quantitative: $g = 4R/D$ = (4/274) $\times$ (projection of the magenta arrow

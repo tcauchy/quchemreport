@@ -11,7 +11,7 @@ from quchemreport.data_enrichment.compute_flags import ComputeFlags
 from quchemreport.utility_services.computed_data import ComputedData, Phosphorescence, PhosphorescenceSublevel
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services.settings import Settings
-from quchemreport.data_enrichment.chiroptics import transition_dipole
+from quchemreport.data_enrichment.chiroptics import transition_dipole, gauge_disagreement, gauges_disagree
 from quchemreport.utility_services.units import (NM_PER_CM, RADIATIVE_RATE_PER_F_CM1_SQUARED,
                                                  hartree_from_cm1_cclib)
 from quchemreport.utility_services.naming import emitting_state_index, spin_letter, state_number
@@ -88,6 +88,25 @@ def compute_optimized_ES_emission_and_CPL_spectrum(computed_data: ComputedData, 
         computed_data.derived.optimized_excited_states.CPL_spectrum[log_idx] = CPL_spectrum
         computed_data.derived.optimized_excited_states.xvalues[log_idx] = xvalues
         messages.info("Computing CPL Spectrum done")
+        # The same band from the other gauge (audit finding F-SCI-3, 15/12/2026): one band, so the two
+        # curves disagree exactly when the two R of the emitting state have opposite signs
+        other = computed_data.derived.excited_states.other_gauge_rotatory_strengths[log_idx]
+        if other is not None and emi_index < len(other):
+            heights = spectra.CD_heights([emi_energy], [other[emi_index]], spectrum_fwhm(computed_data))
+            _, CPL_other = spectra.gaussian_spectrum(td_start, td_end, numpts, [emi_energy], [heights],
+                                                     spectrum_fwhm(computed_data))
+            derived = computed_data.derived.optimized_excited_states
+            derived.CPL_spectrum_other_gauge[log_idx] = CPL_other
+            derived.CPL_rotatory_strengths[log_idx] = [float(emi_rotat), float(other[emi_index])]
+            fraction, _ = gauge_disagreement(CPL_spectrum, CPL_other)
+            derived.CPL_gauge_disagreement[log_idx] = fraction
+            derived.CPL_gauges_disagree[log_idx] = gauges_disagree(fraction)
+            if derived.CPL_gauges_disagree[log_idx] and computed_data.derived.excited_states.chiroptical[log_idx]:
+                messages.warning(
+                    f"CPL spectrum of {computed_data.metadata.log_files[log_idx]}: the rotatory strength of the "
+                    f"emitting state has opposite signs in the length and velocity gauges ({float(emi_rotat):+.2f} "
+                    f"and {float(other[emi_index]):+.2f}): the sign of the CPL is uncertain; the curve of the "
+                    "other gauge is drawn dashed.")
 
 
 def compute_phosphorescence(computed_data: ComputedData, log_idx: int, emi_state: int,
