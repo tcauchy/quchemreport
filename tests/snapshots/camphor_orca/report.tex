@@ -246,6 +246,8 @@ S6&157&63453&0.023&9.53&5.14&0.27&220.27&0.83&H$\to$L+2 (74), H$\to$L+3 (18)\\%
 \vspace{-5mm}%
 \caption{Calculated circular dichroism spectrum with a Gaussian broadening (FWHM = 3000 cm{-}1). Band heights from the rotatory strengths: Stephens and Harada, Chirality 2010, 22, 229, doi:10.1002/chir.20733. Rotatory strengths in the length gauge, R(length), which depends on the origin of the program: with the Tamm{-}Dancoff approximation (TDA), R(velocity) is farther from full TD{-}DFT. Dashed: the curve from R(velocity); the two gauges give opposite signs for a band of 100 \% of the largest, at 166 nm (threshold 10 \%): the sign of such bands is uncertain. (Source: TD.out)}%
 \end{figure}%
+The excited states of TD.out, OPT\_ES1.out were computed with the Tamm{-}Dancoff approximation, in which the length and velocity rotatory strengths do not converge to each other with the basis set; in full TD{-}DFT they do. For CD and CPL, a full TD{-}DFT calculation removes this ambiguity (Gaussian: the default; ORCA: tda false in the \%tddft block). With ORCA, tda false prints only the weights of the excitations: that log gives the energies, strengths and spectra, but no density difference, transition density, NTO, $\Lambda$, d$_{CT}$ or q$_{CT}$; keep the TDA log for them.
+%
 \begin{figure}[H]%
 \centering%
 \begin{minipage}[t]{0.495\textwidth}\centering%
