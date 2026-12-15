@@ -1,7 +1,7 @@
 {
  "camphor_g09/camphor_g09_full_report.pdf": "pdf, not compared (date of the run)",
  "camphor_g09/camphor_g09_full_report.tex": "0824ae94dcb1dba70a9f0bd43bec9819e7c527eaf41e21d11e21bdbf48455c39",
- "camphor_g09/camphor_g09_results.json": "b4b18d0f3ef1a14409b68182122c18f26dc032762e0531d461ba03e41ebc5ebf",
+ "camphor_g09/camphor_g09_results.json": "983cafda0507f77cea78f96b36c711e048ca68a6ad5b7240e63122f5af7a7bb1",
  "camphor_g09/img-log1-MEP.png": "511579748ca485ed9edf9a74d54d5da61d0b3f68f287818fb7e563a64b385ecc",
  "camphor_g09/img-log1-MEP_cam2.png": "d226c4251d9bfebe9823ef0f8602289ee778f3cb0aa48d004d701006c1c1d732",
  "camphor_g09/img-log1-MEP_colorbar.png": "b38c5437933c0630c45f5c177755796d01127e7fecc138987edf86c82d9f58da",
@@ -43,6 +43,6 @@
  "camphor_g09/img-log4-emi-TDEN-S1_cam2.png": "e1221113c4753b65cb06ededb6bced3a9c84a511c113f7f0f90b331198bcc52f",
  "camphor_g09/img-log4-emi-TDIP-S1.png": "b95e373008c32b1245ec55d301df54171978d5362f4516d0b3e33410ef9637ce",
  "camphor_g09/img-log4-emi-TDIP-S1_cam2.png": "14e53bf02a5122c79541f0d066b6021dd8c25849b0036106ada3077880505a28",
- "camphor_g09/log3-UV-Abso-CD-Spectrum.txt": "3ad028ff13ecb8d771bc6ef52da305898f35d3de02968f816c6ca6e356e4ca3d",
- "camphor_g09/log4-UV-Abso-CD-Emi-Spectrum.txt": "82bd32d174cfa279cdb5a9c81d3f53aea8d091f8f706a20c619b5deff48911c8"
+ "camphor_g09/log3-UV-Abso-CD-Spectrum.txt": "b1c958886b3df7ecdb9bc3cbf70c10b1eddd888d7daa3cde4867e1bc90ee6b33",
+ "camphor_g09/log4-UV-Abso-CD-Emi-Spectrum.txt": "7489cf871499d341697720ea5720116ea7485dcabb2ca09c190a7e1bff4216c7"
 }
