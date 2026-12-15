@@ -17,7 +17,8 @@ An alias is not expanded in a job script: there, give the full command (script b
 
 The grid computations (orbitals, MEP, densities) are the long part: a few minutes for a small
 molecule, much more for large ones with the MEP and the Fukui functions. For those, use a
-batch job and set `resources.nproc` to the number of cores you reserve:
+batch job; `resources.nproc` can be left out (the run then uses the cores reserved with
+`--cpus-per-task`), or set to that number:
 
 ```bash
 #!/bin/bash

@@ -8,6 +8,8 @@ import os
 import shutil
 import tempfile
 
+from threadpoolctl import threadpool_limits
+
 from quchemreport.config.config import Config
 from quchemreport.utility_services.parameters import DEFAULT_NPROC
 from quchemreport.utility_services.settings import (ImageSettings, Settings, SpectrumSettings, isovalue_rules,
@@ -28,6 +30,46 @@ from quchemreport.utility_services import messages
 from quchemreport.utility_services.provenance import as_text as provenance_text, run_provenance
 
 
+def allocated_cores() -> int:
+    """Cores this process may use: in a Slurm job, the CPUs reserved per task (SLURM_CPUS_PER_TASK, the
+    --cpus-per-task of the script); otherwise the CPUs it may run on (sched_getaffinity: the cores Slurm bound
+    to a job without --cpus-per-task, or those of the machine).
+
+    Why SLURM_CPUS_PER_TASK first (measured 15/12/2026, job 63345 on cn02, validation/audits_20261206/point_feng3):
+    with --cpus-per-task=3, sched_getaffinity gives 4, because Slurm allocates whole cores (CR_Core) and the node
+    has two hardware threads per core; the user reserved 3."""
+    reserved = os.environ.get("SLURM_CPUS_PER_TASK", "")
+    if reserved.isdigit() and int(reserved) > 0:
+        return int(reserved)
+    try:
+        return len(os.sched_getaffinity(0))
+    except AttributeError:                      # no sched_getaffinity (macOS)
+        return os.cpu_count() or 1
+
+
+def resolve_nproc(requested: int | None) -> tuple[int, str]:
+    """(threads of the run, where the number comes from), for the grids (QMCkl), BLAS / OpenMP (threadpool_limits
+    in run) and POV-Ray.
+
+    Why (audit finding F-ENG-3, Thomas Cauchy 14-15/12/2026): the former default, 20 threads, oversubscribed a
+    job given fewer cores, or made users reserve 20 cores, which keeps Slurm jobs waiting. resources.nproc is
+    kept when given (with a warning above the allocated cores); omitted, the run uses the cores allocated by
+    Slurm, or outside Slurm (no SLURM_JOB_ID) the cores of the machine, at most DEFAULT_NPROC (20), so that a run
+    on a large shared workstation does not take every core."""
+    allocated = allocated_cores()
+    if requested:
+        if requested > allocated:
+            messages.warning(f"resources.nproc is {requested} but this run may use {allocated} cores: the threads "
+                             "share them and the run is slower; set nproc to the cores reserved (Slurm: "
+                             "--cpus-per-task) or leave it out.")
+        return requested, "resources.nproc"
+    if "SLURM_JOB_ID" in os.environ:
+        return allocated, "the CPUs allocated by Slurm (resources.nproc omitted)"
+    used = min(allocated, DEFAULT_NPROC)
+    return used, (f"the {allocated} cores of the machine" + (f", at most {DEFAULT_NPROC}" if used < allocated else "")
+                  + " (resources.nproc omitted)")
+
+
 def build_settings(config: Config) -> Settings:
     """Resolve the settings that belong to one run of the report.
 
@@ -43,7 +85,8 @@ def build_settings(config: Config) -> Settings:
         in increasing wavenumbers (cm-1) for both the computations and the plots.
     """
     output = config.output
-    nproc = config.resources.nproc or DEFAULT_NPROC
+    nproc, source = resolve_nproc(config.resources.nproc)
+    messages.info(f"{nproc} threads: {source}.")
     axis, secondary = spectrum_axes(output.spectrum_axis, output.spectrum_secondary_axis)
     range_cm = None
     if output.spectrum_range is not None:
@@ -121,7 +164,11 @@ def run(config: Config, yaml_path: str | None = None) -> None:
     # while parsing; it is removed at the end, also when a stage stops with an error. Before
     # 28/11/2026 it was never removed: 574 folders (2.0 GB) in /tmp on the login node (review
     # finding 1.7). A failure to remove it does not fail a finished report.
-    with tempfile.TemporaryDirectory(prefix="quchemreport_", ignore_cleanup_errors=True) as tmpdirname:
+    # Every BLAS / OpenMP library limited to the threads of the run for the whole run (audit finding F-ENG-3,
+    # 15/12/2026): before, only the QMCkl calls were (qmckl_backend), and numpy elsewhere took every core of
+    # the node unless the job script set OPENBLAS_NUM_THREADS
+    with tempfile.TemporaryDirectory(prefix="quchemreport_", ignore_cleanup_errors=True) as tmpdirname, \
+            threadpool_limits(limits=settings.nproc):
 
         # Parses the logfiles
         messages.info("Parsing input files...")

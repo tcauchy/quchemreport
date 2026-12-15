@@ -40,8 +40,12 @@ SPECTRUM_FWHM = 3000.0
 # and state_selection.relevant_states.
 SELECTION_BAND_SHARE = 0.20
 SELECTION_MAX_STATES = 15
-# Threads of the grid computations when resources.nproc is omitted (the former default of
-# QuChemReport). Formerly a literal 20 in compute, engine and generate_visualization.
+# Threads of the grid computations: the most used when resources.nproc is omitted outside Slurm (the cores of
+# the machine, at most this), and the default of Settings for direct calls. Until 15/12/2026 it was the default
+# of every run: 20 threads on the 4 cores of a job without nproc, or 20 cores reserved to follow it, which keeps
+# Slurm jobs waiting (Thomas Cauchy, 14/12/2026; audit finding F-ENG-3). Since then a run without nproc uses the
+# cores allocated to it (execution_engine.engine.resolve_nproc). Formerly a literal 20 in compute, engine and
+# generate_visualization.
 DEFAULT_NPROC = 20
 # Side of the (square) 3D images in pixels, output.image_size: 1200 px = 360 dpi in an 8.5 cm
 # column. Formerly img_width and img_height here (always equal) and a literal in config.

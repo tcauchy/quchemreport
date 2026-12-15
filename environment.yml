@@ -26,7 +26,7 @@ dependencies:
   - pylatex=1.4.2                 # LaTeX document (pdflatex itself comes from the system)
   - povray=3.7.0.8                # optional renderer (output.renderer: povray)
   - pillow=11.3.0
-  - threadpoolctl=3.6.0           # threads of the grid computations (resources.nproc)
+  - threadpoolctl=3.6.0           # threads of the run: grids and BLAS / OpenMP (resources.nproc)
   - h5py=3.13.0
   - hdf5=1.14.3                   # TREXIO and QMCkl are built against this HDF5
   # Open Babel is not used by QuChemReport (RDKit since 28/11/2026), but cclib imports it when it is

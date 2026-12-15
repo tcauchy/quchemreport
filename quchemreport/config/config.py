@@ -610,10 +610,9 @@ class LoggingSettings(BaseModel):
         return v
 
 class Resources(BaseModel):
-    # Threads of the grid computations (QMCkl).
-    # None keeps the former default of 20.
-    """``resources`` section: number of threads for the grid computations (``nproc``, 20 when
-    omitted). ``memory`` (a memory limit, planned) and ``mayavi_headless`` (the pictures are
+    """``resources`` section: number of threads of the run (``nproc``: grids, BLAS / OpenMP, POV-Ray); omitted,
+    the cores allocated by Slurm, or outside Slurm those of the machine, at most 20
+    (execution_engine.engine.resolve_nproc; 20 in every case until 15/12/2026). ``memory`` (a memory limit, planned) and ``mayavi_headless`` (the pictures are
     always drawn off screen), never read, were removed on 06/12/2026 (review step 12); an older
     file that has them is accepted (yaml_loader.LEGACY_KEYS).
     """

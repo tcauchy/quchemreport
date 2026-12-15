@@ -166,7 +166,7 @@ resources:
 | `output`, spectra | `spectrum_axis`, `spectrum_secondary_axis`, `spectrum_range`, `spectrum_fwhm`, `dipole_convention` | section 5.6 |
 | `output.include` | the parts of the report (`molecule`, `wavefunction`, `frequencies`, `reactivity`, `excited_states`, `optimized_excited_states`) | section 5 |
 | `logging.level` | `info` (default), `warning`, `error`, `debug` | |
-| `resources.nproc` | threads of the grid computations | |
+| `resources.nproc` | threads of the run; omitted: the cores allocated by Slurm, else at most 20 | |
 
 Every key, with its default, is in [The YAML configuration file](../configuration.md).
 
@@ -200,7 +200,7 @@ Otherwise use a Slurm job, which runs on a compute node whether the terminal sta
 #SBATCH -J report
 #SBATCH --partition=general
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=8          # = resources.nproc
+#SBATCH --cpus-per-task=8          # = resources.nproc (or leave nproc out)
 #SBATCH --mem=48G
 #SBATCH --constraint=avx2          # cn05-cn08 have no AVX2: "Illegal instruction"
 #SBATCH --output=%x-%j.out

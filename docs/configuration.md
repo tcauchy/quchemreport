@@ -291,7 +291,7 @@ more. Both need the single points of the cation and of the anion at the referenc
 
 | Key | Default | Meaning |
 |---|---|---|
-| `nproc` | 20 | Threads for the grid computations (orbitals, MEP, densities). Use the number of cores you reserved. |
+| `nproc` | cores allocated | Threads of the run: grid computations (orbitals, MEP, densities), linear algebra and POV-Ray. Omitted: the CPUs reserved per task (`--cpus-per-task`, `SLURM_CPUS_PER_TASK`; else the cores Slurm bound to the job), or outside Slurm the cores of the machine, at most 20 (20 in every case until 15/12/2026). Above the allocated cores, a warning: the threads share the cores and the run is slower. quchemreport.log gives the number used and where it comes from. |
 
 ## Ignored keys of older files
 

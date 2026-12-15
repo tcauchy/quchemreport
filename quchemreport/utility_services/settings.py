@@ -152,7 +152,8 @@ class SpectrumSettings:
 class Settings:
     """All the settings of a report.
 
-    nproc : threads of the grid computations (resources.nproc, DEFAULT_NPROC when omitted)
+    nproc : threads of the run (execution_engine.engine.resolve_nproc: resources.nproc, else the cores
+        allocated; DEFAULT_NPROC for direct calls)
     images : ImageSettings
     spectra : SpectrumSettings
     """

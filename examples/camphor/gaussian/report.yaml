@@ -238,4 +238,4 @@ logging:
 # Only their number can be set, with output.camera_views.
 
 resources:
-  nproc: 8 # threads for the grid computations (orbitals, MEP, densities); omitted = 20
+  nproc: 8 # threads (orbitals, MEP, densities, pictures); omitted = the cores allocated (Slurm), else at most 20

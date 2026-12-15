@@ -177,7 +177,7 @@ script loads it with `source /etc/profile.d/chemistry.sh`.
 
 **Larger molecules, in a Slurm job.** Use the script of [the manual, section 4](manual/manual.md#4-running-quchemreport), in the folder of `report.yaml`.
 Keep `#SBATCH --constraint=avx2` (nodes without AVX2 crash at the first picture) and set
-`resources.nproc` to `--cpus-per-task`. For a molecule larger than the measured cases of that
+`resources.nproc` to `--cpus-per-task`, or leave it out (it then uses the allocated cores). For a molecule larger than the measured cases of that
 page, or with many excited states shown, tell the user that the memory may not be enough.
 
 After the user agrees, submit and keep the job id from the command itself:
