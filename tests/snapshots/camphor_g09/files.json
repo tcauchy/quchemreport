@@ -1,6 +1,6 @@
 {
  "camphor_g09/camphor_g09_full_report.pdf": "pdf, not compared (date of the run)",
- "camphor_g09/camphor_g09_full_report.tex": "b80c4f23c3b0e0d8a9f076473f9c32349c22055b1e134918a13842a4ffacaafd",
+ "camphor_g09/camphor_g09_full_report.tex": "0824ae94dcb1dba70a9f0bd43bec9819e7c527eaf41e21d11e21bdbf48455c39",
  "camphor_g09/camphor_g09_results.json": "b4b18d0f3ef1a14409b68182122c18f26dc032762e0531d461ba03e41ebc5ebf",
  "camphor_g09/img-log1-MEP.png": "511579748ca485ed9edf9a74d54d5da61d0b3f68f287818fb7e563a64b385ecc",
  "camphor_g09/img-log1-MEP_cam2.png": "d226c4251d9bfebe9823ef0f8602289ee778f3cb0aa48d004d701006c1c1d732",
@@ -34,8 +34,8 @@
  "camphor_g09/img-log3-TDIP-S3.png": "17708b96a20f936b56ffb7fab381266947f58f46ef45cc44c6a2b4f7016bdbd8",
  "camphor_g09/img-log3-TDIP-S3_cam2.png": "a707fc7774808948c996ce13f73bba9a716b5393297e26cde123ba1fb6f2d008",
  "camphor_g09/img-log3-UV-Abso-Spectrum.png": "e821758dfad7441497f2da28c5f710ecd58128f5fff05d8170b8f8425497a419",
- "camphor_g09/img-log3-UV-CD-Spectrum.png": "95b8269a05d4df57bcc2265e5ec9f7d94c99a3a80ff4f8f4470f96bf55539c4a",
- "camphor_g09/img-log4-UV-CD-Emi-Spectrum.png": "9cb7d54429e9577ae3268aada78afdc631bb1f82e70cf1f063704aa21a84bcd4",
+ "camphor_g09/img-log3-UV-CD-Spectrum.png": "fad59c642dae7ce96f1ee5a0861d957e913841823a77379ae0a237ad53562d17",
+ "camphor_g09/img-log4-UV-CD-Emi-Spectrum.png": "d2b8cb94d3d3a2c6800d8c7c525c2924ea6d6b977a66dc7ab0e8c0c802bb3519",
  "camphor_g09/img-log4-UV-Emi-Spectrum.png": "f44770b4256540aadda066cbc73b593881534942843d87a47a508e0ef0a80bd0",
  "camphor_g09/img-log4-emi-EDD-S1.png": "a87ee8f2fa0f78ce52f45d7ae1104564c35cba4f3b20ce7114bfd22b6587d3df",
  "camphor_g09/img-log4-emi-EDD-S1_cam2.png": "88ae1410b82fd759a7e5f9c33f8c666cae5bc32784c150007e80335df5003116",
@@ -43,6 +43,6 @@
  "camphor_g09/img-log4-emi-TDEN-S1_cam2.png": "e1221113c4753b65cb06ededb6bced3a9c84a511c113f7f0f90b331198bcc52f",
  "camphor_g09/img-log4-emi-TDIP-S1.png": "b95e373008c32b1245ec55d301df54171978d5362f4516d0b3e33410ef9637ce",
  "camphor_g09/img-log4-emi-TDIP-S1_cam2.png": "14e53bf02a5122c79541f0d066b6021dd8c25849b0036106ada3077880505a28",
- "camphor_g09/log3-UV-Abso-CD-Spectrum.txt": "701f93705c25a66e8692255bdd3f41171f8708e604773e37eb1b5be947267eb5",
- "camphor_g09/log4-UV-Abso-CD-Emi-Spectrum.txt": "1b3703f85c154c71d0a5571bfaa3310dea46961a6aedde53b4ed5a4bad4303a8"
+ "camphor_g09/log3-UV-Abso-CD-Spectrum.txt": "3ad028ff13ecb8d771bc6ef52da305898f35d3de02968f816c6ca6e356e4ca3d",
+ "camphor_g09/log4-UV-Abso-CD-Emi-Spectrum.txt": "82bd32d174cfa279cdb5a9c81d3f53aea8d091f8f706a20c619b5deff48911c8"
 }

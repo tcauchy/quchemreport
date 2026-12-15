@@ -1,7 +1,7 @@
 {
  "hcfclbr_g09/hcfclbr_g09_full_report.pdf": "pdf, not compared (date of the run)",
- "hcfclbr_g09/hcfclbr_g09_full_report.tex": "472a86403b92d8fd29c259209bc0e22685c86046ecc1f2a1bf926f2bfb2cdfcf",
- "hcfclbr_g09/hcfclbr_g09_results.json": "e871e515c3ec9e6dba28cafb3783c97f2ecf89bc775a4360b96c1149a1a3f534",
+ "hcfclbr_g09/hcfclbr_g09_full_report.tex": "c42a1da0e8f3cc42d36dc2ec3f1334bdc97934cca8873b647b71b0ce78c47757",
+ "hcfclbr_g09/hcfclbr_g09_results.json": "d54822a05343968c071c943cd1f26d0af5bd11a3c7eec5b2327af2ff38d69fe2",
  "hcfclbr_g09/img-dual_descriptor.png": "bfa2e4b7b3f86d6408ad5bcc5526e4871bfa5ce765df9775e612fa391f0abf42",
  "hcfclbr_g09/img-dual_descriptor_cam2.png": "59844b97a2c529f28fd96603d06e06cb4ba50878716581c58703385355cbcb0d",
  "hcfclbr_g09/img-fukui-f_minus.png": "5a321c7775d9034c5131f6cf051dfb0c2f316281fd3b191683542f2481c9c64a",
@@ -64,12 +64,12 @@
  "hcfclbr_g09/img-log3-TDIP-S8.png": "d0d55062b473b9a597758d9acfa5341ec3f7e2a0e1afc391bb4372160d32ae04",
  "hcfclbr_g09/img-log3-TDIP-S8_cam2.png": "4f879caab2cc797726166b606ab06863c2cdeea601cd63b116054f01c9d1158e",
  "hcfclbr_g09/img-log3-UV-Abso-Spectrum.png": "9f13d3b3f47d2385113b88517ad29d194e02114bb81c3a0bfb16deabf5668775",
- "hcfclbr_g09/img-log3-UV-CD-Spectrum.png": "480a6523d77cfa37c30ed327c7221224a557352a453756818652c3c54bedf359",
+ "hcfclbr_g09/img-log3-UV-CD-Spectrum.png": "00456c837996f947d269d30295f46268b644ed4c3484aa90bca4b499e3f80890",
  "hcfclbr_g09/img-log4-EDD-T1.png": "34db413de43d921aef7f1b4f1514fc9900e69467912f4e3d5402ca984bc42bbb",
  "hcfclbr_g09/img-log4-EDD-T1_cam2.png": "ceebcee53c575de8ca0cc571f5d0265d9ea35c01e6aa5c685957cdd796247a87",
  "hcfclbr_g09/img-log4-EDD-T2.png": "c0917724a3090a7c011468cb53edd3072b575c6096cfdf08e3ac7bd92e1da6fb",
  "hcfclbr_g09/img-log4-EDD-T2_cam2.png": "eabae8e07190cb7004a653ee4290ca634d0bab78b534e32626b67dbc2eca9c6b",
  "hcfclbr_g09/img-log4-EDD-T3.png": "e429e3e7e45b551e1c9cdbf48d13852665d7b63750b94f97ca9ed0d21903c308",
  "hcfclbr_g09/img-log4-EDD-T3_cam2.png": "3c2680225d820ac7948779281d27a344c448086044e0d3a5f28bd8f230d77574",
- "hcfclbr_g09/log3-UV-Abso-CD-Spectrum.txt": "56948732b65eaff19010ae7b3fc207c4ace59e8b2a5e3651e4495e37aa01c012"
+ "hcfclbr_g09/log3-UV-Abso-CD-Spectrum.txt": "39dda4cf7682fce646b5af7fa31b5c42e08b04ad47a7c768c8f912e34d880b5e"
 }
