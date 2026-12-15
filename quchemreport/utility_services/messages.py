@@ -288,6 +288,10 @@ def timed(step: str):
     duration was written anywhere, and a user could not see which part of a long run on the
     cluster was slow). A step that stops with an exception gives its duration too.
 
+    With the peak memory of the run so far (peak_memory; audit finding F-ENG-3, 15/12/2026), so that the
+    step that raises the peak can be found from quchemreport.log, as the external sampler of
+    validation/audits_20261206/point_memory did from outside.
+
     Usage: ``with messages.timed("MEP maps"): ...``"""
     start = time.perf_counter()
     stopped = True
@@ -295,4 +299,36 @@ def timed(step: str):
         yield
         stopped = False
     finally:
-        debug(f"Duration of {step}: {time.perf_counter() - start:.1f} s" + (" (stopped)" if stopped else ""))
+        peak = peak_memory()
+        debug(f"Duration of {step}: {time.perf_counter() - start:.1f} s" + (" (stopped)" if stopped else "")
+              + (f", peak memory so far {peak[0]:.1f} GiB" if peak else ""))
+
+
+def peak_memory():
+    """(peak resident memory of this process, largest peak of its finished child processes) in GiB, or None
+    where the operating system does not give it (no module resource).
+
+    Why (audit finding F-ENG-3 / F-USE-2, Thomas Cauchy 15/12/2026): nothing told users how much memory a
+    report needs, so --mem was reserved by guess; the cluster does not enforce it and a node that swaps runs
+    slower (gn03, 11/12/2026: +53 %). getrusage costs nothing and needs no dependency. It counts resident
+    memory only: on a node that swaps, the need is underestimated (docs/running.md). The child processes are
+    POV-Ray and pdflatex (the pictures of Mayavi are drawn in this process); RUSAGE_CHILDREN gives the
+    largest of them, not their sum. Written to the terminal and quchemreport.log only, never to the PDF or
+    the JSON file (Thomas Cauchy, 15/12/2026): it describes the machine, not the molecule, and it changes from
+    run to run. ru_maxrss is in KiB on Linux, in bytes on macOS."""
+    try:
+        import resource
+    except ImportError:                          # not a Unix system
+        return None
+    unit = 1 if sys.platform == "darwin" else 1024
+    return tuple(resource.getrusage(who).ru_maxrss * unit / 2**30
+                 for who in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN))
+
+
+def peak_memory_text(peak) -> str:
+    """Line of the end of the run for peak_memory, e.g. "Peak memory: 12.6 GiB (QuChemReport), 0.4 GiB
+    (largest of POV-Ray and pdflatex)."; "" without a measure."""
+    if not peak:
+        return ""
+    return (f"Peak memory: {peak[0]:.1f} GiB (QuChemReport), {peak[1]:.1f} GiB (largest of POV-Ray and "
+            "pdflatex); resident memory only, see docs/running.md before reserving memory in a job.")

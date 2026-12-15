@@ -37,6 +37,16 @@ xvfb-run -a /applis/conda_envs/quchemreport/bin/python /applis/quchemreport/cli.
 Keep `--constraint=avx2`: on the nodes without AVX2 (cn05 to cn08, Xeon E5-2630 v2) the program
 dies at the first picture with `Illegal instruction` (see [Troubleshooting](troubleshooting.md)).
 
+**Memory.** At the end of every run, the terminal and `quchemreport.log` give its peak memory, e.g.
+`Peak memory: 12.6 GiB (QuChemReport), 0.4 GiB (largest of POV-Ray and pdflatex)`; with
+`logging.level: debug` each step also gives the peak so far, to see which part raises it. Reserve
+`--mem` from that line for a comparable molecule and YAML file, with a margin. It counts resident
+memory only: on a node that swaps, the need is larger and the run slower. Measured on 14/12/2026
+(4 threads, gn03): [6]helicene (42 atoms, 422 basis functions, 40 singlets and 20 triplets, 15 states
+shown, no NTO) 23 min and 12.6 GiB; camphor (27 atoms, every part, NTO included, small pictures)
+12 min and 13.8 GiB resident, 16.2 GiB with what the node swapped. The peak is not in the PDF nor in
+the JSON file: it describes the machine, not the molecule.
+
 ## Output
 
 The report and its pictures are written in `<output_path>/<molecule_designated_name>/`:

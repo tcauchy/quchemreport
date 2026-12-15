@@ -211,5 +211,10 @@ def run(config: Config, yaml_path: str | None = None) -> None:
         with messages.timed("the report (LaTeX and pdflatex)"):
             generate_report(computed_data, config, colors=settings.images.colors,
                             pictures=pictures)
-    
+
+    # Peak memory of the run, in the terminal and quchemreport.log only (audit finding F-ENG-3, 15/12/2026;
+    # messages.peak_memory says why and why not in the PDF or the JSON file)
+    line = messages.peak_memory_text(messages.peak_memory())
+    if line:
+        messages.info(line)
     return

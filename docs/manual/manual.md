@@ -221,7 +221,10 @@ On another computer, install QuChemReport and its environment first
 threads, every part on (the reports of this manual, three at a time on one node): acetone, 8
 Gaussian logs: 6 min; acetone, 9 ORCA logs with spin-orbit coupling: 12 min; camphor (27 atoms),
 opt + freq, TD, optimized S1: 8 min. [6]helicene (42 atoms, 422 basis functions), opt + 40 singlets + 20
-triplets, 15 states shown, no NTO, 4 threads: 2 h 04 and 40.8 GiB. If a job runs out of memory, lower
+triplets, 15 states shown, no NTO, 4 threads: 23 min and 12.6 GiB on gn03 (2 h 04 and 40.8 GiB on cn04 before 14/12/2026,
+when the grids of every excited state were computed and kept). Each run ends with its peak memory, in
+the terminal and `quchemreport.log` (resident memory only: see [Running QuChemReport](../running.md));
+reserve `--mem` from it. If a job runs out of memory, lower
 `excited_states.selection.max_selected_states` or switch off the MEP.
 
 **Output**, in `<output_path>/<molecule_designated_name>/`:
