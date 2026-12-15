@@ -3,7 +3,9 @@
 
 - R1_acetone_gaussian: examples/acetone/gaussian/report.yaml with the logs of tests/data/gaussian/acetone;
 - R2_acetone_orca: examples/acetone/orca/report.yaml with the logs of tests/data/orca7/acetone;
-- R3_camphor_gaussian: examples/camphor/gaussian/report.yaml with the logs of tests/data/gaussian/camphor.
+- R3_camphor_gaussian: examples/camphor/gaussian/report.yaml with the logs of tests/data/gaussian/camphor;
+  figures 9 and 10 remade on 15/12/2026 with QuChemReport d86a213 (CD and CPL from R(velocity) for full
+  TD-DFT, audit finding F-SCI-3; validation/manual_figures_20261215, job 63375).
 
 Make each report in a folder of that name (logs gunzipped beside its report.yaml), all under one
 folder RUNS, then, with the python of the conda environment (Pillow; pdftoppm for figure 1):
@@ -128,14 +130,14 @@ def fig08():
 
 
 def fig09():
-    panels("fig09_chirality", [(R3 / "img-log3-UV-CD-Spectrum.png", "CD spectrum"),
+    panels("fig09_chirality", [(R3 / "img-log3-UV-CD-Spectrum.png", "CD spectrum, R (velocity)"),
                                (R3 / "img-log3-TDIP-S1.png", "S1: electric (blue) and magnetic (magenta) dipoles")], 2, 1200,
            panel_in=3.6)
 
 
 def fig10():
     panels("fig10_emission", [(R2 / "img-log7-emi-EDD-S1.png", "acetone S1: emission density difference"),
-                              (R3 / "img-log4-UV-CD-Emi-Spectrum.png", "camphor: CPL spectrum")], 2, 1200, panel_in=3.6)
+                              (R3 / "img-log4-UV-CD-Emi-Spectrum.png", "camphor: CPL spectrum, R (velocity)")], 2, 1200, panel_in=3.6)
 
 
 def fig11():

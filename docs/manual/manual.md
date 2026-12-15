@@ -420,7 +420,7 @@ mirror image once superimposed, and a rotatory strength exceeds $0.001 \times 10
 the report says why (acetone: superimposable on its mirror image within 0.0007 pm with Gaussian and
 0.6 pm with ORCA, whose rotatory strengths up to 0.4 are then numerical noise, as a note says).
 
-![Camphor (Gaussian): CD spectrum, and the $n \to \pi^*$ state S1, whose small electric dipole (blue, 0.049 e$\cdot$a$_0$) and large magnetic dipole (magenta, 1.14 $\mu_B$) give g = 0.10.](figures/fig09_chirality.png){width=85%}
+![Camphor (Gaussian): CD spectrum, and the $n \to \pi^*$ state S1, whose small electric dipole (blue, 0.049 e$\cdot$a$_0$) and large magnetic dipole (magenta, 1.14 $\mu_B$) give g(length) = 0.10 (g(velocity) = 0.073); the CD is drawn from $R$ (velocity).](figures/fig09_chirality.png){width=85%}
 
 $R$ is given in the length gauge (read by cclib; it depends on the origin of the program) and in
 the velocity gauge (computed from the printed velocity and magnetic transition dipoles; origin
@@ -446,7 +446,7 @@ geometry, and the optimized state itself (SCF energy plus its excitation energy)
 is the vertical emission. The table of the emitting state has the columns of 5.6 (acetone S1, ORCA:
 384 nm, f = 0.001; T1: 530 nm).
 
-![Left: emission density difference of acetone S1 (ORCA), ground minus excited state at the S1 geometry: blue where the electron goes back. Right: CPL spectrum of camphor S1 (Gaussian), g = 6.8 $\times$ 10$^{-3}$.](figures/fig10_emission.png){width=80%}
+![Left: emission density difference of acetone S1 (ORCA), ground minus excited state at the S1 geometry: blue where the electron goes back. Right: CPL spectrum of camphor S1 (Gaussian), from $R$ (velocity); g(length) = 6.8 $\times$ 10$^{-3}$, g(velocity) = 7.0 $\times$ 10$^{-3}$.](figures/fig10_emission.png){width=80%}
 
 The emission density difference is drawn **ground minus excited** state, so its colours are the
 reverse of the absorption picture of the same transition; the transition density and dipole of the
