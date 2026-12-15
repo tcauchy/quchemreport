@@ -13,6 +13,7 @@ from quchemreport.utility_services.picture_manifest import PictureManifest
 from quchemreport.utility_services.parameters import ZERO_FIELD, PRINT_EVERY_AMPLITUDE
 from quchemreport.config.config import OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData, PrintingLimits
+from quchemreport.data_enrichment.chiroptics import FULL_LINEAR_RESPONSE_METHODS
 from quchemreport.utility_services.settings import SurfaceColors
 from quchemreport.utility_services.units import (NM_PER_CM, CM1_PER_EV)
 from quchemreport.utility_services.naming import (absorption_spectrum_picture, cd_spectrum_picture,
@@ -142,11 +143,30 @@ ABSORPTION_BANDS_SOURCE = (" Band heights from the oscillator strengths as in th
                            "(gaussian.com/uvvisplot).")
 CD_BANDS_SOURCE = (" Band heights from the rotatory strengths: Stephens and Harada, Chirality 2010, 22, 229, "
                    "doi:10.1002/chir.20733.")
-# Gauge of the rotatory strengths of the CD and CPL spectra, named in their captions (audit finding F-SCI-3,
-# 14/12/2026: the captions did not say it, while the table gives both gauges and the two can differ, even in
-# sign, with TDA: validation/audits_20261206/point_fsci3/FINDINGS.md).
+# Gauge of the rotatory strengths of the CD and CPL spectra, named in their captions with the reason of the
+# choice (audit finding F-SCI-3: the captions did not say it until 14/12/2026, while the table gives both gauges
+# and the two can differ, even in sign, with TDA; gauge chosen from the method since 15/12/2026,
+# chiroptics.spectrum_rotatory_strengths; validation/audits_20261206/point_fsci3/FINDINGS.md).
 CD_GAUGE_LENGTH = (" Rotatory strengths in the length gauge, R(length), which depends on the origin of the "
                    "program.")
+CD_GAUGE_VELOCITY = (" Rotatory strengths in the velocity gauge, R(velocity), which does not depend on the "
+                     "origin.")
+# Tamm-Dancoff method -> the full linear response its R(velocity) is compared with
+TAMM_DANCOFF_REFERENCE = {"TDA": "full TD-DFT", "CIS": "full TD-HF"}
+
+
+def cd_gauge_sentence(computed_data: ComputedData, log_idx: int) -> str:
+    """Caption sentence of the gauge of the CD or CPL spectrum of a log, with the reason when it is the length
+    gauge for a reason the reader cannot guess (chiroptics.spectrum_rotatory_strengths)."""
+    if computed_data.derived.excited_states.spectrum_gauge[log_idx] == "velocity":
+        return CD_GAUGE_VELOCITY
+    method = computed_data.comp_details.excited_states.method[log_idx]
+    if method in TAMM_DANCOFF_REFERENCE:
+        return (CD_GAUGE_LENGTH[:-1] + f": with the Tamm-Dancoff approximation ({method}), R(velocity) is farther "
+                f"from {TAMM_DANCOFF_REFERENCE[method]}.")
+    if method in FULL_LINEAR_RESPONSE_METHODS:
+        return CD_GAUGE_LENGTH[:-1] + "; the log gives no velocity transition dipoles."
+    return CD_GAUGE_LENGTH
 
 
 def fwhm_text(computed_data: ComputedData):
@@ -449,8 +469,8 @@ def render_ES_absorption_and_CD_spectrum(section, output_dir, computed_data: Com
         if pictures.drawn(imgNameCD):
             figure_one_col(section, imgNameCD, taillePng="10cm", 
                 caption=(f"Calculated circular dichroism spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)})."
-                         + CD_BANDS_SOURCE + CD_GAUGE_LENGTH
-                         + dark_states_note(computed_data.results.excited_states.et_rot[log_idx])
+                         + CD_BANDS_SOURCE + cd_gauge_sentence(computed_data, log_idx)
+                         + dark_states_note(computed_data.derived.excited_states.spectrum_rotatory_strengths[log_idx])
                          + f" (Source: {log_file})")
             , output_dir=output_dir)
             content_added = True

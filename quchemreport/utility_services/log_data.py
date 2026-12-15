@@ -217,6 +217,10 @@ class CompDetailsExcitedStates(CustomModel):
     # printing cutoff of the excitation amplitudes, read from the input echo
     # (scanlog.amplitude_print_cutoff): {"quantity": "abs" | "weight", "value", "source"}
     amplitude_print_cutoff: Dict[str, Any] = None
+    # linear-response method of the excited states as cclib reads it (metadata excited_states_method):
+    # "TD-DFT" or "RPA" (full linear response), "TDA" or "CIS" (Tamm-Dancoff), or another name (EOM-CCSD...);
+    # it chooses the gauge of the CD and CPL spectra (chiroptics.spectrum_rotatory_strengths)
+    method: str = None
     # et_sym_constraints: str = None # TODO: Maybe Later
 
 

@@ -53,7 +53,8 @@ def compute_optimized_ES_emission_and_CPL_spectrum(computed_data: ComputedData, 
     
     emi_energy = computed_data.results.excited_states.et_energies[log_idx][emi_index]
     emi_osc = computed_data.results.excited_states.et_oscs[log_idx][emi_index]
-    et_rot = computed_data.results.excited_states.et_rot[log_idx]
+    # the gauge of the CD spectra (chiroptics.spectrum_rotatory_strengths; R(length) until 15/12/2026)
+    et_rot = computed_data.derived.excited_states.spectrum_rotatory_strengths[log_idx]
     
     if et_rot is not None:
         emi_rotat = et_rot[emi_index]

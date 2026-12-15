@@ -64,7 +64,10 @@ class SelectionTests(unittest.TestCase):
     def _data(energies, oscs, rots):
         from types import SimpleNamespace as NS
         es = NS(et_energies=[energies], et_oscs=[oscs], et_rot=[rots])
-        return NS(results=NS(excited_states=es))
+        # the selection reads the rotatory strengths of the spectrum (chiroptics.spectrum_rotatory_strengths,
+        # F-SCI-3, 15/12/2026): here the same as et_rot (no velocity dipoles)
+        derived = NS(excited_states=NS(spectrum_rotatory_strengths=[rots]))
+        return NS(results=NS(excited_states=es), derived=derived)
 
     def test_dominant_only_without_rotatory_strengths(self):
         from quchemreport.data_enrichment.excited_states import select_excited_states_indices

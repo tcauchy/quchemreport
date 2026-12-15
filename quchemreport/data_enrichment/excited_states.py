@@ -19,6 +19,7 @@ from quchemreport.utility_services.parameters import (SPECTRUM_FWHM, SELECTION_B
                                                        PRINTED_AMPLITUDE_TRANSITION_DENSITY_CUTOFF)
 from quchemreport.data_enrichment import state_selection
 from quchemreport.data_enrichment.chiroptics import (transition_dipole, rotatory_strengths_velocity,
+                                                     spectrum_rotatory_strengths,
                                                      dissymmetry_factor)
 from quchemreport.utility_services.geometry import same_geometry
 from quchemreport.utility_services import messages
@@ -115,9 +116,14 @@ def compute_velocity_rotatory_strengths(computed_data: ComputedData):
     shown next to R(length) in the transitions tables and used for the sign warning of g.
     Computed by the report until 30/11/2026 (review step 4d)."""
     es = computed_data.results.excited_states
+    derived = computed_data.derived.excited_states
     for log_idx in range(len(es.et_energies)):
-        computed_data.derived.excited_states.rotatory_strengths_velocity[log_idx] = rotatory_strengths_velocity(
+        derived.rotatory_strengths_velocity[log_idx] = rotatory_strengths_velocity(
             es.et_energies[log_idx], es.et_veldips[log_idx], es.et_magdips[log_idx])
+        # the gauge of the CD and CPL spectra, from the method (audit finding F-SCI-3, 15/12/2026)
+        derived.spectrum_rotatory_strengths[log_idx], derived.spectrum_gauge[log_idx] = spectrum_rotatory_strengths(
+            es.et_rot[log_idx], derived.rotatory_strengths_velocity[log_idx],
+            computed_data.comp_details.excited_states.method[log_idx])
 
 
 def compute_amplitude_norms(computed_data: ComputedData):
@@ -191,7 +197,8 @@ def select_excited_states_indices(computed_data: ComputedData, log_idx, selectio
     
     et_energies = computed_data.results.excited_states.et_energies[log_idx]
     oscs = computed_data.results.excited_states.et_oscs[log_idx]
-    rots = computed_data.results.excited_states.et_rot[log_idx]
+    # the CD bands of the drawn spectrum (gauge: chiroptics.spectrum_rotatory_strengths; R(length) until 15/12/2026)
+    rots = computed_data.derived.excited_states.spectrum_rotatory_strengths[log_idx]
     
     if et_energies == None:
         return []
@@ -286,7 +293,8 @@ def compute_ES_absorption_and_CD_spectrum(computed_data: ComputedData, log_idx: 
 
     et_energies = computed_data.results.excited_states.et_energies[log_idx]
     et_oscs = computed_data.results.excited_states.et_oscs[log_idx]
-    et_rotats = computed_data.results.excited_states.et_rot[log_idx]
+    # the gauge chosen from the method (chiroptics.spectrum_rotatory_strengths; R(length) until 15/12/2026)
+    et_rotats = computed_data.derived.excited_states.spectrum_rotatory_strengths[log_idx]
     
     # Skip if no data
     if (

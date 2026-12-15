@@ -82,6 +82,43 @@ def compute_chirality(computed_data):
 
 
 
+# Methods whose CD and CPL spectra are drawn from R(velocity): full linear response, where the two gauges converge
+# to each other with the basis. Tamm-Dancoff methods (TDA, CIS) and every other or unknown method keep R(length)
+# (spectrum_rotatory_strengths).
+FULL_LINEAR_RESPONSE_METHODS = ("TD-DFT", "RPA")
+
+
+def spectrum_rotatory_strengths(r_length, r_velocity, method):
+    """Rotatory strengths (10^-40 cgs) of the CD and CPL spectra of a log, and their gauge: (R(velocity),
+    "velocity") for full linear response (method TD-DFT or RPA, cclib metadata excited_states_method) when every
+    state has one, else (R(length), "length"); (None, None) without rotatory strengths. One gauge for the whole
+    log, never a mix.
+
+    Why (audit finding F-SCI-3; rule approved by Thomas Cauchy on 15/12/2026; study
+    validation/audits_20261206/point_fsci3/FINDINGS.md):
+    - Full linear response: in a finite basis R(length) depends on the origin chosen by the program and
+      R(velocity) does not (Autschbach, Chirality 2009, 21, E116, doi:10.1002/chir.20789); the two converge to
+      each other with the basis (Pescitelli and Bruhn, Chirality 2016, 28, 466, doi:10.1002/chir.22600):
+      HCFClBr and camphor, ORCA 6.1 PBE0 tda false, within 3 % from def2-TZVP. R(velocity) is not closer to the
+      converged value in a small basis (the basis error is 3 to 4 times the gap between the gauges): the reason
+      is the independence of the origin.
+    - Tamm-Dancoff (TDA, CIS): the gauges never converge, and R(length) is the closer to full TD-DFT: relative
+      distance of the CD curves to full TD-DFT in the same basis, length 0.14-0.48, velocity 0.72-1.72
+      (HCFClBr def2-SVP to def2-QZVPPD, camphor def2-SVP to def2-TZVPD); R(velocity) in TDA has the wrong sign
+      of camphor S6 even at def2-TZVPD. Rejected: R(velocity) for every log (the plan of 14/12/2026), which
+      degraded the TDA spectra, ORCA's default.
+    - Other or unknown methods (EOM-CCSD, ADC(2), no method read): R(length), as before 15/12/2026, no study.
+    Until 15/12/2026 every spectrum used R(length).
+    """
+    if (method in FULL_LINEAR_RESPONSE_METHODS and r_velocity is not None and len(r_velocity) > 0
+            and all(v is not None and np.isfinite(v) for v in r_velocity)
+            and (r_length is None or len(r_length) == len(r_velocity))):
+        return list(r_velocity), "velocity"
+    if r_length is not None:
+        return list(r_length), "length"
+    return None, None
+
+
 def rotatory_strengths_velocity(energies_cm, veldips, magdips):
     """Rotatory strengths in the velocity gauge (10^-40 cgs), R = ROTATORY_STRENGTH_PER_EBOHR_BOHR_MAGNETON p.m / E
     (units.py), from the

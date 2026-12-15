@@ -615,6 +615,10 @@ def td_param_subsection(data_model: LogData, data_json, data):
     # data_enrichment.excited_states.checked_print_cutoff)
     if getattr(data, "etsecs", None):
         data_model.comp_details.excited_states.amplitude_print_cutoff = amplitude_print_cutoff(data.metadata)
+    # TD-DFT / RPA / TDA / CIS: Gaussian from the DFT= and DoRPA= flags, ORCA from its "Tamm-Dancoff
+    # approximation" line (cclib); the gauge of the CD and CPL spectra depends on it (audit finding F-SCI-3)
+    if etenergies is not None and len(etenergies):
+        try_update_value(data_model, "comp_details.excited_states.method", data.metadata, ['excited_states_method'])
     ## TODO:
     # data_model.comp_details.excited_states.et_sym_constraints = 'N/A/'
 

@@ -419,6 +419,9 @@ the report says why (acetone: superimposable on its mirror image within 0.0007 p
 $R$ is given in the length gauge (read by cclib; it depends on the origin of the program) and in
 the velocity gauge (computed from the printed velocity and magnetic transition dipoles; origin
 independent); when they have opposite signs, the label says "sign uncertain" (frequent with TDA).
+The CD and CPL spectra are drawn from $R$ (velocity) for full TD-DFT (or RPA), whose two gauges
+converge with the basis, and from $R$ (length) with TDA (or CIS), where $R$ (velocity) is farther from
+full TD-DFT, and for any other method; the caption names the gauge and why.
 The magnetic transition dipole is drawn in magenta, oriented so that $R > 0$ when the two arrows
 make an acute angle; 1 $\mu_B$ is drawn as 4 bohr like 1 e$\cdot$bohr, i.e. magnified $2/\alpha = 274$
 times, so that the picture is quantitative: $g = 4R/D$ = (4/274) $\times$ (projection of the magenta arrow
@@ -542,8 +545,9 @@ in [Known errors](../known_errors.md).
 - **Unrelaxed densities.** The density differences do not include orbital relaxation; for long-range
   charge transfer (above about 400-500 pm) a relaxed density can give a different $d_{CT}$.
 - **Origin dependence.** $R$ (length gauge), the magnetic transition dipoles and the dipole moment
-  of an ion depend on the origin chosen by the program; $R$ (velocity gauge) does not. With TDA the
-  two gauges can disagree, even in sign.
+  of an ion depend on the origin chosen by the program; $R$ (velocity gauge) does not, and the CD and
+  CPL spectra use it for full TD-DFT. With TDA the two gauges can disagree, even in sign, and the
+  spectra keep $R$ (length), the closer to full TD-DFT.
 - **Spectra.** Vertical transitions broadened by one Gaussian width: no vibronic structure, no
   solvent broadening; nothing above the last computed state. Emission from one optimized state
   per log, no analysis between several optimized states.

@@ -369,7 +369,8 @@ def output_ES_absorption_and_CD_spectrum(computed_data: ComputedData, do_cd: boo
     for log_idx, log_file in enumerate(log_files):
     
         et_energies = computed_data.results.excited_states.et_energies[log_idx]
-        et_rotats = computed_data.results.excited_states.et_rot[log_idx]
+        # sticks of the gauge of the curve (chiroptics.spectrum_rotatory_strengths, 15/12/2026)
+        et_rotats = computed_data.derived.excited_states.spectrum_rotatory_strengths[log_idx]
         et_oscs = computed_data.results.excited_states.et_oscs[log_idx]
         
         absorption_spectrum = computed_data.derived.excited_states.absorption_spectrum[log_idx]
@@ -536,7 +537,8 @@ def output_optimized_ES_emission_and_CPL_spectrum(computed_data: ComputedData, c
         
         et_energy = computed_data.results.excited_states.et_energies[log_idx]
         et_osc = computed_data.results.excited_states.et_oscs[log_idx]
-        et_rot = computed_data.results.excited_states.et_rot[log_idx]
+        # the gauge of the CPL curve (chiroptics.spectrum_rotatory_strengths, 15/12/2026)
+        et_rot = computed_data.derived.excited_states.spectrum_rotatory_strengths[log_idx]
 
         # Skip if data is missing
         if (

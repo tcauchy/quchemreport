@@ -91,7 +91,10 @@ def test_dominant_only_beyond_the_first_five_states():
     es = SimpleNamespace(et_energies=[[20000 + 1000 * k for k in range(10)]],
                          et_oscs=[[0.0] * 5 + [0.2, 0.05, 0.0, 0.0, 0.0]],
                          et_rot=[[0.0] * 5 + [0.0, 0.0, -15.0, 9.0, "N/A"]])
-    data = SimpleNamespace(results=SimpleNamespace(excited_states=es))
+    # the selection reads the rotatory strengths of the spectrum (chiroptics.spectrum_rotatory_strengths,
+    # F-SCI-3, 15/12/2026): here the same as et_rot (no velocity dipoles)
+    derived = SimpleNamespace(excited_states=SimpleNamespace(spectrum_rotatory_strengths=es.et_rot))
+    data = SimpleNamespace(results=SimpleNamespace(excited_states=es), derived=derived)
     assert select_excited_states_indices(data, 0, "dominant_only") == [0, 1, 2, 3, 4, 5, 7, 9]
-    es.et_rot = [None]                        # no rotatory strengths in the log: criterion ignored
+    derived.excited_states.spectrum_rotatory_strengths = [None]   # no rotatory strengths: criterion ignored
     assert select_excited_states_indices(data, 0, "dominant_only") == [0, 1, 2, 3, 4, 5]

@@ -120,11 +120,15 @@ class PrintingLimits:
 @dataclass
 class ExcitedStatesCompDetails:
     """Number of excited states of each model, the printing cutoff of their amplitudes
-    (data_enrichment.excited_states.checked_print_cutoff) and what it makes approximate (printing_limits:
-    None when nothing, or without amplitudes)."""
+    (data_enrichment.excited_states.checked_print_cutoff), what it makes approximate (printing_limits:
+    None when nothing, or without amplitudes) and the linear-response method (method)."""
     nb_et_states: List[Optional[int]]
     amplitude_print_cutoff: List[Optional[Any]]
     printing_limits: List[Optional[PrintingLimits]]
+    # linear-response method of the excited states (cclib metadata excited_states_method: TD-DFT, RPA, TDA,
+    # CIS, ...), None when cclib does not say; it chooses the gauge of the CD and CPL spectra
+    # (chiroptics.spectrum_rotatory_strengths, audit finding F-SCI-3)
+    method: List[Optional[str]]
 
 
 @dataclass
@@ -559,6 +563,11 @@ class ExcitedStatesDerivedData:
     # and magnetic transition dipoles, vertical and optimized excited states alike
     # (data_enrichment.excited_states.compute_velocity_rotatory_strengths); None without them
     rotatory_strengths_velocity: List[Optional[List[Any]]]
+    # rotatory strengths (10^-40 cgs) of the CD and CPL spectra, of their sticks and of the selection of the states
+    # by their CD band, and their gauge, "velocity" or "length" (chiroptics.spectrum_rotatory_strengths; audit
+    # finding F-SCI-3, 15/12/2026: R(length) until then)
+    spectrum_rotatory_strengths: List[Optional[List[Any]]]
+    spectrum_gauge: List[Optional[str]]
     # chirality of each log with rotatory strengths, from its geometry (chiroptics.compute_chirality,
     # audit point A3, 06/12/2026): RMSD (A) to its mirror image once superimposed (inf: chiral, no
     # bond-keeping numbering), and whether the CD / CPL spectra, magnetic transition dipoles and
