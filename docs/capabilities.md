@@ -89,6 +89,14 @@ that are only approximate.
   report says so). Gaussian `IOp(9/40=4)` or ORCA `tprint 1e-8` print all of them. With
   `IOp(9/40=3)` or `tprint 1e-6` (|c| > 1e-3) the density differences, Lambda, d_CT and NTO are exact,
   the transition densities not yet (up to 25 % off; studies/2026-12-14-full-tddft-printing-cutoff).
+- With the default printing, a state can even be drawn with a density it does not have: when the orbitals of a
+  degenerate pair (linear or highly symmetric molecules) are rotated differently in the occupied and virtual
+  sets, the missing amplitudes are the ones that cancel a transition density that is zero by symmetry (O2 ORCA
+  6.1, T3: a residual of 5 % of the other states, sum of the printed squares 0.995;
+  studies/2026-12-08-zero-transition-density). The report marks these pictures approximate from the printing
+  cutoff of the log (since 14/12/2026), whatever that sum; with tprint 1e-6 the residual is gone
+  (studies/2026-12-08-amplitude-completeness, finding 4).
+  Listed as known error AMP1 until 15/12/2026, when it was no longer silent.
 - ORCA without TDA (`tda false`) prints only the weights of the excitations: no transition density
   for these states. With TDA (ORCA's default), the rotatory strengths of the length and velocity
   gauges can differ strongly, even in sign (marked "sign uncertain").

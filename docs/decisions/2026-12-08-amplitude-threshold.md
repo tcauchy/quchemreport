@@ -18,7 +18,9 @@ the excitation amplitudes printed in the log. Gaussian prints by default the amp
 ORCA the configurations of weight c^2 > 0.01 (`tprint`); the others are missing. The report warns
 when the sum of the printed X^2 of a state is below 0.99. On O2 (ORCA 6.1, T3) a state whose
 transition density is zero by symmetry was drawn with a residual of 5 % of the other states, its
-sum being 0.995: no warning (known error AMP1, docs/known_errors.md). Should the threshold be raised?
+sum being 0.995: no warning (known error AMP1, docs/known_errors.md; since the revision of 14/12/2026 the
+printing cutoff of the log marks these pictures approximate, and AMP1 was closed on 15/12/2026, see
+docs/capabilities.md). Should the threshold be raised?
 
 ## Options
 
