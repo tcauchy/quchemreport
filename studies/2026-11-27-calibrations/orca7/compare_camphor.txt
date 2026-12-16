@@ -1,0 +1,103 @@
+== camphor OPT_ES1
+  cclib: only 6.1: -; only 7.0: -
+    natom: shape (), max rel. diff 0.0e+00
+    nbasis: shape (), max rel. diff 0.0e+00
+    nmo: shape (), max rel. diff 0.0e+00
+    scfenergies: shape (11,), max rel. diff 1.1e-08
+    atomcoords: shape (11, 27, 3), max rel. diff 1.8e-05
+    moenergies: shape (1, 234), max rel. diff 5.2e-07
+    mocoeffs: shape (1, 234, 234), max rel. diff 4.4e-01
+    etenergies: shape (5,), max rel. diff 4.0e-06
+    etoscs: shape (5,), max rel. diff 1.4e-05
+    etrotats: shape (5,), max rel. diff 9.4e-05
+    etdips: shape (5, 3), max rel. diff 5.2e-05
+    etveldips: shape (5, 3), max rel. diff 2.9e-04
+    etmagdips: shape (5, 3), max rel. diff 2.1e-05
+    etsyms: same (non numeric)
+    moments: shape (2, 3), max rel. diff 6.3e-06
+    atomcharges: same (non numeric)
+    homos: shape (1,), max rel. diff 0.0e+00
+    mult: shape (), max rel. diff 0.0e+00
+    charge: shape (), max rel. diff 0.0e+00
+  QuChemReport: steps 1 (6.1) / 1 (7.0)
+    step 1: filled in 6.1 only: -
+    step 1: filled in 7.0 only: -
+      comp_details.general.package_version: differs '6.1.0.post0' vs '7.0.0'
+      results.wavefunction.MO_coefs[0][231]: 2.0e+00 
+      results.wavefunction.SCF_values: 1.4e-02 
+      results.wavefunction.MO_coefs[0][174]: 1.2e-03 
+      results.wavefunction.MO_coefs[0][173]: 1.0e-03 
+      results.wavefunction.MO_coefs[0][157]: 6.4e-04 
+      results.excited_states.et_veldips[4]: 6.1e-04 
+      results.wavefunction.MO_coefs[0][83]: 6.1e-04 
+      results.wavefunction.MO_coefs[0][98]: 6.0e-04 
+      results.wavefunction.MO_coefs[0][164]: 5.4e-04 
+      results.wavefunction.MO_coefs[0][97]: 5.0e-04 
+      results.wavefunction.MO_coefs[0][197]: 4.7e-04 
+== camphor OPT_FREQ
+  cclib: only 6.1: -; only 7.0: -
+    natom: shape (), max rel. diff 0.0e+00
+    nbasis: shape (), max rel. diff 0.0e+00
+    nmo: shape (), max rel. diff 0.0e+00
+    scfenergies: shape (9,), max rel. diff 4.0e-09
+    atomcoords: shape (9, 27, 3), max rel. diff 1.6e-05
+    moenergies: shape (1, 234), max rel. diff 5.2e-07
+    mocoeffs: shape (1, 234, 234), max rel. diff 1.1e+00
+    vibfreqs: shape (75,), max rel. diff 6.3e-06
+    vibirs: shape (75,), max rel. diff 6.6e-03
+    moments: shape (2, 3), max rel. diff 1.3e-06
+    atomcharges: same (non numeric)
+    homos: shape (1,), max rel. diff 0.0e+00
+    mult: shape (), max rel. diff 0.0e+00
+    charge: shape (), max rel. diff 0.0e+00
+  QuChemReport: steps 1 (6.1) / 1 (7.0)
+    step 1: filled in 6.1 only: -
+    step 1: filled in 7.0 only: -
+      comp_details.general.package_version: differs '6.1.0.post0' vs '7.0.0'
+      results.freq.vibration_disp[38][7]: 2.0e+00 
+      results.wavefunction.MO_coefs[0][189]: 2.0e+00 
+      results.wavefunction.MO_coefs[0][138]: 2.0e+00 
+      results.freq.vibration_disp[38][6]: 2.0e+00 
+      results.wavefunction.MO_coefs[0][157]: 2.0e+00 
+      results.freq.vibration_disp[38][14]: 2.0e+00 
+      results.freq.vibration_disp[38][18]: 2.0e+00 
+      results.wavefunction.MO_coefs[0][191]: 2.0e+00 
+      results.freq.vibration_disp[38][22]: 2.0e+00 
+      results.freq.vibration_disp[38][21]: 2.0e+00 
+      results.freq.vibration_disp[38][5]: 2.0e+00 
+== camphor TD
+  cclib: only 6.1: -; only 7.0: -
+    natom: shape (), max rel. diff 0.0e+00
+    nbasis: shape (), max rel. diff 0.0e+00
+    nmo: shape (), max rel. diff 0.0e+00
+    scfenergies: shape (1,), max rel. diff 2.3e-11
+    atomcoords: shape (1, 27, 3), max rel. diff 6.2e-06
+    moenergies: shape (1, 234), max rel. diff 0.0e+00
+    mocoeffs: shape (1, 234, 234), max rel. diff 1.4e+00
+    etenergies: shape (10,), max rel. diff 0.0e+00
+    etoscs: shape (10,), max rel. diff 6.8e-06
+    etrotats: shape (10,), max rel. diff 3.1e-05
+    etdips: shape (10, 3), max rel. diff 2.9e-05
+    etveldips: shape (10, 3), max rel. diff 1.7e-04
+    etmagdips: shape (10, 3), max rel. diff 2.2e-05
+    etsyms: same (non numeric)
+    moments: shape (2, 3), max rel. diff 1.1e-06
+    atomcharges: same (non numeric)
+    homos: shape (1,), max rel. diff 0.0e+00
+    mult: shape (), max rel. diff 0.0e+00
+    charge: shape (), max rel. diff 0.0e+00
+  QuChemReport: steps 1 (6.1) / 1 (7.0)
+    step 1: filled in 6.1 only: -
+    step 1: filled in 7.0 only: -
+      comp_details.general.package_version: differs '6.1.0.post0' vs '7.0.0'
+      results.wavefunction.MO_coefs[0][128]: 2.0e+00 
+      results.excited_states.et_veldips[0]: 2.8e-03 
+      results.wavefunction.MO_coefs[0][113]: 1.8e-03 
+      results.wavefunction.MO_coefs[0][127]: 1.1e-03 
+      results.wavefunction.MO_coefs[0][112]: 6.0e-04 
+      results.wavefunction.MO_coefs[0][8]: 3.3e-04 
+      results.wavefunction.MO_coefs[0][9]: 3.3e-04 
+      results.wavefunction.MO_coefs[0][56]: 3.2e-04 
+      results.wavefunction.MO_coefs[0][116]: 2.8e-04 
+      results.wavefunction.MO_coefs[0][151]: 2.4e-04 
+      results.wavefunction.MO_coefs[0][140]: 1.5e-04 

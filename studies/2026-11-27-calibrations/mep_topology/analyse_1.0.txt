@@ -1,0 +1,94 @@
+146 logs, 4661 extrema (current detection, no threshold)
+|Delta V| (kcal/mol) between extrema of the same kind:
+  same atom class: n = 3742, <= 0.05: 20.8%, <= 0.1: 24.8%, <= 0.2: 28.8%, <= 0.3: 31.6%, <= 0.5: 37.1%, <= 1.0: 46.4%, <= 2.0: 60.6%
+  different classes: n = 48033, <= 0.05: 0.4%, <= 0.1: 0.8%, <= 0.2: 1.6%, <= 0.3: 2.3%, <= 0.5: 3.9%, <= 1.0: 8.0%, <= 2.0: 15.4%
+  same class, quantiles: [0.104 1.212 3.736 8.002]
+
+Reported (TOL = 1.0 kcal/mol, threshold 0.5 kcal/mol):
+  shell >= 0.5 (current): 4638
+  topological >= 0.5: 3820
+  group topological >= 0.5: 3999
+  groups reported: 2832
+
+Extrema where the current and the group criteria disagree: 643
+  (log, kind, V, Z of nearest atom, shell prom., topo prom., group prom., kept by the current criterion)
+   molecule 000 min 46.95 6 2.04 0.05 0.05 True
+   molecule 000 min 49.36 6 2.64 0.15 0.15 True
+   molecule 000 max 88.92 1 7.14 0.47 0.47 True
+   molecule 000 max 78.16 6 3.23 0.16 0.16 True
+   molecule 000 max 65.35 1 3.04 0.23 0.23 True
+   molecule 000 max 63.94 1 1.91 0.14 0.14 True
+   molecule 000 max 48.94 1 1.45 0.44 0.44 True
+   molecule 003 min -15.82 8 9.45 0.4 0.4 True
+   molecule 003 max 21.55 1 3.34 0.15 0.15 True
+   molecule 003 max 21.49 1 3.33 0.15 0.15 True
+   molecule 003 max 14.0 1 2.56 0.47 0.47 True
+   molecule 003 max 13.98 1 2.57 0.47 0.47 True
+   molecule 009 max 121.79 16 12.48 0.07 0.07 True
+   molecule 009 max 116.58 1 1.7 0.14 0.14 True
+   molecule 018 min -15.41 6 0.99 0.07 0.07 True
+   molecule 018 min -13.82 6 1.08 0.21 0.21 True
+   molecule 018 min -13.72 6 2.62 0.13 0.13 True
+   molecule 018 min -13.01 6 2.1 0.46 0.46 True
+   molecule 018 min -12.22 6 2.13 0.25 0.25 True
+   molecule 018 min -11.32 6 2.29 0.13 0.25 True
+   molecule 018 min -8.84 6 1.17 0.3 0.3 True
+   molecule 018 min -6.03 6 0.85 0.11 0.11 True
+   molecule 018 max 20.65 1 3.49 0.22 0.22 True
+   molecule 018 max 19.37 1 3.61 0.05 0.05 True
+   molecule 018 max 17.42 1 3.71 0.49 0.49 True
+   molecule 018 max 14.79 1 3.4 0.31 0.31 True
+   molecule 018 max 12.45 1 3.93 0.15 0.15 True
+   molecule 018 max -8.7 6 1.31 0.48 0.48 True
+   molecule 018 max -10.67 6 2.01 0.1 0.1 True
+   molecule 021 min -20.2 6 2.25 0.06 0.06 True
+   molecule 021 min -17.5 6 2.15 0.06 0.06 True
+   molecule 021 min -17.01 6 2.45 0.44 0.44 True
+   molecule 021 min -15.95 6 1.24 0.17 0.17 True
+   molecule 021 min -15.5 6 2.97 0.45 0.45 True
+   molecule 021 min -12.54 6 2.43 0.22 0.22 True
+   molecule 021 min -9.18 7 4.27 0.09 0.09 True
+   molecule 021 max 22.31 1 3.32 0.04 0.04 True
+   molecule 021 max 21.47 1 3.35 0.11 0.11 True
+   molecule 021 max 15.04 1 7.15 0.35 0.35 True
+   molecule 021 max 12.47 1 6.36 0.05 0.05 True
+   molecule 021 max -5.72 6 1.68 0.33 0.33 True
+   molecule 021 max -15.98 6 0.74 0.34 0.34 True
+   molecule 021 max -18.87 6 1.31 0.5 0.5 True
+   molecule 021 max -22.71 1 2.62 0.18 0.18 True
+   molecule 024 min -19.24 6 3.02 0.16 0.16 True
+   molecule 024 min -11.05 6 1.39 0.43 0.43 True
+   molecule 024 min -10.76 6 3.15 0.4 0.4 True
+   molecule 024 min -9.6 6 4.3 0.05 0.05 True
+   molecule 024 min -8.95 6 2.83 0.17 0.17 True
+   molecule 024 max 20.59 1 3.69 0.29 0.29 True
+   molecule 024 max 18.98 1 3.99 0.28 0.28 True
+   molecule 024 max 18.05 1 3.89 0.28 0.28 True
+   molecule 024 max 17.46 1 3.91 0.1 0.1 True
+   molecule 024 max 16.07 1 3.87 0.15 0.15 True
+   molecule 024 max 10.76 1 6.84 0.09 0.09 True
+   molecule 024 max -6.16 6 1.54 0.29 0.29 True
+   molecule 024 max -6.46 6 1.24 0.19 0.19 True
+   molecule 024 max -8.94 6 1.74 0.36 0.36 True
+   molecule 027 min -21.5 6 1.49 0.06 0.06 True
+   molecule 027 min -19.19 6 0.94 0.2 0.2 True
+   molecule 027 min -18.85 6 1.45 0.05 0.05 True
+   molecule 027 min -12.89 6 2.88 0.43 0.43 True
+   molecule 027 min -8.81 6 3.35 0.48 0.48 True
+   molecule 027 min -8.33 6 2.48 0.44 0.44 True
+   molecule 027 max 22.85 1 3.27 0.17 0.17 True
+   molecule 027 max 16.84 1 3.72 0.44 0.44 True
+   molecule 027 max 16.49 1 3.56 0.11 0.11 True
+   molecule 027 max 13.39 1 4.28 0.48 0.48 True
+   molecule 027 max 13.04 1 3.62 0.35 0.35 True
+   molecule 027 max 7.69 1 5.58 0.12 0.12 True
+   molecule 027 max -2.47 6 3.33 0.46 0.46 True
+   molecule 030 min -18.16 6 2.38 0.04 0.04 True
+   molecule 030 min -15.68 6 3.57 0.11 0.11 True
+   molecule 030 min -14.95 6 2.08 0.32 0.32 True
+   molecule 030 min -12.77 16 1.64 0.3 0.3 True
+   molecule 030 min -12.11 6 0.82 0.04 0.04 True
+   molecule 030 max 15.07 1 3.47 0.32 0.32 True
+   molecule 030 max 15.01 1 3.77 0.42 0.42 True
+   molecule 030 max -11.12 6 1.14 0.32 0.32 True
+   molecule 033 max 83.04 1 4.33 0.22 0.22 True

@@ -1,0 +1,58 @@
+2617 numbers compared on 89 paths
+
+Largest relative differences (sign flips apart), > 1e-6:
+   2.00e+00  .logs[*].excited_states[*].transition_dipole_log_ebohr[*]  (300 values)
+   2.00e+00  .logs[*].optimized_excited_states[*].transition_dipole_log_ebohr[*]  (150 values)
+   1.45e-01  .logs[*].excited_states[*].rotatory_strength_length_1e-40_cgs  (100 values)
+   1.45e-01  .logs[*].optimized_excited_states[*].rotatory_strength_length_1e-40_cgs  (50 values)
+   1.11e-01  .logs[*].ir_intensities_km_mol[*]  (24 values)
+   1.30e-02  .provenance.logs[*].bytes  (9 values)
+   6.16e-03  .logs[*].frequencies_cm1[*]  (24 values)
+   4.14e-03  .phosphorescence[*].sublevels[*].radiative_rate_s-1  (3 values)
+   4.14e-03  .phosphorescence[*].sublevels[*].oscillator_strength  (3 values)
+   4.13e-03  .phosphorescence[*].radiative_lifetime_s  (1 values)
+   4.13e-03  .phosphorescence[*].mean_radiative_rate_s-1  (1 values)
+   2.12e-03  .logs[*].excited_states[*].oscillator_strength  (100 values)
+   2.12e-03  .logs[*].optimized_excited_states[*].oscillator_strength  (50 values)
+   4.36e-04  .logs[*].excited_states[*].amplitude_norm_printed  (100 values)
+   4.36e-04  .logs[*].optimized_excited_states[*].amplitude_norm_printed  (50 values)
+   2.63e-04  .logs[*].orbital_energies_eV[*][*]  (508 values)
+   8.84e-05  .pictures[*].isovalue  (77 values)
+   8.26e-05  .logs[*].optimized_excited_states[*].d_ct_pm  (3 values)
+   7.81e-05  .logs[*].entropy_hartree_per_K  (1 values)
+   7.02e-05  .logs[*].dipole_moment_debye[*]  (27 values)
+   6.98e-05  .logs[*].excited_states[*].energy_cm1  (100 values)
+   6.98e-05  .logs[*].optimized_excited_states[*].energy_cm1  (50 values)
+   6.98e-05  .logs[*].excited_states[*].wavelength_nm  (100 values)
+   6.98e-05  .logs[*].optimized_excited_states[*].wavelength_nm  (50 values)
+   6.98e-05  .logs[*].excited_states[*].energy_eV  (100 values)
+   6.98e-05  .logs[*].optimized_excited_states[*].energy_eV  (50 values)
+   1.02e-05  .mep_extrema[*].value_hartree_per_e  (8 values)
+   1.02e-05  .mep_extrema[*].value_kcal_mol  (8 values)
+   7.88e-06  .pictures[*].enclosed_share  (77 values)
+   7.69e-06  .logs[*].optimized_excited_states[*].lambda  (3 values)
+   7.06e-06  .logs[*].zero_point_energy_hartree  (1 values)
+   4.36e-06  .mep_extrema[*].position_bohr[*]  (24 values)
+   4.24e-06  .phosphorescence[*].sublevels[*].wavelength_nm  (3 values)
+   4.24e-06  .phosphorescence[*].sublevels[*].energy_cm1  (3 values)
+   4.14e-06  .logs[*].optimized_excited_states[*].q_ct_e  (3 values)
+   1.32e-06  .logs[*].excited_states[*].d_ct_pm  (18 values)
+   1.29e-06  .logs[*].excited_states[*].lambda  (18 values)
+   1.12e-06  .molecule.geometry_angstrom[*][*]  (30 values)
+   1.02e-06  .logs[*].nuclear_repulsion_energy_hartree  (9 values)
+
+Sign flips (|a| = |b|, opposite signs):
+      26 /    300  .logs[*].excited_states[*].transition_dipole_log_ebohr[*]
+      26 /    150  .logs[*].optimized_excited_states[*].transition_dipole_log_ebohr[*]
+
+Strings or lengths that differ:
+  .logs[*].program_version: '6.1.0.post0'  ->  '7.0.0'
+  .provenance.date: '2026-12-12T11:49:06+01:00'  ->  '2026-12-12T12:07:35+01:00'
+  .provenance.logs[*].path: '/home/mcadmin/quchemreport_qmckl_20261119/validation/orca7_20261212/acetone/v61  ->  '/home/mcadmin/quchemreport_qmckl_20261119/validation/orca7_20261212/acetone/v70
+  .provenance.logs[*].sha256: 'a1e75dec282428e89d5d7b282ef0980ade22a73ab1a7bd004beabef919805710'  ->  '4a5617ff5743dffa7e1f51bfcf44bf5a3b2057bfcb0561f50120652ad764dfe6'
+  .provenance.yaml.file: 'acetone_v61.yaml'  ->  'acetone_v70.yaml'
+  .provenance.yaml.sha256: 'b959f83bc3b9be082204570f056f06092727a7cfa7fe394765a7365c5fbe3289'  ->  '279bb9965179e5dad2f26c2fd64ddd7020da48f6ede9583f20b7c02cc35aba08'
+
+Only in out_v61/acetone_v61/acetone_v61_results.json:
+
+Only in out_v70/acetone_v70/acetone_v70_results.json:
