@@ -134,9 +134,7 @@ def render_fukui_table(doc, atoms_Z, fplus, fminus, fdual, title):
     doc.append(NoEscape(r'\begin{center}'))
     # No empty p{0cm} side columns: their width made the header cells overlap
     with doc.create(Tabular('lccc')) as fukui_table:
-        row_cells = [MultiColumn(4, align='c', data=f"Table. Condensed Fukui functions based on {title} charges "
-                                 "(Yang and Mortier, J. Am. Chem. Soc. 1986, 108, 5708, doi:10.1021/ja00279a008).")]
-        fukui_table.add_row(row_cells)
+        fukui_table.add_row([MultiColumn(4, align='c', data=f"Table. Condensed Fukui functions based on {title} charges.")])
         fukui_table.add_hline()
         fukui_table.add_row(["Atom", NoEscape(r"Dual descriptor $f^+ - f^-$"),
                              NoEscape(r"Electrophilicity $f^+$"), NoEscape(r"Nucleophilicity $f^-$")])
@@ -146,8 +144,10 @@ def render_fukui_table(doc, atoms_Z, fplus, fminus, fdual, title):
             atom_label = "%s%d" % (PeriodicTable().element[atoms_Z[i]], i + 1)
             fukui_table.add_row([atom_label] + [fmt_signed(v, 2) if v is not None else "" for v in values])
         fukui_table.add_hline()
-        if which:
-            fukui_table.add_row([MultiColumn(4, align='c', data=NoEscape(r"\footnotesize" + which))])
+        # The reference is under the table, as for the global indices: in the title, on one line since 08/12/2026, it
+        # made the table 88.5 pt wider than the text, cut at the edge of the page (seen on 16/12/2026)
+        fukui_table.add_row([MultiColumn(4, align=NoEscape(RAGGED + '{0.7\\textwidth}'), data=NoEscape(
+            r"\footnotesize" + which + " Yang and Mortier, J. Am. Chem. Soc. 1986, 108, 5708, doi:10.1021/ja00279a008."))])
     doc.append(NoEscape(r'\end{center}'))
 
 
