@@ -120,6 +120,24 @@ def _model_in(annotation) -> type[BaseModel] | None:
     return None
 
 
+def drop_empty_sections(data, model: type[BaseModel] = Config) -> None:
+    """Remove, in place, the optional sections left empty ("resources:" with nothing under it, None once read):
+    they then take their default values, as when the section is absent. An empty required section still stops.
+
+    Why (16/12/2026): the documentation says that resources.nproc can be left out; commenting out that line of
+    example.yaml, the only one of its section, stopped with "resources: Input should be a valid dictionary"."""
+    if not isinstance(data, dict):
+        return
+    for name, field in model.model_fields.items():
+        section = field.annotation
+        if name not in data or not (isinstance(section, type) and issubclass(section, BaseModel)):
+            continue
+        if data[name] is None and not field.is_required():
+            del data[name]
+        else:
+            drop_empty_sections(data.get(name), section)
+
+
 def unknown_keys(data, model: type[BaseModel] = Config, path: str = "") -> list[tuple[str, str | None]]:
     """Keys of a YAML mapping that no field of the configuration models knows.
 
@@ -234,7 +252,8 @@ def load_yaml_config(path: str) -> Config:
         the options).
 
     An unknown key stops too (report_unknown_keys), except the keys of older files; a renamed
-    key is read under its new name (rename_old_keys).
+    key is read under its new name (rename_old_keys); an optional section left empty takes its default
+    values (drop_empty_sections).
     """
     try:
         with open(path, "r") as f:
@@ -251,6 +270,7 @@ def load_yaml_config(path: str) -> Config:
 
     rename_old_keys(config_dict, path)
     report_unknown_keys(config_dict, path)
+    drop_empty_sections(config_dict)
     try:
         return Config(**config_dict)
     except ValidationError as e:

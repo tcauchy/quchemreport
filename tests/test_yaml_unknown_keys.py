@@ -176,3 +176,25 @@ def test_old_verbosity_text_stops(tmp_path):
         cfg["output"]["verbosity"] = "text"
     message = stop_message(tmp_path, text)
     assert "text was removed on 10/12/2026" in message and "output.layout" in message and "output.include" in message
+
+
+def test_empty_section_is_its_default_values(tmp_path):
+    """"resources:" left empty by commenting out nproc, as example.yaml and the documentation allow, stopped with
+    "Input should be a valid dictionary" (found on the installed version, 16/12/2026)."""
+    def empty(cfg):
+        cfg["resources"] = None
+        cfg["output"]["colors"] = None
+        cfg["output"]["isovalues"] = {"MO": None}
+        cfg["output"]["include"]["excited_states"]["natural_transition_orbitals"] = None
+    def absent(cfg):
+        cfg.pop("resources", None)
+        for key in ("colors", "isovalues"):
+            cfg["output"].pop(key, None)
+        cfg["output"]["include"]["excited_states"].pop("natural_transition_orbitals", None)
+    assert load(tmp_path, empty)[0] == load(tmp_path, absent)[0]
+    assert load(tmp_path, empty)[0].resources.nproc is None
+
+
+def test_empty_required_section_still_stops(tmp_path):
+    with pytest.raises(ConfigError, match="output"):
+        load(tmp_path, lambda cfg: cfg.update(output=None))

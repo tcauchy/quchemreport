@@ -10,6 +10,7 @@ General rules:
 - options marked *required* must be present, even when their part of the report is disabled;
 - a wrong value stops QuChemReport before any log file is read, with a message naming the
   option (for instance `output.layout: must be full or minimal, not 'short'.`);
+- an optional section left empty (`resources:` with its only line commented out) takes its default values;
 - an unknown key stops QuChemReport too, with all the unknown keys and the closest known key of
   each, for instance `output.spectrum_axes (did you mean spectrum_axis?)`: a misspelt or misplaced
   option would otherwise keep its default value without anyone noticing. The keys of older files
