@@ -170,7 +170,10 @@ def _mep_extrema(cd: ComputedData):
     if extrema is None:
         return None
     return [{"group": e.group, "kind": e.kind, "value_hartree_per_e": e.value,
-             "value_kcal_mol": e.value * KCAL_MOL_PER_HARTREE, "nearest_atom": e.atom + 1,
+             "value_kcal_mol": e.value * KCAL_MOL_PER_HARTREE,
+             # a list since 15/12/2026 (known error 1.15: an extremum equidistant from several atoms, numbered
+             # from 1); "nearest_atom", one number, until then
+             "nearest_atoms": [i + 1 for i in e.atoms],
              "distance_pm": e.distance * PM_PER_BOHR, "position_bohr": e.position,
              "multiplicity": e.multiplicity, "ring": e.ring} for e in extrema]
 

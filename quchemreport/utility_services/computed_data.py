@@ -307,9 +307,13 @@ class MEPExtremum:
     position : list of float
         Point of the surface (bohr).
     atom : int
-        Index of the nearest nucleus (0-based).
+        Index of the nearest nucleus (0-based); the first of atoms.
+    atoms : list of int
+        Indices of the nearest nuclei (0-based, sorted): more than one when the extremum is equidistant
+        from several of them, within half a grid step (mep_surface.NEAREST_ATOM_TIE; known error 1.15,
+        15/12/2026).
     distance : float
-        Distance to that nucleus (bohr).
+        Distance to the nearest nucleus (bohr).
     direction : list of float
         Unit vector from that nucleus (to place the marker outside the surface).
     prominence : float
@@ -324,6 +328,7 @@ class MEPExtremum:
     value: float
     position: List[float]
     atom: int
+    atoms: List[int]
     distance: float
     direction: List[float]
     prominence: float

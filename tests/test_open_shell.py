@@ -100,6 +100,7 @@ def test_mep_ring_of_a_linear_molecule():
     rings = [e for e in merged if e.get("ring")]
     assert len(merged) == 2 and len(rings) == 1
     assert np.allclose(rings[0]["position"], [0, np.hypot(1.85, 2.6), 0])
+    assert rings[0]["atoms"] == [0, 1] and rings[0]["atom"] == 0      # at the waist: both O (known error 1.15)
     # not linear: unchanged
     assert merge_rings(belt, coords + [[1, 0, 0]], up=(0, 1, 0)) == belt
 

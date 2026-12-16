@@ -5,7 +5,7 @@ import pytest
 from quchemreport.data_enrichment import mep_surface
 from quchemreport.utility_services.computed_data import MEPExtremum
 
-BASE = {"kind": "min", "value": -0.05, "position": [0.0, 0.0, 1.0], "atom": 0, "distance": 1.0,
+BASE = {"kind": "min", "value": -0.05, "position": [0.0, 0.0, 1.0], "atom": 0, "atoms": [0], "distance": 1.0,
         "direction": [0.0, 0.0, 1.0], "prominence": 0.01, "group": 1, "multiplicity": 1}
 
 

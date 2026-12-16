@@ -29,6 +29,7 @@ import dataclasses
 import numpy as np
 
 from quchemreport.utility_services import units
+from quchemreport.utility_services.parameters import GRID_STEP
 from quchemreport.utility_services.molecule_graph import symmetry_classes
 from quchemreport.utility_services.computed_data import MEPExtremum
 
@@ -72,6 +73,14 @@ PROMINENCE_MIN = 0.5 / units.KCAL_MOL_PER_HARTREE
 # too strict (two equivalent oxygens of DAdd_133 differ by 0.10 and 0.13 kcal/mol); 1.0 also
 # groups sites that are only similar.
 EQUIVALENT_TOL = 0.3 / units.KCAL_MOL_PER_HARTREE
+# Nearest atoms of an extremum: every nucleus within NEAREST_ATOM_TIE grid steps of the nearest one
+# (nearest_atoms). Why (known error 1.15, Thomas Cauchy 15/12/2026, half a grid step): an extremum
+# equidistant from several atoms (the positive belt at the waist of O2) was given the one atom np.argmin
+# found first, which followed the last bits of the coordinates: o2_g09 gave O N°1 in 6 and N°2 in 4 of
+# 10 translations of the molecule by 1e-10 bohr (validation/known_error_1_15_20261215/FINDINGS.md). The
+# position of an extremum is a vertex of the surface mesh, built on the grid, so distances closer than
+# about half a step cannot be told apart.
+NEAREST_ATOM_TIE = 0.5
 # Half-width (hartree/e) of the fixed, symmetric colour scale of the MEP pictures, by charge of
 # the molecule (decision of Thomas Cauchy, 24/11/2026). No standard range exists: the usual
 # practice is a symmetric scale around zero, the same for a series of compounds, given with a
@@ -162,6 +171,14 @@ def local_extrema(points, triangles, values, radius=EXTREMA_RADIUS):
             kept.append(c)
         found += [(kind, c) for c in kept]
     return found
+
+
+def nearest_atoms(point, coords, tol):
+    """(indices of the nuclei within tol of the nearest one, sorted; distance to the nearest one), bohr.
+    tol: NEAREST_ATOM_TIE grid steps (see there why)."""
+    distances = np.linalg.norm(np.asarray(coords, dtype=float) - np.asarray(point, dtype=float), axis=1)
+    nearest = float(np.min(distances))
+    return [int(i) for i in np.flatnonzero(distances <= nearest + tol)], nearest
 
 
 def mesh_neighbours(n, triangles):
@@ -276,14 +293,17 @@ def mep_surface_extrema(rho, MEP, X, Y, Z, coords, isovalue=MEP_SURFACE_ISOVALUE
                                      bounds_error=False, fill_value=None)(points)
     coords = np.asarray(coords, dtype=float).reshape(-1, 3)
     classes = symmetry_classes(atoms_Z, coords)
+    tie = NEAREST_ATOM_TIE * float(X[1, 0, 0] - X[0, 0, 0])
     extrema, vertices = [], []
     for kind, i in local_extrema(points, triangles, values, radius):
-        offsets = points[i] - coords
-        distances = np.linalg.norm(offsets, axis=1)
-        atom = int(np.argmin(distances))
+        # atom: the first of the nearest atoms (the lowest index, whatever the last bits of the coordinates):
+        # its element in the table, its symmetry class, the direction of the marker
+        atoms, distance = nearest_atoms(points[i], coords, tie)
+        atom = atoms[0]
+        offset = points[i] - coords[atom]
         extrema.append({"kind": kind, "value": float(values[i]), "position": points[i].tolist(),
-                        "atom": atom, "distance": float(distances[atom]),
-                        "direction": (offsets[atom] / distances[atom]).tolist()})
+                        "atom": atom, "atoms": atoms, "distance": distance,
+                        "direction": (offset / np.linalg.norm(offset)).tolist()})
         vertices.append(int(i))
     # Groups of equivalent extrema (chained: a ~ b and b ~ c put a, b and c together)
     group = list(range(len(extrema)))
@@ -318,7 +338,7 @@ def mep_surface_extrema(rho, MEP, X, Y, Z, coords, isovalue=MEP_SURFACE_ISOVALUE
     return number_groups(extrema)
 
 
-def merge_rings(extrema, coords, up, tol=1.0e-4):
+def merge_rings(extrema, coords, up, tol=1.0e-4, tie=None):
     """Extrema of a linear molecule: one entry per ring around the axis.
 
     The MEP of a linear molecule has cylindrical symmetry: an extremum off the axis is a whole
@@ -328,7 +348,8 @@ def merge_rings(extrema, coords, up, tol=1.0e-4):
     ring = True, put on the side of up (the vertical of the picture: the marker stands out at
     the edge of the surface instead of hiding behind it). Other molecules: extrema unchanged.
 
-    extrema: mep_surface_extrema; coords: nuclei (n, 3, bohr); up: unit vector."""
+    extrema: mep_surface_extrema; coords: nuclei (n, 3, bohr); up: unit vector; tie: tolerance of the
+    nearest atoms (bohr, nearest_atoms; NEAREST_ATOM_TIE steps of the grid, GRID_STEP when None)."""
     coords = np.asarray(coords, dtype=float).reshape(-1, 3)
     if len(coords) < 2 or not extrema:
         return extrema
@@ -352,11 +373,12 @@ def merge_rings(extrema, coords, up, tol=1.0e-4):
                and abs(m["_t"] - t) < 0.3 and abs(m["_r"] - radius) < 0.3 for m in merged):
             continue
         q = origin + t * axis + radius * side
-        offsets = q - coords
-        distances = np.linalg.norm(offsets, axis=1)
-        atom = int(np.argmin(distances))
-        merged.append(dict(e, position=q.tolist(), atom=atom, distance=float(distances[atom]),
-                           direction=(offsets[atom] / distances[atom]).tolist(), ring=True, _t=t, _r=radius))
+        # a ring at the waist of a homonuclear molecule is equidistant from its atoms (known error 1.15)
+        atoms, distance = nearest_atoms(q, coords, NEAREST_ATOM_TIE * GRID_STEP if tie is None else tie)
+        atom = atoms[0]
+        merged.append(dict(e, position=q.tolist(), atom=atom, atoms=atoms, distance=distance,
+                           direction=((q - coords[atom]) / np.linalg.norm(q - coords[atom])).tolist(),
+                           ring=True, _t=t, _r=radius))
     for m in merged:
         m.pop("_t", None)
         m.pop("_r", None)

@@ -22,7 +22,7 @@ def computed():
     cd.results.excited_states.et_energies = [[33102.6]]
     cd.results.excited_states.et_oscs = [[float("nan")]]
     cd.derived.excited_states.selected_indices = [[0]]
-    cd.derived.wavefunction.MEP_maps.surface_extrema = [MEPExtremum("min", -0.05, [0, 0, 2.0], 1, 1.5, [0, 0, 1.0],
+    cd.derived.wavefunction.MEP_maps.surface_extrema = [MEPExtremum("min", -0.05, [0, 0, 2.0], 1, [1], 1.5, [0, 0, 1.0],
                                                                     0.01, 1, 1)]
     return cd
 
@@ -38,7 +38,7 @@ def test_content_and_units():
     assert state["oscillator_strength"] is None                           # NaN -> null
     assert state["selected"] is True
     ext = data["mep_extrema"][0]
-    assert ext["nearest_atom"] == 2                                       # numbered from 1
+    assert ext["nearest_atoms"] == [2]                                    # numbered from 1, a list (1.15)
     assert math.isclose(ext["value_kcal_mol"], -0.05 * KCAL_MOL_PER_HARTREE)
     assert math.isclose(ext["distance_pm"], 1.5 * PM_PER_BOHR)
     assert data["warnings"] == ["a warning"]

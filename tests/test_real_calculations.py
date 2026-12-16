@@ -451,9 +451,11 @@ def test_mep_color_range():
 
 
 # Gaussian 09 cubegen (potential=SCF) at the extrema found at step 0.1 (kcal/mol): kind, nearest
-# atom (index), value. Our values differ by less than 0.4 kcal/mol at this step.
+# atom (index, the first of the nearest atoms), value. Our values differ by less than 0.4 kcal/mol at this step.
+# The maximum of H2CO is equidistant from its two H (3.0459 bohr; atom 3 until known error 1.15 was fixed,
+# 15/12/2026: the last bits of the coordinates chose it).
 SURFACE_EXTREMA = {
-    "gaussian/h2co/OPT.log": [("min", 1, -29.71), ("min", 1, -29.71), ("max", 3, 24.01)],
+    "gaussian/h2co/OPT.log": [("min", 1, -29.71), ("min", 1, -29.71), ("max", 2, 24.01)],
     # sigma-hole on Br (max on the C-Br axis) inside a negative belt (3 minima, C3v)
     "gaussian/ch3x_mep/SP_CH3Br.log": [("min", 1, -15.09), ("min", 1, -15.09), ("min", 1, -15.08),
                                        ("max", None, 20.53), ("max", None, 20.53), ("max", None, 20.54),
@@ -484,6 +486,8 @@ def test_mep_surface_extrema(path):
         if atom is not None:
             assert ext["atom"] == atom
         assert abs(ext["value"] * KCAL_MOL_PER_HARTREE - value) < 0.5
+    if path == "gaussian/h2co/OPT.log":
+        assert [e["atoms"] for e in extrema] == [[1], [1], [2, 3]]
     # with the atomic numbers, the symmetry equivalents share a group (the same extrema)
     grouped = mep_surface.mep_surface_extrema(rho, mep, X, Y, Z, coords, atoms_Z=list(model.molecule.atoms_Z))
     assert [e["value"] for e in grouped] == [e["value"] for e in extrema]

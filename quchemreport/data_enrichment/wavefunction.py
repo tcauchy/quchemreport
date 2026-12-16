@@ -396,7 +396,8 @@ def compute_MEP_maps(computed_data, ref_data, nproc, step):
         extrema = mep_surface.mep_surface_extrema(rho, MEP, grid_X, grid_Y, grid_Z, coords,
                                                   atoms_Z=list(ref_data.molecule.atoms_Z or []) or None)
         computed_data.derived.wavefunction.MEP_maps.surface_extrema = mep_surface.as_extrema(mep_surface.merge_rings(
-            extrema, coords, _view_and_centre(ref_data)[2]))
+            extrema, coords, _view_and_centre(ref_data)[2],
+            tie=mep_surface.NEAREST_ATOM_TIE * float(grid_X[1, 0, 0] - grid_X[0, 0, 0])))
         # in quchemreport.log (audit point E4, 07/12/2026)
         messages.debug(f"MEP extrema on the {mep_surface.MEP_SURFACE_ISOVALUE} e-/bohr3 surface: {len(extrema)} "
                        f"found, {len(computed_data.derived.wavefunction.MEP_maps.surface_extrema)} after "

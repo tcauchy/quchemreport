@@ -317,7 +317,7 @@ the surface of a neutral molecule saturates). Red is negative (lone pairs, $\pi$
 positive (acidic hydrogens, $\sigma$-holes), green near zero. An ion has the sign of its charge
 everywhere: a cation is all blue, an anion all red.
 
-The **local minima and maxima** on the surface are listed with their value and nearest atom,
+The **local minima and maxima** on the surface are listed with their value and nearest atom (all of them when equidistant),
 $V_{S,min}$ and $V_{S,max}$ in bold. An extremum is kept when a saddle at least 0.5 kcal/mol deep
 separates it from any stronger one (topological prominence on the surface mesh), which removes the
 shoulders of a stronger site and keeps weak isolated ones ($\sigma$-holes). Equivalent extrema (equivalent

@@ -440,9 +440,13 @@ def render_MEP_extrema_table(section, computed_data: ComputedData, isovalue, ext
                  "max": next((e for e in extrema if e.kind == "max"), None)}
         for number, members in groups.items():
             ext = members[0]
-            indices = sorted({m.atom for m in members})
-            atom = (f"{PeriodicTable().element[atoms_Z[ext.atom]]} "
-                    f"(N°{', '.join(str(i + 1) for i in indices)})")
+            # every nearest atom of every member (an extremum equidistant from several atoms lists them
+            # all, mep_surface.nearest_atoms; known error 1.15), by element: "O (N°1, 2)", "C (N°1), N (N°2)"
+            by_element = {}
+            for i in sorted({i for m in members for i in m.atoms}):
+                by_element.setdefault(PeriodicTable().element[atoms_Z[i]], []).append(i)
+            atom = ", ".join(f"{element} (N°{', '.join(str(i + 1) for i in indices)})"
+                             for element, indices in by_element.items())
             kcal = f"{ext.value * KCAL_MOL_PER_HARTREE:+.1f}"
             au = f"{ext.value:+.4f}"
             if ext is first[ext.kind]:
