@@ -28,7 +28,7 @@ def amplitude_norm(transitions, deexcitations=()):
     prints no Y, exactly in TDA); None without any finite X (ORCA without TDA: weights printed, no
     coefficient).
 
-    Why X^2 - Y^2 (Thomas Cauchy, 10/12/2026, validation/audits_20261206/point_completeness/PLAN.md):
+    Why X^2 - Y^2 (Thomas Cauchy, 10/12/2026, studies/2026-12-06-audits/point_completeness/PLAN.md):
     full TD-DFT is normalized as sum (X^2 - Y^2) = 1, so a complete set of X sums to 1 + sum Y^2 > 1
     (H2CO, every amplitude printed: sum X^2 1.0020-1.0155, X^2 - Y^2 1.0000 for every state); with
     sum X^2 alone, 4 of the 33 Gaussian states called complete in the study of 08/12/2026 missed more
@@ -52,7 +52,7 @@ def build_nto_pairs(transitions, mo_coefficients, homos, max_pairs=2, min_weight
     as scanlog.split_deexcitations gives them, empty in TDA or with the default printing.
 
     Why (Thomas Cauchy, 08/12/2026): until then X alone, also when the log printed Y. Measured on 74
-    state-spins of Gaussian 09 logs printed with every amplitude (validation/revue_complete_20261128/
+    state-spins of Gaussian 09 logs printed with every amplitude (studies/2026-11-28-review/
     point_formulas): the hole and electron NTO are the same (overlap >= 0.98 for the non-degenerate
     states), but the weight of the first pair differs by up to 0.23 (O2 S9: 0.760 with X, 0.527 with
     X + Y). The same matrix as transition_densities.transition_orbital_pairs.

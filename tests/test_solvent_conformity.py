@@ -26,7 +26,7 @@ CASES = {
     "orca": ("orca6/h2co", "out", "OPT_FREQ", "CPCM", "water (CPCM, dielectric constant 80.15)"),
 }
 # Ionization energy (eV) all in the gas phase / all in water, from these logs (Slurm job 61647,
-# validation/revue_complete_20261128/point_solvent/measure_solvent.py)
+# studies/2026-11-28-review/point_solvent/measure_solvent.py)
 IONIZATION = {"gaussian": (10.6634, 7.1800), "orca": (10.6998, 7.5062)}
 TYPES = {"OPT": ["opt"], "OPT_FREQ": ["opt", "freq"]}   # the others are single points
 

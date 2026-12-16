@@ -77,7 +77,7 @@ CHIRAL_MIRROR_RMSD = 0.015
 # The CD or CPL spectrum of a log is flagged "gauges disagree", and the curve of the other gauge is drawn dashed,
 # when a band of either curve whose height is at least this fraction of the largest |value| of its own curve has
 # the opposite sign in the other curve (data_enrichment.chiroptics.gauge_disagreement). Calibrated on 14/12/2026
-# (audit finding F-SCI-3, validation/audits_20261206/point_fsci3/calibrate.py, calibrate.tsv, FINDINGS.md) on the
+# (audit finding F-SCI-3, studies/2026-12-06-audits/point_fsci3/calibrate.py, calibrate.tsv, FINDINGS.md) on the
 # chiral logs of tests/data and of the gauge experiment: every TDA log 58.7 to 100 % (ORCA 6.1 and Gaussian 09,
 # camphor and HCFClBr), every full TD-DFT log 0 to 6.7 % (ORCA camphor_TD_full, a band at 154 nm); 10 % proposed
 # and approved by Thomas Cauchy (14-15/12/2026) as the first round value above 6.7 %.

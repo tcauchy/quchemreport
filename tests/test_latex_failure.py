@@ -1,6 +1,6 @@
 """A failed LaTeX compilation stops with exit status 1 and keeps the LaTeX log.
 
-Review finding 2.7 (validation/revue_complete_20261128/JOURNAL.md) and point 3a of the analysis
+Review finding 2.7 (docs/decisions/2026-11-28-full-review.md) and point 3a of the analysis
 by Codex (02/12/2026): the exit status of pdflatex was ignored, so a failed compilation printed
 "Probably a LateX error.", removed the .log in clean mode and exited with status 0. Fixed
 04/12/2026; a non-zero status with a PDF is a failure too (Thomas Cauchy).

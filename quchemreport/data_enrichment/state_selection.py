@@ -21,7 +21,7 @@ At most ``max_selected_states`` states are kept: user states first, then the low
 SOC triplets, and the band states from the strongest band. Each state keeps the reasons of its
 selection, written under the table of the report.
 
-Why (decisions of Thomas Cauchy, 27/11/2026; calibration validation/calculs_20261127/selection on
+Why (decisions of Thomas Cauchy, 27/11/2026; calibration studies/2026-11-27-calibrations/state_selection on
 [6]helicene (40 singlets, 20 triplets), a push-pull dye (30 singlets), acetone and CHFClBr):
 the former rule (first five states, plus f > 0.1 or |R| > 10) missed the bands made of several
 weak states and kept every state above a fixed strength, however many; with the rule above,

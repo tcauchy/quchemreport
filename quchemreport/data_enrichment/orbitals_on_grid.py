@@ -9,7 +9,7 @@ Orbitals and densities are evaluated with QMCkl (qmckl_backend) on a regular gri
 covers the molecule with a margin of parameters.GRID_MARGIN (5 bohr), with a step of
 parameters.GRID_STEP (0.075 bohr) by default. The former engine, orbkit, was removed on
 29/11/2026 (QMCkl had replaced it by default on 19/11/2026: faster, mixed Cartesian/spherical
-basis sets, core correction of the MEP; comparisons in validation/).
+basis sets, core correction of the MEP).
 
 Effective core potentials are taken into account through the core electrons read by cclib:
 the nuclear charges seen by the orbitals are Z minus the core electrons (nuclear_charges), and

@@ -1,6 +1,6 @@
 """Unknown keys of the YAML file are ignored with a warning (yaml_loader.report_unknown_keys).
 
-Review finding 1.6 (validation/revue_complete_20261128/JOURNAL.md) and point 3b of the analysis by
+Review finding 1.6 (docs/decisions/2026-11-28-full-review.md) and point 3b of the analysis by
 Codex (02/12/2026): pydantic ignored them silently, so "spectrum_axes: nm" left the axis in
 wavenumbers and "max_selected_state: 30" kept 15. Warning only, and a Note in debug for
 output.include.NMR and camera_view, which every YAML file of 04/12/2026 has (Thomas Cauchy).

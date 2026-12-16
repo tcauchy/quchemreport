@@ -2,7 +2,7 @@
 # Reference pictures of the snapshot tests (portable mode, tests/snapshot.py), kept on the branch
 # snapshot-pictures: ONE commit, replaced at each regeneration, so that the repository keeps only
 # the current reference pictures, not every generation (Thomas Cauchy, 11/12/2026,
-# validation/audits_20261206/point_tolerance/PLAN.md). files.json of each snapshot holds the sha256
+# studies/2026-12-06-audits/point_tolerance/PLAN.md). files.json of each snapshot holds the sha256
 # of its pictures: "check" says whether the pictures here are those of the snapshots.
 #
 #   tests/snapshot_pictures.sh fetch     get the branch from origin into tests/snapshot_pictures, then check

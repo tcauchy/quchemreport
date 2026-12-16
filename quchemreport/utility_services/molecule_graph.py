@@ -10,7 +10,7 @@ the GPL version 2 only, which does not combine with the licence planned for QuCh
 has had no release since 2020; RDKit (BSD) was already in the environment. Measured on the 146
 molecules of the MEP studies (H to I, Cu, Zn, Pt) before the switch: the same bonds for 146/146,
 the same classes of equivalent atoms for 144/146 and the same MEP extrema tables for all
-(validation/revue_complete_20261128/rdkit_vs_openbabel/README.md).
+(studies/2026-11-28-review/rdkit_vs_openbabel/README.md).
 """
 
 from collections import Counter
@@ -22,7 +22,7 @@ import numpy as np
 from quchemreport.utility_services import units
 
 # Limit of the search for bond orders (RDKit DetermineBondOrders). Without it the search can
-# run for minutes: more than 60 s for a neutral molecule of 85 atoms (DAdd_111). Measured on the
+# run for minutes: more than 60 s for a neutral molecule of 85 atoms. Measured on the
 # 146 molecules of the MEP studies (28/11/2026): the 85 molecules that get bond orders without
 # a limit get them with 10^4 iterations already (at most 1.6 s); 10^5 keeps a factor 10 of
 # margin and costs at most 7 s, once per report.

@@ -16,7 +16,7 @@ from quchemreport.utility_services import messages
 # Share of sum k^2 kept for the Lambda index: the largest k^2 first, the pairs left out change
 # Lambda by at most 1e-5 of it (0 <= O_ia <= 1), and bound the number of orbitals on the grid for
 # a log printed with every amplitude (push-pull H2N-(CH=CH)6-NO2, 10 states: 242 orbitals instead
-# of all; 08/12/2026, validation/revue_complete_20261128/point_formulas).
+# of all; 08/12/2026, studies/2026-11-28-review/point_formulas).
 LAMBDA_WEIGHT_KEPT = 1.0 - 1.0e-5
 
 
@@ -27,7 +27,7 @@ def density_centre(rho_T, X, Y, Z, geometry):
     row of coordinates per atom, bohr).
 
     Why the centroid for a zero density (Thomas Cauchy, 10/12/2026,
-    validation/audits_20261206/point_debian13/PLAN_TDIP.md): |rho_T| is then rounding noise and so was
+    studies/2026-12-06-audits/point_debian13/PLAN_TDIP.md): |rho_T| is then rounding noise and so was
     its weighted centre. O2, Gaussian 09, T3 (3Sigma_u+, zero by symmetry, |rho_T| <= 7e-17): the
     forbidden-transition sphere was drawn 0.156 bohr off the bond middle along the bond, a point
     that D_inf_h symmetry forbids, and at a different place on another machine (cluster
@@ -272,7 +272,7 @@ def ES_densities(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4,
     from the transition dipole printed by Gaussian (53 degrees for the bright state S10). With
     the signed, linear sum and all the amplitudes X and Y (Gaussian IOp(9/40=4)), the dipoles
     printed by Gaussian are found again within 1.4 degrees and 2 % on 20 states of acetone and
-    HCFClBr (validation/calculs_20261127/tdip). With the amplitudes printed by default (X above
+    HCFClBr (studies/2026-11-27-calibrations/transition_dipole). With the amplitudes printed by default (X above
     0.1 only) the direction is within 3-38 degrees and the norm 2 to 8 times too large: the
     report therefore draws the dipole of the log and says when the density is approximate.
 
@@ -294,7 +294,7 @@ def ES_densities(data_model: LogData, transitions, grid_step=GRID_STEP, nproc=4,
     difference, transition density) and its Lambda, and only the selected states were read
     (excited_states.compute_ES_transitions_and_EDD, the pictures, the table, the JSON export). In the
     snapshots camphor_g09 kept the grids of 10 states for 3 selected; each state holds two grids of
-    277 MiB for [6]helicene, whose report peaked at 40.8 GiB (validation/audits_20261206/point_memory).
+    277 MiB for [6]helicene, whose report peaked at 40.8 GiB (studies/2026-12-06-audits/point_memory).
     The values of a state do not depend on the other states (lambda_indices sums pair by pair), so
     computing the selected ones only changes nothing in the report.
 

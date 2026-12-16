@@ -1,6 +1,6 @@
 """engine.run removes its temporary folder (the log files split into steps).
 
-Finding 1.7 of the review of 28/11/2026 (validation/revue_complete_20261128/JOURNAL.md):
+Finding 1.7 of the review of 28/11/2026 (docs/decisions/2026-11-28-full-review.md):
 tempfile.mkdtemp was never removed; 574 folders (2.0 GB) had piled up in /tmp on the login
 node. The stages after the parsing are replaced by stubs: only the folder is tested here, the
 full runs being covered by the slow and snapshot tests.

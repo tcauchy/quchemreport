@@ -3,7 +3,7 @@
 
 The positive belt at the waist of O2 is equidistant from both O atoms; np.argmin took one of them by the last
 bits of the coordinates. Real log gaussian/o2/OPT.log (snapshot o2_g09), translated by 1e-10 bohr along the
-vectors of seeds 0 and 2 of the study (validation/known_error_1_15_20261215, job 63397): before the fix the
+vectors of seeds 0 and 2 of the study (studies/2026-12-06-audits/known_error_1_15, job 63397): before the fix the
 ring maximum was given O N°2 and O N°1; after, both O atoms in both runs. A translation changes no physical
 value, only the last bits of where the molecule falls on the grid.
 

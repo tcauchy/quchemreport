@@ -37,7 +37,7 @@ The script uses the conda environment and the cclib of the lab machine (`QUCHEMR
 ## Cases and features
 
 Which report run goes through which feature, measured with coverage on 28/11/2026 (code
-37f417d; study and tools: `validation/revue_complete_20261128/references/README.md`). A change
+37f417d; study and tools: `studies/2026-11-28-review/references/README.md`). A change
 lists the features it touches and shows that a case below goes through them; otherwise a case
 is added first, with the old code (CONTRIBUTING.md, section 1.3).
 

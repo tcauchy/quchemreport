@@ -4,7 +4,7 @@ on 15/12/2026).
 chiroptics.spectrum_rotatory_strengths gives R(velocity) for full linear response (cclib excited_states_method
 TD-DFT or RPA) when every state has one, else R(length): Tamm-Dancoff (TDA, CIS), other or unknown methods. Data:
 orca6/camphor/TD (ORCA 6.1, TDA), where S2 has R(length) -3.54 and R(velocity) +4.22, and gaussian/camphor/TD
-(Gaussian 09, full TD-DFT) (validation/audits_20261206/point_fsci3/gauges.tsv and FINDINGS.md).
+(Gaussian 09, full TD-DFT) (studies/2026-12-06-audits/point_fsci3/gauges.tsv and FINDINGS.md).
 
 Run (see tests/README.md): tests/run_tests.sh -k spectrum_gauge
 """
@@ -69,7 +69,7 @@ def test_caption_names_the_gauge_and_its_reason(gauge, method, expected):
 
 
 # --- commit 3/5: the curve of the other gauge and the "gauges disagree" flag (calibrated 14/12/2026, threshold
-# parameters.GAUGE_DISAGREEMENT_THRESHOLD; validation/audits_20261206/point_fsci3/calibrate.tsv)
+# parameters.GAUGE_DISAGREEMENT_THRESHOLD; studies/2026-12-06-audits/point_fsci3/calibrate.tsv)
 
 def test_gauge_disagreement_measure():
     import numpy as np

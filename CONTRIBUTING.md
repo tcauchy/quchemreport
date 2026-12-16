@@ -66,7 +66,7 @@ Gaussian de-excitation amplitudes before November 2026.
   digit. The values passed between the stages (`LogData`, `ComputedData`) are saved to a file
   and compared exactly: with the same environment and threads, the results are bit-identical
   from run to run and from node to node (measured on 28/11/2026 on gn02, gn03 and cn04,
-  `validation/revue_complete_20261128/references/README.md`), so the tolerance is **0**. The
+  `studies/2026-11-28-review/references/README.md`), so the tolerance is **0**. The
   tools: `tests/snapshot.py` (snapshot tests of `tests/test_snapshots.py`, run with the slow
   tests) and, for the large reference reports, the scripts of that folder. The numbers written
   in the report source must be strictly identical.

@@ -106,7 +106,7 @@ class QualityChecks(BaseModel):
     # Same program version for all the log files; true stops, false (default) warns with the
     # version of each log (conformity.check_program_version). Added 12/12/2026 (Thomas Cauchy) with
     # ORCA 7.0 beside 6.1 on the cluster: the acetone reports of both versions agree within noise
-    # except the spin-orbit couplings (validation/orca7_20261212/FINDINGS.md), so a warning only.
+    # except the spin-orbit couplings (studies/2026-11-27-calibrations/orca7/FINDINGS.md), so a warning only.
     program_version: bool = False
 
 class QualityControl(BaseModel):
@@ -451,7 +451,7 @@ class Output(BaseModel):
     # Form of the report, not its content (which follows output.include): full (title page, headers,
     # full hashes in the provenance) or minimal (plain title, easy to convert to a word processor for
     # supporting information). Named verbosity (full | si | text) until 10/12/2026, when it also left out
-    # content (Thomas Cauchy, validation/audits_20261206/point_layout/PLAN.md); the old key is read by
+    # content (Thomas Cauchy, studies/2026-12-06-audits/point_layout/PLAN.md); the old key is read by
     # yaml_loader.read_old_verbosity.
     layout: str = "full"
     include: OutputInclude

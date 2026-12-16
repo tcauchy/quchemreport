@@ -5,7 +5,7 @@ conformity.extract_data_models removed as many signs as the charge has character
 for |charge| <= 2 only, so a set mixing an ion of charge 3 or more with another charge stopped on
 "not all of the same molecule". Real logs: Gaussian 09 D.01 single points of H2O at charges +3 and
 -3 (doublets), B3LYP/6-31G* as H2O_SPplus.log, at the last geometry of H2O_OPT.log
-(validation/ob1_20261215/calcs, job 63393).
+(studies/2026-12-06-audits/ob1/calcs, job 63393).
 
 Run (see tests/README.md): tests/run_tests.sh -k formula_charge
 """

@@ -12,7 +12,7 @@ cannot give in the off-screen rendering (Xvfb, Mesa llvmpipe): its ambient occlu
 striped and black faces, and its anti-aliasing (FXAA, MSAA) gave black or unchanged pictures
 (19/11/2026). POV-Ray adds anti-aliased edges, soft shadows and ambient occlusion (radiosity).
 
-What was measured on the acetone HOMO (26/11/2026, scripts in validation/couleurs_20261126):
+What was measured on the acetone HOMO (26/11/2026, scripts in studies/2026-11-27-calibrations/povray):
   - the camera of fit_camera, written as is, gives the same framing as VTK to the pixel, so
     that the labels placed from the VTK picture (atom numbers, MEP extrema) stay in place;
   - the exporter writes numbers with the locale of the process: "1,000000" in a French

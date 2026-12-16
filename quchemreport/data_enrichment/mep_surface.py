@@ -44,7 +44,7 @@ EXTREMA_RADIUS = 1.0
 # that a group is ended only by a stronger, non-equivalent extremum, and all its members share the
 # prominence of the group. Groups less prominent than PROMINENCE_MIN (hartree/e; 0.5 kcal/mol)
 # are not reported.
-# Why (decision of Thomas Cauchy, 27/11/2026; study validation/calculs_20261127/mep_topology on
+# Why (decision of Thomas Cauchy, 27/11/2026; study studies/2026-11-27-calibrations/mep_topology on
 # the 146 calculations of the laboratory used below, 4661 extrema):
 # - the former criterion (26/11/2026: V_ext - median of V on a shell 1.5-2.5 bohr around, at least
 #   0.5 kcal/mol) depended on the radius of the shell, and kept "shoulders": a weaker extremum on
@@ -56,8 +56,8 @@ EXTREMA_RADIUS = 1.0
 # - alone, it is too severe: two equivalent extrema (the lone pairs of a carbonyl, the H atoms
 #   of a methyl group) are joined by a shallow saddle, and the weaker one would be dropped; hence
 #   the groups;
-# - with the groups and the same 0.5 kcal/mol threshold: 3909 extrema reported instead of 4638
-#   (16 % fewer, a single one gained), in 3120 groups; no real chemical site lost in the cases
+# - with the groups and the same 0.5 kcal/mol threshold: 3928 extrema reported instead of 4638
+#   (712 lost, 2 gained), in 3120 groups; no real chemical site lost in the cases
 #   examined. The threshold keeps its meaning: below it, a site is not separated from a stronger
 #   one;
 # - cost: about 1 s for a surface of 180 000 vertices, 2 s for 410 000 (Python lists: 4 to 5
@@ -70,14 +70,14 @@ PROMINENCE_MIN = 0.5 / units.KCAL_MOL_PER_HARTREE
 # by several kcal/mol through the conformation (median 2.1 kcal/mol between extrema of the same
 # class); the differences between symmetry equivalents come from the grid (21 % of the pairs of
 # the same class within 0.05 kcal/mol, 25 % within 0.1, then a slow rise without valley). 0.1 was
-# too strict (two equivalent oxygens of DAdd_133 differ by 0.10 and 0.13 kcal/mol); 1.0 also
+# too strict (two equivalent oxygens of one molecule differ by 0.10 and 0.13 kcal/mol); 1.0 also
 # groups sites that are only similar.
 EQUIVALENT_TOL = 0.3 / units.KCAL_MOL_PER_HARTREE
 # Nearest atoms of an extremum: every nucleus within NEAREST_ATOM_TIE grid steps of the nearest one
 # (nearest_atoms). Why (known error 1.15, Thomas Cauchy 15/12/2026, half a grid step): an extremum
 # equidistant from several atoms (the positive belt at the waist of O2) was given the one atom np.argmin
 # found first, which followed the last bits of the coordinates: o2_g09 gave O N°1 in 6 and N°2 in 4 of
-# 10 translations of the molecule by 1e-10 bohr (validation/known_error_1_15_20261215/FINDINGS.md). The
+# 10 translations of the molecule by 1e-10 bohr (studies/2026-12-06-audits/known_error_1_15/FINDINGS.md). The
 # position of an extremum is a vertex of the surface mesh, built on the grid, so distances closer than
 # about half a step cannot be told apart.
 NEAREST_ATOM_TIE = 0.5

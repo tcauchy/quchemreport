@@ -6,7 +6,7 @@ results (a ``[refactor]``, CONTRIBUTING.md section 1.3) can be checked exactly:
 - ``values.json.gz``: every number passed between the stages (LogData of each step,
   ComputedData), compared exactly: results are bit-identical from run to run and from node
   to node (gn02, gn03, cn04 with the same threads; measured on 28/11/2026,
-  validation/revue_complete_20261128/references/README.md), so the tolerance is 0;
+  studies/2026-11-28-review/references/README.md), so the tolerance is 0;
 - ``report.tex``: the LaTeX source of the report, compared line by line (the PDF holds the date
   of the run and is not compared);
 - ``files.json``: the sha256 of every picture rendered by VTK, of every text file (spectra) and of
@@ -21,7 +21,7 @@ results (a ``[refactor]``, CONTRIBUTING.md section 1.3) can be checked exactly:
   that differ and the largest relative difference, to judge an installation elsewhere (audit
   point C2, 08/12/2026: without it every snapshot was skipped outside the cluster).
 
-Two modes (audit point 4, Thomas Cauchy, 10-11/12/2026, validation/audits_20261206/point_tolerance):
+Two modes (audit point 4, Thomas Cauchy, 10-11/12/2026, studies/2026-12-06-audits/point_tolerance):
 
 - ``strict`` (default): everything exact, as above. The check of a ``[refactor]`` on the cluster.
 - ``portable`` (``QUCHEMREPORT_SNAPSHOT_MODE=portable``): another machine computes the same results up
@@ -122,7 +122,7 @@ CASES = {
     # the minimal layout, named si (supporting information; verbosity si until 10/12/2026); every other report is full
     "h2co_si": ("gaussian", H2CO_G09, {**ALL_SECTIONS, "output.layout": "minimal"}),
     # a report without any grid picture, every picture option off (the coverage the text verbosity gave,
-    # removed after this case was added: validation/audits_20261206/point_layout/PLAN.md, 10/12/2026); the
+    # removed after this case was added: studies/2026-12-06-audits/point_layout/PLAN.md, 10/12/2026); the
     # grids of the excited states are still computed for Lambda, d_CT and q_CT
     "h2co_nopictures": ("gaussian", H2CO_G09, {**ALL_SECTIONS, "output.layout": "minimal",
                                                "output.include.wavefunction.MO_analysis.MO_diagrams": False,

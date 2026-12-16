@@ -1,6 +1,6 @@
 """Fukui functions only from single points at the geometry and orientation of the reference.
 
-Finding 1.5 of the review of 28/11/2026 (validation/revue_complete_20261128/JOURNAL.md and
+Finding 1.5 of the review of 28/11/2026 (docs/decisions/2026-11-28-full-review.md and
 point_1.5/): the density of an ion is computed at its own coordinates on the grid of the
 reference, so a single point in another orientation gives a wrong Fukui function. The quality
 checks did not see it (the nuclear repulsion does not change with a rotation). Measured with

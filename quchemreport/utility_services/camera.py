@@ -48,7 +48,7 @@ PLANAR = 0.1               # smallest / largest principal variance of a flat mol
 PLANAR_TILT = 10.0         # degrees of tilt of the face-on view of flat molecules (depth cue,
                            # as the former elevation of 10 degrees)
 GLOBULAR = 0.4             # smallest / largest principal variance of a globular molecule
-                           # (0.5 missed the spiro compound PhT4, at 0.47, which needs two views)
+                           # (0.5 missed a spiro compound, at 0.47, which needs two views)
 RING_FLATNESS = 0.2        # A: rms distance of the ring atoms to their mean plane
 EDGE_ON = 0.5              # mean |cos(ring normal, view)| below which rings are seen edge-on
 # Strict pi-stacking (parallel rings 3.3-4 A apart) missed the cases that need a side view: the

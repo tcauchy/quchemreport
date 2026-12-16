@@ -5,7 +5,7 @@ that does not print its basis set escaped the check, and a 5D log among 6D logs 
 record pure or Cartesian functions, so their printed basis sets are equal). Now (Thomas Cauchy, 14/12/2026):
 number of basis functions, printed basis set, and the name of the basis set for a pair of logs of which one at
 least does not print it (conformity._basis_set_differences). Probe of every log of tests/data:
-validation/audits_20261206/point_basis/FINDINGS.md.
+studies/2026-12-06-audits/point_basis/FINDINGS.md.
 """
 from types import SimpleNamespace
 

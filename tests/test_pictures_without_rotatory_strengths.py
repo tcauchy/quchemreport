@@ -1,6 +1,6 @@
 """Excited-state pictures do not depend on the rotatory strengths.
 
-Finding 1.9 of the review of 28/11/2026 (validation/revue_complete_20261128/JOURNAL.md):
+Finding 1.9 of the review of 28/11/2026 (docs/decisions/2026-11-28-full-review.md):
 generate_visualization.output_ES_EDD_and_transition_density skipped a TD model whose rotatory strengths were
 None, although it does not use them; its EDD, transition density and dipole pictures, already
 computed, were lost. No log of tests/data gives None today (cclib gives the values, or [] when

@@ -4,8 +4,8 @@
 - Status: accepted
 - Kind: science (see CONTRIBUTING.md)
 - Code: `quality_check_engine.conformity._basis_set_differences`, `check_theory`
-- Study: probe of every log of `tests/data` (160 steps), `validation/audits_20261206/point_basis` (not in the
-  repository: `probe_basis.py`, `probe_basis.tsv`, `FINDINGS.md`); tests `tests/test_basis_set_check.py`
+- Study: probe of every log of `tests/data` (160 steps), `studies/2026-12-06-audits/point_basis` (`probe_basis.py`,
+  `probe_basis.tsv`, `FINDINGS.md`); tests `tests/test_basis_set_check.py`
 
 ## Problem
 

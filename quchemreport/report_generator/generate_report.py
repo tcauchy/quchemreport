@@ -182,7 +182,7 @@ def generate_report(computed_data: ComputedData, config: Config, *,
     # Form of the report (output.layout): full has a decorated layout, pretty but not suited to a
     # conversion to a word processor; minimal has a plain title, for supporting information. The content
     # is the same, decided by output.include (until 10/12/2026 the verbosity si and text also left out
-    # content; validation/audits_20261206/point_layout/PLAN.md).
+    # content; studies/2026-12-06-audits/point_layout/PLAN.md).
     layout = config.output.layout
     
     if config.logging.level != "debug":

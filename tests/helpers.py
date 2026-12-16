@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 # Options of a report without any grid picture (short runs of the tests); replaces the text
-# verbosity, removed on 10/12/2026 (validation/audits_20261206/point_layout/PLAN.md)
+# verbosity, removed on 10/12/2026 (studies/2026-12-06-audits/point_layout/PLAN.md)
 WITHOUT_PICTURES = {"output.layout": "minimal",
                     "output.include.wavefunction.MO_analysis.MO_diagrams": False,
                     "output.include.wavefunction.MEP_maps": False,

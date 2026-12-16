@@ -148,7 +148,7 @@ CD_BANDS_SOURCE = (" Band heights from the rotatory strengths: Stephens and Hara
 # Gauge of the rotatory strengths of the CD and CPL spectra, named in their captions with the reason of the
 # choice (audit finding F-SCI-3: the captions did not say it until 14/12/2026, while the table gives both gauges
 # and the two can differ, even in sign, with TDA; gauge chosen from the method since 15/12/2026,
-# chiroptics.spectrum_rotatory_strengths; validation/audits_20261206/point_fsci3/FINDINGS.md).
+# chiroptics.spectrum_rotatory_strengths; studies/2026-12-06-audits/point_fsci3/FINDINGS.md).
 CD_GAUGE_LENGTH = (" Rotatory strengths in the length gauge, R(length), which depends on the origin of the "
                    "program.")
 CD_GAUGE_VELOCITY = (" Rotatory strengths in the velocity gauge, R(velocity), which does not depend on the "
@@ -217,13 +217,13 @@ def tda_chiroptics_note(logs) -> NoEscape | None:
     their gauges stay ambiguous and how to remove it, with what ORCA's full TD-DFT costs; None without such logs.
 
     Why (audit finding F-SCI-3; Thomas Cauchy, 14-15/12/2026: then say that tda false, on the other hand, does
-    not allow the EDD to be computed): measured (validation/audits_20261206/point_fsci3/FINDINGS.md), in full TD-DFT
+    not allow the EDD to be computed): measured (studies/2026-12-06-audits/point_fsci3/FINDINGS.md), in full TD-DFT
     R(length) and R(velocity) converge to each other with the basis (within 3 % from def2-TZVP, HCFClBr and
     camphor), in TDA they never do, so a full TD-DFT calculation removes the ambiguity of the dashed curves. It is
     not said that full TD-DFT is closer to experiment: not established. ORCA 6.1 and 7.0 with tda false print the
     weights of the excitations only, not their signed amplitudes (review finding 1.3; point_fsci3/FINDINGS.md,
     "ORCA 7.0 with tda false"; docs/manual/manual.md, "ORCA: keep the Tamm-Dancoff approximation"). One report
-    with both logs works: validation/audits_20261206/point_fsci3/two_td (job 63343)."""
+    with both logs works: studies/2026-12-06-audits/point_fsci3/two_td (job 63343)."""
     if not logs:
         return None
     files = ", ".join(name for _, name, _ in logs)

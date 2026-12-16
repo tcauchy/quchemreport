@@ -7,7 +7,7 @@ affinity could be differences between two methods. Now the method that cclib rea
 (scanlog.process_logfile; Thomas Cauchy, 14/12/2026: what matters is not to mix heterogeneous data, so
 a log file alone gives a report, another log is left out, and the reference among other files stops). MP2 and RI-MP2 are not told apart (cclib names both
 MP2; 8.4e-5 hartree on H2O def2-SVP with ORCA 7.0): the report shows what is read, as for RIJCOSX or the
-integration grid. Probe: validation/audits_20261206/point_postscf/FINDINGS.md.
+integration grid. Probe: studies/2026-12-06-audits/point_postscf/FINDINGS.md.
 """
 import os
 from types import SimpleNamespace

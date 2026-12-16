@@ -145,7 +145,7 @@ def occupations(data_model, n_mo):
     # electron_count.valence_electrons: sum(Z) - ECP core electrons - charge, the count also used
     # by the check before the grids and by the MEP. Until 05/12/2026 written again here, with
     # np.sum(core_electrons_per_atoms), which failed if cclib gave no core electrons (never seen:
-    # 113 logs of tests/data all have them, validation/revue_complete_20261128/point_10.6).
+    # 113 logs of tests/data all have them, studies/2026-11-28-review/point_10.6).
     ele_num = valence_electrons(data_model)
     ue = data_model.molecule.multiplicity - 1
     occ = np.zeros(n_mo)

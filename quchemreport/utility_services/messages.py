@@ -290,7 +290,7 @@ def timed(step: str):
 
     With the peak memory of the run so far (peak_memory; audit finding F-ENG-3, 15/12/2026), so that the
     step that raises the peak can be found from quchemreport.log, as the external sampler of
-    validation/audits_20261206/point_memory did from outside.
+    studies/2026-12-06-audits/point_memory did from outside.
 
     Usage: ``with messages.timed("MEP maps"): ...``"""
     start = time.perf_counter()

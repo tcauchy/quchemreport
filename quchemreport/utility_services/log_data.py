@@ -10,7 +10,7 @@ Units: given beside each field. They are those of cclib, except the total, start
 thermochemical energies, converted to hartree by scanlog; the MO energies stay in eV and the
 excitation energies in cm-1, as cclib gives them. Checked on 07/12/2026 (audit point E4) on the
 H2CO and HCFClBr test logs of Gaussian 09 and ORCA 6.1, each value against the line of the log
-that prints it (validation/audits_20261206/point_E4/units/measure.py and .out). Where the value
+that prints it (studies/2026-12-06-audits/point_E4/units/measure.py and measure.txt). Where the value
 contradicts cclib's documentation (cclib/parser/data.py), the comment gives the unit of the
 value and says so. Until then this docstring said "hartree for the energies", which was wrong
 for the MO and excitation energies, and utility_services/JSON_units.txt (read by no code, removed the same day) gave

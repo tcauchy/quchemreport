@@ -39,7 +39,7 @@ class NTOTests(unittest.TestCase):
 
     def test_real_log_with_every_amplitude(self):
         """H2CO S4, Gaussian 09 IOp(9/40=4): first pair 0.6985 with X + Y (independent SVD,
-        validation/revue_complete_20261128/point_formulas/lambda_nto.py), 0.7823 with X alone."""
+        studies/2026-11-28-review/point_formulas/lambda_nto.py), 0.7823 with X alone."""
         from tests.helpers import read_steps
         m = read_steps("gaussian/h2co/TD_full.log")[-1]
         es, wf = m.results.excited_states, m.results.wavefunction

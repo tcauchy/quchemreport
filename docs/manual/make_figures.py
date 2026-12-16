@@ -5,7 +5,7 @@
 - R2_acetone_orca: examples/acetone/orca/report.yaml with the logs of tests/data/orca7/acetone;
 - R3_camphor_gaussian: examples/camphor/gaussian/report.yaml with the logs of tests/data/gaussian/camphor;
   figures 9 and 10 remade on 15/12/2026 with QuChemReport d86a213 (CD and CPL from R(velocity) for full
-  TD-DFT, audit finding F-SCI-3; validation/manual_figures_20261215, job 63375).
+  TD-DFT, audit finding F-SCI-3; job 63375).
 
 Make each report in a folder of that name (logs gunzipped beside its report.yaml), all under one
 folder RUNS, then, with the python of the conda environment (Pillow; pdftoppm for figure 1):

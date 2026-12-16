@@ -5,8 +5,8 @@
 - Kind: science (see CONTRIBUTING.md)
 - Code: `utility_services.log_data.level_of_theory`, `quality_check_engine.conformity.check_theory`,
   `parser_engine.scanlog.process_logfile`
-- Study: probe of the post-SCF logs, `validation/audits_20261206/point_postscf` (not in the repository:
-  `FINDINGS.md`, `sweep_level_of_theory.txt`); tests `tests/test_level_of_theory.py`, `tests/test_total_energy.py`
+- Study: probe of the post-SCF logs, `studies/2026-12-06-audits/point_postscf` (`FINDINGS.md`,
+  `sweep_level_of_theory.txt`); tests `tests/test_level_of_theory.py`, `tests/test_total_energy.py`
 
 ## Problem
 

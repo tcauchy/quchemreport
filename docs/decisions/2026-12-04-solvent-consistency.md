@@ -22,7 +22,7 @@ by the analysis of Codex (2026-12-02, point 2); not in `docs/known_errors.md`.
 Formaldehyde, PBE0, at the ground-state optimized geometry (same coordinates and orientation
 for all the logs): Gaussian 09 D.01 6-31G(d) with SMD water, ORCA 6.1 def2-SVP with CPCM
 water. "Mixed" = gas-phase reference with the cation and anion in water. Values from the
-current code (Slurm job 61647, `validation/revue_complete_20261128/point_solvent/measure_solvent.py`).
+current code (Slurm job 61647, `studies/2026-11-28-review/point_solvent/measure_solvent.py`).
 
 | | Gaussian SMD | ORCA CPCM |
 |---|---|---|
@@ -75,7 +75,7 @@ includes the single points, and by `same_geometry` for the Fukui grids (review f
   that cclib does not read has an unknown medium (warning, "unknown" in the report) instead of
   gas phase: measured with water, the Gaussian Onsager model (4.3 kcal/mol from the gas phase)
   and ORCA openCOSMO-RS were reported as gas phase before
-  (`validation/revue_complete_20261128/point_A1/FINDINGS.md`). The maintainer chose a warning,
+  (`studies/2026-11-28-review/point_A1/FINDINGS.md`). The maintainer chose a warning,
   not a stop. To be confirmed for each other program before it is supported.
 - Explicit solvent molecules and other environments (QM/MM, periodic) are not seen by this
   check.

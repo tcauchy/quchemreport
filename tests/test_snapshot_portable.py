@@ -1,8 +1,8 @@
 """Portable mode of the snapshot comparison (tests/snapshot.py; audit point 4, approved by Thomas Cauchy
-on 10-11/12/2026, validation/audits_20261206/point_tolerance/PLAN.md).
+on 10-11/12/2026, studies/2026-12-06-audits/point_tolerance/PLAN.md).
 
 The real values are those of the runs of 9e549c1 on the cluster and on Debian 13 (Thomas's office
-computer, 10/12/2026, validation/audits_20261206/point_debian13): rounding differences must pass, the
+computer, 10/12/2026, studies/2026-12-06-audits/point_debian13): rounding differences must pass, the
 noise centre of the zero transition density of O2 T3 (the defect fixed by 477f2c7) must not."""
 import numpy as np
 import pytest

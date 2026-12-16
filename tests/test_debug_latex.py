@@ -1,6 +1,6 @@
 """logging.level debug keeps the LaTeX output and auxiliary files, as docs/configuration.md says.
 
-Finding 1.11 of the review of 28/11/2026 (validation/revue_complete_20261128/JOURNAL.md):
+Finding 1.11 of the review of 28/11/2026 (docs/decisions/2026-11-28-full-review.md):
 engine.run always passed "clean" to generate_report, so even in debug the pdflatex output went
 to /dev/null and the .aux and .log files were removed; a failed compilation only printed
 "Probably a LaTeX error."

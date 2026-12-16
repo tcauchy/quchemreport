@@ -35,7 +35,7 @@ def allocated_cores() -> int:
     --cpus-per-task of the script); otherwise the CPUs it may run on (sched_getaffinity: the cores Slurm bound
     to a job without --cpus-per-task, or those of the machine).
 
-    Why SLURM_CPUS_PER_TASK first (measured 15/12/2026, job 63345 on cn02, validation/audits_20261206/point_feng3):
+    Why SLURM_CPUS_PER_TASK first (measured 15/12/2026, job 63345 on cn02, studies/2026-12-06-audits/point_feng3):
     with --cpus-per-task=3, sched_getaffinity gives 4, because Slurm allocates whole cores (CR_Core) and the node
     has two hardware threads per core; the user reserved 3."""
     reserved = os.environ.get("SLURM_CPUS_PER_TASK", "")

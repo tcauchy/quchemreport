@@ -5,7 +5,7 @@ surface extrema and a POV-Ray picture were skipped with one line and no tracebac
 RDKit and a bug looked the same. Now the expected failures keep their message, and a bug either
 skips its part with its traceback (MEP extrema, POV-Ray: the VTK picture is kept) or stops the
 program (RDKit). The bare excepts of the log reader are checked in
-validation/revue_complete_20261128/point_excepts (every log of tests/data gives the same models).
+studies/2026-11-28-review/point_excepts (every log of tests/data gives the same models).
 """
 import types
 

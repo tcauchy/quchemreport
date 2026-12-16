@@ -6,7 +6,7 @@ rho_T = f sum_ia (X_ia + Y_ia) phi_i phi_a through the natural transition orbita
 chiroptics.transition_dipole turns it into the charge density with the phase of the dipole of the
 log and measures how far the printed amplitudes are from that dipole. The overlap density sum C^2
 phi_i phi_a used before lost the signs of the amplitudes (3 to 53 degrees away from the dipole of
-Gaussian on HCFClBr, validation/calculs_20261127/tdip).
+Gaussian on HCFClBr, studies/2026-11-27-calibrations/transition_dipole).
 
 Data: gaussian/h2co (default printing: X above 0.1), gaussian/h2co/TD_full (IOp(9/40=4): all
 the X and Y amplitudes), orca6/h2co. The de-excitations (Y) and the ORCA transition dipoles
@@ -69,7 +69,7 @@ def test_lambda_pairs_keep_every_printed_pair():
 def test_lambda_sums_over_every_printed_pair():
     """[science] 08/12/2026, Peach, Benfield, Helgaker, Tozer 2008, eq. 4: Lambda over all the pairs.
     H2CO S4 printed with every amplitude (IOp(9/40=4), X and Y, 56 pairs): 0.80052 from an
-    independent implementation (validation/revue_complete_20261128/point_formulas/lambda_nto.py,
+    independent implementation (studies/2026-11-28-review/point_formulas/lambda_nto.py,
     |phi| stored in float32, pairs with |k| >= 1e-3), on the same grid of 0.15 bohr; the former
     sum over the main pairs (3 pairs, |X| >= 0.1) gave 0.81218. A single pair gives O_ia itself."""
     from quchemreport.data_enrichment import orbitals_on_grid, qmckl_backend

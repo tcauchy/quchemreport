@@ -10,7 +10,7 @@ modified: engine.compute_data and povray.render are wrapped from here. Saved in 
   pictures and the report, as sorted JSON (see ``plain``);
 - pov_scenes/: the POV-Ray scene files, which povray.save deletes after rendering. POV-Ray
   pictures change from run to run (random soft light and radiosity; measured on 28/11/2026,
-  validation/revue_complete_20261128/references/README.md); the scenes do not, so they are
+  studies/2026-11-28-review/references/README.md); the scenes do not, so they are
   what the test compares for the POV-Ray path;
 - env.json: the versions the values depend on (tests/snapshot.py compares them first).
 

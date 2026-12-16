@@ -19,11 +19,11 @@ class ConfigError(QuchemreportError):
 # Keys of older YAML files that docs/configuration.md describes as ignored. They give a Note
 # with logging.level debug only, not a warning: on 04/12/2026 the 404 quchemreport YAML files
 # found (example.yaml, the M2 models, /home/lumomat) all had output.include.NMR, and 360 had
-# camera_view (validation/revue_complete_20261128/point_yaml_keys; Thomas Cauchy's decision).
+# camera_view (studies/2026-11-28-review/point_yaml_keys; Thomas Cauchy's decision).
 #
 # The options removed on 06/12/2026 (review step 12, Thomas Cauchy's decision) because they were
 # validated but never read are accepted the same way: in the 410 user YAML files scanned that
-# day (validation/revue_complete_20261128/step_12/scan_unknown_keys.py), all had
+# day (studies/2026-11-28-review/step_12/scan_unknown_keys.py), all had
 # method_consistency, format, console, memory, mayavi_headless and molecule_identification.
 LEGACY_KEYS = {
     "output.include.NMR": "accepted but not shown in the report yet",
@@ -46,7 +46,7 @@ RENAMED_KEYS = {"common_solver": "program"}
 
 
 # output.verbosity (full | si | text), the name of output.layout until 10/12/2026 (Thomas Cauchy,
-# validation/audits_20261206/point_layout/PLAN.md): read without time limit, the ~420 production YAML
+# studies/2026-12-06-audits/point_layout/PLAN.md): read without time limit, the ~420 production YAML
 # files say "verbosity: full". si left out content until then (MEP, population analysis, CDFT
 # indices, Fukui pictures, Jablonski diagram, mass and InChI); its reports now show what
 # output.include asks, hence a warning. text was removed: older than output.include, it computed every

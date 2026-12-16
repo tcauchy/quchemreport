@@ -276,7 +276,7 @@ def check_program_version(data: ExtractedData, enabled: bool) -> None:
 
     Why (Thomas Cauchy, 12/12/2026, after ORCA 7.0 was installed beside ORCA 6.1 on the cluster):
     a program can change its defaults between versions, and a report mixing versions combines
-    values computed differently. Measured on acetone (validation/orca7_20261212/FINDINGS.md, job
+    values computed differently. Measured on acetone (studies/2026-11-27-calibrations/orca7/FINDINGS.md, job
     62831): the ORCA 7.0 logs give the same report as the ORCA 6.1 logs within numerical noise,
     except the spin-orbit couplings (SOMF default of ORCA 7.0: phosphorescence lifetime 0.4 %
     different). Hence a warning by default, not a stop. Before this check, a mixture went through

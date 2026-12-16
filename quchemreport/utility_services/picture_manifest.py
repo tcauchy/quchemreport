@@ -2,7 +2,7 @@
 each iso-surface picture, and the iso-value rules of the captions.
 
 Why (audit point E1, commit 4/5, approved by Thomas Cauchy on 10/12/2026,
-validation/audits_20261206/point_E1/PLAN.md section 10): the report decided whether to show a picture,
+studies/2026-12-06-audits/point_E1/PLAN.md section 10): the report decided whether to show a picture,
 and its second point of view (_cam2), by testing the file on disk, at 25 places. A picture that
 failed to be written disappeared without a word, a stray picture left in the folder could be shown,
 and a report could not be rebuilt from the computed data without scanning the folder (audit point E3).

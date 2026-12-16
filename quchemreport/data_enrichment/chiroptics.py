@@ -20,7 +20,7 @@ from quchemreport.utility_services.units import (hartree_from_cm1_cclib, ROTATOR
 
 # Relative deviation |mu(grid) - mu(log)| / max(|mu(log)|, 0.1 au) beyond which the transition
 # density drawn from the printed amplitudes is said to be approximate (20 degrees give 0.35).
-# Measured 27/11/2026 (validation/calculs_20261127/tdip): all the amplitudes X and Y
+# Measured 27/11/2026 (studies/2026-11-27-calibrations/transition_dipole): all the amplitudes X and Y
 # (Gaussian IOp(9/40=4)) give 0.01-0.03; the default printing (X above 0.1) gives 1 to 7 on
 # the bright states of acetone and HCFClBr, mostly by the missing Y amplitudes (TD-DFT).
 TRANSITION_DIPOLE_TOLERANCE = 0.35
@@ -96,7 +96,7 @@ def spectrum_rotatory_strengths(r_length, r_velocity, method):
     log, never a mix.
 
     Why (audit finding F-SCI-3; rule approved by Thomas Cauchy on 15/12/2026; study
-    validation/audits_20261206/point_fsci3/FINDINGS.md):
+    studies/2026-12-06-audits/point_fsci3/FINDINGS.md):
     - Full linear response: in a finite basis R(length) depends on the origin chosen by the program and
       R(velocity) does not (Autschbach, Chirality 2009, 21, E116, doi:10.1002/chir.20789); the two converge to
       each other with the basis (Pescitelli and Bruhn, Chirality 2016, 28, 466, doi:10.1002/chir.22600):
@@ -139,7 +139,7 @@ def gauge_disagreement(main_curve, other_curve):
     without the other curve. A band is a local maximum of |curve|.
 
     Why this measure (audit finding F-SCI-3, calibrated on 14/12/2026 with
-    validation/audits_20261206/point_fsci3/calibrate.py, which this reproduces): it is what a reader compares
+    studies/2026-12-06-audits/point_fsci3/calibrate.py, which this reproduces): it is what a reader compares
     between two spectra, the sign of the bands, weighted by how visible the band is; a per-state comparison
     flagged states too weak to be seen. Its threshold is parameters.GAUGE_DISAGREEMENT_THRESHOLD. For the one
     band of a CPL spectrum it is 1 when the two R of the emitting state have opposite signs, else 0."""
@@ -224,7 +224,7 @@ def dissymmetry_factor_velocity(rotatory_strength_velocity, veldip, energy_cm):
     stay in the length gauge and both g are given. D(velocity) is the dipole strength of the velocity
     oscillator strength f(velocity) = 2/3 |p|^2 / dE (atomic units), the one ORCA prints in "ABSORPTION SPECTRUM
     VIA TRANSITION VELOCITY DIPOLE MOMENTS": camphor ORCA 6.1 full TD-DFT S2, 2/3 x 0.00466 / 0.257480 = 0.01207
-    for 0.012075615 printed (validation/audits_20261206/point_fsci3/FINDINGS.md). In full TD-DFT with a
+    for 0.012075615 printed (studies/2026-12-06-audits/point_fsci3/FINDINGS.md). In full TD-DFT with a
     converged basis D(velocity) = D(length); in TDA they differ, like the two R."""
     if rotatory_strength_velocity is None or veldip is None or energy_cm is None or energy_cm <= 0:
         return None
