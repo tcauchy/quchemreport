@@ -1,0 +1,78 @@
+
+## acetone_g09_tda (smallest printed 1.0e-04): 10 states
+  cut1: rhoT 0.2594/0.7478 | EDD 0.0570/0.1095 | dLambda 0.0025/0.0077 | d dCT pm 2.7660/16.9400 | 1-norm 0.0221/0.0463 | NTO dw1 0.0083/0.0330 hole 0.9990/0.9901 elec 0.9985/0.9877
+  cut3: rhoT 0.0143/0.0277 | EDD 0.0009/0.0017 | dLambda 0.0000/0.0000 | d dCT pm 0.0255/0.0747 | 1-norm 0.0000/0.0001 | NTO dw1 0.0000/0.0000 hole 1.0000/1.0000 elec 1.0000/1.0000
+  cut4: rhoT 0.0001/0.0005 | EDD 0.0000/0.0000 | dLambda 0.0000/0.0000 | d dCT pm 0.0000/0.0002 | 1-norm 0.0000/0.0000 | NTO dw1 0.0000/0.0000 hole 1.0000/1.0000 elec 1.0000/1.0000
+
+## acetone_orca (smallest printed 1.0e-05): 10 states
+  cut1: rhoT 0.2596/0.5545 | EDD 0.0448/0.0952 | dLambda 0.0014/0.0036 | d dCT pm 3.1512/9.1620 | 1-norm 0.0107/0.0322 | NTO dw1 0.0065/0.0169 hole 0.9994/0.9980 elec 0.9975/0.9944
+  cut3: rhoT 0.0132/0.0284 | EDD 0.0010/0.0015 | dLambda 0.0000/0.0000 | d dCT pm 0.0178/0.0933 | 1-norm 0.0000/0.0000 | NTO dw1 0.0000/0.0000 hole 1.0000/1.0000 elec 1.0000/1.0000
+  cut4: rhoT 0.0010/0.0020 | EDD 0.0001/0.0002 | dLambda 0.0000/0.0000 | d dCT pm 0.0006/0.0032 | 1-norm 0.0000/0.0000 | NTO dw1 0.0000/0.0000 hole 1.0000/1.0000 elec 1.0000/1.0000
+
+## camphor_orca (smallest printed 1.0e-05): 10 states
+  cut1: rhoT 0.3807/0.5518 | EDD 0.0718/0.1430 | dLambda 0.0028/0.0041 | d dCT pm 12.6725/47.2258 | 1-norm 0.0314/0.0520 | NTO dw1 0.0100/0.0323 hole 0.9944/0.9806 elec 0.9972/0.9879
+  cut3: rhoT 0.0806/0.1170 | EDD 0.0035/0.0051 | dLambda 0.0001/0.0001 | d dCT pm 0.1399/0.2627 | 1-norm 0.0004/0.0005 | NTO dw1 0.0004/0.0005 hole 1.0000/1.0000 elec 1.0000/1.0000
+  cut4: rhoT 0.0068/0.0132 | EDD 0.0002/0.0003 | dLambda 0.0000/0.0000 | d dCT pm 0.0037/0.0083 | 1-norm 0.0000/0.0000 | NTO dw1 0.0000/0.0000 hole 1.0000/1.0000 elec 1.0000/1.0000
+
+## h2co_g09_tda (smallest printed 1.1e-04): 5 states
+  cut1: rhoT 0.1372/0.4408 | EDD 0.0718/0.1741 | dLambda 0.0005/0.0077 | d dCT pm 7.8167/10.1081 | 1-norm 0.0063/0.0526 | NTO dw1 0.0015/0.0328 hole 0.9992/0.9979 elec 0.9994/0.9989
+  cut3: rhoT 0.0030/0.0076 | EDD 0.0010/0.0015 | dLambda 0.0000/0.0000 | d dCT pm 0.0051/0.0156 | 1-norm 0.0000/0.0000 | NTO dw1 0.0000/0.0000 hole 1.0000/1.0000 elec 1.0000/1.0000
+  cut4: rhoT 0.0000/0.0000 | EDD 0.0000/0.0000 | dLambda 0.0000/0.0000 | d dCT pm 0.0000/0.0000 | 1-norm 0.0000/0.0000 | NTO dw1 0.0000/0.0000 hole 1.0000/1.0000 elec 1.0000/1.0000
+
+## h2co_orca (smallest printed 3.2e-05): 5 states
+  cut1: rhoT 0.1434/0.3194 | EDD 0.0574/0.1043 | dLambda 0.0003/0.0013 | d dCT pm 5.5848/11.5136 | 1-norm 0.0050/0.0204 | NTO dw1 0.0019/0.0096 hole 0.9991/0.9977 elec 0.9994/0.9970
+  cut3: rhoT 0.0032/0.0096 | EDD 0.0007/0.0012 | dLambda 0.0000/0.0000 | d dCT pm 0.0088/0.0365 | 1-norm 0.0000/0.0000 | NTO dw1 0.0000/0.0000 hole 1.0000/1.0000 elec 1.0000/1.0000
+  cut4: rhoT 0.0001/0.0004 | EDD 0.0000/0.0000 | dLambda 0.0000/0.0000 | d dCT pm 0.0000/0.0001 | 1-norm 0.0000/0.0000 | NTO dw1 0.0000/0.0000 hole 1.0000/1.0000 elec 1.0000/1.0000
+
+## o2_orca (smallest printed 1.4e-05): 10 states
+  cut1: rhoT 0.1125/0.4948 | EDD 0.0725/0.1913 | dLambda 0.0009/0.0096 | d dCT pm 0.0001/0.0003 | 1-norm 0.0071/0.0422 | NTO dw1 0.0026/0.0089 hole 1.0000/0.9994 elec 0.9996/0.9988
+  cut3: rhoT 0.0015/0.0037 | EDD 0.0006/0.0010 | dLambda 0.0000/0.0000 | d dCT pm 0.0000/0.0000 | 1-norm 0.0000/0.0000 | NTO dw1 0.0000/0.0000 hole 1.0000/1.0000 elec 1.0000/1.0000
+  cut4: rhoT 0.0000/0.0001 | EDD 0.0000/0.0000 | dLambda 0.0000/0.0000 | d dCT pm 0.0000/0.0000 | 1-norm 0.0000/0.0000 | NTO dw1 0.0000/0.0000 hole 1.0000/1.0000 elec 1.0000/1.0000
+
+## pushpull_n6_g09_td (smallest printed 1.0e-05): 10 states
+  cut1: rhoT 0.6721/1.2685 | EDD 0.1585/0.2515 | dLambda 0.0009/0.0163 | d dCT pm 62.1419/247.5386 | 1-norm 0.0116/0.0475 | NTO dw1 0.0099/0.0529 hole 0.9949/0.9361 elec 0.9925/0.9542
+  cut3: rhoT 0.1468/0.2813 | EDD 0.0042/0.0077 | dLambda 0.0005/0.0012 | d dCT pm 0.2510/1.1844 | 1-norm 0.0001/0.0002 | NTO dw1 0.0020/0.0037 hole 1.0000/1.0000 elec 1.0000/0.9999
+  cut4: rhoT 0.0138/0.0348 | EDD 0.0006/0.0011 | dLambda 0.0000/0.0000 | d dCT pm 0.0049/0.1054 | 1-norm 0.0000/0.0000 | NTO dw1 0.0000/0.0001 hole 1.0000/1.0000 elec 1.0000/1.0000
+
+## pushpull_n6_g09_tda (smallest printed 1.0e-04): 10 states
+  cut1: rhoT 0.4179/0.9608 | EDD 0.1507/0.2477 | dLambda 0.0016/0.0076 | d dCT pm 17.7104/270.3019 | 1-norm 0.0385/0.0822 | NTO dw1 0.0150/0.0525 hole 0.9966/0.9827 elec 0.9902/0.9769
+  cut3: rhoT 0.0791/0.1624 | EDD 0.0041/0.0088 | dLambda 0.0001/0.0002 | d dCT pm 0.3911/0.8116 | 1-norm 0.0008/0.0010 | NTO dw1 0.0005/0.0008 hole 1.0000/1.0000 elec 1.0000/1.0000
+  cut4: rhoT 0.0011/0.0021 | EDD 0.0002/0.0004 | dLambda 0.0000/0.0000 | d dCT pm 0.0023/0.0291 | 1-norm 0.0000/0.0000 | NTO dw1 0.0000/0.0000 hole 1.0000/1.0000 elec 1.0000/1.0000
+
+## pushpull_n6_orca (smallest printed 1.0e-05): 10 states
+  cut1: rhoT 0.4199/0.6537 | EDD 0.0848/0.2295 | dLambda 0.0021/0.0066 | d dCT pm 28.3152/160.6076 | 1-norm 0.0241/0.0552 | NTO dw1 0.0131/0.0323 hole 0.9978/0.9847 elec 0.9958/0.9789
+  cut3: rhoT 0.0513/0.1518 | EDD 0.0030/0.0068 | dLambda 0.0001/0.0002 | d dCT pm 0.1548/0.3833 | 1-norm 0.0006/0.0006 | NTO dw1 0.0003/0.0005 hole 1.0000/1.0000 elec 1.0000/1.0000
+  cut4: rhoT 0.0039/0.0095 | EDD 0.0004/0.0007 | dLambda 0.0000/0.0000 | d dCT pm 0.0065/0.0319 | 1-norm 0.0000/0.0000 | NTO dw1 0.0000/0.0000 hole 1.0000/1.0000 elec 1.0000/1.0000
+
+## GROUP ORCA 7.0 TDA: 45 states
+  cut1: rhoT 0.2782/0.6537 | EDD 0.0723/0.2295 | dLambda 0.0015/0.0096 | d dCT pm 5.5818/160.6076 | 1-norm 0.0118/0.0552 | NTO dw1 0.0088/0.0323 hole 0.9994/0.9806 elec 0.9988/0.9789
+  cut3: rhoT 0.0172/0.1518 | EDD 0.0011/0.0068 | dLambda 0.0000/0.0002 | d dCT pm 0.0191/0.3833 | 1-norm 0.0000/0.0006 | NTO dw1 0.0000/0.0005 hole 1.0000/1.0000 elec 1.0000/1.0000
+  cut4: rhoT 0.0015/0.0132 | EDD 0.0001/0.0007 | dLambda 0.0000/0.0000 | d dCT pm 0.0008/0.0319 | 1-norm 0.0000/0.0000 | NTO dw1 0.0000/0.0000 hole 1.0000/1.0000 elec 1.0000/1.0000
+
+## GROUP Gaussian 09 TDA: 25 states
+  cut1: rhoT 0.2805/0.9608 | EDD 0.0721/0.2477 | dLambda 0.0014/0.0077 | d dCT pm 7.8167/270.3019 | 1-norm 0.0225/0.0822 | NTO dw1 0.0061/0.0525 hole 0.9989/0.9827 elec 0.9979/0.9769
+  cut3: rhoT 0.0165/0.1624 | EDD 0.0015/0.0088 | dLambda 0.0000/0.0002 | d dCT pm 0.0431/0.8116 | 1-norm 0.0000/0.0010 | NTO dw1 0.0000/0.0008 hole 1.0000/1.0000 elec 1.0000/1.0000
+  cut4: rhoT 0.0002/0.0021 | EDD 0.0000/0.0004 | dLambda 0.0000/0.0000 | d dCT pm 0.0001/0.0291 | 1-norm 0.0000/0.0000 | NTO dw1 0.0000/0.0000 hole 1.0000/1.0000 elec 1.0000/1.0000
+
+## GROUP Gaussian 09 full TD-DFT (push-pull n6, ref IOp(9/40=5)): 10 states
+  cut1: rhoT 0.6721/1.2685 | EDD 0.1585/0.2515 | dLambda 0.0009/0.0163 | d dCT pm 62.1419/247.5386 | 1-norm 0.0116/0.0475 | NTO dw1 0.0099/0.0529 hole 0.9949/0.9361 elec 0.9925/0.9542
+  cut3: rhoT 0.1468/0.2813 | EDD 0.0042/0.0077 | dLambda 0.0005/0.0012 | d dCT pm 0.2510/1.1844 | 1-norm 0.0001/0.0002 | NTO dw1 0.0020/0.0037 hole 1.0000/1.0000 elec 1.0000/0.9999
+  cut4: rhoT 0.0138/0.0348 | EDD 0.0006/0.0011 | dLambda 0.0000/0.0000 | d dCT pm 0.0049/0.1054 | 1-norm 0.0000/0.0000 | NTO dw1 0.0000/0.0001 hole 1.0000/1.0000 elec 1.0000/1.0000
+
+Worst 8 states for cut3 and cut4 (rhoT):
+  cut3 pushpull_n6_g09_td S6 Singlet-A: 0.2813 (kept X 91/5524, Y 19/5136)
+  cut3 pushpull_n6_g09_td S2 Singlet-A: 0.2193 (kept X 366/6525, Y 200/6314)
+  cut3 pushpull_n6_g09_td S7 Singlet-A: 0.1927 (kept X 633/7045, Y 325/6835)
+  cut3 pushpull_n6_g09_td S1 Singlet-A: 0.1797 (kept X 344/6732, Y 227/6596)
+  cut3 pushpull_n6_g09_tda S6 Singlet-A: 0.1624 (kept X 104/1964, Y 0/0)
+  cut3 pushpull_n6_g09_td S8 Singlet-A: 0.1566 (kept X 370/6237, Y 155/5945)
+  cut3 pushpull_n6_orca S6 Singlet: 0.1518 (kept X 230/7044, Y 0/0)
+  cut3 pushpull_n6_g09_td S10 Singlet-A: 0.1370 (kept X 690/7069, Y 412/6890)
+  cut4 pushpull_n6_g09_td S6 Singlet-A: 0.0348 (kept X 1715/5524, Y 1271/5136)
+  cut4 pushpull_n6_g09_td S1 Singlet-A: 0.0196 (kept X 2785/6732, Y 2518/6596)
+  cut4 pushpull_n6_g09_td S2 Singlet-A: 0.0154 (kept X 2741/6525, Y 2404/6314)
+  cut4 pushpull_n6_g09_td S4 Singlet-A: 0.0147 (kept X 3076/6910, Y 2664/6699)
+  cut4 pushpull_n6_g09_td S8 Singlet-A: 0.0139 (kept X 2514/6237, Y 2086/5945)
+  cut4 pushpull_n6_g09_td S10 Singlet-A: 0.0137 (kept X 3383/7069, Y 2855/6890)
+  cut4 camphor_orca S9 Singlet: 0.0132 (kept X 2389/5311, Y 0/0)
+  cut4 pushpull_n6_g09_td S7 Singlet-A: 0.0123 (kept X 3395/7045, Y 2879/6835)

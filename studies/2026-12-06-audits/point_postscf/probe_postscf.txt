@@ -1,0 +1,166 @@
+[ORCA /tmp/claude-1000/s/672685749871/scratchpad/postscf/orca6__postscf__B2PLYP_D3BJ.out WARNING] Only 16 of 24 orbital energies parsed from orbital table; switching to lower precision coefficients table
+[ORCA /tmp/claude-1000/s/672685749871/scratchpad/postscf/orca6__postscf__B2PLYP.out WARNING] Only 16 of 24 orbital energies parsed from orbital table; switching to lower precision coefficients table
+[ORCA /tmp/claude-1000/s/672685749871/scratchpad/postscf/orca6__postscf__CCSD_T.out WARNING] Only 16 of 24 orbital energies parsed from orbital table; switching to lower precision coefficients table
+[ORCA /tmp/claude-1000/s/672685749871/scratchpad/postscf/orca6__postscf__CCSD_T.out WARNING] Overwriting previous multipole moments with new values
+[ORCA /tmp/claude-1000/s/672685749871/scratchpad/postscf/orca6__postscf__CCSD_T.out WARNING] Attribute moments changed value ([array([0.        , 0.        , 0.06568941]), array([0.        , 0.        , 2.13449086])] -> [array([0.        , 0.        , 0.06568941]), array([ 0.       , -0.       ,  2.0188003])])
+[ORCA /tmp/claude-1000/s/672685749871/scratchpad/postscf/orca6__postscf__RI_MP2.out WARNING] Only 16 of 24 orbital energies parsed from orbital table; switching to lower precision coefficients table
+===== gaussian/postscf/B2PLYP_D3BJ.log.gz
+  cclib package                Gaussian
+  cclib package_version        2009+D.01
+  cclib methods                ['DFT', 'MP2']
+  cclib functional             B2PLYP
+  cclib dispersion             d3bj
+  cclib basis_set              def2SVP
+  cclib keywords               ['#p B2PLYP/def2SVP EmpiricalDispersion=GD3BJ pop=full gfprint']
+  cclib excited_states_method  None
+  cclib unrestricted           None
+  cclib scfenergies            [np.float64(-2074.1877346373003)]
+  cclib mpenergies             [[np.float64(-2075.9436409446175)]]
+  cclib ccenergies             None
+  cclib dispersionenergies     [np.float64(-0.008699526059839586)]
+  scanlog functional='B2PLYP' dispersion='d3bj' last_theory='MP2' list_theory=['DFT', 'MP2'] all_unique=['DFT', 'MP2']
+  scanlog total_molecular_energy=-76.289525032634
+===== gaussian/postscf/B2PLYP.log.gz
+  cclib package                Gaussian
+  cclib package_version        2009+D.01
+  cclib methods                ['DFT', 'MP2']
+  cclib functional             B2PLYP
+  cclib dispersion             None
+  cclib basis_set              def2SVP
+  cclib keywords               ['#p B2PLYP/def2SVP pop=full gfprint']
+  cclib excited_states_method  None
+  cclib unrestricted           None
+  cclib scfenergies            [np.float64(-2074.1790351112404)]
+  cclib mpenergies             [[np.float64(-2075.934941419347)]]
+  cclib ccenergies             None
+  cclib dispersionenergies     None
+  scanlog functional='B2PLYP' dispersion=None last_theory='MP2' list_theory=['DFT', 'MP2'] all_unique=['DFT', 'MP2']
+  scanlog total_molecular_energy=-76.289205330963
+===== gaussian/postscf/CCSD_T.log.gz
+  cclib package                Gaussian
+  cclib package_version        2009+D.01
+  cclib methods                ['HF', 'MP2', 'MP3', 'MP4', 'CCSD', 'CCSD', 'CCSD', 'CCSD', 'CCSD', 'CCSD', 'CCSD', 'CCSD', 'CCSD-T']
+  cclib functional             None
+  cclib dispersion             None
+  cclib basis_set              def2SVP
+  cclib keywords               ['#p CCSD(T)/def2SVP pop=full gfprint']
+  cclib excited_states_method  None
+  cclib unrestricted           None
+  cclib scfenergies            [np.float64(-2067.0033440372827)]
+  cclib mpenergies             [[np.float64(-2072.477047576015), np.float64(-2072.666400625328), np.float64(-2072.7298642148426)]]
+  cclib ccenergies             [np.float64(-2072.819630519626)]
+  cclib dispersionenergies     None
+  scanlog functional=None dispersion=None last_theory='CCSD-T' list_theory=['HF', 'MP2', 'MP3', 'MP4', 'CCSD', 'CCSD-T'] all_unique=['CCSD', 'CCSD-T', 'HF', 'MP2', 'MP3', 'MP4']
+  scanlog total_molecular_energy=-76.174719762
+===== gaussian/postscf/MP2.log.gz
+  cclib package                Gaussian
+  cclib package_version        2009+D.01
+  cclib methods                ['HF', 'MP2']
+  cclib functional             None
+  cclib dispersion             None
+  cclib basis_set              def2SVP
+  cclib keywords               ['#p MP2/def2SVP pop=full gfprint']
+  cclib excited_states_method  None
+  cclib unrestricted           None
+  cclib scfenergies            [np.float64(-2067.0033440372827)]
+  cclib mpenergies             [[np.float64(-2072.477047576042)]]
+  cclib ccenergies             None
+  cclib dispersionenergies     None
+  scanlog functional=None dispersion=None last_theory='MP2' list_theory=['HF', 'MP2'] all_unique=['HF', 'MP2']
+  scanlog total_molecular_energy=-76.162130070481
+===== orca6/postscf/B2PLYP_D3BJ.out.gz
+  cclib package                ORCA
+  cclib package_version        6.1.0.post0
+  cclib methods                ['DFT', 'MP2']
+  cclib functional             None
+  cclib dispersion             d3bj
+  cclib basis_set              def2-SVP
+  cclib keywords               ['B2PLYP', 'D3BJ', 'def2-SVP', 'def2-SVP/C']
+  cclib excited_states_method  None
+  cclib unrestricted           None
+  cclib scfenergies            [np.float64(-2074.187241133135)]
+  cclib mpenergies             [[np.float64(-2075.9423794347663)]]
+  cclib ccenergies             None
+  cclib dispersionenergies     [np.float64(-0.00637538261474955)]
+  scanlog functional='B2PLYP (Exchange B88, Correlation LYP, HF exchange 0.53, DF-GGA-X 0.47, DF-GGA-C 0.73, perturbative correction 0.27)' dispersion='d3bj' last_theory='MP2' list_theory=['DFT', 'MP2'] all_unique=['DFT', 'MP2']
+  scanlog total_molecular_energy=-76.289478673
+===== orca6/postscf/B2PLYP.out.gz
+  cclib package                ORCA
+  cclib package_version        6.1.0.post0
+  cclib methods                ['DFT', 'MP2']
+  cclib functional             None
+  cclib dispersion             None
+  cclib basis_set              def2-SVP
+  cclib keywords               ['B2PLYP', 'def2-SVP', 'def2-SVP/C']
+  cclib excited_states_method  None
+  cclib unrestricted           None
+  cclib scfenergies            [np.float64(-2074.1808657505208)]
+  cclib mpenergies             [[np.float64(-2075.9360040521515)]]
+  cclib ccenergies             None
+  cclib dispersionenergies     None
+  scanlog functional='B2PLYP (Exchange B88, Correlation LYP, HF exchange 0.53, DF-GGA-X 0.47, DF-GGA-C 0.73, perturbative correction 0.27)' dispersion=None last_theory='MP2' list_theory=['DFT', 'MP2'] all_unique=['DFT', 'MP2']
+  scanlog total_molecular_energy=-76.289244382
+===== orca6/postscf/CCSD_T.out.gz
+  cclib package                ORCA
+  cclib package_version        6.1.0.post0
+  cclib methods                ['HF', 'CCSD', 'CCSD(T)']
+  cclib functional             None
+  cclib dispersion             None
+  cclib basis_set              def2-SVP
+  cclib keywords               ['CCSD(T)', 'def2-SVP']
+  cclib excited_states_method  None
+  cclib unrestricted           None
+  cclib scfenergies            [np.float64(-2067.0033438110404)]
+  cclib mpenergies             [[np.float64(-5.4737335071747255)]]
+  cclib ccenergies             [np.float64(-2072.8196273903172)]
+  cclib dispersionenergies     None
+  scanlog FAILED: ValidationError 1 validation error for CompDetailsGeneral
+      File "/applis/conda_envs/quchemreport/lib/python3.12/site-packages/pydantic/main.py", line 1030, in __setattr__ |     setattr_handler(self, name, value) |   File "/applis/conda_envs/quchemreport/lib/python3.12/site-packages/pydantic/main.py", line 111, in <lambda> |     'validate_assignment': lambda model, name, val: model.__pydantic_validator__.validate_assignment(model, name, val),  # pyright:
+===== orca6/postscf/RI_MP2.out.gz
+  cclib package                ORCA
+  cclib package_version        6.1.0.post0
+  cclib methods                ['HF', 'MP2']
+  cclib functional             None
+  cclib dispersion             None
+  cclib basis_set              def2-SVP
+  cclib keywords               ['RI-MP2', 'def2-SVP', 'def2-SVP/C']
+  cclib excited_states_method  None
+  cclib unrestricted           None
+  cclib scfenergies            [np.float64(-2067.0033438110404)]
+  cclib mpenergies             [[np.float64(-2072.4747876302135)]]
+  cclib ccenergies             None
+  cclib dispersionenergies     None
+  scanlog FAILED: ValidationError 1 validation error for CompDetailsGeneral
+      File "/applis/conda_envs/quchemreport/lib/python3.12/site-packages/pydantic/main.py", line 1030, in __setattr__ |     setattr_handler(self, name, value) |   File "/applis/conda_envs/quchemreport/lib/python3.12/site-packages/pydantic/main.py", line 111, in <lambda> |     'validate_assignment': lambda model, name, val: model.__pydantic_validator__.validate_assignment(model, name, val),  # pyright:
+===== gaussian/h2co/TD.log.gz
+  cclib package                Gaussian
+  cclib package_version        2009+D.01
+  cclib methods                ['DFT']
+  cclib functional             PBE1PBE
+  cclib dispersion             None
+  cclib basis_set              6-31G(d)
+  cclib keywords               ['#p PBE1PBE/6-31G(d) pop=full gfprint td=(nstates=5) geom=check guess=read']
+  cclib excited_states_method  TD-DFT
+  cclib unrestricted           None
+  cclib scfenergies            [np.float64(-3112.11256163221)]
+  cclib mpenergies             None
+  cclib ccenergies             None
+  cclib dispersionenergies     None
+  scanlog functional='PBE1PBE' dispersion=None last_theory='DFT' list_theory=['DFT'] all_unique=['DFT'][ORCA /tmp/claude-1000/s/672685749871/scratchpad/postscf/orca7__acetone__TD.out WARNING] Only 27 of 86 orbital energies parsed from orbital table; switching to lower precision coefficients table
+  scanlog total_molecular_energy=-114.368032201
+===== orca7/acetone/TD.out.gz
+  cclib package                ORCA
+  cclib package_version        7.0.0
+  cclib methods                ['DFT']
+  cclib functional             None
+  cclib dispersion             None
+  cclib basis_set              def2-SVP
+  cclib keywords               ['PBE0', 'def2-SVP']
+  cclib excited_states_method  TDA
+  cclib unrestricted           None
+  cclib scfenergies            [np.float64(-5245.98694683258)]
+  cclib mpenergies             None
+  cclib ccenergies             None
+  cclib dispersionenergies     None
+  scanlog functional='PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)' dispersion=None last_theory='DFT' list_theory=['DFT'] all_unique=['DFT']
+  scanlog total_molecular_energy=-192.78647291173368

@@ -1,0 +1,147 @@
+===== gaussian
+  MO_energies HOMO                           -7.5742890286675
+                                             log: Alpha  occ. eigenvalues --   -0.46418  -0.41282  -0.27835
+  total_molecular_energy                     -114.368032201
+                                             log: SCF Done:  E(RPBE1PBE) =  -114.368032201     A.U. after    7 cycles
+  starting_energy                            -114.367939708
+  starting_nuclear_repulsion                 31.16488
+                                             log: nuclear repulsion energy        31.1648836650 Hartrees.
+  nuclear_repulsion_energy_from_xyz          31.30729
+                                             log: nuclear repulsion energy        31.3071950453 Hartrees.
+  starting_geometry[0]                       [0.0, 0.0, -0.53125]
+  elements_3D_coords                         [0.0, 0.0, -0.527148, 0.0, '...']
+  geometric_values[-1]                       [0.000122, 7.2e-05, 0.000515, 0.000392]
+                                             log: Maximum Force            0.012594     0.000450     NO
+                                             log: Maximum Force            0.001116     0.000450     NO
+                                             log: Maximum Force            0.000122     0.000450     YES
+  geometric_targets                          [0.00045, 0.0003, 0.0018, 0.0012]
+  scf_targets[-1]                            [1e-08, 1e-06, 1e-06]
+  SCF_values                                 [4.94e-09, 3.6e-08, -1.79e-12]
+  virial_ratio                               None
+  Mulliken_partial_charges                   [0.045452, -0.325844, 0.140196, 0.140196]
+  moments[1] (dipole)                        [0.0, 0.0, -2.2237]
+                                             log: Dipole moment (field-independent basis, Debye):
+  moments[2] (quadrupole)                    [-11.4259, 0.0, 0.0, -11.4606, '...']
+                                             log: Traceless Quadrupole moment (field-independent basis, Debye-Ang):
+  moments[0] (origin)                        [0.0, 0.0, 0.0]
+  temperature                                298.15
+                                             log: Temperature   298.150 Kelvin.  Pressure   1.00000 Atm.
+  vibrational_freq                           [1203.9362, 1282.7943, 1564.9902, 1882.0971, '...']
+                                             log: Frequencies --   1203.9362              1282.7943              1564.9902
+  vibrational_int                            [2.0474, 12.088, 5.3786, 102.4846, '...']
+                                             log: IR Inten    --      2.0474                12.0880                 5.3786
+  entropy                                    8.3227e-05
+                                             log: Total                   18.787              6.399             52.224
+  enthalpy                                   -114.337149
+                                             log: Sum of electronic and thermal Enthalpies=            -114.337149
+  free_energy                                -114.361963
+                                             log: Sum of electronic and thermal Free Energies=         -114.361963
+  zero_point_energy                          0.027073
+                                             log: Zero-point correction=                           0.027073 (Hartree/Particle)
+  electronic_thermal_energy                  -114.338094
+                                             log: Sum of electronic and thermal Energies=              -114.338094
+  vibration_disp[0][0]                       [0.17, 0.0, 0.0]
+  polarizabilities                           [[6.78, 0.0, 0.0], [0.0, 14.086, 0.0], [0.0, 0.0, 18.286]]
+  --- TD.log
+  et_energies                                [33102.60688373292, 74993.43082816353, 75669.32343984349, 80379.60130644354, '...']
+                                             log: Excited State   1:      Singlet-A2     4.1042 eV  302.09 nm  f=0.0000  <S**2>=0.000
+  et_oscs                                    [0.0, 0.0012, 0.1774, 0.0499, '...']
+  et_rot                                     [0.0, 0.0, 0.0, 0.0, '...']
+                                             log: state          XX          YY          ZZ    R(velocity)    E-M Angle
+                                             log: state          XX          YY          ZZ     R(length)
+  et_eldips[0:2]                             [[0.0, 0.0, 0.0], [0.0739, 0.0, 0.0]]
+                                             log: Ground to excited state transition electric dipole moments (Au):
+  et_veldips[0:2]                            [[0.0, 0.0, 0.0], [-0.0543, 0.0, 0.0]]
+                                             log: Ground to excited state transition velocity dipole moments (Au):
+  et_magdips[0:2]                            [[0.0, 0.0, 1.197], [0.0, -1.5834, 0.0]]
+                                             log: Ground to excited state transition magnetic dipole moments (Au):
+  et_transitions[0][:2]                      [((7, 0), (8, 0), 0.9996792829702934)]
+  nb_et_states                               5
+  --- TD_full.log
+  et_energies                                [33102.60688373292, 74993.43082816353, 75669.32343984349, 80379.60130644354, '...']
+                                             log: Excited State   1:      Singlet-?Sym    4.1042 eV  302.09 nm  f=0.0000  <S**2>=0.000
+  et_oscs                                    [0.0, 0.0012, 0.1774, 0.0499, '...']
+  et_rot                                     [0.0, 0.0, 0.0, 0.0, '...']
+                                             log: state          XX          YY          ZZ    R(velocity)    E-M Angle
+                                             log: state          XX          YY          ZZ     R(length)
+  et_eldips[0:2]                             [[0.0, 0.0, 0.0], [0.0739, 0.0, 0.0]]
+                                             log: Ground to excited state transition electric dipole moments (Au):
+  et_veldips[0:2]                            [[0.0, 0.0, 0.0], [-0.0543, 0.0, 0.0]]
+                                             log: Ground to excited state transition velocity dipole moments (Au):
+  et_magdips[0:2]                            [[0.0, 0.0, 1.197], [0.0, -1.5834, 0.0]]
+                                             log: Ground to excited state transition magnetic dipole moments (Au):
+  et_transitions[0][:2]                      [((2, 0), (22, 0), 0.006038691911333117), ((2, 0), (26, 0), 0.0029132799384885763)]
+  nb_et_states                               5
+===== orca
+  MO_energies HOMO                           -7.6371473281330005
+                                             log: 7   2.0000      -0.280664        -7.6373
+  total_molecular_energy                     -114.28400911802403
+                                             log: FINAL SINGLE POINT ENERGY      -114.284009118024
+  starting_energy                            -114.28361251225132
+  starting_nuclear_repulsion                 31.16488
+                                             log: Nuclear Repulsion  :         31.16488364787369 Eh             848.03960 eV
+  nuclear_repulsion_energy_from_xyz          31.35617
+                                             log: Nuclear Repulsion  :         31.35616462996382 Eh             853.24462 eV
+  starting_geometry[0]                       [0.0, 0.0, -0.53]
+  elements_3D_coords                         [-0.0, -0.0, -0.520576, 0.0, '...']
+  geometric_values[-1]                       None
+                                             log: RMS gradient        0.0000329662            0.0001000000      YES
+                                             log: MAX gradient        0.0000744135            0.0003000000      YES
+                                             log: RMS step            0.0000668832            0.0020000000      YES
+                                             log: MAX step            0.0000922598            0.0040000000      YES
+                                             log: Last Energy change         ...   -1.2506e-11  Tolerance :   1.0000e-08
+  geometric_targets                          [5e-06, 0.0003, 0.0001, 0.004, '...']
+  scf_targets[-1]                            [1e-08, 1e-07, 5e-09]
+  SCF_values                                 [-1.2506e-11, 1.9188e-05, 1.6057e-06]
+  virial_ratio                               None
+  Mulliken_partial_charges                   [0.14623, -0.220267, 0.037019, 0.037019]
+  moments[1] (dipole)                        [-5.0834924600000004e-08, -1.1183683412e-07, -2.1779415550830796]
+                                             log: Magnitude (Debye)      :      2.177985915
+  moments[2] (quadrupole)                    None
+  moments[0] (origin)                        [-0.0, 0.0, 0.07631899571041979]
+  temperature                                298.15
+                                             log: Temperature         ...   298.15 K
+  vibrational_freq                           [1199.87, 1269.27, 1533.02, 1896.75, '...']
+                                             log: 6:    1199.87 cm**-1
+  vibrational_int                            [1.67, 13.27, 6.09, 114.79, '...']
+                                             log: 6:   1199.87   0.000330    1.67  0.000086  ( 0.009270 -0.000000 -0.000000)
+  entropy                                    8.3239e-05
+                                             log: Final entropy term                ...      0.02481778 Eh     15.57 kcal/mol
+  enthalpy                                   -114.25338855
+                                             log: Total Enthalpy                    ...   -114.25338855 Eh
+  free_energy                                -114.27820633
+                                             log: Final Gibbs free energy         ...   -114.27820633 Eh
+  zero_point_energy                          0.02680915
+                                             log: Zero point energy                ...      0.02680915 Eh      16.82 kcal/mol
+  electronic_thermal_energy                  -114.25433276
+                                             log: Total thermal energy              ...   -114.25433276 Eh
+  vibration_disp[0][0]                       [-0.175465, -0.0, -0.0]
+  polarizabilities                           None
+  --- TD.out
+  et_energies                                [33092.60439272059, 68644.64150458237, 75695.70298663207, 80457.20511422158, '...']
+                                             log: STATE  1:  E=   0.150781 au      4.103 eV    33092.7 cm**-1 <S**2> =   0.000000 Mult 1
+  et_oscs                                    [0.0, 0.184007718, 0.001675614, 0.003269357, '...']
+  et_rot                                     [-0.0, -0.0, 0.0, -0.0, '...']
+                                             log: CD SPECTRUM VIA TRANSITION ELECTRIC DIPOLE MOMENTS
+                                             log: CD SPECTRUM VIA TRANSITION VELOCITY DIPOLE MOMENTS
+  et_eldips[0:2]                             [[0.0, 0.0, 0.0], [0.0, -0.9394, 0.0]]
+                                             log: ABSORPTION SPECTRUM VIA TRANSITION ELECTRIC DIPOLE MOMENTS
+  et_veldips[0:2]                            [[-0.0, -0.0, 0.0], [0.0, 0.22058, -0.0]]
+                                             log: ABSORPTION SPECTRUM VIA TRANSITION VELOCITY DIPOLE MOMENTS
+  et_magdips[0:2]                            [[0.0, 0.0, 1.178], [0.7375, -0.0, 0.0]]
+  et_transitions[0][:2]                      [((7, 0), (8, 0), -0.99852332)]
+  nb_et_states                               5
+  --- TD_noTDA.out
+  et_energies                                [32862.594979044, 68348.57022686316, 74988.99467361809, 78762.42201077625, '...']
+                                             log: STATE  1:  E=   0.149733 au      4.074 eV    32862.5 cm**-1 <S**2> =   0.000000 Mult 1
+  et_oscs                                    [0.0, 0.165883358, 0.001131972, 0.001286845, '...']
+  et_rot                                     [-0.0, -0.0, 0.0, 0.0, '...']
+                                             log: CD SPECTRUM VIA TRANSITION ELECTRIC DIPOLE MOMENTS
+                                             log: CD SPECTRUM VIA TRANSITION VELOCITY DIPOLE MOMENTS
+  et_eldips[0:2]                             [[-0.0, -0.0, -0.0], [-0.0, 0.89387, -0.0]]
+                                             log: ABSORPTION SPECTRUM VIA TRANSITION ELECTRIC DIPOLE MOMENTS
+  et_veldips[0:2]                            [[0.0, 0.0, -0.0], [-0.0, -0.26538, 0.0]]
+                                             log: ABSORPTION SPECTRUM VIA TRANSITION VELOCITY DIPOLE MOMENTS
+  et_magdips[0:2]                            [[-0.0, -0.0, -1.23124], [-0.78946, 0.0, -0.0]]
+  et_transitions[0][:2]                      [((7, 0), (8, 0), nan)]
+  nb_et_states                               5

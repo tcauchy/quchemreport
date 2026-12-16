@@ -1,0 +1,13 @@
+h2co_nopictures  gaussian/h2co/TD_T.log             
+      state 2: sum X2 1.0351 -> X2-Y2 0.9937
+h2co_nopictures  gaussian/h2co/OPT_ET1.log          
+      state 2: sum X2 1.0889 -> X2-Y2 0.995
+h2co_nto         gaussian/h2co/TD_T.log             
+      state 2: sum X2 1.0351 -> X2-Y2 0.9937
+h2co_pov         gaussian/h2co/TD_T.log             
+      state 2: sum X2 1.0351 -> X2-Y2 0.9937
+h2co_si          gaussian/h2co/TD_T.log             
+      state 2: sum X2 1.0351 -> X2-Y2 0.9937
+h2co_si          gaussian/h2co/OPT_ET1.log          
+      state 2: sum X2 1.0889 -> X2-Y2 0.995
+logs with printed Y: ['gaussian/h2co/OPT_ET1.log', 'gaussian/h2co/TD_T.log']

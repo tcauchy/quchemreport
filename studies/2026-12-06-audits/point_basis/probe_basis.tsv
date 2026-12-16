@@ -1,0 +1,171 @@
+log	step	program	basis_set_name	basis_set_size	gbasis_printed	md5	functional	methods	charge	mult	formula
+gaussian/acetone/FREQ.log	1	gaussian	6-31G(d)	72	True	8b818be5	PBE1PBE	DFT	0	1	C3H6O
+gaussian/acetone/OPT.log	1	gaussian	6-31G(d)	72	True	8b818be5	PBE1PBE	DFT	0	1	C3H6O
+gaussian/acetone/OPT_ES1.log	1	gaussian	6-31G(d)	72	True	8b818be5	PBE1PBE	DFT	0	1	C3H6O
+gaussian/acetone/OPT_ET1.log	1	gaussian	6-31G(d)	72	True	8b818be5	PBE1PBE	DFT	0	1	C3H6O
+gaussian/acetone/OPT_noMO.log	1	gaussian	6-31G(d)	72	False		PBE1PBE	DFT	0	1	C3H6O
+gaussian/acetone/SPminus.log	1	gaussian	6-31G(d)	72	True	8b818be5	PBE1PBE	DFT	-1	2	C3H6O-
+gaussian/acetone/SPplus.log	1	gaussian	6-31G(d)	72	True	8b818be5	PBE1PBE	DFT	1	2	C3H6O+
+gaussian/acetone/SPplus_startgeom.log	1	gaussian	6-31G(d)	72	True	8b818be5	PBE1PBE	DFT	1	2	C3H6O+
+gaussian/acetone/TD.log	1	gaussian	6-31G(d)	72	True	8b818be5	PBE1PBE	DFT	0	1	C3H6O
+gaussian/acetone/TD_B3LYP.log	1	gaussian	6-31G(d)	72	True	8b818be5	B3LYP	DFT	0	1	C3H6O
+gaussian/acetone/TD_T.log	1	gaussian	6-31G(d)	72	True	8b818be5	PBE1PBE	DFT	0	1	C3H6O
+gaussian/biphenyl/OPT.log	1	gaussian	6-31G(d)	200	False		PBE1PBE	DFT	0	1	C12H10
+gaussian/biphenyl/OPT.log	2	gaussian	6-31G(d)	200	False		PBE1PBE	DFT	0	1	C12H10
+gaussian/biphenyl/PLANAR.log	1	gaussian	6-31G(d)	200	False		PBE1PBE	DFT	0	1	C12H10
+gaussian/biphenyl/PLANAR.log	2	gaussian	6-31G(d)	200	False		PBE1PBE	DFT	0	1	C12H10
+gaussian/biphenyl/TD.log	1	gaussian	6-31G(d)	200	False		PBE1PBE	DFT	0	1	C12H10
+gaussian/biphenyl/TD_PLANAR.log	1	gaussian	6-31G(d)	200	False		PBE1PBE	DFT	0	1	C12H10
+gaussian/camphor/OPT.log	1	gaussian	6-31G(d)	197	True	cfcdce28	PBE1PBE	DFT	0	1	C10H16O
+gaussian/camphor/OPT.log	2	gaussian	6-31G(d)	197	True	cfcdce28	PBE1PBE	DFT	0	1	C10H16O
+gaussian/camphor/OPT_ES1.log	1	gaussian	6-31G(d)	197	True	cfcdce28	PBE1PBE	DFT	0	1	C10H16O
+gaussian/camphor/TD.log	1	gaussian	6-31G(d)	197	True	cfcdce28	PBE1PBE	DFT	0	1	C10H16O
+gaussian/ch2bri/CH2BrI_iop.log	1	gaussian	None	34	True	15499428	PBE1PBE	DFT	0	1	CH2BrI
+gaussian/ch2bri/CH2BrI_pseudoread.log	1	gaussian	None	34	False		PBE1PBE	DFT	0	1	CH2BrI
+gaussian/ch3i/OPT.log	1	gaussian	LANL2DZ	23	True	0c80d85b	PBE1PBE	DFT	0	1	CH3I
+gaussian/ch3i/SP_permuted.log	1	gaussian	LANL2DZ	23	True	e8e1f749	PBE1PBE	DFT	0	1	CH3I
+gaussian/ch3i_mep/SP_DGDZVP.log	1	gaussian	DGDZVP	56	True	a4365f99	PBE1PBE	DFT	0	1	CH3I
+gaussian/ch3i_mep/SP_LANL2DZ.log	1	gaussian	LANL2DZ	23	True	0c80d85b	PBE1PBE	DFT	0	1	CH3I
+gaussian/ch3x_mep/SP_CH3Br.log	1	gaussian	6-31G(d)	51	True	e234a8d0	PBE1PBE	DFT	0	1	CH3Br
+gaussian/ch3x_mep/SP_CH3Cl.log	1	gaussian	6-31G(d)	40	True	a1c03983	PBE1PBE	DFT	0	1	CH3Cl
+gaussian/dispersion/APFD.log	1	gaussian	6-31G(d)	19	False		APFD	DFT	0	1	H2O
+gaussian/dispersion/B3LYP.log	1	gaussian	6-31G(d)	19	False		B3LYP	DFT	0	1	H2O
+gaussian/dispersion/B3LYP_GD3.log	1	gaussian	6-31G(d)	19	False		B3LYP	DFT	0	1	H2O
+gaussian/dispersion/B3LYP_GD3BJ.log	1	gaussian	6-31G(d)	19	False		B3LYP	DFT	0	1	H2O
+gaussian/dispersion/B97D3.log	1	gaussian	6-31G(d)	19	False		B97D3	DFT	0	1	H2O
+gaussian/dispersion/wB97XD.log	1	gaussian	6-31G(d)	19	False		wB97XD	DFT	0	1	H2O
+gaussian/h2co/FREQ.log	1	gaussian	6-31G(d)	34	True	63ab908f	PBE1PBE	DFT	0	1	CH2O
+gaussian/h2co/FREQ_ES1.log	1	gaussian	6-31G(d)	34	True	63ab908f	PBE1PBE	DFT	0	1	CH2O
+gaussian/h2co/OPT.log	1	gaussian	6-31G(d)	34	True	63ab908f	PBE1PBE	DFT	0	1	CH2O
+gaussian/h2co/OPT_ES1.log	1	gaussian	6-31G(d)	34	True	63ab908f	PBE1PBE	DFT	0	1	CH2O
+gaussian/h2co/OPT_ET1.log	1	gaussian	6-31G(d)	34	True	63ab908f	PBE1PBE	DFT	0	1	CH2O
+gaussian/h2co/OPT_FREQ_ES1.log	1	gaussian	6-31G(d)	34	True	63ab908f	PBE1PBE	DFT	0	1	CH2O
+gaussian/h2co/OPT_FREQ_ES1.log	2	gaussian	6-31G(d)	34	True	63ab908f	PBE1PBE	DFT	0	1	CH2O
+gaussian/h2co/OPT_noMO.log	1	gaussian	6-31G(d)	34	False		PBE1PBE	DFT	0	1	CH2O
+gaussian/h2co/SP_SMD.log	1	gaussian	6-31G(d)	34	True	63ab908f	PBE1PBE	DFT	0	1	CH2O
+gaussian/h2co/SPminus.log	1	gaussian	6-31G(d)	34	True	63ab908f	PBE1PBE	DFT	-1	2	CH2O-
+gaussian/h2co/SPminus_SMD.log	1	gaussian	6-31G(d)	34	True	63ab908f	PBE1PBE	DFT	-1	2	CH2O-
+gaussian/h2co/SPplus.log	1	gaussian	6-31G(d)	34	True	63ab908f	PBE1PBE	DFT	1	2	CH2O+
+gaussian/h2co/SPplus_SMD.log	1	gaussian	6-31G(d)	34	True	63ab908f	PBE1PBE	DFT	1	2	CH2O+
+gaussian/h2co/SPplus_permuted.log	1	gaussian	6-31G(d)	34	True	f8468acc	PBE1PBE	DFT	1	2	CH2O+
+gaussian/h2co/TD.log	1	gaussian	6-31G(d)	34	True	63ab908f	PBE1PBE	DFT	0	1	CH2O
+gaussian/h2co/TD_T.log	1	gaussian	6-31G(d)	34	True	63ab908f	PBE1PBE	DFT	0	1	CH2O
+gaussian/h2co/TD_full.log	1	gaussian	6-31G(d)	34	True	63ab908f	PBE1PBE	DFT	0	1	CH2O
+gaussian/h2co/TD_noMO.log	1	gaussian	6-31G(d)	34	False		PBE1PBE	DFT	0	1	CH2O
+gaussian/h2o/H2O_FREQ.log	1	gaussian	6-31G(d)	19	True	85a8e693	B3LYP	DFT	0	1	H2O
+gaussian/h2o/H2O_OPT.log	1	gaussian	6-31G(d)	19	True	85a8e693	B3LYP	DFT	0	1	H2O
+gaussian/h2o/H2O_OPT_ES.log	-	ERROR ValueError: could not convert string to float: '***************'
+gaussian/h2o/H2O_OPT_NOpop.log	1	gaussian	SVP	24	True	7f2a59a0	B3LYP	DFT	0	1	H2O
+gaussian/h2o/H2O_OPT_basis2.log	1	gaussian	SVP	24	True	7f2a59a0	B3LYP	DFT	0	1	H2O
+gaussian/h2o/H2O_OPT_unrestricted.log	1	gaussian	SVP	24	True	7f2a59a0	B3LYP	DFT	0	3	H2O
+gaussian/h2o/H2O_SPminus.log	1	gaussian	6-31G(d)	19	True	85a8e693	B3LYP	DFT	-1	2	H2O-
+gaussian/h2o/H2O_SPplus.log	1	gaussian	6-31G(d)	19	True	85a8e693	B3LYP	DFT	1	2	H2O+
+gaussian/h2o/H2O_TD.log	1	gaussian	6-31G(d)	19	True	85a8e693	B3LYP	DFT	0	1	H2O
+gaussian/h2o/H2O_TD_T.log	1	gaussian	6-31G(d)	19	True	85a8e693	B3LYP	DFT	0	1	H2O
+gaussian/hcfclbr/FREQ.log	1	gaussian	6-31G(d)	81	True	6ba1e2a3	PBE1PBE	DFT	0	1	CHBrClF
+gaussian/hcfclbr/FREQ_permuted.log	1	gaussian	6-31G(d)	81	True	b92f909f	PBE1PBE	DFT	0	1	CHBrClF
+gaussian/hcfclbr/OPT.log	1	gaussian	6-31G(d)	81	True	6ba1e2a3	PBE1PBE	DFT	0	1	CHBrClF
+gaussian/hcfclbr/SPminus.log	1	gaussian	6-31G(d)	81	True	6ba1e2a3	PBE1PBE	DFT	-1	2	CHBrClF-
+gaussian/hcfclbr/SPplus.log	1	gaussian	6-31G(d)	81	True	6ba1e2a3	PBE1PBE	DFT	1	2	CHBrClF+
+gaussian/hcfclbr/TD.log	1	gaussian	6-31G(d)	81	True	6ba1e2a3	PBE1PBE	DFT	0	1	CHBrClF
+gaussian/hcfclbr/TD_T.log	1	gaussian	6-31G(d)	81	True	6ba1e2a3	PBE1PBE	DFT	0	1	CHBrClF
+gaussian/hcfclbr/TD_full.log	1	gaussian	6-31G(d)	81	True	6ba1e2a3	PBE1PBE	DFT	0	1	CHBrClF
+gaussian/hcfclbr/TD_mirror.log	1	gaussian	6-31G(d)	81	True	6ba1e2a3	PBE1PBE	DFT	0	1	CHBrClF
+gaussian/hcfclbr/TD_permuted.log	1	gaussian	6-31G(d)	81	True	b92f909f	PBE1PBE	DFT	0	1	CHBrClF
+gaussian/hcn_ts/OPT_FREQ.log	1	gaussian	6-31G(d)	32	True	1c87ce0b	PBE1PBE	DFT	0	1	CHN
+gaussian/hcn_ts/OPT_FREQ.log	2	gaussian	6-31G(d)	32	True	1c87ce0b	PBE1PBE	DFT	0	1	CHN
+gaussian/mixed/OPT_6D7F.log	1	gaussian	6-31G(2df)	60	True	25b2584c	PBE1PBE	DFT	0	1	CH2O
+gaussian/mixed/SP_5D10F.log	1	gaussian	6-31G(2df)	62	True	25b2584c	PBE1PBE	DFT	0	1	CH2O
+gaussian/mixed/TD_6D7F.log	1	gaussian	6-31G(2df)	60	True	25b2584c	PBE1PBE	DFT	0	1	CH2O
+gaussian/o2/FREQ.log	1	gaussian	6-31G(d)	30	True	877651fc	PBE1PBE	DFT	0	3	O2
+gaussian/o2/OPT.log	1	gaussian	6-31G(d)	30	True	877651fc	PBE1PBE	DFT	0	3	O2
+gaussian/o2/OPT_ES1_TDA.log	1	gaussian	6-31G(d)	30	True	877651fc	PBE1PBE	DFT	0	3	O2
+gaussian/o2/SPminus.log	1	gaussian	6-31G(d)	30	True	877651fc	PBE1PBE	DFT	-1	2	O2-
+gaussian/o2/SPplus.log	1	gaussian	6-31G(d)	30	True	877651fc	PBE1PBE	DFT	1	2	O2+
+gaussian/o2/STAB.log	1	gaussian	6-31G(d)	30	False		PBE1PBE	DFT	0	3	O2
+gaussian/o2/TD.log	1	gaussian	6-31G(d)	30	True	877651fc	PBE1PBE	DFT	0	3	O2
+gaussian/postscf/B2PLYP.log	1	gaussian	def2SVP	24	True	e651cf75	B2PLYP	MP2	0	1	H2O
+gaussian/postscf/B2PLYP_D3BJ.log	1	gaussian	def2SVP	24	True	e651cf75	B2PLYP	MP2	0	1	H2O
+gaussian/postscf/CCSD_T.log	1	gaussian	def2SVP	24	True	e651cf75	None	CCSD-T	0	1	H2O
+gaussian/postscf/MP2.log	1	gaussian	def2SVP	24	True	e651cf75	None	MP2	0	1	H2O
+gaussian/small/H2.log	1	gaussian	6-31G	4	True	578a8f36	B3LYP	DFT	0	1	H2
+gaussian/small/H2_pol.log	1	gaussian	6-31G(d,p)	10	True	5059d760	B3LYP	DFT	0	1	H2
+gaussian/small/He.log	1	gaussian	6-31G	2	True	f746aea6	B3LYP	DFT	0	1	He
+gaussian/small/He_pol.log	1	gaussian	6-31G(d,p)	5	True	86d2cb30	B3LYP	DFT	0	1	He
+gaussian/small/NH3_plan.log	1	gaussian	6-31G(d)	21	True	acc3fd5e	B3LYP	DFT	0	1	H3N
+gaussian/small/NH3_plan.log	2	gaussian	6-31G(d)	21	True	acc3fd5e	B3LYP	DFT	0	1	H3N
+gaussian/small/Ne.log	1	gaussian	6-31G(d)	15	True	39812cb0	B3LYP	DFT	0	1	Ne
+gaussian/small/O2_ROHF.log	1	gaussian	6-31G(d)	30	True	877651fc	OB3LYP	DFT	0	3	O2
+gaussian/solvent/SP_Onsager.log	1	gaussian	6-31G(d)	19	False		PBE1PBE	DFT	0	1	H2O
+gaussian/solvent/SP_SMD.log	1	gaussian	6-31G(d)	19	False		PBE1PBE	DFT	0	1	H2O
+gaussian/solvent/SP_SMD_permuted.log	1	gaussian	6-31G(d)	19	False		PBE1PBE	DFT	0	1	H2O
+orca5/h2o_td/TD.out	1	orca	6-311+G(2d,p)	39	True	323d4b99	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	H2O
+orca6/acetone_soc/OPT_ES1.out	1	orca	def2-SVP	86	True	ec7c8d27	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	C3H6O
+orca6/acetone_soc/OPT_ET1_SOC.out	1	orca	def2-SVP	86	True	ec7c8d27	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	C3H6O
+orca6/acetone_soc/OPT_FREQ.out	1	orca	def2-SVP	86	True	ec7c8d27	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	C3H6O
+orca6/camphor/OPT_ES1.out	1	orca	def2-SVP	234	True	049d2950	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	C10H16O
+orca6/camphor/OPT_FREQ.out	1	orca	def2-SVP	234	True	049d2950	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	C10H16O
+orca6/camphor/TD.out	1	orca	def2-SVP	234	True	049d2950	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	C10H16O
+orca6/ch3i/OPT.out	1	orca	def2-SVP	55	True	8f4def77	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	CH3I
+orca6/functionals/SP_B2PLYP.out	1	orca	def2-SVP	24	True	3d60bd32	B2PLYP (Exchange B88, Correlation LYP, HF exchange 0.53, DF-GGA-X 0.47, DF-GGA-C 0.73, perturbative correction 0.27)	MP2	0	1	H2O
+orca6/functionals/SP_B3LYP_D3BJ.out	1	orca	def2-SVP	24	True	3d60bd32	B3LYP (Exchange B88, Correlation LYP, HF exchange 0.2, DF-GGA-X 0.72, DF-GGA-C 0.81)	DFT	0	1	H2O
+orca6/functionals/SP_B3LYP_D4.out	1	orca	def2-SVP	24	True	3d60bd32	B3LYP (Exchange B88, Correlation LYP, HF exchange 0.2, DF-GGA-X 0.72, DF-GGA-C 0.81)	DFT	0	1	H2O
+orca6/functionals/SP_CAM_B3LYP.out	1	orca	def2-SVP	24	True	3d60bd32	CAM-B3LYP (Exchange WB88, Correlation LYP, HF exchange 0.19, DF-GGA-X 0.35, DF-GGA-C 0.81)	DFT	0	1	H2O
+orca6/functionals/SP_PBE0.out	1	orca	def2-SVP	24	True	3d60bd32	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	H2O
+orca6/functionals/SP_TPSSh.out	1	orca	def2-SVP	24	True	3d60bd32	TPSSh (Exchange TPSS, Correlation TPSS, HF exchange 0.1, DF-GGA-X 0.9, DF-GGA-C 1)	DFT	0	1	H2O
+orca6/functionals/SP_wB97X_D3.out	1	orca	def2-SVP	24	True	3d60bd32	wB97X-D3 (Exchange WB97X-D3, Correlation WB97X-D3, HF exchange 0.195728, DF-GGA-X 0, DF-GGA-C 1)	DFT	0	1	H2O
+orca6/functionals/SP_wB97X_V.out	1	orca	def2-SVP	24	True	3d60bd32	wB97X-V (Exchange WB97X-V, Correlation WB97X-V, HF exchange 0.167, DF-GGA-X 0, DF-GGA-C 1)	DFT	0	1	H2O
+orca6/h2co/FREQ_ES1.out	1	orca	def2-SVP	38	True	93bb6fba	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	CH2O
+orca6/h2co/OPT_ES1.out	1	orca	def2-SVP	38	True	93bb6fba	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	CH2O
+orca6/h2co/OPT_ET1.out	1	orca	def2-SVP	38	True	93bb6fba	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	CH2O
+orca6/h2co/OPT_FREQ.out	1	orca	def2-SVP	38	True	93bb6fba	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	CH2O
+orca6/h2co/OPT_FREQ_ES1.out	1	orca	def2-SVP	38	True	93bb6fba	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	CH2O
+orca6/h2co/SP_CPCM.out	1	orca	def2-SVP	38	True	93bb6fba	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	CH2O
+orca6/h2co/SPminus.out	1	orca	def2-SVP	38	True	93bb6fba	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	-1	2	CH2O-
+orca6/h2co/SPminus_CPCM.out	1	orca	def2-SVP	38	True	93bb6fba	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	-1	2	CH2O-
+orca6/h2co/SPplus.out	1	orca	def2-SVP	38	True	93bb6fba	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	1	2	CH2O+
+orca6/h2co/SPplus_CPCM.out	1	orca	def2-SVP	38	True	93bb6fba	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	1	2	CH2O+
+orca6/h2co/TD.out	1	orca	def2-SVP	38	True	93bb6fba	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	CH2O
+orca6/h2co/TD_SOC.out	1	orca	def2-SVP	38	True	93bb6fba	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	CH2O
+orca6/h2co/TD_T.out	1	orca	def2-SVP	38	True	93bb6fba	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	CH2O
+orca6/h2co/TD_noTDA.out	1	orca	def2-SVP	38	True	93bb6fba	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	CH2O
+orca6/h2co_rotated/SPplus_rot90x.out	1	orca	def2-SVP	38	True	93bb6fba	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	1	2	CH2O+
+orca6/hcfclbr/OPT_FREQ.out	1	orca	def2-SVP	83	True	02c883ed	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	CHBrClF
+orca6/hcfclbr/SPminus.out	1	orca	def2-SVP	83	True	02c883ed	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	-1	2	CHBrClF-
+orca6/hcfclbr/SPplus.out	1	orca	def2-SVP	83	True	02c883ed	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	1	2	CHBrClF+
+orca6/hcfclbr/TD.out	1	orca	def2-SVP	83	True	02c883ed	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	CHBrClF
+orca6/hcfclbr/TD_SOC.out	1	orca	def2-SVP	83	True	02c883ed	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	CHBrClF
+orca6/hcfclbr/TD_T.out	1	orca	def2-SVP	83	True	02c883ed	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	CHBrClF
+orca6/hcfclbr/TD_tda.out	1	orca	def2-SVP	83	True	02c883ed	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	CHBrClF
+orca6/maxiter/H2O_maxiter.out	1	orca	def2-SVP	24	False		B3LYP (Exchange B88, Correlation LYP, HF exchange 0.2, DF-GGA-X 0.72, DF-GGA-C 0.81)	DFT	0	1	H2O
+orca6/nh3_plan/OPT_FREQ.out	1	orca	def2-SVP	29	True	68798a26	B3LYP (Exchange B88, Correlation LYP, HF exchange 0.2, DF-GGA-X 0.72, DF-GGA-C 0.81)	DFT	0	1	H3N
+orca6/o2/OPT_ES1.out	1	orca	def2-SVP	28	True	efb93cd7	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	3	O2
+orca6/o2/OPT_FREQ.out	1	orca	def2-SVP	28	True	efb93cd7	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	3	O2
+orca6/o2/SPminus.out	1	orca	def2-SVP	28	True	efb93cd7	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	-1	2	O2-
+orca6/o2/SPplus.out	1	orca	def2-SVP	28	True	efb93cd7	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	1	2	O2+
+orca6/o2/TD.out	1	orca	def2-SVP	28	True	efb93cd7	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	3	O2
+orca6/postscf/B2PLYP.out	1	orca	def2-SVP	24	True	3d60bd32	B2PLYP (Exchange B88, Correlation LYP, HF exchange 0.53, DF-GGA-X 0.47, DF-GGA-C 0.73, perturbative correction 0.27)	MP2	0	1	H2O
+orca6/postscf/B2PLYP_D3BJ.out	1	orca	def2-SVP	24	True	3d60bd32	B2PLYP (Exchange B88, Correlation LYP, HF exchange 0.53, DF-GGA-X 0.47, DF-GGA-C 0.73, perturbative correction 0.27)	MP2	0	1	H2O
+orca6/postscf/CCSD_T.out	-	ERROR ValidationError: 1 validation error for CompDetailsGeneral
+functional
+  Input should be a valid string [type=string_type, input_value=Non
+orca6/postscf/RI_MP2.out	-	ERROR ValidationError: 1 validation error for CompDetailsGeneral
+functional
+  Input should be a valid string [type=string_type, input_value=Non
+orca6/solvent/SP_COSMORS.out	-	ERROR ValidationError: 1 validation error for CompDetailsGeneral
+functional
+  Input should be a valid string [type=string_type, input_value=Non
+orca6/solvent/SP_CPCM.out	1	orca	def2-SVP	24	False		PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	H2O
+orca6/solvent/SP_DDCOSMO.out	1	orca	def2-SVP	24	False		PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	H2O
+orca7/acetone/OPT_ES1.out	1	orca	def2-SVP	86	True	ec7c8d27	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	C3H6O
+orca7/acetone/OPT_ET1.out	1	orca	def2-SVP	86	True	ec7c8d27	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	C3H6O
+orca7/acetone/OPT_ET1_SOC.out	1	orca	def2-SVP	86	True	ec7c8d27	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	C3H6O
+orca7/acetone/OPT_FREQ.out	1	orca	def2-SVP	86	True	ec7c8d27	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	C3H6O
+orca7/acetone/OPT_FREQ_noMO.out	1	orca	def2-SVP	86	False		PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	C3H6O
+orca7/acetone/SPminus.out	1	orca	def2-SVP	86	True	ec7c8d27	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	-1	2	C3H6O-
+orca7/acetone/SPplus.out	1	orca	def2-SVP	86	True	ec7c8d27	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	1	2	C3H6O+
+orca7/acetone/SPplus_startgeom.out	1	orca	def2-SVP	86	True	ec7c8d27	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	1	2	C3H6O+
+orca7/acetone/TD.out	1	orca	def2-SVP	86	True	ec7c8d27	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	C3H6O
+orca7/acetone/TD_B3LYP.out	1	orca	def2-SVP	86	True	ec7c8d27	B3LYP (Exchange B88, Correlation LYP, HF exchange 0.2, DF-GGA-X 0.72, DF-GGA-C 0.81)	DFT	0	1	C3H6O
+orca7/acetone/TD_SOC.out	1	orca	def2-SVP	86	True	ec7c8d27	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	C3H6O
+orca7/acetone/TD_T.out	1	orca	def2-SVP	86	True	ec7c8d27	PBE0 (Exchange PBE, Correlation PBE, HF exchange 0.25, DF-GGA-X 0.75, DF-GGA-C 1)	DFT	0	1	C3H6O

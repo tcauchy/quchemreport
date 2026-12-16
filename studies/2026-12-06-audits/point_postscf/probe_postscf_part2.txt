@@ -1,0 +1,112 @@
+===== g09/HF.log.gz
+  cclib package                Gaussian
+  cclib package_version        2009+D.01
+  cclib methods                ['HF']
+  cclib functional             None
+  cclib dispersion             None
+  cclib basis_set              def2SVP
+  cclib keywords               ['#p HF/def2SVP pop=full gfprint']
+  cclib excited_states_method  None
+  cclib unrestricted           None
+  cclib scfenergies            [np.float64(-2067.0033440372827)]
+  cclib mpenergies             None
+  cclib ccenergies             None
+  cclib dispersionenergies     None
+  scanlog functional=None dispersion=None last_theory='HF' list_theory=['HF'] all_unique=['HF']
+  scanlog total_molecular_energy=-75.9609751668
+===== orca6/HF.out.gz
+  cclib package                ORCA
+  cclib package_version        6.1.0.post0
+  cclib methods                ['HF']
+  cclib functional             None
+  cclib dispersion             None
+  cclib basis_set              def2-SVP
+  cclib keywords               ['HF', 'def2-SVP']
+  cclib excited_states_method  None
+  cclib unrestricted           None
+  cclib scfenergies            [np.float64(-2067.0033438110404)]
+  cclib mpenergies             None
+  cclib ccenergies             None
+  cclib dispersionenergies     None
+  scanlog FAILED: ValidationError 1 validation error for CompDetailsGeneral
+      File "/applis/conda_envs/quchemreport/lib/python3.12/site-packages/pydantic/main.py", line 1033, in __setattr__ |     setattr_handler(self, name, value)  # call here to not memo on possibly unknown fields |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ |   File "/applis/conda_envs/quchemreport/lib/python3.12/site-packages/pydantic/main.py", line 111, in <lambda> |     'validate_assignment': lambda mode
+===== orca7/B2PLYP.out.gz
+  cclib package                ORCA
+  cclib package_version        7.0.0
+  cclib methods                ['DFT', 'MP2']
+  cclib functional             None
+  cclib dispersion             None
+  cclib basis_set              def2-SVP
+  cclib keywords               ['B2PLYP', 'def2-SVP', 'def2-SVP/C']
+  cclib excited_states_method  None
+  cclib unrestricted           None
+  cclib scfenergies            [np.float64(-2074.180897925087)]
+  cclib mpenergies             [[np.float64(-2075.9360360799515)]]
+  cclib ccenergies             None
+  cclib dispersionenergies     None
+  scanlog functional='B2PLYP (Exchange B88, Correlation LYP, HF exchange 0.53, DF-GGA-X 0.47, DF-GGA-C 0.73, perturbative correction 0.27)' dispersion=None last_theory='MP2' list_theory=['DFT', 'MP2'] all_unique=['DFT', 'MP2']
+  scanlog total_molecular_energy=-76.289245559
+===== orca7/CCSD_T.out.gz
+  cclib package                ORCA
+  cclib package_version        7.0.0
+  cclib methods                ['HF', 'CCSD', 'CCSD(T)']
+  cclib functional             None
+  cclib dispersion             None
+  cclib basis_set              def2-SVP
+  cclib keywords               ['CCSD(T)', 'def2-SVP']
+  cclib excited_states_method  None
+  cclib unrestricted           None
+  cclib scfenergies            [np.float64(-2067.0033438110377)]
+  cclib mpenergies             [[np.float64(-5.4737335071747255)]]
+  cclib ccenergies             [np.float64(-2072.8196273903172)]
+  cclib dispersionenergies     None
+  scanlog FAILED: ValidationError 1 validation error for CompDetailsGeneral
+      File "/applis/conda_envs/quchemreport/lib/python3.12/site-packages/pydantic/main.py", line 1030, in __setattr__ |     setattr_handler(self, name, value) |   File "/applis/conda_envs/quchemreport/lib/python3.12/site-packages/pydantic/main.py", line 111, in <lambda> |     'validate_assignment': lambda model, name, val: model.__pydantic_validator__.validate_assignment(model, name, val),  # pyright:
+===== orca7/HF.out.gz
+  cclib package                ORCA
+  cclib package_version        7.0.0
+  cclib methods                ['HF']
+  cclib functional             None
+  cclib dispersion             None
+  cclib basis_set              def2-SVP
+  cclib keywords               ['HF', 'def2-SVP']
+  cclib excited_states_method  None
+  cclib unrestricted           None
+  cclib scfenergies            [np.float64(-2067.0033438110377)]
+  cclib mpenergies             None
+  cclib ccenergies             None
+  cclib dispersionenergies     None
+  scanlog FAILED: ValidationError 1 validation error for CompDetailsGeneral
+      File "/applis/conda_envs/quchemreport/lib/python3.12/site-packages/pydantic/main.py", line 1030, in __setattr__ |     setattr_handler(self, name, value) |   File "/applis/conda_envs/quchemreport/lib/python3.12/site-packages/pydantic/main.py", line 111, in <lambda> |     'validate_assignment': lambda model, name, val: model.__pydantic_validator__.validate_assignment(model, name, val),  # pyright:
+===== orca7/MP2.out.gz
+  cclib package                ORCA
+  cclib package_version        7.0.0
+  cclib methods                ['HF', 'MP2']
+  cclib functional             None
+  cclib dispersion             None
+  cclib basis_set              def2-SVP
+  cclib keywords               ['MP2', 'def2-SVP']
+  cclib excited_states_method  None
+  cclib unrestricted           None
+  cclib scfenergies            [np.float64(-2067.0033438110377)]
+  cclib mpenergies             [[np.float64(-2072.477077332209)]]
+  cclib ccenergies             None
+  cclib dispersionenergies     None
+  scanlog FAILED: ValidationError 1 validation error for CompDetailsGeneral
+      File "/applis/conda_envs/quchemreport/lib/python3.12/site-packages/pydantic/main.py", line 1030, in __setattr__ |     setattr_handler(self, name, value) |   File "/applis/conda_envs/quchemreport/lib/python3.12/site-packages/pydantic/main.py", line 111, in <lambda> |     'validate_assignment': lambda model, name, val: model.__pydantic_validator__.validate_assignment(model, name, val),  # pyright:
+===== orca7/RI_MP2.out.gz
+  cclib package                ORCA
+  cclib package_version        7.0.0
+  cclib methods                ['HF', 'MP2']
+  cclib functional             None
+  cclib dispersion             None
+  cclib basis_set              def2-SVP
+  cclib keywords               ['RI-MP2', 'def2-SVP', 'def2-SVP/C']
+  cclib excited_states_method  None
+  cclib unrestricted           None
+  cclib scfenergies            [np.float64(-2067.0033438110377)]
+  cclib mpenergies             [[np.float64(-2072.4747876302135)]]
+  cclib ccenergies             None
+  cclib dispersionenergies     None
+  scanlog FAILED: ValidationError 1 validation error for CompDetailsGeneral
+      File "/applis/conda_envs/quchemreport/lib/python3.12/site-packages/pydantic/main.py", line 1030, in __setattr__ |     setattr_handler(self, name, value) |   File "/applis/conda_envs/quchemreport/lib/python3.12/site-packages/pydantic/main.py", line 111, in <lambda> |     'validate_assignment': lambda model, name, val: model.__pydantic_validator__.validate_assignment(model, name, val),  # pyright:

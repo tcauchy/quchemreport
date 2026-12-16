@@ -1,0 +1,3 @@
+UNREADABLE gaussian/h2o/H2O_OPT_ES.log: ValueError: could not convert string to float: '***************'
+NO SCF ENERGY orca6/solvent/SP_COSMORS.out step 1
+LEFT OUT orca6/solvent/SP_COSMORS.out step 1: functional None, last_theory None

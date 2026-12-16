@@ -1,0 +1,20 @@
+### o2_g09 cluster vs office
+values: 6 beyond the portable rule
+   .computed_data.derived.excited_states.ES_densities[2][2].centre.values[0]: -0.000657687841950082 / 0.00043675735001790747 (beyond 1e-09 of the scale 2.88)
+   .computed_data.derived.excited_states.ES_densities[2][2].centre.values[1]: -0.0006576878419500549 / 0.00043675735001779797 (beyond 1e-09 of the scale 2.88)
+   .computed_data.derived.excited_states.ES_densities[2][2].centre.values[2]: 0.15555899117355632 / 0.1525781094483436 (beyond 1e-09 of the scale 2.88)
+   .computed_data.derived.excited_states.transition_dipoles[2][2].centre.values[0]: -0.000657687841950082 / 0.00043675735001790747 (beyond 1e-09 of the scale 2.88)
+   .computed_data.derived.excited_states.transition_dipoles[2][2].centre.values[1]: -0.0006576878419500549 / 0.00043675735001779797 (beyond 1e-09 of the scale 2.88)
+   .computed_data.derived.excited_states.transition_dipoles[2][2].centre.values[2]: 0.15555899117355632 / 0.1525781094483436 (beyond 1e-09 of the scale 2.88)
+pictures: 7 differ in bytes, 1 beyond 2%
+     7.31 %  img-log3-TDIP-T3.png  FAIL
+     1.03 %  img-log3-EDD-T2.png
+     1.03 %  img-log3-EDD-T1.png
+     0.73 %  img-fukui-f_minus.png
+     0.59 %  img-log3-EDD-T3.png
+     0.17 %  img-log6-emi-TDEN-T1.png
+     0.08 %  img-fukui-f_plus.png
+### hcfclbr_g09 cluster vs office
+values: 0 beyond the portable rule
+pictures: 1 differ in bytes, 0 beyond 2%
+     0.00 %  img-log1-TOPOLOGY_cam2.png

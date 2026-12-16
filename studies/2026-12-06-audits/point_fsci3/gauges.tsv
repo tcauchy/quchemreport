@@ -1,0 +1,59 @@
+log	program	states	disagree(|R|>=1)	share_of_sum|R_len|	list k:Rlen/Rvel
+validation/calculs_20261127/selection/dye07.log	Gaussian 2009+D.01	30	0	0.00	
+validation/calculs_20261127/selection/helicene6.log	Gaussian 2009+D.01	20	0	0.00	
+tests/data/orca5/h2o_td/TD.out.gz	ORCA 5.0.4	3	0	0.00	
+tests/data/gaussian/biphenyl/TD.log.gz	Gaussian 2009+D.01	10	0	0.00	
+tests/data/gaussian/biphenyl/TD_PLANAR.log.gz	Gaussian 2009+D.01	10	0	0.00	
+tests/data/gaussian/camphor/OPT_ES1.log.gz	Gaussian 2009+D.01	5	0	0.00	
+tests/data/gaussian/camphor/TD.log.gz	Gaussian 2009+D.01	10	0	0.00	
+tests/data/gaussian/o2/TD.log.gz	Gaussian 2009+D.01	10	0	0.00	
+tests/data/gaussian/o2/OPT_ES1_TDA.log.gz	Gaussian 2009+D.01	10	0	0.00	
+tests/data/gaussian/hcfclbr/TD_full.log.gz	Gaussian 2009+D.01	10	0	0.00	
+tests/data/gaussian/hcfclbr/TD.log.gz	Gaussian 2009+D.01	10	0	0.00	
+tests/data/gaussian/hcfclbr/TD_T.log.gz	Gaussian 2009+D.01	10	0	0.00	
+tests/data/gaussian/hcfclbr/TD_mirror.log.gz	Gaussian 2009+D.01	10	0	0.00	
+tests/data/gaussian/hcfclbr/TD_permuted.log.gz	Gaussian 2009+D.01	10	0	0.00	
+tests/data/orca6/h2co/OPT_ES1.out.gz	ORCA 6.1.0.post0	5	0	0.00	
+tests/data/orca6/h2co/TD_T.out.gz	ORCA 6.1.0.post0	10	0	0.00	
+tests/data/orca6/h2co/TD_SOC.out.gz	ORCA 6.1.0.post0	10	0	0.00	
+tests/data/orca6/h2co/TD_noTDA.out.gz	ORCA 6.1.0.post0	5	0	0.00	
+tests/data/orca6/h2co/OPT_FREQ_ES1.out.gz	ORCA 6.1.0.post0	5	0	0.00	
+tests/data/orca6/h2co/TD.out.gz	ORCA 6.1.0.post0	5	0	0.00	
+tests/data/orca6/h2co/OPT_ET1.out.gz	ORCA 6.1.0.post0	10	0	0.00	
+tests/data/orca6/h2co/FREQ_ES1.out.gz	ORCA 6.1.0.post0	5	0	0.00	
+tests/data/orca6/camphor/OPT_ES1.out.gz	ORCA 6.1.0.post0	5	2	0.29	S1:+3.11/-3.73 S3:-9.47/+4.09
+tests/data/orca6/camphor/TD.out.gz	ORCA 6.1.0.post0	10	2	0.10	S2:-3.54/+4.22 S5:-0.44/+1.40
+tests/data/orca6/acetone_soc/OPT_ES1.out.gz	ORCA 6.1.0.post0	10	0	0.00	
+tests/data/orca6/acetone_soc/OPT_ET1_SOC.out.gz	ORCA 6.1.0.post0	20	0	0.00	
+tests/data/orca6/o2/OPT_ES1.out.gz	ORCA 6.1.0.post0	10	0	0.00	
+tests/data/orca6/o2/TD.out.gz	ORCA 6.1.0.post0	10	0	0.00	
+tests/data/gaussian/h2o/H2O_TD.log.gz	Gaussian 2009+D.01	5	0	0.00	
+tests/data/gaussian/h2o/H2O_OPT_ES.log.gz	READ ERROR could not convert string to float: '***************'
+tests/data/gaussian/h2o/H2O_TD_cut.log.gz	Gaussian 2009+D.01	5	0	0.00	
+tests/data/gaussian/h2o/H2O_TD_T.log.gz	Gaussian 2009+D.01	5	0	0.00	
+tests/data/gaussian/h2co/OPT_ES1.log.gz	Gaussian 2009+D.01	5	0	0.00	
+tests/data/gaussian/h2co/TD_full.log.gz	Gaussian 2009+D.01	5	0	0.00	
+tests/data/gaussian/h2co/OPT_FREQ_ES1.log.gz	Gaussian 2009+D.01	5	0	0.00	
+tests/data/gaussian/h2co/TD.log.gz	Gaussian 2009+D.01	5	0	0.00	
+tests/data/gaussian/h2co/TD_noMO.log.gz	Gaussian 2009+D.01	5	0	0.00	
+tests/data/gaussian/h2co/TD_T.log.gz	Gaussian 2009+D.01	5	0	0.00	
+tests/data/gaussian/h2co/OPT_ET1.log.gz	Gaussian 2009+D.01	5	0	0.00	
+tests/data/gaussian/h2co/FREQ_ES1.log.gz	Gaussian 2009+D.01	5	0	0.00	
+tests/data/gaussian/mixed/SP_5D10F.log.gz	Gaussian 2009+D.01	3	0	0.00	
+tests/data/gaussian/mixed/TD_6D7F.log.gz	Gaussian 2009+D.01	3	0	0.00	
+tests/data/gaussian/acetone/OPT_ES1.log.gz	Gaussian 2009+D.01	10	0	0.00	
+tests/data/gaussian/acetone/TD_B3LYP.log.gz	Gaussian 2009+D.01	10	0	0.00	
+tests/data/gaussian/acetone/TD.log.gz	Gaussian 2009+D.01	10	0	0.00	
+tests/data/gaussian/acetone/TD_T.log.gz	Gaussian 2009+D.01	10	0	0.00	
+tests/data/gaussian/acetone/OPT_ET1.log.gz	Gaussian 2009+D.01	10	0	0.00	
+tests/data/orca6/hcfclbr/TD_T.out.gz	ORCA 6.1.0.post0	20	5	0.34	S3:-0.48/+9.99 S5:+0.30/-12.32 S11:-2.14/+2.26 S14:+7.67/-6.21 S16:-10.50/+15.07
+tests/data/orca6/hcfclbr/TD_SOC.out.gz	ORCA 6.1.0.post0	20	5	0.34	S3:-0.48/+9.99 S5:+0.30/-12.32 S11:-2.14/+2.26 S14:+7.67/-6.21 S16:-10.50/+15.07
+tests/data/orca6/hcfclbr/TD_tda.out.gz	ORCA 6.1.0.post0	10	3	0.32	S5:-2.20/+2.11 S6:+8.10/-5.71 S7:-10.71/+14.71
+tests/data/orca6/hcfclbr/TD.out.gz	ORCA 6.1.0.post0	10	5	0.34	S1:-0.48/+9.99 S2:+0.30/-12.32 S5:-2.14/+2.26 S6:+7.67/-6.21 S7:-10.50/+15.07
+tests/data/orca7/acetone/OPT_ES1.out.gz	ORCA 7.0.0	10	0	0.00	
+tests/data/orca7/acetone/TD_T.out.gz	ORCA 7.0.0	20	0	0.00	
+tests/data/orca7/acetone/TD_SOC.out.gz	ORCA 7.0.0	20	0	0.00	
+tests/data/orca7/acetone/TD.out.gz	ORCA 7.0.0	10	0	0.00	
+tests/data/orca7/acetone/OPT_ET1.out.gz	ORCA 7.0.0	20	0	0.00	
+tests/data/orca7/acetone/OPT_ET1_SOC.out.gz	ORCA 7.0.0	20	0	0.00	
+tests/data/orca7/acetone/TD_B3LYP.out.gz	ORCA 7.0.0	10	0	0.00	

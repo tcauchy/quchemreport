@@ -1,0 +1,85 @@
+common_solver: gaussian
+logfiles:
+- path: /home/mcadmin/quchemreport_qmckl_20261119/validation/calculs_20261127/selection/helicene6.log
+  type:
+  - opt
+  - td
+  - td
+  reference: true
+quality_control:
+  method_consistency: strict
+  checks:
+    formula: true
+    theory: true
+    nuclear_repulsion: true
+    charge: true
+    multiplicity: true
+    ground_state_optimization: true
+output:
+  output_path: /home/mcadmin/quchemreport_qmckl_20261119/validation/audits_20261206/point_memory/runs/helicene6_off_b/output
+  molecule_designated_name: helicene6_nto_off
+  layout: full
+  image_size: 300
+  image_grid_reduction: 2
+  image_grid_reduction_sensitive: 1
+  include:
+    molecule:
+      molecule_representation: true
+      molecule_identification:
+      - formula
+      atomic_coordinates: true
+    computational_details: true
+    wavefunction:
+      MO_analysis:
+        MO_list:
+        - homo-1
+        - homo
+        - lumo
+        - lumo+1
+        energies: true
+        MO_diagrams: false
+      MEP_maps: false
+      population_analysis: true
+    frequencies:
+      thermo_data: false
+      IR_spectrum: false
+    NMR:
+      NMR_shifts:
+        enabled: false
+        elements:
+        - H
+        - C
+      NMR_couplings:
+        enabled: false
+        elements:
+        - H
+    reactivity:
+      CDFT_indices: false
+      fukui_functions: false
+    excited_states:
+      natural_transition_orbitals:
+        enabled: false
+      selection:
+        mode: relevant
+        band_share: 0.2
+        max_selected_states: 15
+        states: []
+      transitions: true
+      absorption_spectrum: true
+      CD_spectrum: true
+      electron_density_difference: true
+    optimized_excited_states:
+      transitions: false
+      emission_spectrum: false
+      CPL_spectrum: false
+      electron_density_difference: false
+  if_exists: overwrite
+  spectrum_fwhm: 3000
+  export_json: false
+logging:
+  console: true
+  level: debug
+resources:
+  nproc: 4
+  memory: 8
+  mayavi_headless: true

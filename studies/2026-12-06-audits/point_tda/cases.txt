@@ -1,0 +1,9 @@
+h2co_orca orca runs/h2co_orca/TD_ref.out
+acetone_orca orca runs/acetone_orca/TD_ref.out
+camphor_orca orca runs/camphor_orca/TD_ref.out
+o2_orca orca runs/o2_orca/TD_ref.out
+pushpull_n6_orca orca runs/pushpull_n6_orca/TD_ref.out
+h2co_g09_tda gaussian runs/h2co_g09_tda/TD_ref.log
+acetone_g09_tda gaussian runs/acetone_g09_tda/TD_ref.log
+pushpull_n6_g09_tda gaussian runs/pushpull_n6_g09_tda/TD_ref.log
+pushpull_n6_g09_td gaussian runs/pushpull_n6_g09_td/TD_ref.log

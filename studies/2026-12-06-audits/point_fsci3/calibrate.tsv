@@ -1,0 +1,36 @@
+log	worst_contradicted_band_%	bands (nm height% curve)
+tests/data/gaussian/acetone/TD_B3LYP.log.gz	0.0	
+tests/data/gaussian/acetone/TD.log.gz	0.0	
+tests/data/gaussian/biphenyl/TD.log.gz	0.0	
+tests/data/gaussian/biphenyl/TD_PLANAR.log.gz	0.0	
+tests/data/gaussian/camphor/OPT_ES1.log.gz	0.0	
+tests/data/gaussian/camphor/TD.log.gz	0.0	
+tests/data/gaussian/h2o/H2O_OPT_ES.log.gz	READ ERROR ValueError
+tests/data/gaussian/hcfclbr/TD_full.log.gz	0.0	221nm:0%len
+tests/data/gaussian/hcfclbr/TD.log.gz	0.0	221nm:0%len
+tests/data/gaussian/hcfclbr/TD_mirror.log.gz	0.0	221nm:0%len
+tests/data/gaussian/hcfclbr/TD_permuted.log.gz	0.0	221nm:0%len
+tests/data/orca6/acetone_soc/OPT_ES1.out.gz	0.0	
+tests/data/orca6/acetone_soc/OPT_ET1_SOC.out.gz	7.3	404nm:7%vel 404nm:4%len
+tests/data/orca6/camphor/OPT_ES1.out.gz	65.7	193nm:66%len 396nm:24%vel 396nm:9%len
+tests/data/orca6/camphor/TD.out.gz	100.0	166nm:100%len 175nm:63%len 154nm:60%vel 179nm:47%vel
+tests/data/orca6/h2co/FREQ_ES1.out.gz	0.0	
+tests/data/orca6/h2co/OPT_ES1.out.gz	0.0	
+tests/data/orca6/h2co/OPT_ET1.out.gz	0.0	
+tests/data/orca6/h2co/OPT_FREQ_ES1.out.gz	0.0	
+tests/data/orca6/hcfclbr/TD.out.gz	100.0	143nm:100%vel 142nm:55%len 192nm:31%vel 148nm:30%len 149nm:24%vel 202nm:15%vel
+tests/data/orca6/hcfclbr/TD_SOC.out.gz	100.0	143nm:100%vel 142nm:55%len 192nm:31%vel 148nm:30%len 149nm:24%vel 202nm:15%vel
+tests/data/orca6/hcfclbr/TD_tda.out.gz	100.0	144nm:100%vel 143nm:43%len 149nm:24%len 150nm:23%vel 202nm:15%vel 155nm:8%vel
+tests/data/orca6/hcfclbr/TD_T.out.gz	100.0	143nm:100%vel 142nm:55%len 192nm:31%vel 148nm:30%len 149nm:24%vel 202nm:15%vel
+tests/data/orca7/acetone/OPT_ES1.out.gz	0.0	
+tests/data/orca7/acetone/OPT_ET1.out.gz	11.8	404nm:12%vel 404nm:6%len
+tests/data/orca7/acetone/OPT_ET1_SOC.out.gz	7.3	404nm:7%vel 404nm:4%len
+tests/data/orca7/acetone/TD_B3LYP.out.gz	100.0	277nm:100%vel 277nm:5%len 155nm:0%len
+tests/data/orca7/acetone/TD.out.gz	78.2	275nm:78%vel 132nm:22%vel 122nm:18%vel 275nm:3%len
+tests/data/orca7/acetone/TD_SOC.out.gz	78.2	275nm:78%vel 132nm:22%vel 122nm:18%vel 275nm:3%len
+tests/data/orca7/acetone/TD_T.out.gz	78.2	275nm:78%vel 132nm:22%vel 122nm:18%vel 275nm:3%len
+validation/audits_20261206/point_fsci3/calcs/g09/camphor_TDA.log	58.7	176nm:59%vel 176nm:46%len 141nm:3%len
+validation/audits_20261206/point_fsci3/calcs/g09/hcfclbr_TDA.log	75.5	146nm:76%len 154nm:45%len 146nm:40%vel 153nm:27%vel 207nm:11%vel
+validation/audits_20261206/point_fsci3/calcs/orca6/camphor_TD_full.out	6.7	154nm:7%vel
+validation/audits_20261206/point_fsci3/calcs/orca6/hcfclbr_TD_full.out	0.0	
+validation/calculs_20261127/selection/dye07.log	0.0	
