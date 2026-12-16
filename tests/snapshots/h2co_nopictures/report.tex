@@ -122,6 +122,7 @@ SPminus.log&unrestricted, $\alpha$&{-}114.29072&&9&1.44&5.09&10.28&12.86\\%
 \end{tabular}%
 \end{footnotesize}%
 \par\noindent{\small For the excited{-}state optimizations, Energy is the ground state at the optimized excited{-}state geometry, and Optimized state is the energy of that excited state at the same geometry (SCF energy plus its excitation energy); their difference is the vertical emission energy.}\par\medskip%
+\par\noindent{\small $\langle S^2\rangle$ of the open-shell SCF determinants, without spin projection: 0.7596 (pure spin state: 0.75) for SPplus.log; 0.7534 (pure spin state: 0.75) for SPminus.log. In bold, more than 0.1 from the pure spin state (spin contamination).}\par\medskip%
 \begin{longtable}{p{0.6\textwidth}>{\centering\arraybackslash}p{0.15\textwidth}>{\centering\arraybackslash}p{0.15\textwidth}}%
 \multicolumn{3}{l}{Population analysis: atomic charge statistics. (Source: OPT.log)}\\%
 Mean Mulliken atomic charge and standard deviation&0.0000 e&0.1921 e\\%
@@ -168,22 +169,24 @@ Wavenumber (cm$^{-1}$)&Intensity (km/mol)&Symmetry\\%
 \section{REACTIVITY}%
 \label{sec:REACTIVITY}%
 \begin{center}%
-\begin{tabular}{l c}%
-\multicolumn{2}{c}{Table. Conceptual DFT global indices.}\\%
+\begin{tabular}{l c c}%
+\multicolumn{3}{c}{Table. Conceptual DFT global indices.}\\%
 \hline%
-Electron affinity (A)&{-}2.104 eV\\%
-Ionization potential (I)&10.663 eV\\%
-Electronegativity ($\chi$)&4.280 eV\\%
-Hardness ($\eta$)&12.767 eV\\%
-Electrophilicity ($\omega$)&0.717 eV\\%
-Electron flow ($\Delta N$)&0.3352 e\\%
+&&$\langle S^2\rangle$ of the ion\\%
+Electron affinity (A)&{-}2.104 eV&0.7534 (anion; pure: 0.75)\\%
+Ionization potential (I)&10.663 eV&0.7596 (cation; pure: 0.75)\\%
+Electronegativity ($\chi$)&4.280 eV&\\%
+Hardness ($\eta$)&12.767 eV&\\%
+Electrophilicity ($\omega$)&0.717 eV&\\%
+Electron flow ($\Delta N$)&0.3352 e&\\%
 \hline%
-\multicolumn{2}{>{\raggedright\arraybackslash}p{0.6\textwidth}}{\footnotesize $A = E(N) - E(N+1)$, $I = E(N-1) - E(N)$; $\chi = (I + A)/2$, $\eta = I - A$, $\omega = \chi^2/2\eta$, $\Delta N = \chi/\eta$: Parr, Szentp\'aly, Liu, J. Am. Chem. Soc. 1999, 121, 1922, doi:10.1021/ja983494x (Parr and Pearson, J. Am. Chem. Soc. 1983, 105, 7512, doi:10.1021/ja00364a005, define $\eta = (I - A)/2$).}\\%
+\multicolumn{3}{>{\raggedright\arraybackslash}p{0.6\textwidth}}{\footnotesize $\langle S^2\rangle$: SCF determinant, without spin projection, and its value for a pure spin state; in bold, more than 0.1 away (spin contamination: the indices and the Fukui functions are approximate).}\\%
+\multicolumn{3}{>{\raggedright\arraybackslash}p{0.6\textwidth}}{\footnotesize $A = E(N) - E(N+1)$, $I = E(N-1) - E(N)$; $\chi = (I + A)/2$, $\eta = I - A$, $\omega = \chi^2/2\eta$, $\Delta N = \chi/\eta$: Parr, Szentp\'aly, Liu, J. Am. Chem. Soc. 1999, 121, 1922, doi:10.1021/ja983494x (Parr and Pearson, J. Am. Chem. Soc. 1983, 105, 7512, doi:10.1021/ja00364a005, define $\eta = (I - A)/2$).}\\%
 \end{tabular}%
 \end{center}%
 \begin{center}%
 \begin{tabular}{lccc}%
-\multicolumn{4}{c}{Table. Condensed Fukui functions based on Mulliken charges (Yang and Mortier, J. Am. Chem. Soc. 1986, 108, 5708, doi:10.1021/ja00279a008).}\\%
+\multicolumn{4}{c}{Table. Condensed Fukui functions based on Mulliken charges.}\\%
 \hline%
 Atom&Dual descriptor $f^+ - f^-$&Electrophilicity $f^+$&Nucleophilicity $f^-$\\%
 \hline%
@@ -192,6 +195,7 @@ H3&{-}0.03&0.22&0.25\\%
 H4&{-}0.03&0.22&0.25\\%
 C1&0.24&0.29&0.05\\%
 \hline%
+\multicolumn{4}{>{\raggedright\arraybackslash}p{0.7\textwidth}}{\footnotesize Yang and Mortier, J. Am. Chem. Soc. 1986, 108, 5708, doi:10.1021/ja00279a008.}\\%
 \end{tabular}%
 \end{center}
 
@@ -199,6 +203,7 @@ C1&0.24&0.29&0.05\\%
 \section{EXCITED STATES}%
 \label{sec:EXCITEDSTATES}%
 \begin{center}%
+\setlength{\tabcolsep}{4pt}%
 \begin{tabular}{rccccccccc>{\centering\arraybackslash}p{5.5cm}}%
 \multicolumn{11}{c}{Table. Vertical excitations from the ground state.}\\%
 \multicolumn{11}{c}{Source: TD.log}\\%
@@ -214,6 +219,7 @@ S4&A1&124&80379&0.050&0.00&0.00&0.83&140.82&0.40&H-1$\to$L (79), H$\to$L+2 (18)\
 \end{tabular}%
 \end{center}%
 \begin{center}%
+\setlength{\tabcolsep}{4pt}%
 \begin{tabular}{rccccccccc>{\centering\arraybackslash}p{5.5cm}}%
 \multicolumn{11}{c}{Table. Vertical excitations from the ground state.}\\%
 \multicolumn{11}{c}{Source: TD\_T.log}\\%
@@ -239,6 +245,7 @@ T3&B1&156&64096&0.000&0.00&0.00&0.58&99.17&0.68&H-2$\to$L (99)\\%
 \section{OPTIMIZED EXCITED STATES}%
 \label{sec:OPTIMIZEDEXCITEDSTATES}%
 \begin{center}%
+\setlength{\tabcolsep}{4pt}%
 \begin{tabular}{rccccccccc>{\centering\arraybackslash}p{5.5cm}}%
 \multicolumn{11}{c}{Table. Excited state at its optimized geometry (vertical emission).}\\%
 \multicolumn{11}{c}{Source: OPT\_ES1.log}\\%
@@ -251,6 +258,7 @@ S1&A2&360&27731&0.000&0.00&0.00&0.50&70.82&0.75&H$\to$L (100)\\%
 \end{tabular}%
 \end{center}%
 \begin{center}%
+\setlength{\tabcolsep}{4pt}%
 \begin{tabular}{rccccccccc>{\centering\arraybackslash}p{5.5cm}}%
 \multicolumn{11}{c}{Table. Excited state at its optimized geometry (vertical emission).}\\%
 \multicolumn{11}{c}{Source: OPT\_ET1.log}\\%

@@ -119,6 +119,7 @@ SPminus.out&unrestricted, $\alpha$&{-}3171.67774&35&{-}1.72&3.93&7.38&7.81\\%
 \hline%
 \end{tabular}%
 \end{footnotesize}%
+\par\noindent{\small $\langle S^2\rangle$ of the open-shell SCF determinants, without spin projection: 0.7544 (pure spin state: 0.75) for SPplus.out; 0.7528 (pure spin state: 0.75) for SPminus.out. In bold, more than 0.1 from the pure spin state (spin contamination).}\par\medskip%
 \begin{figure}[H]%
 \centering%
 \begin{minipage}[t]{0.400\textwidth}\centering%
@@ -213,22 +214,24 @@ Wavenumber (cm$^{-1}$)&Intensity (km/mol)\\%
 \section{REACTIVITY}%
 \label{sec:REACTIVITY}%
 \begin{center}%
-\begin{tabular}{l c}%
-\multicolumn{2}{c}{Table. Conceptual DFT global indices.}\\%
+\begin{tabular}{l c c}%
+\multicolumn{3}{c}{Table. Conceptual DFT global indices.}\\%
 \hline%
-Electron affinity (A)&{-}1.647 eV\\%
-Ionization potential (I)&10.992 eV\\%
-Electronegativity ($\chi$)&4.672 eV\\%
-Hardness ($\eta$)&12.639 eV\\%
-Electrophilicity ($\omega$)&0.864 eV\\%
-Electron flow ($\Delta N$)&0.3697 e\\%
+&&$\langle S^2\rangle$ of the ion\\%
+Electron affinity (A)&{-}1.647 eV&0.7528 (anion; pure: 0.75)\\%
+Ionization potential (I)&10.992 eV&0.7544 (cation; pure: 0.75)\\%
+Electronegativity ($\chi$)&4.672 eV&\\%
+Hardness ($\eta$)&12.639 eV&\\%
+Electrophilicity ($\omega$)&0.864 eV&\\%
+Electron flow ($\Delta N$)&0.3697 e&\\%
 \hline%
-\multicolumn{2}{>{\raggedright\arraybackslash}p{0.6\textwidth}}{\footnotesize $A = E(N) - E(N+1)$, $I = E(N-1) - E(N)$; $\chi = (I + A)/2$, $\eta = I - A$, $\omega = \chi^2/2\eta$, $\Delta N = \chi/\eta$: Parr, Szentp\'aly, Liu, J. Am. Chem. Soc. 1999, 121, 1922, doi:10.1021/ja983494x (Parr and Pearson, J. Am. Chem. Soc. 1983, 105, 7512, doi:10.1021/ja00364a005, define $\eta = (I - A)/2$).}\\%
+\multicolumn{3}{>{\raggedright\arraybackslash}p{0.6\textwidth}}{\footnotesize $\langle S^2\rangle$: SCF determinant, without spin projection, and its value for a pure spin state; in bold, more than 0.1 away (spin contamination: the indices and the Fukui functions are approximate).}\\%
+\multicolumn{3}{>{\raggedright\arraybackslash}p{0.6\textwidth}}{\footnotesize $A = E(N) - E(N+1)$, $I = E(N-1) - E(N)$; $\chi = (I + A)/2$, $\eta = I - A$, $\omega = \chi^2/2\eta$, $\Delta N = \chi/\eta$: Parr, Szentp\'aly, Liu, J. Am. Chem. Soc. 1999, 121, 1922, doi:10.1021/ja983494x (Parr and Pearson, J. Am. Chem. Soc. 1983, 105, 7512, doi:10.1021/ja00364a005, define $\eta = (I - A)/2$).}\\%
 \end{tabular}%
 \end{center}%
 \begin{center}%
 \begin{tabular}{lccc}%
-\multicolumn{4}{c}{Table. Condensed Fukui functions based on Mulliken charges (Yang and Mortier, J. Am. Chem. Soc. 1986, 108, 5708, doi:10.1021/ja00279a008).}\\%
+\multicolumn{4}{c}{Table. Condensed Fukui functions based on Mulliken charges.}\\%
 \hline%
 Atom&Dual descriptor $f^+ - f^-$&Electrophilicity $f^+$&Nucleophilicity $f^-$\\%
 \hline%
@@ -238,6 +241,7 @@ C1&{-}0.02&{-}0.03&{-}0.01\\%
 F3&0.01&0.07&0.06\\%
 H2&0.15&0.22&0.08\\%
 \hline%
+\multicolumn{4}{>{\raggedright\arraybackslash}p{0.7\textwidth}}{\footnotesize Yang and Mortier, J. Am. Chem. Soc. 1986, 108, 5708, doi:10.1021/ja00279a008.}\\%
 \end{tabular}%
 \end{center}%
 \begin{figure}[H]%
@@ -263,6 +267,7 @@ H2&0.15&0.22&0.08\\%
 \section{EXCITED STATES}%
 \label{sec:EXCITEDSTATES}%
 \begin{center}%
+\setlength{\tabcolsep}{4pt}%
 \begin{tabular}{rccccccccc>{\centering\arraybackslash}p{5.5cm}}%
 \multicolumn{11}{c}{Table. Vertical excitations from the ground state.}\\%
 \multicolumn{11}{c}{Source: TD\_SOC.out}\\%

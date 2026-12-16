@@ -128,6 +128,7 @@ OPT\_ES1.out&unrestricted, $\alpha$&{-}149.98188&{-}149.88537 (T1)&9&{-}10.50&{-
 \end{tabular}%
 \end{footnotesize}%
 \par\noindent{\small For the excited{-}state optimizations, Energy is the ground state at the optimized excited{-}state geometry, and Optimized state is the energy of that excited state at the same geometry (SCF energy plus its excitation energy); their difference is the vertical emission energy.}\par\medskip%
+\par\noindent{\small $\langle S^2\rangle$ of the open-shell SCF determinants, without spin projection: 2.0070 (pure spin state: 2.00) for OPT\_FREQ.out, TD.out; 0.7527 (pure spin state: 0.75) for SPplus.out; 0.7526 (pure spin state: 0.75) for SPminus.out; 2.0086 (pure spin state: 2.00) for OPT\_ES1.out. In bold, more than 0.1 from the pure spin state (spin contamination).}\par\medskip%
 \begin{figure}[H]%
 \centering%
 \begin{minipage}[t]{0.495\textwidth}\centering%
@@ -193,28 +194,31 @@ No IR-active vibration (all intensities below 0.1 km/mol). Vibrations: 1773 cm$^
 \section{REACTIVITY}%
 \label{sec:REACTIVITY}%
 \begin{center}%
-\begin{tabular}{l c}%
-\multicolumn{2}{c}{Table. Conceptual DFT global indices.}\\%
+\begin{tabular}{l c c}%
+\multicolumn{3}{c}{Table. Conceptual DFT global indices.}\\%
 \hline%
-Electron affinity (A)&{-}1.328 eV\\%
-Ionization potential (I)&12.937 eV\\%
-Electronegativity ($\chi$)&5.805 eV\\%
-Hardness ($\eta$)&14.265 eV\\%
-Electrophilicity ($\omega$)&1.181 eV\\%
-Electron flow ($\Delta N$)&0.4069 e\\%
+&&$\langle S^2\rangle$ of the ion\\%
+Electron affinity (A)&{-}1.328 eV&0.7526 (anion; pure: 0.75)\\%
+Ionization potential (I)&12.937 eV&0.7527 (cation; pure: 0.75)\\%
+Electronegativity ($\chi$)&5.805 eV&\\%
+Hardness ($\eta$)&14.265 eV&\\%
+Electrophilicity ($\omega$)&1.181 eV&\\%
+Electron flow ($\Delta N$)&0.4069 e&\\%
 \hline%
-\multicolumn{2}{>{\raggedright\arraybackslash}p{0.6\textwidth}}{\footnotesize $A = E(N) - E(N+1)$, $I = E(N-1) - E(N)$; $\chi = (I + A)/2$, $\eta = I - A$, $\omega = \chi^2/2\eta$, $\Delta N = \chi/\eta$: Parr, Szentp\'aly, Liu, J. Am. Chem. Soc. 1999, 121, 1922, doi:10.1021/ja983494x (Parr and Pearson, J. Am. Chem. Soc. 1983, 105, 7512, doi:10.1021/ja00364a005, define $\eta = (I - A)/2$).}\\%
+\multicolumn{3}{>{\raggedright\arraybackslash}p{0.6\textwidth}}{\footnotesize $\langle S^2\rangle$: SCF determinant, without spin projection, and its value for a pure spin state; in bold, more than 0.1 away (spin contamination: the indices and the Fukui functions are approximate).}\\%
+\multicolumn{3}{>{\raggedright\arraybackslash}p{0.6\textwidth}}{\footnotesize $A = E(N) - E(N+1)$, $I = E(N-1) - E(N)$; $\chi = (I + A)/2$, $\eta = I - A$, $\omega = \chi^2/2\eta$, $\Delta N = \chi/\eta$: Parr, Szentp\'aly, Liu, J. Am. Chem. Soc. 1999, 121, 1922, doi:10.1021/ja983494x (Parr and Pearson, J. Am. Chem. Soc. 1983, 105, 7512, doi:10.1021/ja00364a005, define $\eta = (I - A)/2$).}\\%
 \end{tabular}%
 \end{center}%
 \begin{center}%
 \begin{tabular}{lccc}%
-\multicolumn{4}{c}{Table. Condensed Fukui functions based on Mulliken charges (Yang and Mortier, J. Am. Chem. Soc. 1986, 108, 5708, doi:10.1021/ja00279a008).}\\%
+\multicolumn{4}{c}{Table. Condensed Fukui functions based on Mulliken charges.}\\%
 \hline%
 Atom&Dual descriptor $f^+ - f^-$&Electrophilicity $f^+$&Nucleophilicity $f^-$\\%
 \hline%
 O1&0.00&0.50&0.50\\%
 O2&0.00&0.50&0.50\\%
 \hline%
+\multicolumn{4}{>{\raggedright\arraybackslash}p{0.7\textwidth}}{\footnotesize Yang and Mortier, J. Am. Chem. Soc. 1986, 108, 5708, doi:10.1021/ja00279a008.}\\%
 \end{tabular}%
 \end{center}%
 \begin{figure}[H]%
@@ -240,6 +244,7 @@ O2&0.00&0.50&0.50\\%
 \section{EXCITED STATES}%
 \label{sec:EXCITEDSTATES}%
 \begin{center}%
+\setlength{\tabcolsep}{4pt}%
 \begin{tabular}{rccccccccc>{\centering\arraybackslash}p{5.5cm}}%
 \multicolumn{11}{c}{Table. Vertical excitations from the ground state.}\\%
 \multicolumn{11}{c}{Source: TD.out}\\%
@@ -314,6 +319,7 @@ T6&118&84494&0.249&0.00&0.00&2.010&0.92&0.00&0.18&H-2$\alpha$$\to$L$\alpha$ (6),
 \section{OPTIMIZED EXCITED STATES}%
 \label{sec:OPTIMIZEDEXCITEDSTATES}%
 \begin{center}%
+\setlength{\tabcolsep}{4pt}%
 \begin{tabular}{rccccccccc>{\centering\arraybackslash}p{5.5cm}}%
 \multicolumn{11}{c}{Table. Excited state at its optimized geometry (vertical emission).}\\%
 \multicolumn{11}{c}{Source: OPT\_ES1.out}\\%
