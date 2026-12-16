@@ -196,8 +196,9 @@ def test_duration_of_a_step_at_debug(level, capsys):
         with messages.timed("the pictures"):
             raise ValueError("stops")
     out = capsys.readouterr().out
-    assert re.search(r"^Duration of the MEP: \d+\.\d s$", out, re.M)
-    assert re.search(r"^Duration of the pictures: \d+\.\d s \(stopped\)$", out, re.M)
+    peak = r"(, peak memory so far \d+\.\d GiB)?$"          # absent without the module resource (messages.peak_memory)
+    assert re.search(r"^Duration of the MEP: \d+\.\d s" + peak, out, re.M)
+    assert re.search(r"^Duration of the pictures: \d+\.\d s \(stopped\)" + peak, out, re.M)
     level("info")
     with messages.timed("the MEP"):
         pass
