@@ -356,7 +356,13 @@ def render_excited_state_transitions_table(doc, computed_data: ComputedData, log
     header += [NoEscape(r"Main excitations (\%)")]
     ncols = len(header)
 
-    table_format = 'r' + 'c' * (ncols - 2) + CENTERED + '{5.5cm}'
+    # Width (16/12/2026): R(velocity), <S^2> and the charge-transfer indices made the tables of 11 and 12 columns 19 to
+    # 58 pt wider than the text. 4 pt instead of 6 pt between the columns (as render_energies, local to the center
+    # environment) gives 4 pt per column back, and "Main excitations", the only column that wraps, 1 cm per column
+    # beyond 11.
+    if ncols >= 10:
+        doc.append(NoEscape(r'\setlength{\tabcolsep}{4pt}'))
+    table_format = 'r' + 'c' * (ncols - 2) + CENTERED + f'{{{5.5 - max(0, ncols - 11):.1f}cm}}'
     with doc.create(Tabular(table_format)) as es_transitions_table:
         es_transitions_table.add_row([MultiColumn(ncols, align='c', data=title)])
         es_transitions_table.add_row([MultiColumn(ncols, align='c', data=f"Source: {log_files}")])
