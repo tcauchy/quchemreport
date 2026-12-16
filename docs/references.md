@@ -2,7 +2,7 @@
 
 The papers, reports and programs behind the methods of QuChemReport, with the code that uses
 them. A method taken from the literature also cites its paper in the docstring of the function
-that implements it (CONTRIBUTING.md section 3.4).
+that implements it (CONTRIBUTING.md section 3.4). BibTeX of the same entries: [references.bib](references.bib).
 
 Status of each entry:
 
@@ -68,6 +68,15 @@ Status of each entry:
   DOI [10.1002/chir.20733](https://doi.org/10.1002/chir.20733). DOI checked; equations 1, 2 and 4-6
   checked: the CD bands were rewritten from them on 29/11/2026 (`spectra.CD_heights`; constant
   `units.R_PER_CD_AREA` from their eq. 1a). Used for: CD and CPL spectra.
+- J. Autschbach, "Computing chiroptical properties with first-principles theoretical methods: Background and
+  illustrative examples", *Chirality* **2009**, 21, E116-E152.
+  DOI [10.1002/chir.20789](https://doi.org/10.1002/chir.20789). DOI checked (16/12/2026); read: in a finite basis the
+  rotatory strengths in the length gauge depend on the origin, those in the velocity gauge do not. Used for: the
+  gauge of the CD and CPL spectra, `chiroptics.spectrum_rotatory_strengths`.
+- G. Pescitelli, T. Bruhn, "Good Computational Practice in the Assignment of Absolute Configurations by TDDFT
+  Calculations of ECD Spectra", *Chirality* **2016**, 28, 466-474.
+  DOI [10.1002/chir.22600](https://doi.org/10.1002/chir.22600). DOI checked (16/12/2026); read (p. 470): the two gauges
+  converge to each other with the basis set. Used for: the same.
 - Gaussian, Inc., "Creating UV/Visible Plots from the Results of Excited States Calculations",
   technical note, https://gaussian.com/uvvisplot/ (updated 21/06/2017). No DOI; equations 1-5 checked:
   the absorption bands were rewritten from them on 29/11/2026 (`spectra.absorption_heights`).
