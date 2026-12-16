@@ -1,0 +1,243 @@
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+Parsing input files...
+8 valid files detected.
+
+Starting conformity tests.
+Detected optimized excited state in : OPT_ES1.log
+Detected optimized excited state in : OPT_ET1.log
+	Detected formula:                                ...  {'C3H6O'}
+	Same formula for all logfiles:                   ...  Test OK
+	Detected number of basis sets:                   ...  1
+	Detected functionals:                            ...  ['PBE1PBE', 'PBE1PBE', 'PBE1PBE', 'PBE1PBE', 'PBE1PBE', 'PBE1PBE', 'PBE1PBE', 'PBE1PBE']
+	Same functional and basis set for all logfiles:  ...  Test OK
+	Same conformer for all logfiles:                 ...  Test OK
+	Same charge for all logfiles:                    ...  Test OK
+	Same multiplicity:                               ...  Test OK
+	Ground State:                                    ...  Test OK
+	Reference:                                       ...  Test OK
+All conformity tests OK.
+
+Starting discretization tests.
+All discretization tests OK.
+Grid computations with nproc = 8 (resources.nproc)
+
+=================================================================
+ Compute : Computing Molecule Representations
+=================================================================
+Same molecule topology for : OPT.log, FREQ.log, TD.log, TD_T.log, SPplus.log, SPminus.log, OPT_ES1.log, OPT_ET1.log
+
+=================================================================
+ Compute : Computing MO Labels and Indexes
+=================================================================
+MO Labels and MO Indexes done for OPT.log
+MO Labels and MO Indexes done for FREQ.log
+MO Labels and MO Indexes done for TD.log
+MO Labels and MO Indexes done for TD_T.log
+MO Labels and MO Indexes done for SPplus.log
+MO Labels and MO Indexes done for SPminus.log
+MO Labels and MO Indexes done for OPT_ES1.log
+MO Labels and MO Indexes done for OPT_ET1.log
+
+=================================================================
+ Compute : Computing MO Diagrams
+=================================================================
+
+=================================================================
+ Compute : Computing MEP Maps
+=================================================================
+
+=================================================================
+ Compute : Computing CDFT Global Indices
+=================================================================
+
+=================================================================
+ Compute : Computing Fukui Functions
+=================================================================
+
+-----------------------------------------------------------------
+ Compute : Computing Fukui Functions : SP Plus
+-----------------------------------------------------------------
+OPT and SP charges and diff 0 -1 1
+Rho :  31.99637979683084 ( 3.1506572623508193e-22  ...  154.69881327212843 )
+d :  0.07499999999999929 0.07500000000000018 0.07500000000000018
+P0 :  -9.0 -7.0 -7.0
+P1 :  9.0 8.0 7.025
+
+-----------------------------------------------------------------
+ Compute : Computing Fukui Functions : SP Minus
+-----------------------------------------------------------------
+OPT and SP charges and diff 0 1 -1
+Rho :  31.99637979683084 ( 3.1506572623508193e-22  ...  154.69881327212843 )
+d :  0.07499999999999929 0.07500000000000018 0.07500000000000018
+P0 :  -9.0 -7.0 -7.0
+P1 :  9.0 8.0 7.025
+
+-----------------------------------------------------------------
+ Compute : Computing Fukui Functions : Dual
+-----------------------------------------------------------------
+
+=================================================================
+ Compute : Computing Excited States
+=================================================================
+EDD and NTO from the orbitals of TD.log.
+NTO for TD.log: assuming the TD calculation uses the reference canonical orbitals in the same order and phases.
+Warning: NTO for TD.log, state 3: printed X amplitudes are incomplete (sum X^2 = 0.978 < 0.99); weights and shapes are approximate.
+Warning: NTO for TD.log, state 5: printed X amplitudes are incomplete (sum X^2 = 0.941 < 0.99); weights and shapes are approximate.
+Warning: NTO for TD.log, state 7: printed X amplitudes are incomplete (sum X^2 = 0.964 < 0.99); weights and shapes are approximate.
+
+-----------------------------------------------------------------
+ Compute : Computing Excited States : Absorption and CD Spectrum
+ (Source : TD.log)
+-----------------------------------------------------------------
+Calculating the UV absorption and CD spectrum.
+
+-----------------------------------------------------------------
+ Compute : Computing Excited States : Transition and EDD
+ (Source : TD.log)
+-----------------------------------------------------------------
+Calculating the electronic density differences.
+Element of volume : 0.000421874999999998
+Calculating transitions...
+Generating transition dipole for selected transition: 1
+Generating transition dipole for selected transition: 2
+Generating transition dipole for selected transition: 3
+Generating transition dipole for selected transition: 5
+Generating transition dipole for selected transition: 7
+Computing Excited States Transitions and EDD done
+EDD and NTO from the orbitals of TD_T.log.
+NTO for TD_T.log: assuming the TD calculation uses the reference canonical orbitals in the same order and phases.
+Warning: NTO for TD_T.log, state 3: printed X amplitudes are incomplete (sum X^2 = 0.984 < 0.99); weights and shapes are approximate.
+
+-----------------------------------------------------------------
+ Compute : Computing Excited States : Absorption and CD Spectrum
+ (Source : TD_T.log)
+-----------------------------------------------------------------
+Calculating the UV absorption and CD spectrum.
+The oscillators strengths are always 0.0. The absorption spectrum won't be plotted.
+
+-----------------------------------------------------------------
+ Compute : Computing Excited States : Transition and EDD
+ (Source : TD_T.log)
+-----------------------------------------------------------------
+Calculating the electronic density differences.
+Element of volume : 0.000421874999999998
+Calculating transitions...
+Generating transition dipole for selected transition: 1
+Generating transition dipole for selected transition: 2
+Generating transition dipole for selected transition: 3
+Computing Excited States Transitions and EDD done
+
+=================================================================
+ Compute : Computing Optimized Excited States
+=================================================================
+
+-----------------------------------------------------------------
+ Compute : Computing Optimized Excited States : Absorption and CPL Spectrum
+ (Source : OPT_ES1.log)
+-----------------------------------------------------------------
+Computing Emission Spectrum done
+The rotational strength is 0.0. The emission circular dichroism spectra won't be computed.
+
+-----------------------------------------------------------------
+ Compute : Computing Optimized Excited States : Transition and EDD
+ (Source : OPT_ES1.log)
+-----------------------------------------------------------------
+Emission EDD from the orbitals and geometry of OPT_ES1.log.
+Calculating the emission electronic density difference of optimized excited states.
+Element of volume : 0.000421874999999998
+Calculating transitions...
+
+Computing Optimized Excited State transition for S1 done.
+Computing Optimized Excited State EDD for S1 done
+
+-----------------------------------------------------------------
+ Compute : Computing Optimized Excited States : Absorption and CPL Spectrum
+ (Source : OPT_ET1.log)
+-----------------------------------------------------------------
+The oscillator strength is 0.0. The emission spectra won't be computed.
+The rotational strength is 0.0. The emission circular dichroism spectra won't be computed.
+
+-----------------------------------------------------------------
+ Compute : Computing Optimized Excited States : Transition and EDD
+ (Source : OPT_ET1.log)
+-----------------------------------------------------------------
+Emission EDD from the orbitals and geometry of OPT_ET1.log.
+Calculating the emission electronic density difference of optimized excited states.
+Element of volume : 0.000421874999999998
+Calculating transitions...
+
+Computing Optimized Excited State transition for S1 done.
+Computing Optimized Excited State EDD for S1 done
+
+=================================================================
+ Visualization
+=================================================================
+Picture generated for one topology (Source: OPT.log, FREQ.log, TD.log, TD_T.log, SPplus.log, SPminus.log, OPT_ES1.log, OPT_ET1.log)
+
+Generating MO Diagrams ...
+Generation of the image for restricted MO Diagram done
+
+Generating MEP Map ...
+Generation of the MEP Map image done
+
+Generating the image for Fukui SP Plus ...
+Generation of the image for Fukui SP Plus done
+Generating the image for Fukui SP Minus ...
+Generation of the image for Fukui SP Minus done
+Generating the image for Fukui Dual ...
+Generation of the image for Fukui Dual done
+
+Generating Absorption spectrum done for TD.log.
+Absorption spectrum done for TD.log.
+
+Excited State EDD visualization in progress for the transition: 1
+Transition density visualization in progress for the transition: 1
+Generating transition dipole images for selected transition: 1
+Excited State EDD visualization in progress for the transition: 2
+Transition density visualization in progress for the transition: 2
+Generating transition dipole images for selected transition: 2
+Excited State EDD visualization in progress for the transition: 3
+Transition density visualization in progress for the transition: 3
+Generating transition dipole images for selected transition: 3
+Excited State EDD visualization in progress for the transition: 5
+Transition density visualization in progress for the transition: 5
+Generating transition dipole images for selected transition: 5
+Excited State EDD visualization in progress for the transition: 7
+Transition density visualization in progress for the transition: 7
+Generating transition dipole images for selected transition: 7
+
+Excited State EDD visualization in progress for the transition: 1
+Generating transition dipole images for selected transition: 1
+Excited State EDD visualization in progress for the transition: 2
+Generating transition dipole images for selected transition: 2
+Excited State EDD visualization in progress for the transition: 3
+Generating transition dipole images for selected transition: 3
+Generating NTO images: log 3, state 1, pair 1
+Generating NTO images: log 3, state 2, pair 1
+Generating NTO images: log 3, state 3, pair 1
+Generating NTO images: log 3, state 5, pair 1
+Generating NTO images: log 3, state 5, pair 2
+Generating NTO images: log 3, state 7, pair 1
+Generating NTO images: log 4, state 1, pair 1
+Generating NTO images: log 4, state 2, pair 1
+Generating NTO images: log 4, state 3, pair 1
+Generating Emission spectrum done for OPT_ES1.log.
+
+Optimized Excited State EDD visualization in progress for the state 1
+Optimized Excited State EDD visualization in progress for the state 1
+
+=================================================================
+ Report Generation
+=================================================================
+Report file is /home/mcadmin/quchemreport_qmckl_20261119/validation/revue_complete_20261128/rdkit_vs_openbabel/run/new/acetone_relevant/acetone_relevant_full_report.txt.pdf

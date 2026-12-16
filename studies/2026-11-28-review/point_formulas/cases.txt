@@ -1,0 +1,11 @@
+o2_orca orca /home/mcadmin/quchemreport_qmckl_20261119/validation/revue_complete_20261128/point_2b/runs/o2_orca/TD_all.out
+h2co_orca orca /home/mcadmin/quchemreport_qmckl_20261119/validation/revue_complete_20261128/point_2b/runs/h2co_orca/TD_all.out
+acetone_orca orca /home/mcadmin/quchemreport_qmckl_20261119/validation/revue_complete_20261128/point_2b/runs/acetone_orca/TD_all.out
+camphor_orca orca /home/mcadmin/quchemreport_qmckl_20261119/validation/revue_complete_20261128/point_2b/runs/camphor_orca/TD_all.out
+o2_g09 gaussian /home/mcadmin/quchemreport_qmckl_20261119/validation/revue_complete_20261128/point_2b/runs/o2_g09/TD_all.log
+pushpull_n1 gaussian /home/mcadmin/quchemreport_qmckl_20261119/validation/revue_complete_20261128/point_2b/runs/pushpull_n1/TD_all.log
+pushpull_n6 gaussian /home/mcadmin/quchemreport_qmckl_20261119/validation/revue_complete_20261128/point_2b/runs/pushpull_n6/TD_all.log
+ferrocene gaussian /home/mcadmin/quchemreport_qmckl_20261119/validation/revue_complete_20261128/point_2b/runs/ferrocene/TD_all.log
+h2co_g09 gaussian /home/mcadmin/quchemreport_qmckl_20261119/validation/revue_complete_20261128/point_2b/existing/g09_h2co_TD_full.log
+hcfclbr_g09 gaussian /home/mcadmin/quchemreport_qmckl_20261119/validation/revue_complete_20261128/point_2b/existing/g09_hcfclbr_TD_full.log
+acetone_g09 gaussian /home/mcadmin/quchemreport_qmckl_20261119/validation/calculs_20261127/tdip/acetone_TDfull.log

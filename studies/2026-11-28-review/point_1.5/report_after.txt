@@ -1,0 +1,4 @@
+exit 0
+Fukui pictures: ['img-fukui-SP_plus.png'] []
+    Warning: Fukui function f- skipped: SPplus_rot90x.out is not at the geometry and orientation of the reference.
+CDFT table in report: True | condensed f- (Mulliken): True

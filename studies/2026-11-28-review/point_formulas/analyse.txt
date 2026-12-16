@@ -1,0 +1,37 @@
+100 states; self-check max |mine(main pairs) - report(all log)| = 7.53e-10
+weight of the pairs below |k| = 1e-3: max 7.2e-04 of sum k^2
+
+F4 Peach - report (default log)       : n 100, median |d| 0.001, 90th pct 0.007, max 0.032, mean d -0.002
+F4 Peach - report (all-printed log)   : n 100, median |d| 0.001, 90th pct 0.006, max 0.014, mean d -0.001
+   gaussian: median 0.002, max 0.032
+   orca    : median 0.001, max 0.010
+
+F4 largest differences (Peach vs report on the default log):
+   acetone_g09   S5  pairs main  4 all  155  Lambda report(default) 0.772  report(all) 0.752  Peach 0.740
+   h2co_g09      S4  pairs main  3 all   53  Lambda report(default) 0.830  report(all) 0.812  Peach 0.801
+   pushpull_n1   S4  pairs main  3 all  405  Lambda report(default) 0.650  report(all) 0.641  Peach 0.628
+   o2_g09        S6  pairs main  4 all   42  Lambda report(default) 0.925  report(all) 0.914  Peach 0.903
+   pushpull_n1   S7  pairs main  4 all  487  Lambda report(default) 0.674  report(all) 0.665  Peach 0.653
+   pushpull_n6   S10 pairs main  7 all 1394  Lambda report(default) 0.752  report(all) 0.748  Peach 0.736
+   hcfclbr_g09   S10 pairs main  9 all  287  Lambda report(default) 0.580  report(all) 0.568  Peach 0.566
+   o2_orca       S6  pairs main  4 all   42  Lambda report(default) 0.919  report(all) 0.919  Peach 0.908
+   pushpull_n1   S3  pairs main  3 all  430  Lambda report(default) 0.676  report(all) 0.677  Peach 0.665
+   pushpull_n6   S4  pairs main  4 all 1187  Lambda report(default) 0.770  report(all) 0.771  Peach 0.762
+
+F6 NTO, Gaussian full TD-DFT (X only vs X + Y), first pair:
+   74 state-spins; share difference |X - (X+Y)|: median 0.003, max 0.234
+   hole overlap: min 0.000, 10th pct 0.053; electron overlap: min 0.000, 10th pct 0.053
+   sum Y^2 / sum X^2: median 0.002, max 0.527
+   largest share differences:
+     o2_g09        S9  share X [0.76043, 0.07663] X+Y [0.52679, 0.14405] overlaps 1.000 0.980 Y2/X2 0.103
+     o2_g09        S10 share X [0.76043, 0.07663] X+Y [0.52679, 0.14405] overlaps 1.000 0.980 Y2/X2 0.103
+     h2co_g09      S4  share X [0.78233, 0.19813] X+Y [0.6985, 0.25881] overlaps 1.000 1.000 Y2/X2 0.015
+     acetone_g09   S5  share X [0.84098, 0.13953] X+Y [0.78115, 0.18107] overlaps 0.999 1.000 Y2/X2 0.012
+     pushpull_n6   S2  share X [0.63394, 0.36188] X+Y [0.57461, 0.4126] overlaps 0.998 1.000 Y2/X2 0.011
+     o2_g09        S6  share X [0.73248, 0.10228] X+Y [0.6827, 0.11777] overlaps 0.999 0.999 Y2/X2 0.185
+     o2_g09        S4  share X [0.32743, 0.2643] X+Y [0.27776, 0.2543] overlaps 1.000 0.995 Y2/X2 0.422
+     o2_g09        S5  share X [0.32743, 0.2643] X+Y [0.27776, 0.2543] overlaps 1.000 0.995 Y2/X2 0.422
+
+F6 without the 12 degenerate state-spins (first two singular values within 0.01: the first NTO pair is not unique):
+   62 state-spins: min overlap of the first hole/electron NTO X vs X+Y 0.980, 10th pct 0.996
+   share of the first pair: |difference| median 0.004, 90th pct 0.050, max 0.234; above 0.05: 5 state-spins

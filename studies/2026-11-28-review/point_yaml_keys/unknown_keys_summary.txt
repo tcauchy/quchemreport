@@ -1,0 +1,3 @@
+Unknown keys found by unknown_keys.py in the YAML files of the laboratory's users (04/12/2026), aggregated:
+the listing itself (one path per file, with the students' initials) is not published.
+404 YAML files read; unknown keys: output.include.NMR in 404, camera_view in 360.

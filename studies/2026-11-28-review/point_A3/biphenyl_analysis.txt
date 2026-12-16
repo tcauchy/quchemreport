@@ -1,0 +1,11 @@
+OPT     torsion   38.81 deg   distance to mirror image 1.00e+00 A   imaginary 0   E -462.750217 Eh
+PLANAR  torsion    0.00 deg   distance to mirror image 8.35e-04 A   imaginary 1   E -462.746620 Eh
+PERP    torsion   90.00 deg   distance to mirror image 9.88e-05 A   imaginary 1   E -462.746091 Eh
+barrier PLANAR : dE  2.26 kcal/mol, dG(298 K)  3.06 kcal/mol (rigid-rotor harmonic, imaginary mode left out by Gaussian)
+barrier PERP   : dE  2.59 kcal/mol, dG(298 K)  2.93 kcal/mol (rigid-rotor harmonic, imaginary mode left out by Gaussian)
+TD        R (1e-40 cgs):  -48.358    1.298    0.120  156.839  -82.227    0.000    0.000   -8.961    0.000   -8.641 
+          f:   0.4696   0.0000   0.0001   0.0221   0.1230   0.0000   0.0000   0.0172   0.0000   0.0177 
+          E (eV):    5.169    5.169    5.223    6.009    6.141    6.226    6.396    6.410    6.468    6.803
+TD_PLANAR R (1e-40 cgs):   -0.042    0.001   -0.001    0.166   -0.065    0.000   -0.048    0.000    0.000    0.000 
+          f:   0.5351   0.0000   0.0052   0.0000   0.1534   0.0000   0.3534   0.0000   0.0000   0.0000 
+          E (eV):    4.860    4.890    5.190    5.762    6.242    6.281    6.340    6.389    6.664    6.885

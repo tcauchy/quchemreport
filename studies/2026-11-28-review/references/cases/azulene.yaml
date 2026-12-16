@@ -1,0 +1,93 @@
+common_solver: gaussian
+logfiles:
+- path: /home/mcadmin/bug_for_Cauchy/azulene/OPT.log
+  type: opt
+  reference: true
+- path: /home/mcadmin/bug_for_Cauchy/azulene/FREQ.log
+  type: freq
+- path: /home/mcadmin/bug_for_Cauchy/azulene/TD.log
+  type: td
+- path: /home/mcadmin/bug_for_Cauchy/azulene/TD_T.log
+  type: td
+- path: /home/mcadmin/bug_for_Cauchy/azulene/SPplus.log
+  type: sp
+- path: /home/mcadmin/bug_for_Cauchy/azulene/SPminus.log
+  type: sp
+quality_control:
+  method_consistency: strict
+  checks:
+    formula: true
+    theory: true
+    nuclear_repulsion: true
+    charge: true
+    multiplicity: true
+    ground_state_optimization: true
+output:
+  output_path: <replaced by snapshot_run.py>
+  molecule_designated_name: azulene
+  format: pdf
+  verbosity: full
+  include:
+    molecule:
+      molecule_representation: true
+      molecule_identification:
+      - formula
+      atomic_coordinates: true
+    computational_details: true
+    wavefunction:
+      MO_analysis:
+        MO_list:
+        - homo-1
+        - homo
+        - lumo
+        - lumo+1
+        energies: true
+        MO_diagrams: true
+      MEP_maps: true
+      population_analysis: true
+    frequencies:
+      thermo_data: true
+      IR_spectrum: false
+    NMR:
+      NMR_shifts:
+        enabled: false
+        elements:
+        - H
+        - C
+      NMR_couplings:
+        enabled: false
+        elements:
+        - H
+    reactivity:
+      CDFT_indices: true
+      fukui_functions: true
+    excited_states:
+      transitions: true
+      absorption_spectrum: true
+      CD_spectrum: false
+      electron_density_difference: true
+      selection:
+        mode: all_states
+        first_n: 5
+      natural_transition_orbitals:
+        enabled: true
+        max_pairs: 2
+        min_weight: 0.01
+        grid_step: 0.35
+    optimized_excited_states:
+      transitions: false
+      emission_spectrum: false
+      CPL_spectrum: false
+      electron_density_difference: false
+  if_exists: overwrite
+logging:
+  console: true
+  level: debug
+camera_view:
+  mode: auto
+  preset: z
+  view_file: null
+resources:
+  nproc: 8
+  memory: 8
+  mayavi_headless: true

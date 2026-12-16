@@ -1,0 +1,100 @@
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(2); N(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(2); N(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(2); N(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(2); N(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): C(3); O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): O(1)
+==============================
+*** Open Babel Warning  in InChI code
+  #1 :Accepted unusual valence(s): O(1)
+gaussian/h2o/H2O_OPT_ES.log: not read (ValueError)
+orca6/postscf/CCSD_T.out: not read (ValidationError)
+orca6/postscf/RI_MP2.out: not read (ValidationError)
+logs read: 113; models with core_electrons_per_atoms None: 0

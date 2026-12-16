@@ -1,0 +1,116 @@
+gaussian/ch2bri/CH2BrI_iop.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p gfinput iop(6/7=3) iop(3/33=1) PBE1PBE/Gen pseudo=read
+gaussian/ch2bri/CH2BrI_pseudoread.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/Gen pseudo=read
+gaussian/ch3i/OPT.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/LANL2DZ pop=full gfprint opt
+gaussian/ch3i_mep/SP_DGDZVP.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/DGDZVP pop=full gfprint nosymm
+gaussian/ch3i_mep/SP_LANL2DZ.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/LANL2DZ pop=full gfprint nosymm
+gaussian/ch3x_mep/SP_CH3Br.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint nosymm
+gaussian/ch3x_mep/SP_CH3Cl.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint nosymm
+gaussian/dispersion/B3LYP.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p B3LYP/6-31G(d)
+gaussian/dispersion/B3LYP_GD3.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=d3zero	dispE=True	asked_disp=True	kw=#p B3LYP/6-31G(d) EmpiricalDispersion=GD3
+gaussian/dispersion/B3LYP_GD3BJ.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=d3bj	dispE=True	asked_disp=True	kw=#p B3LYP/6-31G(d) EmpiricalDispersion=GD3BJ
+gaussian/dispersion/B97D3.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=d3bj	dispE=True	asked_disp=True	kw=#p B97D3/6-31G(d)
+gaussian/dispersion/wB97XD.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=d2	dispE=True	asked_disp=True	kw=#p wB97XD/6-31G(d)
+gaussian/h2co/FREQ.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint freq geom=check guess=read
+gaussian/h2co/FREQ_ES1.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint td=(nstates=5,root=1) freq geom=check guess=read
+gaussian/h2co/OPT.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint opt
+gaussian/h2co/OPT_ES1.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint td=(nstates=5,root=1) opt geom=check guess=read
+gaussian/h2co/OPT_ET1.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint td=(triplets,nstates=5,root=1) opt geom=check guess=read
+gaussian/h2co/OPT_FREQ_ES1.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=True	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint td=(nstates=5,root=1) opt freq geom=check guess=read | #P Geom=AllCheck G
+gaussian/h2co/OPT_noMO.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) opt
+gaussian/h2co/SP_SMD.log.gz	prog=Gaussian	solv_model=SMD-IEFPCM	solv_name=water	asked_solv=True	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint geom=check scrf=(smd,solvent=water)
+gaussian/h2co/SPminus.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint geom=check
+gaussian/h2co/SPminus_SMD.log.gz	prog=Gaussian	solv_model=SMD-IEFPCM	solv_name=water	asked_solv=True	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint geom=check scrf=(smd,solvent=water)
+gaussian/h2co/SPplus.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint geom=check
+gaussian/h2co/SPplus_SMD.log.gz	prog=Gaussian	solv_model=SMD-IEFPCM	solv_name=water	asked_solv=True	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint geom=check scrf=(smd,solvent=water)
+gaussian/h2co/TD.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint td=(nstates=5) geom=check guess=read
+gaussian/h2co/TD_T.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint td=(triplets,nstates=5) geom=check guess=read
+gaussian/h2co/TD_full.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint td=(nstates=5) IOp(9/40=4) nosymm
+gaussian/h2co/TD_noMO.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) td=(nstates=5) geom=check guess=read
+gaussian/h2o/H2O_FREQ.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#P FREQ B3LYP 6-31G* guess=read geom=allcheck Direct gfprint pop=(full)
+gaussian/h2o/H2O_OPT.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#P OPT B3LYP 6-31G* Direct gfprint pop=(full)
+gaussian/h2o/H2O_OPT_ES.log.gz	ERROR ValueError
+gaussian/h2o/H2O_OPT_NOpop.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#P OPT B3LYP svp Direct gfprint
+gaussian/h2o/H2O_OPT_basis2.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#P OPT B3LYP svp Direct gfprint pop=(full)
+gaussian/h2o/H2O_OPT_unrestricted.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#P OPT B3LYP svp Direct gfprint pop=(full)
+gaussian/h2o/H2O_SPminus.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#P B3LYP SP 6-31G* guess=read geom=check Direct gfprint pop=(full)
+gaussian/h2o/H2O_SPplus.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#P B3LYP SP 6-31G* guess=read geom=check Direct gfprint pop=(full)
+gaussian/h2o/H2O_TD.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#P TD(nstates=5) guess=read geom=allcheck B3LYP 6-31G* Direct gfprintpop=(full)
+gaussian/h2o/H2O_TD_T.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#P TD(nstates=5,triplets) guess=read geom=allcheck B3LYP 6-31G* Directgfprint pop=(full)
+gaussian/h2o/H2O_TD_cut.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#P TD(nstates=5) guess=read geom=allcheck B3LYP 6-31G* Direct gfprintpop=(full)
+gaussian/hcfclbr/FREQ.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint freq geom=check guess=read
+gaussian/hcfclbr/OPT.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint opt
+gaussian/hcfclbr/SPminus.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint geom=check
+gaussian/hcfclbr/SPplus.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint geom=check
+gaussian/hcfclbr/TD.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint td=(nstates=10) geom=check guess=read
+gaussian/hcfclbr/TD_T.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint td=(triplets,nstates=10) geom=check guess=read
+gaussian/hcfclbr/TD_full.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint td=(nstates=10) IOp(9/40=4) geom=check guess=read
+gaussian/hcn_ts/OPT_FREQ.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=True	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint opt=(ts,calcfc,noeigentest) freq | #P Geom=AllCheck Guess=TCheck SCRF=Che
+gaussian/mixed/OPT_6D7F.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(2df) pop=full gfprint opt
+gaussian/mixed/SP_5D10F.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(2df) 5D 10F pop=full gfprint td=(nstates=3)
+gaussian/mixed/TD_6D7F.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(2df) pop=full gfprint td=(nstates=3) geom=check guess=read
+gaussian/o2/FREQ.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint freq geom=check guess=read
+gaussian/o2/OPT.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint opt
+gaussian/o2/OPT_ES1_TDA.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint tda=(nstates=10,root=1) opt geom=check guess=read
+gaussian/o2/SPminus.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint geom=check
+gaussian/o2/SPplus.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint geom=check
+gaussian/o2/STAB.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) stable=opt
+gaussian/o2/TD.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=full gfprint td=(nstates=10) geom=check guess=read
+gaussian/postscf/B2PLYP.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p B2PLYP/def2SVP pop=full gfprint
+gaussian/postscf/B2PLYP_D3BJ.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=d3bj	dispE=True	asked_disp=True	kw=#p B2PLYP/def2SVP EmpiricalDispersion=GD3BJ pop=full gfprint
+gaussian/postscf/CCSD_T.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p CCSD(T)/def2SVP pop=full gfprint
+gaussian/postscf/MP2.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=#p MP2/def2SVP pop=full gfprint
+gaussian/small/H2.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=# B3LYP/6-31G opt pop=full gfprint
+gaussian/small/H2_pol.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=# B3LYP/6-31G** opt pop=full gfprint
+gaussian/small/He.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=# B3LYP/6-31G pop=full gfprint
+gaussian/small/He_pol.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=# B3LYP/6-31G** pop=full gfprint
+gaussian/small/NH3_plan.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=True	disp=None	dispE=False	asked_disp=False	kw=# B3LYP/6-31G(d) opt freq pop=full gfprint | #N Geom=AllCheck Guess=TCheck SCRF=Check GenChk RB3LYP/6-31G(d) F
+gaussian/small/Ne.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=# B3LYP/6-31G(d) pop=full gfprint
+gaussian/small/O2_ROHF.log.gz	prog=Gaussian	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=# ROB3LYP/6-31G(d) pop=full gfprint
+gaussian/solvent/SP_SMD.log.gz	prog=Gaussian	solv_model=SMD-IEFPCM	solv_name=water	asked_solv=True	disp=None	dispE=False	asked_disp=False	kw=#p PBE1PBE/6-31G(d) pop=hirshfeld scrf=(smd,solvent=water) nosymm
+orca5/h2o_td/TD.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | 6-311+G(2d,p) | RIJCOSX
+orca6/acetone_soc/OPT_ES1.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP | Opt
+orca6/acetone_soc/OPT_ET1_SOC.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP | Opt
+orca6/acetone_soc/OPT_FREQ.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP | Opt | Freq
+orca6/ch3i/OPT.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP | Opt
+orca6/functionals/SP_B2PLYP.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=B2PLYP | def2-SVP/C | def2-SVP
+orca6/functionals/SP_B3LYP_D3BJ.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=d3bj	dispE=True	asked_disp=True	kw=B3LYP | D3BJ | def2-SVP
+orca6/functionals/SP_B3LYP_D4.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=d4	dispE=True	asked_disp=True	kw=B3LYP | D4 | def2-SVP
+orca6/functionals/SP_CAM_B3LYP.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=CAM-B3LYP | def2-SVP
+orca6/functionals/SP_PBE0.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP
+orca6/functionals/SP_TPSSh.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=TPSSh | def2-SVP
+orca6/functionals/SP_wB97X_D3.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=d3zero	dispE=True	asked_disp=True	kw=wB97X-D3 | def2-SVP
+orca6/functionals/SP_wB97X_V.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=vv10	dispE=False	asked_disp=False	kw=wB97X-V | def2-SVP
+orca6/h2co/FREQ_ES1.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP | NumFreq
+orca6/h2co/OPT_ES1.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP | Opt
+orca6/h2co/OPT_ET1.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP | Opt
+orca6/h2co/OPT_FREQ.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP | Opt | Freq
+orca6/h2co/OPT_FREQ_ES1.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP | Opt | NumFreq
+orca6/h2co/SP_CPCM.out.gz	prog=ORCA	solv_model=CPCM	solv_name=water	asked_solv=True	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP | CPCM(water)
+orca6/h2co/SPminus.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP
+orca6/h2co/SPminus_CPCM.out.gz	prog=ORCA	solv_model=CPCM	solv_name=water	asked_solv=True	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP | CPCM(water)
+orca6/h2co/SPplus.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP
+orca6/h2co/SPplus_CPCM.out.gz	prog=ORCA	solv_model=CPCM	solv_name=water	asked_solv=True	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP | CPCM(water)
+orca6/h2co/TD.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP
+orca6/h2co/TD_SOC.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP
+orca6/h2co/TD_T.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP
+orca6/h2co/TD_noTDA.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP
+orca6/h2co_rotated/SPplus_rot90x.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP
+orca6/hcfclbr/OPT_FREQ.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP | Opt | Freq
+orca6/hcfclbr/SPminus.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP
+orca6/hcfclbr/SPplus.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP
+orca6/hcfclbr/TD.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP
+orca6/hcfclbr/TD_SOC.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP
+orca6/hcfclbr/TD_T.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP
+orca6/hcfclbr/TD_tda.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP | NoUseSym
+orca6/maxiter/H2O_maxiter.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=B3LYP | def2-SVP | Opt
+orca6/nh3_plan/OPT_FREQ.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=B3LYP | def2-SVP | Opt | Freq
+orca6/o2/OPT_ES1.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP | Opt
+orca6/o2/OPT_FREQ.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP | Opt | Freq
+orca6/o2/SPminus.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP
+orca6/o2/SPplus.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP
+orca6/o2/TD.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP
+orca6/postscf/B2PLYP.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=B2PLYP | def2-SVP | def2-SVP/C
+orca6/postscf/B2PLYP_D3BJ.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=d3bj	dispE=True	asked_disp=True	kw=B2PLYP | D3BJ | def2-SVP | def2-SVP/C
+orca6/postscf/CCSD_T.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=CCSD(T) | def2-SVP
+orca6/postscf/RI_MP2.out.gz	prog=ORCA	solv_model=None	solv_name=None	asked_solv=False	disp=None	dispE=False	asked_disp=False	kw=RI-MP2 | def2-SVP | def2-SVP/C
+orca6/solvent/SP_CPCM.out.gz	prog=ORCA	solv_model=CPCM	solv_name=water	asked_solv=True	disp=None	dispE=False	asked_disp=False	kw=PBE0 | def2-SVP | CPCM(water) | Hirshfeld

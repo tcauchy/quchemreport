@@ -1,0 +1,11 @@
+exit 0
+Fukui pictures: ['img-fukui-SP_minus.png', 'img-fukui-SP_plus.png'] ['img-Fdual.png']
+lines mentioning geometry/orientation/Fukui warnings:
+    /applis/conda_envs/quchemreport/lib/python3.12/site-packages/mayavi/preferences/preference_manager.py:24: UserWarning: pkg_resources is deprecated as 
+    	Same formula for all logfiles:                   ...  Test OK
+    	Same functional and basis set for all logfiles:  ...  Test OK
+    	Same conformer for all logfiles:                 ...  Test OK
+    	Same charge for all logfiles:                    ...  Test OK
+    	Same multiplicity:                               ...  Test OK
+    	Ground State:                                    ...  Test OK
+    	Reference:                                       ...  Test OK

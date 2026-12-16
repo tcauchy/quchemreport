@@ -1,0 +1,90 @@
+{
+ "a": "runs/acetone_orca/run1",
+ "b": "runs/acetone_orca/run2",
+ "rtol": 0.0,
+ "info_a": {
+  "host": "gn02",
+  "config": "/home/mcadmin/quchemreport_qmckl_20261119/validation/revue_complete_20261128/references/cases/acetone_orca.yaml",
+  "repo": "/home/mcadmin/quchemreport_qmckl_20261119",
+  "threads": {
+   "OMP_NUM_THREADS": "8",
+   "OPENBLAS_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "SLURM_CPUS_PER_TASK": "8",
+   "SLURM_JOB_ID": "60311"
+  },
+  "nproc": 8,
+  "status": 0,
+  "wall_s": 337.6,
+  "cpu_s_self": 1247.7,
+  "maxrss_self_MB": 8816.8,
+  "maxrss_children_MB": 8816.8
+ },
+ "info_b": {
+  "host": "gn03",
+  "config": "/home/mcadmin/quchemreport_qmckl_20261119/validation/revue_complete_20261128/references/cases/acetone_orca.yaml",
+  "repo": "/home/mcadmin/quchemreport_qmckl_20261119",
+  "threads": {
+   "OMP_NUM_THREADS": "8",
+   "OPENBLAS_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "SLURM_CPUS_PER_TASK": "8",
+   "SLURM_JOB_ID": "60312"
+  },
+  "nproc": 8,
+  "status": 0,
+  "wall_s": 262.1,
+  "cpu_s_self": 1047.9,
+  "maxrss_self_MB": 8842.5,
+  "maxrss_children_MB": 8842.5
+ },
+ "logdata.json.gz": {
+  "numbers": 63360,
+  "different": 0,
+  "over_rtol": 0,
+  "max_rel": 0.0,
+  "max_rel_at": null,
+  "other": 0,
+  "other_first": []
+ },
+ "computed_compute.json.gz": {
+  "numbers": 29047,
+  "different": 0,
+  "over_rtol": 0,
+  "max_rel": 0.0,
+  "max_rel_at": null,
+  "other": 0,
+  "other_first": []
+ },
+ "computed_final.json.gz": {
+  "numbers": 29047,
+  "different": 0,
+  "over_rtol": 0,
+  "max_rel": 0.0,
+  "max_rel_at": null,
+  "other": 0,
+  "other_first": []
+ },
+ "files_only_a": [],
+ "files_only_b": [],
+ "png": {
+  "n": 48,
+  "different": 0,
+  "max_pixels": 0,
+  "max_pixel_share": 0.0,
+  "max_channel": 0,
+  "files": {}
+ },
+ "text": {
+  "n": 3,
+  "different": []
+ },
+ "other": {
+  "n": 0,
+  "different": [],
+  "skipped": [
+   "acetone_orca/acetone_orca_full_report.txt.pdf"
+  ]
+ },
+ "identical": true
+}

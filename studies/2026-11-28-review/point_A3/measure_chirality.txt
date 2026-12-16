@@ -1,0 +1,38 @@
+geometry                                                               atoms automorph chirality RMSD (A)   max|R| time (s)
+tests/data/gaussian/h2co/OPT.log.gz                                        4         2           0.00e+00              0.00
+tests/data/gaussian/o2/OPT.log.gz                                          2         2           0.00e+00              0.00
+tests/data/gaussian/hcn_ts/OPT_FREQ.log.gz                                 3         1           3.30e-16              0.00
+tests/data/gaussian/hcfclbr/OPT.log.gz                                     5         1           1.23e+00              0.00
+tests/data/gaussian/hcfclbr/TD.log.gz                                      5         1           1.23e+00   33.841     0.00
+tests/data/gaussian/ch3i/OPT.log.gz                                        5         6           2.18e-16              0.00
+tests/data/orca6/h2co/OPT_FREQ.out.gz                                      4         2           0.00e+00              0.00
+tests/data/orca6/h2co/OPT_ES1.out.gz                                       4         2           2.09e-16    0.000     0.00
+tests/data/orca6/hcfclbr/OPT_FREQ.out.gz                                   5         1           1.23e+00              0.00
+tests/data/orca6/hcfclbr/TD.out.gz                                         5         1           1.23e+00   14.696     0.00
+tests/data/orca6/acetone_soc/OPT_ES1.out.gz                               10        72           3.01e-04    4.194     0.01
+tests/data/orca6/acetone_soc/OPT_ET1_SOC.out.gz                           10        72           2.45e-03    0.853     0.01
+validation/calculs_20261123/acetone_orca/OPT_FREQ.out                     10        72           5.63e-03              0.01
+validation/calculs_20261123/acetone_orca/OPT_ES1.out                      10        72           3.01e-04    4.194     0.01
+validation/calculs_20261123/acetone_orca/OPT_ET1.out                      10        72           2.88e-03    0.954     0.01
+validation/calculs_20261123/acetone_orca/TD.out                           10        72           5.63e-03    0.396     0.01
+validation/calculs_20261123/acetone_orca/TD_SOC.out                       10        72           5.63e-03    0.396     0.01
+validation/calculs_20261127/acetone_solv_g09/OPT.log                      10        72           1.97e-06              0.01
+validation/calculs_20261127/acetone_solv_orca/OPT.out                     10        72           5.43e-03              0.01
+validation/calculs_20261127/tdip/acetone_TDfull.log                       10        72           1.91e-06    0.000     0.01
+validation/calculs_20261127/tdip/hcfclbr_TDfull.log                        5         1           1.23e+00   33.841     0.00
+validation/calculs_20261127/selection/helicene6.log                       42         2           2.35e+00    0.000     0.00
+validation/calculs_20261127/selection/dye07.log                           45         6           3.52e-02    7.139     0.00
+validation/revue_corrections/phenantren_OPT_FREQ_2etapes.log              24         2           2.90e-04              0.00
+tests/data/geometries/butanediol_conformer_a.xyz                          16        24           1.42e+00              0.00
+tests/data/geometries/butanediol_conformer_b.xyz                          16        24           1.40e+00              0.00
+tests/data/geometries/mol01.xyz                                           39         2           3.29e+00              0.00
+tests/data/geometries/mol02.xyz                                           45         6           2.84e+00              0.00
+tests/data/geometries/mol03.xyz                                           85    100000           1.87e+00             16.68
+tests/data/geometries/mol04.xyz                                           45        64           1.82e+00              0.01
+tests/data/geometries/mol05.xyz                                           65        64           2.15e+00              0.01
+tests/data/geometries/mol06.xyz                                           61        72           4.94e+00              0.01
+tests/data/geometries/mol07.xyz                                           45         6           3.52e-02              0.00
+tests/data/geometries/mol08.xyz                                           44         2           2.35e+00              0.00
+tests/data/geometries/mol09.xyz                                          102       288           5.32e+00              0.05
+tests/data/geometries/mol10.xyz                                          408    100000           1.18e+01             30.21
+tests/data/geometries/phenanthrene.xyz                                    24         2           2.90e-04              0.00

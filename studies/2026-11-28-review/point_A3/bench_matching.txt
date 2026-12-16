@@ -1,0 +1,14 @@
+geometry         atoms  renumbered: RMSD   time  mirror distance   time
+butanediol_conformer_a    16      1.1e-15   ok   0.00         1.42e+00   0.00
+butanediol_conformer_b    16      6.7e-16   ok   0.00         1.40e+00   0.00
+mol01               39      7.3e-16   ok   0.00              inf   0.01
+mol02               45      1.2e-15   ok   0.01         2.84e+00   0.01
+mol03               85      3.8e-15   ok   0.01              inf   0.01
+mol04               45      1.2e-15   ok   0.01              inf   0.01
+mol05               65      3.5e-15   ok   0.01              inf   0.01
+mol06               61      1.1e-15   ok   0.01              inf   0.01
+mol07               45      2.0e-15   ok   0.01         3.52e-02   0.01
+mol08               44      1.4e-15   ok   0.01              inf   0.01
+mol09              102      2.2e-15   ok   0.01              inf   0.01
+mol10              408      8.2e-15   ok   0.08         5.75e-01   0.08
+phenanthrene        24      1.3e-05   ok   0.00         2.90e-04   0.00

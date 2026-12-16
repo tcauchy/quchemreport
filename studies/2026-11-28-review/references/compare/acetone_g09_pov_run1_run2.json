@@ -1,0 +1,376 @@
+{
+ "a": "runs/acetone_g09_pov/run1",
+ "b": "runs/acetone_g09_pov/run2",
+ "rtol": 0.0,
+ "info_a": {
+  "host": "gn02",
+  "config": "/home/mcadmin/quchemreport_qmckl_20261119/validation/revue_complete_20261128/references/cases/acetone_g09_pov.yaml",
+  "repo": "/home/mcadmin/quchemreport_qmckl_20261119",
+  "threads": {
+   "OMP_NUM_THREADS": "8",
+   "OPENBLAS_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "SLURM_CPUS_PER_TASK": "8",
+   "SLURM_JOB_ID": "60314"
+  },
+  "nproc": 8,
+  "status": 0,
+  "wall_s": 702.1,
+  "cpu_s_self": 1032.5,
+  "maxrss_self_MB": 8535.3,
+  "maxrss_children_MB": 8535.3
+ },
+ "info_b": {
+  "host": "gn03",
+  "config": "/home/mcadmin/quchemreport_qmckl_20261119/validation/revue_complete_20261128/references/cases/acetone_g09_pov.yaml",
+  "repo": "/home/mcadmin/quchemreport_qmckl_20261119",
+  "threads": {
+   "OMP_NUM_THREADS": "8",
+   "OPENBLAS_NUM_THREADS": "8",
+   "MKL_NUM_THREADS": "8",
+   "SLURM_CPUS_PER_TASK": "8",
+   "SLURM_JOB_ID": "60315"
+  },
+  "nproc": 8,
+  "status": 0,
+  "wall_s": 634.0,
+  "cpu_s_self": 883.4,
+  "maxrss_self_MB": 8552.2,
+  "maxrss_children_MB": 8552.2
+ },
+ "logdata.json.gz": {
+  "numbers": 55724,
+  "different": 0,
+  "over_rtol": 0,
+  "max_rel": 0.0,
+  "max_rel_at": null,
+  "other": 0,
+  "other_first": []
+ },
+ "computed_compute.json.gz": {
+  "numbers": 23388,
+  "different": 0,
+  "over_rtol": 0,
+  "max_rel": 0.0,
+  "max_rel_at": null,
+  "other": 0,
+  "other_first": []
+ },
+ "computed_final.json.gz": {
+  "numbers": 23388,
+  "different": 0,
+  "over_rtol": 0,
+  "max_rel": 0.0,
+  "max_rel_at": null,
+  "other": 0,
+  "other_first": []
+ },
+ "files_only_a": [],
+ "files_only_b": [],
+ "png": {
+  "n": 60,
+  "different": 57,
+  "max_pixels": 69624,
+  "max_pixel_share": 0.04835,
+  "max_channel": 78,
+  "files": {
+   "acetone_g09_pov/img-Fdual.png": {
+    "pixels": 35279,
+    "share": 0.024499305555555555,
+    "max_channel": 13
+   },
+   "acetone_g09_pov/img-fukui-SP_minus.png": {
+    "pixels": 47766,
+    "share": 0.03317083333333333,
+    "max_channel": 33
+   },
+   "acetone_g09_pov/img-fukui-SP_plus.png": {
+    "pixels": 40893,
+    "share": 0.028397916666666665,
+    "max_channel": 17
+   },
+   "acetone_g09_pov/img-log1-MEP.png": {
+    "pixels": 35744,
+    "share": 0.02482222222222222,
+    "max_channel": 19
+   },
+   "acetone_g09_pov/img-log1-MO-homo-1.png": {
+    "pixels": 45222,
+    "share": 0.031404166666666664,
+    "max_channel": 10
+   },
+   "acetone_g09_pov/img-log1-MO-homo.png": {
+    "pixels": 51112,
+    "share": 0.035494444444444447,
+    "max_channel": 22
+   },
+   "acetone_g09_pov/img-log1-MO-lumo+1.png": {
+    "pixels": 41339,
+    "share": 0.02870763888888889,
+    "max_channel": 78
+   },
+   "acetone_g09_pov/img-log1-MO-lumo.png": {
+    "pixels": 46525,
+    "share": 0.03230902777777778,
+    "max_channel": 47
+   },
+   "acetone_g09_pov/img-log1-TOPOLOGY.png": {
+    "pixels": 12541,
+    "share": 0.008709027777777777,
+    "max_channel": 18
+   },
+   "acetone_g09_pov/img-log3-DIP-S1.png": {
+    "pixels": 11269,
+    "share": 0.007825694444444444,
+    "max_channel": 29
+   },
+   "acetone_g09_pov/img-log3-DIP-S2.png": {
+    "pixels": 13752,
+    "share": 0.00955,
+    "max_channel": 27
+   },
+   "acetone_g09_pov/img-log3-DIP-S3.png": {
+    "pixels": 10929,
+    "share": 0.007589583333333334,
+    "max_channel": 14
+   },
+   "acetone_g09_pov/img-log3-DIP-S5.png": {
+    "pixels": 12873,
+    "share": 0.008939583333333334,
+    "max_channel": 13
+   },
+   "acetone_g09_pov/img-log3-DIP-S7.png": {
+    "pixels": 14117,
+    "share": 0.009803472222222222,
+    "max_channel": 29
+   },
+   "acetone_g09_pov/img-log3-EDD-S1.png": {
+    "pixels": 35626,
+    "share": 0.024740277777777778,
+    "max_channel": 20
+   },
+   "acetone_g09_pov/img-log3-EDD-S2.png": {
+    "pixels": 44407,
+    "share": 0.030838194444444446,
+    "max_channel": 32
+   },
+   "acetone_g09_pov/img-log3-EDD-S3.png": {
+    "pixels": 48484,
+    "share": 0.033669444444444446,
+    "max_channel": 16
+   },
+   "acetone_g09_pov/img-log3-EDD-S5.png": {
+    "pixels": 28959,
+    "share": 0.020110416666666665,
+    "max_channel": 27
+   },
+   "acetone_g09_pov/img-log3-EDD-S7.png": {
+    "pixels": 37649,
+    "share": 0.026145138888888888,
+    "max_channel": 11
+   },
+   "acetone_g09_pov/img-log3-NTO-S1-pair1-MO-electron.png": {
+    "pixels": 43790,
+    "share": 0.030409722222222223,
+    "max_channel": 47
+   },
+   "acetone_g09_pov/img-log3-NTO-S1-pair1-MO-hole.png": {
+    "pixels": 54189,
+    "share": 0.03763125,
+    "max_channel": 22
+   },
+   "acetone_g09_pov/img-log3-NTO-S2-pair1-MO-electron.png": {
+    "pixels": 42142,
+    "share": 0.02926527777777778,
+    "max_channel": 57
+   },
+   "acetone_g09_pov/img-log3-NTO-S2-pair1-MO-hole.png": {
+    "pixels": 55943,
+    "share": 0.038849305555555554,
+    "max_channel": 22
+   },
+   "acetone_g09_pov/img-log3-NTO-S3-pair1-MO-electron.png": {
+    "pixels": 43683,
+    "share": 0.030335416666666667,
+    "max_channel": 9
+   },
+   "acetone_g09_pov/img-log3-NTO-S3-pair1-MO-hole.png": {
+    "pixels": 52409,
+    "share": 0.03639513888888889,
+    "max_channel": 28
+   },
+   "acetone_g09_pov/img-log3-NTO-S5-pair1-MO-electron.png": {
+    "pixels": 43607,
+    "share": 0.03028263888888889,
+    "max_channel": 26
+   },
+   "acetone_g09_pov/img-log3-NTO-S5-pair1-MO-hole.png": {
+    "pixels": 49005,
+    "share": 0.03403125,
+    "max_channel": 14
+   },
+   "acetone_g09_pov/img-log3-NTO-S5-pair2-MO-electron.png": {
+    "pixels": 69624,
+    "share": 0.04835,
+    "max_channel": 35
+   },
+   "acetone_g09_pov/img-log3-NTO-S5-pair2-MO-hole.png": {
+    "pixels": 53116,
+    "share": 0.03688611111111111,
+    "max_channel": 24
+   },
+   "acetone_g09_pov/img-log3-NTO-S7-pair1-MO-electron.png": {
+    "pixels": 43860,
+    "share": 0.030458333333333334,
+    "max_channel": 8
+   },
+   "acetone_g09_pov/img-log3-NTO-S7-pair1-MO-hole.png": {
+    "pixels": 33230,
+    "share": 0.02307638888888889,
+    "max_channel": 11
+   },
+   "acetone_g09_pov/img-log3-TDEN-S1.png": {
+    "pixels": 34911,
+    "share": 0.02424375,
+    "max_channel": 30
+   },
+   "acetone_g09_pov/img-log3-TDEN-S2.png": {
+    "pixels": 62388,
+    "share": 0.043325,
+    "max_channel": 38
+   },
+   "acetone_g09_pov/img-log3-TDEN-S3.png": {
+    "pixels": 52037,
+    "share": 0.036136805555555554,
+    "max_channel": 18
+   },
+   "acetone_g09_pov/img-log3-TDEN-S5.png": {
+    "pixels": 33561,
+    "share": 0.02330625,
+    "max_channel": 15
+   },
+   "acetone_g09_pov/img-log3-TDEN-S7.png": {
+    "pixels": 53381,
+    "share": 0.03707013888888889,
+    "max_channel": 21
+   },
+   "acetone_g09_pov/img-log3-TDIP-S1.png": {
+    "pixels": 12576,
+    "share": 0.008733333333333333,
+    "max_channel": 28
+   },
+   "acetone_g09_pov/img-log3-TDIP-S2.png": {
+    "pixels": 11023,
+    "share": 0.007654861111111111,
+    "max_channel": 10
+   },
+   "acetone_g09_pov/img-log3-TDIP-S3.png": {
+    "pixels": 13673,
+    "share": 0.009495138888888888,
+    "max_channel": 29
+   },
+   "acetone_g09_pov/img-log3-TDIP-S5.png": {
+    "pixels": 12175,
+    "share": 0.008454861111111111,
+    "max_channel": 12
+   },
+   "acetone_g09_pov/img-log3-TDIP-S7.png": {
+    "pixels": 11760,
+    "share": 0.008166666666666666,
+    "max_channel": 11
+   },
+   "acetone_g09_pov/img-log4-DIP-T1.png": {
+    "pixels": 11436,
+    "share": 0.007941666666666666,
+    "max_channel": 25
+   },
+   "acetone_g09_pov/img-log4-DIP-T2.png": {
+    "pixels": 12123,
+    "share": 0.00841875,
+    "max_channel": 25
+   },
+   "acetone_g09_pov/img-log4-DIP-T3.png": {
+    "pixels": 11670,
+    "share": 0.008104166666666668,
+    "max_channel": 37
+   },
+   "acetone_g09_pov/img-log4-EDD-T1.png": {
+    "pixels": 37490,
+    "share": 0.026034722222222223,
+    "max_channel": 15
+   },
+   "acetone_g09_pov/img-log4-EDD-T2.png": {
+    "pixels": 29057,
+    "share": 0.020178472222222223,
+    "max_channel": 15
+   },
+   "acetone_g09_pov/img-log4-EDD-T3.png": {
+    "pixels": 34736,
+    "share": 0.024122222222222222,
+    "max_channel": 14
+   },
+   "acetone_g09_pov/img-log4-NTO-T1-pair1-MO-electron.png": {
+    "pixels": 44524,
+    "share": 0.030919444444444444,
+    "max_channel": 46
+   },
+   "acetone_g09_pov/img-log4-NTO-T1-pair1-MO-hole.png": {
+    "pixels": 55155,
+    "share": 0.038302083333333334,
+    "max_channel": 30
+   },
+   "acetone_g09_pov/img-log4-NTO-T2-pair1-MO-electron.png": {
+    "pixels": 44037,
+    "share": 0.03058125,
+    "max_channel": 47
+   },
+   "acetone_g09_pov/img-log4-NTO-T2-pair1-MO-hole.png": {
+    "pixels": 29529,
+    "share": 0.02050625,
+    "max_channel": 11
+   },
+   "acetone_g09_pov/img-log4-NTO-T3-pair1-MO-electron.png": {
+    "pixels": 44126,
+    "share": 0.030643055555555555,
+    "max_channel": 8
+   },
+   "acetone_g09_pov/img-log4-NTO-T3-pair1-MO-hole.png": {
+    "pixels": 65951,
+    "share": 0.04579930555555556,
+    "max_channel": 30
+   },
+   "acetone_g09_pov/img-log7-emi-EDD-S1.png": {
+    "pixels": 42568,
+    "share": 0.02956111111111111,
+    "max_channel": 19
+   },
+   "acetone_g09_pov/img-log7-emi-TDEN-S1.png": {
+    "pixels": 34247,
+    "share": 0.023782638888888888,
+    "max_channel": 10
+   },
+   "acetone_g09_pov/img-log7-emi-TDIP-S1.png": {
+    "pixels": 8603,
+    "share": 0.005974305555555556,
+    "max_channel": 40
+   },
+   "acetone_g09_pov/img-log8-emi-EDD-T1.png": {
+    "pixels": 43089,
+    "share": 0.029922916666666667,
+    "max_channel": 28
+   }
+  }
+ },
+ "text": {
+  "n": 3,
+  "different": []
+ },
+ "other": {
+  "n": 0,
+  "different": [],
+  "skipped": [
+   "acetone_g09_pov/acetone_g09_pov_full_report.txt.pdf"
+  ]
+ },
+ "identical": false
+}

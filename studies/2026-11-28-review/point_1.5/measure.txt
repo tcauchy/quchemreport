@@ -1,0 +1,8 @@
+charges: 0 1 1
+same_geometry(ref, SP) = True ; same_geometry(ref, rotated SP) = False
+nuclear repulsion ref / SP / rotated: 31.35617 31.35617 31.35617
+integral of f-: correct 0.9986, rotated 0.9986 (one electron expected)
+integral of |f-|: correct 1.320, rotated 20.574
+integral of |f-(rotated) - f-(correct)|: 20.207 electron
+correlation of the two grids: -0.096
+min / max of f-: correct -0.315 / 0.282; rotated -102.665 / 102.493 e/bohr^3

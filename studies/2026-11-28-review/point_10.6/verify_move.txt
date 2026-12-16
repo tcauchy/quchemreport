@@ -1,0 +1,9 @@
+statements in source: 5 in modules: 5
+missing: NONE
+added: NONE
+duplicated: NONE
+source text changed: NONE
+AST changed: NONE
+import-time statements kept in calc_orb in order: True []
+statements per module: {'calc_orb': 2, 'electron_count': 3}
+VERDICT: PURE MOVE

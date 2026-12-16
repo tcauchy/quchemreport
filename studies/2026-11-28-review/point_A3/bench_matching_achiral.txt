@@ -1,0 +1,16 @@
+tests/data/gaussian/h2co/OPT.log.gz                                                 4 mirror distance  0.00e+00   0.09 s
+tests/data/gaussian/ch3i/OPT.log.gz                                                 5 mirror distance  2.18e-16   0.00 s
+tests/data/gaussian/hcn_ts/OPT_FREQ.log.gz                                          3 mirror distance  3.30e-16   0.00 s
+tests/data/orca6/acetone_soc/OPT_ES1.out.gz                                        10 mirror distance  3.01e-04   0.00 s
+tests/data/orca6/acetone_soc/OPT_ET1_SOC.out.gz                                    10 mirror distance  2.45e-03   0.00 s
+validation/calculs_20261123/acetone_orca/OPT_FREQ.out                              10 mirror distance  5.63e-03   0.00 s
+validation/calculs_20261123/acetone_orca/OPT_ET1.out                               10 mirror distance  2.88e-03   0.00 s
+validation/calculs_20261127/acetone_solv_g09/OPT.log                               10 mirror distance  1.97e-06   0.00 s
+validation/calculs_20261127/acetone_solv_orca/OPT.out                              10 mirror distance  5.43e-03   0.00 s
+validation/calculs_20261127/selection/helicene6.log                                42 mirror distance       inf   0.01 s
+validation/calculs_20261127/selection/dye07.log                                    45 mirror distance  3.52e-02   0.01 s
+validation/revue_corrections/phenantren_OPT_FREQ_2etapes.log                       24 mirror distance  2.90e-04   0.00 s
+validation/revue_complete_20261128/point_A3/biphenyl/gaussian/biphenyl/OPT.log.gz   22 mirror distance  1.00e+00   0.01 s
+validation/revue_complete_20261128/point_A3/biphenyl/gaussian/biphenyl/PLANAR.log.gz   22 mirror distance  8.35e-04   0.01 s
+validation/revue_complete_20261128/point_A3/biphenyl/gaussian/biphenyl/PERP.log.gz   22 mirror distance  9.88e-05   0.01 s
+tests/data/gaussian/hcfclbr/OPT.log.gz                                              5 mirror distance  1.23e+00   0.00 s

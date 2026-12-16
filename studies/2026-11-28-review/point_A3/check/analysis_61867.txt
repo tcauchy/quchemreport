@@ -1,0 +1,12 @@
+A3 check 61867 (worktree 90e3c5f) vs expected_snapshot_diffs.md: AS EXPECTED.
+- 9 cases: values gain derived.excited_states.chiroptical and .mirror_distance (expected 1).
+- hcfclbr_g09 / hcfclbr_orca: nothing else (expected 2).
+- acetone_orca (expected 3): optimized_excited_states.transition_dipoles[1][0] loses magnetic and dissymmetry;
+  files: CPL picture img-log2-UV-CD-Emi-Spectrum.png and log2-UV-Abso-CD-Emi-Spectrum.txt no longer written,
+  log2-UV-Emi-Spectrum.txt written instead (existing branch without CPL, generate_visualization.py:568; emission
+  values unchanged: no difference on emi_spectrum), img-log2-emi-TDIP-S1.png without the magnetic arrow;
+  report.tex: CPL figure replaced by "No circularly polarized luminescence spectrum: the geometry of OPT_ES1.out is
+  superimposable on its mirror image (within 0.03 pm ..., below 1.5 pm) ... up to 4.2 ... numerical noise", and
+  "g = 1.7e-4" removed from the S1 label of the emission transition dipole.
+- h2co, o2, hcn_ts: report.tex identical (expected 4 said the sentence would change if CD was asked: CD is not
+  asked in these cases, so no sentence before or after).

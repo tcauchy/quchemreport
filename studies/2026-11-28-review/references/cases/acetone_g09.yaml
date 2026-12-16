@@ -1,0 +1,100 @@
+common_solver: gaussian
+logfiles:
+- path: /home/mcadmin/quchemreport_qmckl_20261119/validation/calculs_20261123/acetone/OPT.log
+  type: opt
+  reference: true
+- path: /home/mcadmin/quchemreport_qmckl_20261119/validation/calculs_20261123/acetone/FREQ.log
+  type: freq
+- path: /home/mcadmin/quchemreport_qmckl_20261119/validation/calculs_20261123/acetone/TD.log
+  type: td
+- path: /home/mcadmin/quchemreport_qmckl_20261119/validation/calculs_20261123/acetone/TD_T.log
+  type: td
+- path: /home/mcadmin/quchemreport_qmckl_20261119/validation/calculs_20261123/acetone/SPplus.log
+  type: sp
+- path: /home/mcadmin/quchemreport_qmckl_20261119/validation/calculs_20261123/acetone/SPminus.log
+  type: sp
+- path: /home/mcadmin/quchemreport_qmckl_20261119/validation/calculs_20261123/acetone/OPT_ES1.log
+  type: opt_es
+  excited_state_number: 1
+- path: /home/mcadmin/quchemreport_qmckl_20261119/validation/calculs_20261123/acetone/OPT_ET1.log
+  type: opt_es
+  excited_state_number: 1
+quality_control:
+  method_consistency: strict
+  checks:
+    formula: true
+    theory: true
+    nuclear_repulsion: true
+    charge: true
+    multiplicity: true
+    ground_state_optimization: true
+output:
+  output_path: <replaced by snapshot_run.py>
+  molecule_designated_name: acetone_g09
+  format: pdf
+  verbosity: full
+  image_size: 1200
+  image_grid_reduction: 2
+  image_grid_reduction_sensitive: 1
+  include:
+    molecule:
+      molecule_representation: true
+      molecule_identification:
+      - formula
+      atomic_coordinates: true
+    computational_details: true
+    wavefunction:
+      MO_analysis:
+        MO_list:
+        - homo-1
+        - homo
+        - lumo
+        - lumo+1
+        energies: true
+        MO_diagrams: true
+      MEP_maps: true
+      population_analysis: true
+    frequencies:
+      thermo_data: true
+      IR_spectrum: true
+    NMR:
+      NMR_shifts:
+        enabled: false
+        elements:
+        - H
+        - C
+      NMR_couplings:
+        enabled: false
+        elements:
+        - H
+    reactivity:
+      CDFT_indices: true
+      fukui_functions: true
+    excited_states:
+      natural_transition_orbitals:
+        enabled: true
+        max_pairs: 2
+        min_weight: 0.01
+      selection:
+        mode: relevant
+        band_share: 0.2
+        max_selected_states: 15
+        states: []
+      transitions: true
+      absorption_spectrum: true
+      CD_spectrum: true
+      electron_density_difference: true
+    optimized_excited_states:
+      transitions: true
+      emission_spectrum: true
+      CPL_spectrum: true
+      electron_density_difference: true
+  if_exists: overwrite
+  spectrum_fwhm: 3000
+logging:
+  console: true
+  level: info
+resources:
+  nproc: 8
+  memory: 8
+  mayavi_headless: true
