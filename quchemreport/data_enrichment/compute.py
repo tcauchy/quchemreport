@@ -46,6 +46,7 @@ from quchemreport.data_enrichment.optimized_excited_states import (
     compute_optimized_excited_states,
     compute_optimized_state_energies)
 from quchemreport.data_enrichment.reactivity import compute_reactivity
+from quchemreport.data_enrichment.spin_contamination import compute_spin_states
 from quchemreport.data_enrichment.wavefunction import (
     compute_MEP_maps,
     compute_MO_diagrams,
@@ -284,6 +285,9 @@ def compute_data(list_data_models: List[LogData], validated_data: ValidatedData,
     if compute_flags.compute_population_analysis_indices:
         compute_population_analysis_indices(computed_data)
     
+    # <S^2> of the open-shell logs
+    compute_spin_states(computed_data, list_data_models)
+
     # Compute Reactivity Section
     with messages.timed("the reactivity (CDFT indices, Fukui functions)"):
         compute_reactivity(computed_data, validated_data, ref_data, list_data_models, compute_flags, step, precomputed_rho_opt=precomputed_rho_opt,

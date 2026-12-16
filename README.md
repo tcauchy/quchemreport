@@ -62,6 +62,7 @@ made (tested with cclib master on the whole test suite), with these losses:
 | ORCA 7.0 MOIST solvation | ORCA 7.0 implicit solvent of the MOIST module (`IEFPCM SOLVENT(water)`, `%moist` block) shown as gas phase; `CPCM(water)` with a MOIST option shown as unknown |
 | total MP2 energy of ORCA MP3 and coupled cluster outputs | none in the report (it uses the highest method); cclib's `mpenergies` holds the MP2 correlation energy |
 | solute coordinates of ORCA openCOSMO-RS outputs | none in the report (the output, which has no SCF energy, is refused); cclib reads the coordinates of the solvent |
+| `<S^2>` after the SCF (`spinexpect`) | no spin contamination of the ions and of open-shell references: no value, no warning |
 
 The installation of the laboratory (`/applis/cclib`) has all of them.
 

@@ -14,6 +14,7 @@ from quchemreport.utility_services.parameters import ZERO_FIELD, PRINT_EVERY_AMP
 from quchemreport.config.config import OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData, PrintingLimits
 from quchemreport.data_enrichment.chiroptics import FULL_LINEAR_RESPONSE_METHODS
+from quchemreport.data_enrichment.spin_contamination import S2_CONTAMINATION
 from quchemreport.utility_services.parameters import GAUGE_DISAGREEMENT_THRESHOLD
 from quchemreport.utility_services.settings import SurfaceColors
 from quchemreport.utility_services.units import (NM_PER_CM, CM1_PER_EV)
@@ -76,11 +77,6 @@ def build_CIS_string(transitions, homo_ind, filter_threshold=MAIN_EXCITATION_MIN
             parts.append(f"{orbital_name(mo_i, homo_i, short=True)}{spin.get(spin_i, '')}$\\to$"
                          f"{orbital_name(mo_f, homo_f, short=True)}{spin.get(spin_f, '')} ({coeff})")
     return NoEscape(", ".join(parts))
-
-
-# Spin contamination: <S^2> of an excited state of an open-shell reference farther than this
-# from S(S+1) is shown in bold (0.1, the usual warning level for UKS ground states).
-S2_CONTAMINATION = 0.1
 
 
 MULTIPLICITY_WORDS = {2: "doublet", 3: "triplet", 4: "quartet", 5: "quintet"}

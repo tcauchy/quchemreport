@@ -13,6 +13,7 @@ from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services.validated_data import ValidatedData
 from quchemreport.utility_services.geometry import same_geometry
 from quchemreport.utility_services import messages
+from quchemreport.data_enrichment.spin_contamination import spin_state
 from quchemreport.data_enrichment.section_status import mark
 
 
@@ -294,6 +295,17 @@ def compute_reactivity(computed_data: ComputedData, validated_data: ValidatedDat
             if log is not None and log.comp_details.general.solvent != ref_log.comp_details.general.solvent:
                 mark(computed_data, section, "approximate", "the ion is in another medium than the reference "
                      "(quality_control.checks.solvent: false)", log.metadata.log_file)
+
+    # Spin state of the ions: shown beside I and A; a contaminated ion or reference makes the section approximate
+    # (audit finding F-SCI-4; the warning itself is given once per log by compute_spin_states)
+    computed_data.derived.reactivity.anion_spin = spin_state(log_SP_plus)
+    computed_data.derived.reactivity.cation_spin = spin_state(log_SP_minus)
+    for flag, section in (("compute_CDFT_global_indices", "cdft_indices"),
+                          ("compute_fukui_functions", "fukui_functions")):
+        for state in (spin_state(ref_log), spin_state(log_SP_plus), spin_state(log_SP_minus)):
+            if getattr(compute_flags, flag) and state is not None and state.contaminated:
+                mark(computed_data, section, "approximate", f"spin contamination, <S^2> = {state.s2:.4f} instead of "
+                     f"{state.pure_s2:.2f}", state.log_file)
 
     # Compute CDFT global indices (energies and charges of the reference log itself)
     if compute_flags.compute_CDFT_global_indices:

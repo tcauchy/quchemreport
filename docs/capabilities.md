@@ -29,7 +29,8 @@ basis set (number of basis functions, printed basis set, and its name when a log
 solvent. A log of the same conformer whose atoms are listed in another order is put
 in the order of the reference (bonds matched with RDKit), with a note. The report stops with
 a message when they do not. It warns about optimizations that did not converge, imaginary
-frequencies, spin contamination, incomplete excitation amplitudes, and excited-state densities
+frequencies, spin contamination (`<S^2>` more than 0.1 from S(S+1): ions, open-shell references and their excited
+states), incomplete excitation amplitudes, and excited-state densities
 that are only approximate.
 
 ## What it reports

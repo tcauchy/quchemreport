@@ -11,10 +11,19 @@ from cclib.parser.utils import PeriodicTable
 from quchemreport.utility_services.picture_manifest import PictureManifest
 from quchemreport.config.config import OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData
+from quchemreport.data_enrichment.spin_contamination import S2_CONTAMINATION
 from quchemreport.utility_services.settings import SurfaceColors
 from quchemreport.report_generator.layout import (RAGGED, color_of, figure_grid, fmt_signed, isovalue_label,
                                                   isovalue_rule_text)
 from quchemreport.utility_services.naming import dual_descriptor_picture, fukui_picture, second_view
+
+
+def spin_cell(ion, state):
+    """'0.8805 (cation; pure: 0.75)', in bold when contaminated; "" without a spin state."""
+    if state is None:
+        return ""
+    s2 = f"{state.s2:.4f}"          # 4 decimals: the value of the log (Gaussian prints 4, ORCA 6)
+    return NoEscape((rf"\textbf{{{s2}}}" if state.contaminated else s2) + f" ({ion}; pure: {state.pure_s2:.2f})")
 
 
 def render_CDFT_global_indices(section, computed_data: ComputedData, layout):
@@ -49,17 +58,32 @@ def render_CDFT_global_indices(section, computed_data: ComputedData, layout):
             ("Electronegativity ($\\chi$)", Chi, "%.3f eV"), ("Hardness ($\\eta$)", Eta, "%.3f eV"),
             ("Electrophilicity ($\\omega$)", Omega, "%.3f eV"),
             ("Electron flow ($\\Delta N$)", DeltaN, "%.4f e")]
+    # <S^2> of the ion behind A and I, in a third column when an ion is an open shell (audit finding F-SCI-4,
+    # Thomas Cauchy, 16/12/2026): a contaminated ion makes A, I and all the indices doubtful
+    ions = {"Electron affinity (A)": ("anion", computed_data.derived.reactivity.anion_spin),
+            "Ionization potential (I)": ("cation", computed_data.derived.reactivity.cation_spin)}
+    with_spin = any(state is not None for _, state in ions.values())
+    width = 3 if with_spin else 2
     section.append(NoEscape(r'\begin{center}'))
-    with section.create(Tabular("l c")) as CDFT_indicies_table:
-        CDFT_indicies_table.add_row([MultiColumn(2, align='c', data="Table. Conceptual DFT global indices.")])
+    with section.create(Tabular("l c" + " c" * with_spin)) as CDFT_indicies_table:
+        CDFT_indicies_table.add_row([MultiColumn(width, align='c', data="Table. Conceptual DFT global indices.")])
         CDFT_indicies_table.add_hline()
+        if with_spin:
+            CDFT_indicies_table.add_row(["", "", NoEscape(r"$\langle S^2\rangle$ of the ion")])
         for label, value, form in rows:
             if value is not None:
-                CDFT_indicies_table.add_row([NoEscape(label), form % value])
+                ion, state = ions.get(label, (None, None))
+                CDFT_indicies_table.add_row([NoEscape(label), form % value]
+                                            + ([spin_cell(ion, state)] if with_spin else []))
         CDFT_indicies_table.add_hline()
+        if with_spin:
+            CDFT_indicies_table.add_row([MultiColumn(width, align=NoEscape(RAGGED + '{0.6\\textwidth}'), data=NoEscape(
+                r"\footnotesize $\langle S^2\rangle$: SCF determinant, without spin projection, and its value for a "
+                rf"pure spin state; in bold, more than {S2_CONTAMINATION} away (spin contamination: the indices and the "
+                r"Fukui functions are approximate)."))])
         # The convention of the hardness differs between papers by a factor 2 (audit point A4 b,
         # Thomas Cauchy, 08/12/2026): named here with the references
-        CDFT_indicies_table.add_row([MultiColumn(2, align=NoEscape(RAGGED + '{0.6\\textwidth}'), data=NoEscape(
+        CDFT_indicies_table.add_row([MultiColumn(width, align=NoEscape(RAGGED + '{0.6\\textwidth}'), data=NoEscape(
             r"\footnotesize $A = E(N) - E(N+1)$, $I = E(N-1) - E(N)$; $\chi = (I + A)/2$, $\eta = I - A$, "
             r"$\omega = \chi^2/2\eta$, $\Delta N = \chi/\eta$: Parr, Szentp\'aly, Liu, J. Am. Chem. Soc. 1999, "
             r"121, 1922, doi:10.1021/ja983494x (Parr and Pearson, J. Am. Chem. Soc. 1983, 105, 7512, "

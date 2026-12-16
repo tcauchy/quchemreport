@@ -344,7 +344,9 @@ From the energies of the reference (N electrons) and of the single points of the
 at the same geometry: $A = E(N) - E(N+1)$, $I = E(N-1) - E(N)$, $\chi = (I + A)/2$, $\eta = I - A$,
 $\omega = \chi^2/2\eta$, $\Delta N = \chi/\eta$ (Parr, Szentpály, Liu 1999; note that Parr and Pearson
 1983 define $\eta = (I - A)/2$). A warning is given when $A < 0$, an anion above the neutral molecule
-(acetone, -2.36 eV: no diffuse functions in 6-31G(d)).
+(acetone, -2.36 eV: no diffuse functions in 6-31G(d)). The table gives $\langle S^2\rangle$ of each ion, 0.75 for a pure
+doublet: beyond 0.1 from it (bold, with a warning), the ion is spin contaminated and the indices are approximate
+(butadiene cation: 0.77 with B3LYP, 0.88 with Hartree-Fock).
 
 **Condensed Fukui functions** (`CDFT_indices`) from the Mulliken and Hirshfeld charges of the three
 logs (Yang and Mortier 1986): $f^+$, $f^-$ and the dual descriptor $f^+ - f^-$ for every atom up to
@@ -537,7 +539,7 @@ message says what is missing):
   left out (5.6);
 - a log in another orientation, or whose orbitals do not match the reference: its Fukui functions
   or NTO are left out;
-- $A < 0$ (5.5); spin contamination of the states of an open-shell reference, in bold (5.6);
+- $A < 0$, spin contamination of the ions or of the reference (5.5); of the states of an open-shell reference, in bold (5.6);
 - not enough memory for a grid (MEP, density differences): the part is left out, with its status.
 
 QuChemReport does not judge the method: whether the functional, basis set, solvent model or number

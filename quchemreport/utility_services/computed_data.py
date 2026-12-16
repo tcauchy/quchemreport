@@ -371,11 +371,23 @@ class PopAnalysisDerivedData:
 
 
 @dataclass
+class SpinState:
+    """<S^2> of the SCF determinant of an open-shell model (data_enrichment.spin_contamination)."""
+    log_file: str
+    multiplicity: int
+    s2: float                 # no unit, without spin projection
+    pure_s2: float            # S(S+1)
+    contaminated: bool        # farther than spin_contamination.S2_CONTAMINATION from S(S+1)
+
+
+@dataclass
 class WavefunctionDerivedData:
-    """Derived wavefunction data: MO analysis, MEP maps, population analysis."""
+    """Derived wavefunction data: MO analysis, MEP maps, population analysis, spin states."""
     MO_analysis: MOAnalysisDerivedData
     MEP_maps: MEPMapsDerivedData
     pop_analysis: PopAnalysisDerivedData
+    # one per model; None for a closed shell or a log that does not print <S^2>
+    spin_states: List[Optional[SpinState]]
 
 
 @dataclass
@@ -401,8 +413,11 @@ class FukuiFunctionsDerivedData:
 
 @dataclass
 class ReactivityDerivedData:
-    """Derived reactivity data (Fukui functions)."""
+    """Derived reactivity data (Fukui functions, spin states of the ions used)."""
     fukui_functions: FukuiFunctionsDerivedData
+    # single points behind A (N+1 electrons) and I (N-1); None: no ion, or a closed shell
+    anion_spin: Optional[SpinState]
+    cation_spin: Optional[SpinState]
 
 
 @dataclass

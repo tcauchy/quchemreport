@@ -1,0 +1,9 @@
+%chk=B3LYP.chk
+%nproc=2
+%mem=2GB
+#P B3LYP/6-31G* geom=checkpoint gfinput iop(6/7=3)
+
+trans-butadiene, ion of charge 1, geometry of the neutral molecule
+
+1 2
+

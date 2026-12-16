@@ -112,6 +112,7 @@ def _log_entry(cd: ComputedData, i: int):
     """Everything of one model (step of a log file)."""
     g, w, f = cd.comp_details.general, cd.results.wavefunction, cd.results.freq
     moments = w.moments[i]
+    w_spin = cd.derived.wavefunction.spin_states[i]
     entry = {
         "file": cd.metadata.log_files[i],
         "reference": i == cd.metadata.ref_log_file_idx,
@@ -128,6 +129,8 @@ def _log_entry(cd: ComputedData, i: int):
         "multiplicity": cd.molecule.multiplicity[i],
         "total_energy_hartree": w.total_molecular_energy[i],
         "total_energy_method": w.total_energy_method[i],
+        "scf_s2": w_spin.s2 if w_spin else None,
+        "scf_s2_pure_spin_state": w_spin.pure_s2 if w_spin else None,
         "homo_index_0based": w.homo_indexes[i],
         "orbital_energies_eV": w.MO_energies[i],
         "nuclear_repulsion_energy_hartree": cd.results.geometry.nuclear_repulsion_energy_from_xyz[i],

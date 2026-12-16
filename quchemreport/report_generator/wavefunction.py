@@ -16,6 +16,7 @@ from quchemreport.config.config import Config, OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.utility_services.settings import SurfaceColors
 from quchemreport.utility_services.units import (KCAL_MOL_PER_HARTREE, PM_PER_BOHR)
+from quchemreport.data_enrichment.spin_contamination import S2_CONTAMINATION
 from quchemreport.data_enrichment.mep_surface import EQUIVALENT_TOL, MEP_SURFACE_ISOVALUE, PROMINENCE_MIN
 from quchemreport.report_generator.layout import (
     CENTERED,
@@ -191,7 +192,32 @@ def render_energies(section, computed_data: ComputedData, config: Config) -> boo
         note = (note + " " if note else "") + OPTIMIZED_STATE_NOTE
     if note:
         section.append(NoEscape(r'\par\noindent{\small ' + escape_latex(note) + r'}\par\medskip'))
+    spin_note = spin_contamination_note(computed_data, [i for group in ordered for i in group])
+    if spin_note:
+        section.append(NoEscape(r'\par\noindent{\small ' + spin_note + r'}\par\medskip'))
     return True
+
+
+def spin_contamination_note(computed_data: ComputedData, log_indexes: list[int]) -> str:
+    """LaTeX sentence under the energy table: <S^2> of the open-shell models, "" when there is none.
+
+    Why a note and not a column (16/12/2026): the table already fills the text width with an optimized state
+    (render_energies); the models with the same value are grouped."""
+    groups = defaultdict(list)
+    for i in log_indexes:
+        state = computed_data.derived.wavefunction.spin_states[i]
+        if state is not None:
+            value = f"{state.s2:.4f}"
+            value = rf"\textbf{{{value}}}" if state.contaminated else value
+            name = escape_latex(state.log_file)
+            if name not in groups[(value, state.pure_s2)]:
+                groups[(value, state.pure_s2)].append(name)
+    if not groups:
+        return ""
+    values = "; ".join(f"{value} (pure spin state: {pure:.2f}) for {', '.join(names)}"
+                       for (value, pure), names in groups.items())
+    return (r"$\langle S^2\rangle$ of the open-shell SCF determinants, without spin projection: " + values
+            + f". In bold, more than {S2_CONTAMINATION} from the pure spin state (spin contamination).")
 
 
 OPTIMIZED_STATE_NOTE = ("For the excited-state optimizations, Energy is the ground state at the optimized "

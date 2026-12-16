@@ -682,6 +682,12 @@ def wavefunction_results_subsection(data_model: LogData, data_json, data):
     if total is not None:
         data_model.results.wavefunction.total_molecular_energy = total
         data_model.results.wavefunction.total_energy_method = method
+
+    # <S^2> of the SCF determinant, one value per SCF: the last one is the final geometry (audit finding F-SCI-4).
+    # cclib gives it since its branch scf-spin-expectation (16/12/2026, cclib issue #654); None with an older cclib
+    spin_expectations = getattr(data, "spinexpect", None)
+    if spin_expectations is not None and len(spin_expectations):
+        data_model.results.wavefunction.scf_s2 = float(spin_expectations[-1])
     
     try_update_value(data_model, "results.wavefunction.Mulliken_partial_charges", data_json, ['properties', 'partial charges', 'mulliken'])
     

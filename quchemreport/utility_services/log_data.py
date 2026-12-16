@@ -251,6 +251,8 @@ class ResultsWaveFunction(CustomModel):
     total_molecular_energy: float = None
     # method of total_molecular_energy: SCF, MP2..MP5, double hybrid, CCSD, CCSD(T) (scanlog._total_energy)
     total_energy_method: str = None
+    # no unit, <S^2> of the last SCF, without spin projection (cclib spinexpect); None for a closed shell
+    scf_s2: float = None
     # e, per atom
     Mulliken_partial_charges: List[float] = None
     # no unit, -V/T
