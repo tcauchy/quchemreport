@@ -301,34 +301,36 @@ def timed(step: str):
     finally:
         peak = peak_memory()
         debug(f"Duration of {step}: {time.perf_counter() - start:.1f} s" + (" (stopped)" if stopped else "")
-              + (f", peak memory so far {peak[0]:.1f} GiB" if peak else ""))
+              + (f", peak memory so far {peak:.1f} GiB" if peak else ""))
 
 
-def peak_memory():
-    """(peak resident memory of this process, largest peak of its finished child processes) in GiB, or None
-    where the operating system does not give it (no module resource).
+def peak_memory() -> float | None:
+    """Peak resident memory of this process in GiB, or None where the operating system does not give it (no module
+    resource).
 
     Why (audit finding F-ENG-3 / F-USE-2, Thomas Cauchy 15/12/2026): nothing told users how much memory a
     report needs, so --mem was reserved by guess; the cluster does not enforce it and a node that swaps runs
     slower (gn03, 11/12/2026: +53 %). getrusage costs nothing and needs no dependency. It counts resident
-    memory only: on a node that swaps, the need is underestimated (docs/running.md). The child processes are
-    POV-Ray and pdflatex (the pictures of Mayavi are drawn in this process); RUSAGE_CHILDREN gives the
-    largest of them, not their sum. Written to the terminal and quchemreport.log only, never to the PDF or
-    the JSON file (Thomas Cauchy, 15/12/2026): it describes the machine, not the molecule, and it changes from
-    run to run. ru_maxrss is in KiB on Linux, in bytes on macOS."""
+    memory only: on a node that swaps, the need is underestimated (docs/running.md). Written to the terminal and
+    quchemreport.log only, never to the PDF or the JSON file (Thomas Cauchy, 15/12/2026): it describes the
+    machine, not the molecule, and it changes from run to run. ru_maxrss is in KiB on Linux, in bytes on macOS.
+
+    POV-Ray and pdflatex are not counted. Until 16/12/2026 a second figure gave RUSAGE_CHILDREN as "largest of
+    POV-Ray and pdflatex"; it was always the peak of this process, because Linux keeps in ru_maxrss the copy of
+    the parent that exists before exec ("pdflatex --version" started from a process of 1.5 GiB counts 1.5 GiB).
+    Their own memory, measured on 16/12/2026 (VmHWM after exec), is small: POV-Ray 0.03 to 0.13 GiB (scenes of 2
+    and 7 MB, 300 and 2000 pixels), pdflatex 0.05 GiB (camphor report)."""
     try:
         import resource
     except ImportError:                          # not a Unix system
         return None
     unit = 1 if sys.platform == "darwin" else 1024
-    return tuple(resource.getrusage(who).ru_maxrss * unit / 2**30
-                 for who in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN))
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * unit / 2**30
 
 
-def peak_memory_text(peak) -> str:
-    """Line of the end of the run for peak_memory, e.g. "Peak memory: 12.6 GiB (QuChemReport), 0.4 GiB
-    (largest of POV-Ray and pdflatex)."; "" without a measure."""
+def peak_memory_text(peak: float | None) -> str:
+    """Line of the end of the run for peak_memory, e.g. "Peak memory: 12.6 GiB; ..."; "" without a measure."""
     if not peak:
         return ""
-    return (f"Peak memory: {peak[0]:.1f} GiB (QuChemReport), {peak[1]:.1f} GiB (largest of POV-Ray and "
-            "pdflatex); resident memory only, see docs/running.md before reserving memory in a job.")
+    return (f"Peak memory: {peak:.1f} GiB; resident memory only, see docs/running.md before reserving memory "
+            "in a job.")

@@ -11,22 +11,22 @@ from quchemreport.utility_services import messages
 
 def test_peak_memory_of_this_process():
     peak = messages.peak_memory()
-    assert peak is not None and len(peak) == 2
-    assert 0.01 < peak[0] < 1000 and peak[1] >= 0            # GiB: a Python process with numpy, not KiB nor bytes
+    assert 0.01 < peak < 1000                                # GiB: a Python process with numpy, not KiB nor bytes
 
 
 def test_units_linux_and_macos(monkeypatch):
     import resource
     monkeypatch.setattr(resource, "getrusage", lambda who: SimpleNamespace(ru_maxrss=2 * 1024**2))
     monkeypatch.setattr(messages.sys, "platform", "linux")
-    assert messages.peak_memory() == (2.0, 2.0)                 # KiB on Linux: 2 GiB
+    assert messages.peak_memory() == 2.0                 # KiB on Linux: 2 GiB
     monkeypatch.setattr(messages.sys, "platform", "darwin")
-    assert messages.peak_memory() == (2.0 / 1024, 2.0 / 1024)   # bytes on macOS
+    assert messages.peak_memory() == 2.0 / 1024   # bytes on macOS
 
 
 def test_end_line():
-    line = messages.peak_memory_text((12.63, 0.42))
-    assert line.startswith("Peak memory: 12.6 GiB (QuChemReport), 0.4 GiB (largest of POV-Ray and pdflatex)")
+    # One figure: the second one, "largest of POV-Ray and pdflatex", was always that of QuChemReport (16/12/2026)
+    line = messages.peak_memory_text(12.63)
+    assert line.startswith("Peak memory: 12.6 GiB; ") and line.count("GiB") == 1
     assert messages.peak_memory_text(None) == ""
 
 
