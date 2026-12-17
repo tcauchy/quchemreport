@@ -14,7 +14,7 @@ energies in eV, excitation energies in cm-1, other energies in hartree...); the 
 fields computed here are given beside them (audit point E4, 07/12/2026). Grids are in bohr.
 """
 
-from dataclasses import dataclass, fields, is_dataclass
+from dataclasses import dataclass, field, fields, is_dataclass
 from typing import Dict, List, Optional, Any, Tuple, Union, get_origin, get_args
 import inspect
 
@@ -668,6 +668,42 @@ class Phosphorescence:
 
 
 @dataclass
+class RelaxedState:
+    """Energies (eV) of an optimized excited state (data_enrichment.relaxed_states: definitions and conditions; audit
+    finding F-SCI-6, 17/12/2026).
+
+    Attributes
+    ----------
+    state : str
+        Label (S1, T1...).
+    log_file : str
+        Log file of the optimization (or of the frequencies, when it is the only one).
+    method, solvent : str or None
+        Method of the excited states (TD-DFT, TDA) and medium.
+    vertical_emission : float
+    adiabatic, zero_zero, vertical_absorption : float or None
+        None: not given, with the reason in ``reasons``.
+    absorption_log_file : str or None
+        TD log of the vertical absorption.
+    stokes_shift : float or None
+        Excited singlets of a closed-shell molecule only.
+    reasons : dict
+        {name of a missing energy: why, in words}.
+    """
+    state: str
+    log_file: str
+    method: Optional[str]
+    solvent: Optional[str]
+    vertical_emission: float
+    adiabatic: Optional[float] = None
+    zero_zero: Optional[float] = None
+    vertical_absorption: Optional[float] = None
+    absorption_log_file: Optional[str] = None
+    stokes_shift: Optional[float] = None
+    reasons: Dict[str, str] = field(default_factory=dict)
+
+
+@dataclass
 class OptimizedExcitedStatesDerivedData:
     """Derived data of the optimized excited states, per model: charge-transfer indices, density
     difference grids, emission and CPL spectra, and the model whose orbitals gave the
@@ -704,6 +740,10 @@ class OptimizedExcitedStatesDerivedData:
     # (data_enrichment.optimized_excited_states.compute_phosphorescence): sublevels (energy cm-1,
     # fosc, k_r s-1), mean k_r, radiative lifetime, spectrum
     phosphorescence: List[Optional[Phosphorescence]]
+    # Adiabatic, 0-0 and vertical energies of each optimized state (one entry per state, not per log), and the
+    # adiabatic S1 - T1 energy (eV; None unless both are optimized) (data_enrichment.relaxed_states; F-SCI-6, 17/12/2026)
+    relaxed_states: Optional[List[RelaxedState]] = None
+    s1_t1_gap: Optional[float] = None
 
 @dataclass
 class SectionStatus:

@@ -197,6 +197,23 @@ def _phosphorescence(cd: ComputedData):
     return out or None
 
 
+def _relaxed_states(cd: ComputedData):
+    """Energies of the optimized excited states (data_enrichment.relaxed_states; F-SCI-6, 17/12/2026): null with its
+    reason in "not_given" when the log files do not allow it."""
+    states = cd.derived.optimized_excited_states.relaxed_states
+    if not states:
+        return None
+    return {
+        "states": [{"state": s.state, "file": s.log_file, "method": s.method, "solvent": s.solvent,
+                    "vertical_absorption_eV": s.vertical_absorption, "vertical_absorption_file": s.absorption_log_file,
+                    "adiabatic_eV": s.adiabatic, "zero_zero_eV": s.zero_zero, "vertical_emission_eV": s.vertical_emission,
+                    "stokes_shift_eV": s.stokes_shift, "not_given": s.reasons} for s in states],
+        "adiabatic_s1_t1_gap_eV": cd.derived.optimized_excited_states.s1_t1_gap,
+        "convention": "adiabatic: E_Sn(R_Sn) - E_S0(R_S0); 0-0: adiabatic plus the difference of the harmonic zero-point "
+                      "energies, not scaled; Stokes shift: vertical absorption - vertical emission",
+    }
+
+
 def _nto(cd: ComputedData):
     out = []
     for i, states in enumerate(cd.derived.excited_states.nto_pairs):
@@ -250,6 +267,7 @@ def results(cd: ComputedData, warnings=(), pictures: PictureManifest | None = No
         "reactivity": _reactivity(cd),
         "mep_extrema": _mep_extrema(cd),
         "natural_transition_orbitals": _nto(cd),
+        "relaxed_excited_states": _relaxed_states(cd),
         "phosphorescence": _phosphorescence(cd),
         "pictures": _pictures(pictures),
         # rule of the iso-values of each kind of picture (output.isovalues): value, and the bounds of the

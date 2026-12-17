@@ -1,0 +1,191 @@
+"""Adiabatic, 0-0 and vertical energies of the optimized excited states (audit finding F-SCI-6, 17/12/2026).
+
+The expected values are read in the text of the logs, not through cclib: Gaussian "SCF Done", "Total Energy, E(TD-HF/TD-KS)",
+"Excited State 1:" and "Sum of electronic and zero-point Energies"; ORCA FINAL SINGLE POINT ENERGY (the optimized state in a
+TD job).
+"""
+import contextlib
+import gzip
+import io
+import os
+import re
+from types import SimpleNamespace
+
+import pytest
+from pylatex import Section
+
+from quchemreport.data_enrichment import compute, relaxed_states
+from quchemreport.data_enrichment.optimized_excited_states import compute_optimized_state_energies
+from quchemreport.report_generator import export_json
+from quchemreport.report_generator.optimized_excited_states import render_relaxed_states
+from quchemreport.utility_services.computed_data import init_computed_data
+from tests.datafiles import DATA
+from tests.helpers import read_steps
+
+EV = 27.211386245988      # CODATA 2022
+
+
+def text(relpath):
+    with gzip.open(os.path.join(DATA, relpath + ".gz"), "rt") as fd:
+        return fd.read()
+
+
+def last(pattern, relpath):
+    return float(re.findall(pattern, text(relpath))[-1])
+
+
+def scf(relpath):
+    return last(r"SCF Done:\s+E\(\S+\) =\s+(-?\d+\.\d+)", relpath)
+
+
+def e_td(relpath):
+    return last(r"Total Energy, E\(TD-HF/TD-KS\) =\s+(-?\d+\.\d+)", relpath)
+
+
+def excitation(relpath, number=1):
+    """Energy (eV) of the state printed by Gaussian, at the last geometry."""
+    return last(rf"Excited State\s+{number}:.*?(\d+\.\d+) eV", relpath)
+
+
+def final_energy(relpath):
+    return last(r"FINAL SINGLE POINT ENERGY\s+(-?\d+\.\d+)", relpath)
+
+
+def computed(logs, change=None):
+    """ComputedData with the relaxed states of logs, a list of (path, types); the first one is the reference, the
+    optimized state is the first of its log. change(computed_data): alter the parsed values before the computation."""
+    models = []
+    for k, (path, types) in enumerate(logs):
+        for model in read_steps(path, "gaussian" if path.startswith("gaussian") else "orca"):
+            model.comp_details.general.job_type, model.metadata.config_idx = list(types), k
+            model.metadata.log_file = os.path.basename(path)
+            models.append(model)
+    config = SimpleNamespace(logfiles=[SimpleNamespace(excited_state_number=1 if any("_es" in t for t in types) else None)
+                                       for _, types in logs])
+    cd = init_computed_data(len(models))
+    cd.metadata.log_files = [m.metadata.log_file for m in models]
+    cd.metadata.ref_log_file_idx = 0
+    with contextlib.redirect_stdout(io.StringIO()):
+        compute.extract_simple_data(models, models[0], cd)
+        if change:
+            change(cd)
+        compute_optimized_state_energies(cd, models, config)
+        relaxed_states.compute_relaxed_states(cd, config, [m.metadata.config_idx for m in models])
+    return cd
+
+
+def states(cd):
+    return {s.state: s for s in cd.derived.optimized_excited_states.relaxed_states}
+
+
+def table(cd):
+    section = Section("x")
+    assert render_relaxed_states(section, cd)
+    return section.dumps().replace("{-}", "-")
+
+
+A = "gaussian/acetone/"
+ACETONE = [(A + "OPT.log", ["opt"]), (A + "FREQ.log", ["freq"]), (A + "TD.log", ["td"]), (A + "TD_T.log", ["td"]),
+           (A + "OPT_ES1.log", ["opt_es"]), (A + "OPT_ET1.log", ["opt_es"])]
+H = "gaussian/h2co/"
+H2CO = [(H + "OPT.log", ["opt"]), (H + "FREQ.log", ["freq"]), (H + "TD.log", ["td"]), (H + "OPT_ES1.log", ["opt_es"]),
+        (H + "FREQ_ES1.log", ["freq_es"])]
+
+
+def test_acetone_gaussian():
+    cd = computed(ACETONE)
+    s1, t1 = states(cd)["S1"], states(cd)["T1"]
+    # 2e-4 eV: the excitation energies are printed with 4 decimals
+    assert s1.adiabatic == pytest.approx((e_td(A + "OPT_ES1.log") - scf(A + "OPT.log")) * EV, abs=2e-4)      # 3.964
+    assert s1.vertical_absorption == pytest.approx(excitation(A + "TD.log"), abs=1e-4)                         # 4.456
+    assert s1.vertical_emission == pytest.approx(excitation(A + "OPT_ES1.log"), abs=1e-4)                      # 3.122
+    assert s1.stokes_shift == pytest.approx(excitation(A + "TD.log") - excitation(A + "OPT_ES1.log"), abs=2e-4)
+    assert t1.adiabatic == pytest.approx((e_td(A + "OPT_ET1.log") - scf(A + "OPT.log")) * EV, abs=2e-4)
+    assert t1.vertical_absorption == pytest.approx(excitation(A + "TD_T.log"), abs=1e-4)
+    assert t1.stokes_shift is None and "stokes_shift" not in t1.reasons         # S0 -> T1 is not observed
+    assert cd.derived.optimized_excited_states.s1_t1_gap == pytest.approx(
+        (e_td(A + "OPT_ES1.log") - e_td(A + "OPT_ET1.log")) * EV, abs=2e-4)                                     # 0.776
+    assert s1.zero_zero is None and s1.reasons["zero_zero"] == "no frequencies of S1 at this geometry"
+
+
+def test_acetone_orca():
+    d = "orca7/acetone/"
+    cd = computed([(d + "OPT_FREQ.out", ["opt", "freq"]), (d + "TD.out", ["td"]), (d + "OPT_ES1.out", ["opt_es"]),
+                   (d + "OPT_ET1.out", ["opt_es"])])
+    s1, t1 = states(cd)["S1"], states(cd)["T1"]
+    ground = final_energy(d + "OPT_FREQ.out")
+    assert s1.adiabatic == pytest.approx((final_energy(d + "OPT_ES1.out") - ground) * EV, abs=2e-4)
+    assert t1.adiabatic == pytest.approx((final_energy(d + "OPT_ET1.out") - ground) * EV, abs=2e-4)
+    assert t1.vertical_absorption is None and "no excited-state calculation with T1" in t1.reasons["vertical_absorption"]
+
+
+def test_optimization_and_frequencies_make_one_state_and_a_saddle_point_has_no_0_0_energy():
+    """S1 of planar formaldehyde: one imaginary frequency."""
+    cd = computed(H2CO)
+    assert len(cd.derived.optimized_excited_states.relaxed_states) == 1
+    s1 = states(cd)["S1"]
+    assert s1.log_file == "OPT_ES1.log" and s1.adiabatic is not None
+    assert s1.zero_zero is None and "S1 has an imaginary frequency (560i cm-1)" in s1.reasons["zero_zero"]
+
+
+def test_0_0_energy_is_the_difference_of_the_sums_of_gaussian():
+    """The formula only, on h2co with the sign of the imaginary frequency changed: Gaussian's own sums E + ZPE."""
+    def change(cd):
+        cd.results.freq.vibrational_freq = [None if f is None else [abs(x) for x in f] for f in cd.results.freq.vibrational_freq]
+    pattern = r"Sum of electronic and zero-point Energies=\s+(-?\d+\.\d+)"
+    s1 = states(computed(H2CO, change))["S1"]
+    # sums printed with 6 decimals in hartree
+    assert s1.zero_zero == pytest.approx((last(pattern, H + "FREQ_ES1.log") - last(pattern, H + "FREQ.log")) * EV, abs=2e-4)
+
+
+def test_frequencies_at_another_geometry_are_not_combined(caplog):
+    """The second bullet of finding F-SCI-8: a freq_es log was never compared with its opt_es log."""
+    def change(cd):
+        cd.results.freq.vibrational_freq = [None if f is None else [abs(x) for x in f] for f in cd.results.freq.vibrational_freq]
+        cd.results.geometry.nuclear_repulsion_energy_from_xyz[-1] *= 1.001
+    cd = computed(H2CO, change)
+    found = cd.derived.optimized_excited_states.relaxed_states
+    assert [s.log_file for s in found] == ["OPT_ES1.log", "FREQ_ES1.log"]
+    assert found[0].zero_zero is None and found[0].reasons["zero_zero"] == "no frequencies of S1 at this geometry"
+    assert any("FREQ_ES1.log and OPT_ES1.log describe S1 at two geometries" in r.getMessage() for r in caplog.records)
+
+
+def test_tda_and_full_tddft_are_not_mixed():
+    d = "gaussian/o2/"
+    cd = computed([(d + "OPT.log", ["opt"]), (d + "TD.log", ["td"]), (d + "OPT_ES1_TDA.log", ["opt_es"])])
+    (state,) = cd.derived.optimized_excited_states.relaxed_states
+    assert state.adiabatic is not None and state.vertical_absorption is None and state.stokes_shift is None
+    assert state.reasons["vertical_absorption"] == "TD.log is a TD-DFT calculation, the optimization is TDA"
+
+
+def test_no_adiabatic_energy_without_an_optimized_ground_state():
+    cd = computed([(H + "OPT.log", ["sp"]), (H + "TD.log", ["td"]), (H + "OPT_ES1.log", ["opt_es"])])
+    s1 = states(cd)["S1"]
+    assert s1.adiabatic is None and "no optimization of the ground state" in s1.reasons["adiabatic"]
+    assert s1.stokes_shift is not None
+    assert "S1, adiabatic energy and 0-0 energy: no optimization of the ground state" in table(cd)
+
+
+def test_other_medium_is_not_mixed():
+    def change(cd):
+        cd.comp_details.general.solvent[-1] = "water (SMD-IEFPCM)"
+    s1 = states(computed([(H + "OPT.log", ["opt"]), (H + "TD.log", ["td"]), (H + "OPT_ES1.log", ["opt_es"])], change))["S1"]
+    assert s1.adiabatic is None and s1.vertical_absorption is None and s1.stokes_shift is None
+    assert s1.reasons["adiabatic"] == "the reference is in another medium"
+
+
+def test_table_and_json():
+    cd = computed(ACETONE)
+    tex = table(cd)
+    assert "S1&4.456 (278 nm)&3.964&--&3.122 (397 nm)&1.334 (107" in tex
+    assert "Adiabatic S1-T1 energy difference: 0.776 eV" in tex
+    assert "S1, 0-0 energy: no frequencies of S1 at this geometry" in tex
+    data = export_json.results(cd)["relaxed_excited_states"]
+    assert data["adiabatic_s1_t1_gap_eV"] == pytest.approx(0.776, abs=1e-3)
+    assert [s["state"] for s in data["states"]] == ["S1", "T1"] and data["states"][0]["zero_zero_eV"] is None
+
+
+def test_nothing_without_an_optimized_excited_state():
+    cd = computed([(H + "OPT.log", ["opt"]), (H + "TD.log", ["td"])])
+    assert cd.derived.optimized_excited_states.relaxed_states == []
+    assert not render_relaxed_states(Section("x"), cd) and export_json.results(cd)["relaxed_excited_states"] is None

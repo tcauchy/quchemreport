@@ -42,6 +42,7 @@ from quchemreport.data_enrichment.excited_states import (
 from quchemreport.data_enrichment.chiroptics import compute_chirality
 from quchemreport.data_enrichment import isovalues, section_status
 from quchemreport.data_enrichment.molecule import compute_molecule_representations, geometry_groups
+from quchemreport.data_enrichment.relaxed_states import compute_relaxed_states
 from quchemreport.data_enrichment.optimized_excited_states import (
     compute_optimized_excited_states,
     compute_optimized_state_energies)
@@ -252,6 +253,8 @@ def compute_data(list_data_models: List[LogData], validated_data: ValidatedData,
 
     # Energy of the optimized excited states (opt_es, freq_es): no flag, a sum per model
     compute_optimized_state_energies(computed_data, list_data_models, config)
+    # Their adiabatic, 0-0 and vertical energies, from the energies of all the logs (F-SCI-6): no flag either
+    compute_relaxed_states(computed_data, config, [log.metadata.config_idx for log in list_data_models])
 
     # Models sharing one geometry (one coordinate table each group): no flag, every report has the
     # section of the atomic coordinates

@@ -115,7 +115,8 @@ of the review):
   density differences, natural transition orbitals (`excited_states.compute_excited_states`,
   `nto.py`);
 - optimized excited states: energies, emission and CPL spectra, phosphorescence, transitions,
-  density differences (`optimized_excited_states.compute_optimized_excited_states`).
+  density differences (`optimized_excited_states.compute_optimized_excited_states`); their adiabatic,
+  0-0 and vertical energies come from all the logs together (`relaxed_states.compute_relaxed_states`).
 
 The grids are computed by `orbitals_on_grid.py` (orbitals on the grid, electron count),
 `transition_densities.py` (density differences, transition densities),

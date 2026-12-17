@@ -4,14 +4,14 @@ phosphorescence, density differences at the excited-state geometry).
 Moved from generate_report.py, unchanged (step 6 of the review, 04/12/2026).
 """
 
-from pylatex import Document, Section, MultiColumn,LongTable
+from pylatex import Document, Section, MultiColumn, LongTable, Tabular
 from pylatex.base_classes import Container
 from pylatex.utils import NoEscape, escape_latex
 from quchemreport.utility_services.picture_manifest import PictureManifest
 from quchemreport.config.config import Config, OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData, config_logfile
 from quchemreport.utility_services.settings import SurfaceColors
-from quchemreport.utility_services.units import (NM_PER_CM, RADIATIVE_RATE_PER_F_CM1_SQUARED)
+from quchemreport.utility_services.units import EV_PER_CM1, NM_PER_CM, RADIATIVE_RATE_PER_F_CM1_SQUARED
 from quchemreport.utility_services.naming import (cpl_spectrum_picture, edd_picture, emitting_state_index,
                                                   emission_spectrum_picture,
                                                   phosphorescence_spectrum_picture, second_view,
@@ -119,6 +119,59 @@ def render_optimized_ES_transitions(section, computed_data: ComputedData, layout
             isContentAdded = True
             
     return isContentAdded
+
+
+RELAXED_STATES_NOTE = (r"Adiabatic: energy of the excited state at its own optimized geometry minus the energy of the ground "
+                       r"state at its geometry. 0{-}0: adiabatic energy plus the difference of the harmonic zero{-}point "
+                       r"energies (not scaled). Stokes shift: vertical absorption minus vertical emission, without "
+                       r"vibronic structure.")
+NOT_GIVEN = "--"
+
+
+def _ev_and_nm(energy):
+    return NoEscape(NOT_GIVEN) if energy is None else f"{energy:.3f} ({NM_PER_CM * EV_PER_CM1 / energy:.0f} nm)"
+
+
+def render_relaxed_states(section: Container, computed_data: ComputedData) -> bool:
+    """Table of the adiabatic, 0-0 and vertical energies of the optimized excited states, the reasons of the missing ones,
+    and the adiabatic S1 - T1 energy (data_enrichment.relaxed_states; audit finding F-SCI-6, 17/12/2026).
+
+    Returns
+    -------
+    bool
+        Whether something was added to the section.
+    """
+    derived = computed_data.derived.optimized_excited_states
+    if not derived.relaxed_states:
+        return False
+    section.append(NoEscape(r'\begin{center}\footnotesize'))
+    with section.create(Tabular("l c c c c c")) as table:
+        table.add_row([MultiColumn(6, align='l', data="Table. Energies of the relaxed excited states (eV).")])
+        table.add_hline()
+        table.add_row(["State", "Vertical absorption", "Adiabatic", "0-0", "Vertical emission", "Stokes shift"])
+        table.add_hline()
+        for s in derived.relaxed_states:
+            stokes = (NoEscape(NOT_GIVEN) if s.stokes_shift is None
+                      else NoEscape(f"{s.stokes_shift:.3f} ({s.stokes_shift / EV_PER_CM1:.0f} cm$^{{-1}}$)"))
+            table.add_row([s.state, _ev_and_nm(s.vertical_absorption),
+                           NoEscape(NOT_GIVEN) if s.adiabatic is None else f"{s.adiabatic:.3f}",
+                           _ev_and_nm(s.zero_zero), _ev_and_nm(s.vertical_emission), stokes])
+        table.add_hline()
+    section.append(NoEscape(r'\end{center}'))
+    note = RELAXED_STATES_NOTE
+    if derived.s1_t1_gap is not None:
+        note += rf" Adiabatic S1{{-}}T1 energy difference: {derived.s1_t1_gap:.3f} eV."
+    names = {"adiabatic": "adiabatic energy", "vertical_absorption": "vertical absorption", "zero_zero": "0-0 energy"}
+    missing = {}
+    for s in derived.relaxed_states:
+        # one reason per state when the 0-0 energy is missing for want of the adiabatic energy
+        for key, reason in s.reasons.items():
+            missing.setdefault((s.state, reason), []).append(names[key])
+    if missing:
+        note += " Not given: " + escape_latex("; ".join(f"{state}, {' and '.join(keys)}: {reason}"
+                                                         for (state, reason), keys in missing.items())) + "."
+    section.append(NoEscape(r'\noindent{\footnotesize ' + note + r'\par}\medskip'))
+    return True
 
 
 def render_optimized_ES_emission_spectrum(section, output_dir, computed_data: ComputedData, layout, *,
@@ -313,6 +366,7 @@ def fill_optimized_excited_states_section(doc: Document, output_dir: str, comput
     # Render optimized excited states transition for each available TD logfile
     if config_output.optimized_excited_states.transitions:
         added_optimized_ES_transitions = render_optimized_ES_transitions(section, computed_data, layout, config)
+        added_optimized_ES_transitions = render_relaxed_states(section, computed_data) or added_optimized_ES_transitions
         
     # Render optimized excited states Emission Spectrum for each available TD logfile
     if config_output.optimized_excited_states.emission_spectrum:

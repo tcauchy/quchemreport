@@ -453,6 +453,26 @@ geometry, and the optimized state itself (SCF energy plus its excitation energy)
 is the vertical emission. The table of the emitting state has the columns of 5.6 (acetone S1, ORCA:
 384 nm, f = 0.001; T1: 530 nm).
 
+A second table gives, for each optimized state, the energies to compare with an experiment (here acetone,
+Gaussian, PBE0/6-31G(d), gas phase):
+
+| State | Vertical absorption | Adiabatic | Vertical emission | Stokes shift |
+|---|---|---|---|---|
+| S1 | 4.456 eV (278 nm) | 3.964 eV | 3.122 eV (397 nm) | 1.334 eV |
+| T1 | 3.733 eV (332 nm) | 3.188 eV | 2.093 eV (592 nm) | not given |
+
+- **Adiabatic**: the excited state at its own optimized geometry minus the ground state at its geometry.
+- **0-0**: the adiabatic energy plus the difference of the harmonic zero-point energies (not scaled). It needs the
+  frequencies of both states, without any imaginary one: add a `freq_es` log at the geometry of the `opt_es` log.
+  This is the energy to compare with the origin of the emission and absorption bands.
+- **Stokes shift**: vertical absorption minus vertical emission, for excited singlets. It approximates the distance
+  between the maxima of the two bands.
+- With S1 and T1 both optimized, the **adiabatic S1-T1 energy** is given under the table (acetone: 0.776 eV).
+
+A missing value is replaced by a dash, and its reason is given under the table: the report does not combine full TD-DFT
+with TDA, two media, or two geometries of the same state. S1 is the lowest singlet at each geometry: a change of its
+character between the two geometries is not detected.
+
 ![Left: emission density difference of acetone S1 (ORCA), ground minus excited state at the S1 geometry: blue where the electron goes back. Right: CPL spectrum of camphor S1 (Gaussian), from $R$ (velocity); g(length) = 6.8 $\times$ 10$^{-3}$, g(velocity) = 7.0 $\times$ 10$^{-3}$.](figures/fig10_emission.png){width=80%}
 
 The emission density difference is drawn **ground minus excited** state, so its colours are the
