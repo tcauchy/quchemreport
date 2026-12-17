@@ -40,6 +40,12 @@ def test_text_file_keeps_the_shape_of_a_weak_emission(tmp_path):
     assert np.loadtxt(path, skiprows=1)[:, 2] == pytest.approx(curve[0], abs=0.0051)
 
 
+def test_absorption_text_file_keeps_the_shape_of_a_weak_band(tmp_path):
+    nu, curve = band(0.0007, 35900.0, 3000.0)
+    spectrum_text.textfile_absorption(nu, curve, file_name=str(tmp_path / "a-"))
+    assert np.loadtxt(tmp_path / "a-UV-Abso-Spectrum.txt", skiprows=1)[:, 2] == pytest.approx(curve[0], abs=0.0051)
+
+
 def test_text_file_with_cpl(tmp_path):
     nu, curve = band(0.0014, 24229.0, 3000.0)
     spectrum_text.textfile_emission_and_CPL(nu, curve, 0.1 * curve, file_name=str(tmp_path / "a-"), CDother=None, gauge="velocity")

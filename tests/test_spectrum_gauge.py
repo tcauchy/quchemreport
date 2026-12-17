@@ -114,7 +114,7 @@ def test_text_file_has_the_column_of_the_other_gauge(tmp_path):
     textfile_absorption_and_CD(x, eps, cd, file_name=str(tmp_path / "a-"), CDother=other, gauge="velocity")
     lines = (tmp_path / "a-UV-Abso-CD-Spectrum.txt").read_text().splitlines()
     assert "R(velocity)" in lines[0] and lines[0].rstrip().endswith("R(length))")
-    assert lines[1].split() == ["20000", "500.0", "10", "1.50", "-0.50"]
+    assert lines[1].split() == ["20000", "500.0", "10.00", "1.50", "-0.50"]
     # without the other gauge the column is still there (fixed format), as nan
     textfile_absorption_and_CD(x, eps, cd, file_name=str(tmp_path / "b-"), CDother=None, gauge="length")
     rows = np.loadtxt(tmp_path / "b-UV-Abso-CD-Spectrum.txt", skiprows=1)
