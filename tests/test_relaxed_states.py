@@ -174,10 +174,35 @@ def test_other_medium_is_not_mixed():
     assert s1.reasons["adiabatic"] == "the reference is in another medium"
 
 
+NIST_A = 2.02613e18       # A (s-1) = 2.02613e18 S / lambda^3, line strength S in atomic units, lambda in angstrom
+
+
+def test_fluorescence_rate_from_the_transition_dipole():
+    """Independent formula (Einstein coefficient from the line strength, as in the NIST tables), with the dipole strength
+    "Dip. S." that Gaussian prints beside f: camphor S1, f = 0.0014. Within the rounding of f (4 decimals: 3.6 %)."""
+    log = "gaussian/camphor/OPT_ES1.log"
+    cd = computed([("gaussian/camphor/OPT.log", ["opt", "freq"]), ("gaussian/camphor/TD.log", ["td"]), (log, ["opt_es"])])
+    s1 = states(cd)["S1"]
+    block = text(log).split("Ground to excited state transition electric dipole moments (Au):")[-1]
+    dipole_strength = float(block.splitlines()[2].split()[4])
+    wavelength = 12398.4198 / excitation(log)
+    assert s1.k_r == pytest.approx(NIST_A * dipole_strength / wavelength ** 3, rel=0.04)
+    assert s1.k_r == pytest.approx(5.5e5, rel=0.01) and s1.lifetime == pytest.approx(1 / s1.k_r)
+
+
+def test_no_fluorescence_rate_for_a_triplet_or_a_zero_oscillator_strength():
+    cd = computed(ACETONE)
+    assert states(cd)["T1"].k_r is None and "k_r" not in states(cd)["T1"].reasons
+    s1 = states(computed(H2CO))["S1"]               # n -> pi* of planar formaldehyde: f = 0 by symmetry
+    assert s1.k_r is None and s1.lifetime is None and "printed as zero" in s1.reasons["k_r"]
+
+
 def test_table_and_json():
     cd = computed(ACETONE)
     tex = table(cd)
-    assert "S1&4.456 (278 nm)&3.964&--&3.122 (397 nm)&1.334 (107" in tex
+    row = next(line for line in tex.splitlines() if line.startswith("S1&"))
+    assert row.startswith("S1&4.456 (278 nm)&3.964&--&3.122 (397 nm)&1.334 (107")
+    assert r"3.0 $\times$ 10$^{5}$&3.4 $\mu$s" in row
     assert "Adiabatic S1-T1 energy difference: 0.776 eV" in tex
     assert "S1, 0-0 energy: no frequencies of S1 at this geometry" in tex
     data = export_json.results(cd)["relaxed_excited_states"]

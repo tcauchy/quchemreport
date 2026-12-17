@@ -60,7 +60,7 @@ Status of each entry:
   DOI [10.1063/1.1733166](https://doi.org/10.1063/1.1733166). DOI checked; eq. 1 checked (08/12/2026):
   A = (8 pi^2 e^2 / m c) n^2 (g_l/g_u) nu^2 f, the code's factor with n = 1 and g_l = g_u = 1. Used for:
   the radiative rates of the optimized excited states, `units.RADIATIVE_RATE_PER_F_CM1_SQUARED`,
-  `optimized_excited_states.compute_phosphorescence`.
+  `optimized_excited_states.compute_phosphorescence`, `relaxed_states` (fluorescence, 17/12/2026).
 ## Spectra
 
 - P. J. Stephens, N. Harada, "ECD cotton effect approximated by the Gaussian curve and other

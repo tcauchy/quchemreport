@@ -687,8 +687,10 @@ class RelaxedState:
         TD log of the vertical absorption.
     stokes_shift : float or None
         Excited singlets of a closed-shell molecule only.
+    k_r, lifetime : float or None
+        Fluorescence rate (s-1) and radiative lifetime 1 / k_r (s), refractive index 1; same states as the Stokes shift.
     reasons : dict
-        {name of a missing energy: why, in words}.
+        {name of a missing value: why, in words}.
     """
     state: str
     log_file: str
@@ -700,6 +702,8 @@ class RelaxedState:
     vertical_absorption: Optional[float] = None
     absorption_log_file: Optional[str] = None
     stokes_shift: Optional[float] = None
+    k_r: Optional[float] = None
+    lifetime: Optional[float] = None
     reasons: Dict[str, str] = field(default_factory=dict)
 
 

@@ -125,7 +125,24 @@ RELAXED_STATES_NOTE = (r"Adiabatic: energy of the excited state at its own optim
                        r"state at its geometry. 0{-}0: adiabatic energy plus the difference of the harmonic zero{-}point "
                        r"energies (not scaled). Stokes shift: vertical absorption minus vertical emission, without "
                        r"vibronic structure.")
+RATE_NOTE = (rf" Fluorescence rate $k_r = {RADIATIVE_RATE_PER_F_CM1_SQUARED:.4f}\,f\,\tilde\nu^2$ s$^{{-1}}$ (vertical emission, "
+             r"refractive index 1: $n^2$ times larger in a medium of index $n$), radiative lifetime $\tau_r = 1/k_r$. The measured "
+             r"lifetime is the fluorescence quantum yield times $\tau_r$.")
 NOT_GIVEN = "--"
+
+
+def _rate_text(k_r):
+    """3.0 x 10^5: two significant digits (relaxed_states: f is printed with few decimals)."""
+    mantissa, exponent = f"{k_r:.1e}".split("e")
+    return NoEscape(rf"{mantissa} $\times$ 10$^{{{int(exponent)}}}$")
+
+
+def _lifetime_text(seconds):
+    """Two significant digits, in the unit that gives a number above 1 (ps to s)."""
+    for unit, size in (("s", 1.0), ("ms", 1e-3), (r"$\mu$s", 1e-6), ("ns", 1e-9), ("ps", 1e-12)):
+        if seconds >= size or unit == "ps":
+            value = float(f"{seconds / size:.1e}")
+            return NoEscape(f"{value:.0f} {unit}" if value >= 10 else f"{value:.1f} {unit}")
 
 
 def _ev_and_nm(energy):
@@ -145,23 +162,27 @@ def render_relaxed_states(section: Container, computed_data: ComputedData) -> bo
     if not derived.relaxed_states:
         return False
     section.append(NoEscape(r'\begin{center}\footnotesize'))
-    with section.create(Tabular("l c c c c c")) as table:
-        table.add_row([MultiColumn(6, align='l', data="Table. Energies of the relaxed excited states (eV).")])
+    with section.create(Tabular("l c c c c c c c")) as table:
+        table.add_row([MultiColumn(8, align='l', data="Table. Relaxed excited states: energies (eV) and fluorescence.")])
         table.add_hline()
-        table.add_row(["State", "Vertical absorption", "Adiabatic", "0-0", "Vertical emission", "Stokes shift"])
+        table.add_row(["State", "Vertical absorption", "Adiabatic", "0-0", "Vertical emission", "Stokes shift",
+                       NoEscape(r"$k_r$ (s$^{-1}$)"), NoEscape(r"$\tau_r$")])
         table.add_hline()
         for s in derived.relaxed_states:
             stokes = (NoEscape(NOT_GIVEN) if s.stokes_shift is None
                       else NoEscape(f"{s.stokes_shift:.3f} ({s.stokes_shift / EV_PER_CM1:.0f} cm$^{{-1}}$)"))
             table.add_row([s.state, _ev_and_nm(s.vertical_absorption),
                            NoEscape(NOT_GIVEN) if s.adiabatic is None else f"{s.adiabatic:.3f}",
-                           _ev_and_nm(s.zero_zero), _ev_and_nm(s.vertical_emission), stokes])
+                           _ev_and_nm(s.zero_zero), _ev_and_nm(s.vertical_emission), stokes,
+                           NoEscape(NOT_GIVEN) if s.k_r is None else _rate_text(s.k_r),
+                           NoEscape(NOT_GIVEN) if s.lifetime is None else _lifetime_text(s.lifetime)])
         table.add_hline()
     section.append(NoEscape(r'\end{center}'))
-    note = RELAXED_STATES_NOTE
+    note = RELAXED_STATES_NOTE + (RATE_NOTE if any(s.k_r is not None for s in derived.relaxed_states) else "")
     if derived.s1_t1_gap is not None:
         note += rf" Adiabatic S1{{-}}T1 energy difference: {derived.s1_t1_gap:.3f} eV."
-    names = {"adiabatic": "adiabatic energy", "vertical_absorption": "vertical absorption", "zero_zero": "0-0 energy"}
+    names = {"adiabatic": "adiabatic energy", "vertical_absorption": "vertical absorption", "zero_zero": "0-0 energy",
+             "k_r": "fluorescence rate"}
     missing = {}
     for s in derived.relaxed_states:
         # one reason per state when the 0-0 energy is missing for want of the adiabatic energy

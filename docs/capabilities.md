@@ -51,7 +51,7 @@ that are only approximate.
   relaxed density can give a markedly different value, Maschietto et al. 2018); natural transition orbitals; transition densities with the electric
   and magnetic transition dipoles drawn to scale, and the dissymmetry factor g.
 - **Optimized excited states**: adiabatic and 0-0 energies, vertical absorption and emission, Stokes shift,
-  adiabatic S1-T1 energy; emission and CPL spectra, density difference of the emission.
+  adiabatic S1-T1 energy, fluorescence rate and radiative lifetime; emission and CPL spectra, density difference of the emission.
 - **Spin-orbit coupling (ORCA `dosoc`)**: coupling matrix elements, Jablonski-Perrin diagram,
   phosphorescence (radiative rates and lifetime of the T1 sublevels).
 - **Coordinates** of every distinct geometry, in pm.

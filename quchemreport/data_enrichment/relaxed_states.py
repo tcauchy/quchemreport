@@ -9,6 +9,7 @@ total energies to subtract by hand. With R_S0 the geometry of the ground state a
     0-0                  adiabatic + ZPE_Sn(R_Sn) - ZPE_S0(R_S0)     harmonic zero-point energies, not scaled
     vertical emission    E_Sn(R_Sn) - E_S0(R_Sn)     excitation energy of state n in the opt_es log
     Stokes shift         vertical absorption - vertical emission
+    fluorescence rate    k_r = RADIATIVE_RATE_PER_F_CM1_SQUARED f nu^2, f and nu of the vertical emission; radiative lifetime 1 / k_r
 
 What is not given, and why (a value that mixes calculations is worse than none):
 
@@ -18,6 +19,11 @@ What is not given, and why (a value that mixes calculations is worse than none):
 - no 0-0 energy without the frequencies of both states, or with an imaginary one: the S1 of planar formaldehyde is a saddle
   point (560i cm-1 in tests/data), and the zero-point energy leaves this mode out;
 - frequencies of the excited state at another geometry than its optimization are not used, with a warning.
+
+The fluorescence rate is the Einstein coefficient of the phosphorescence (optimized_excited_states.compute_phosphorescence;
+Strickler and Berg 1962, eq. 1, narrow band, refractive index 1), given for the same states as the Stokes shift: for a triplet f
+is 0 without spin-orbit coupling. Gaussian prints f with 4 decimals, which limits the rate of a weak transition (acetone S1, f =
+0.0007: 7 %): the report shows two significant digits. No non-radiative rate, hence no quantum yield nor measured lifetime.
 
 State n keeps its label (S1, T1...) at both geometries; its character may change between them (state crossing), which
 nothing here detects.
@@ -29,7 +35,7 @@ from quchemreport.quality_check_engine.conformity import same_nre
 from quchemreport.utility_services import messages
 from quchemreport.utility_services.computed_data import ComputedData, RelaxedState
 from quchemreport.utility_services.naming import emitting_state_index, spin_letter, state_caption
-from quchemreport.utility_services.units import EV_PER_HARTREE, ev_from_cm1_cclib
+from quchemreport.utility_services.units import EV_PER_HARTREE, RADIATIVE_RATE_PER_F_CM1_SQUARED, ev_from_cm1_cclib
 
 # Two logs of the same state at the same geometry have the same energy: the excitation energies are printed with 4 decimals
 # in eV (1.8e-6 hartree) and the SCF is converged to about 1e-8; OPT_ES1 and FREQ_ES1 of h2co are within 1e-6 hartree
@@ -121,10 +127,18 @@ def _relaxed_state(computed_data: ComputedData, group: list[int], label: str, st
         state.vertical_absorption, state.absorption_log_file = float(ev_from_cm1_cclib(energy)), log_file
     else:
         state.reasons["vertical_absorption"] = reason
-    closed_shell = computed_data.molecule.multiplicity[ref] == 1
-    if state.vertical_absorption is not None and closed_shell and spin_letter(
-            computed_data.results.excited_states.et_sym[i][state_index]) == "S":
+    es = computed_data.results.excited_states
+    spin_allowed = computed_data.molecule.multiplicity[ref] == 1 and spin_letter(es.et_sym[i][state_index]) == "S"
+    if spin_allowed and state.vertical_absorption is not None:
         state.stokes_shift = state.vertical_absorption - state.vertical_emission
+    if spin_allowed:
+        fosc = es.et_oscs[i][state_index] if es.et_oscs[i] else None
+        if fosc:
+            state.k_r = float(RADIATIVE_RATE_PER_F_CM1_SQUARED * fosc * es.et_energies[i][state_index] ** 2)
+            state.lifetime = 1.0 / state.k_r
+        else:
+            state.reasons["k_r"] = ("the log gives no oscillator strength" if fosc is None
+                                    else "the oscillator strength of the emission is printed as zero")
 
     if state.adiabatic is None:
         state.reasons["zero_zero"] = state.reasons["adiabatic"]

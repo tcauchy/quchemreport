@@ -456,10 +456,10 @@ is the vertical emission. The table of the emitting state has the columns of 5.6
 A second table gives, for each optimized state, the energies to compare with an experiment (here acetone,
 Gaussian, PBE0/6-31G(d), gas phase):
 
-| State | Vertical absorption | Adiabatic | Vertical emission | Stokes shift |
-|---|---|---|---|---|
-| S1 | 4.456 eV (278 nm) | 3.964 eV | 3.122 eV (397 nm) | 1.334 eV |
-| T1 | 3.733 eV (332 nm) | 3.188 eV | 2.093 eV (592 nm) | not given |
+| State | Vertical absorption | Adiabatic | Vertical emission | Stokes shift | $k_r$ | $\tau_r$ |
+|---|---|---|---|---|---|---|
+| S1 | 4.456 eV (278 nm) | 3.964 eV | 3.122 eV (397 nm) | 1.334 eV | 3.0 $\times$ 10$^5$ s$^{-1}$ | 3.4 µs |
+| T1 | 3.733 eV (332 nm) | 3.188 eV | 2.093 eV (592 nm) | not given | not given | not given |
 
 - **Adiabatic**: the excited state at its own optimized geometry minus the ground state at its geometry.
 - **0-0**: the adiabatic energy plus the difference of the harmonic zero-point energies (not scaled). It needs the
@@ -467,6 +467,11 @@ Gaussian, PBE0/6-31G(d), gas phase):
   This is the energy to compare with the origin of the emission and absorption bands.
 - **Stokes shift**: vertical absorption minus vertical emission, for excited singlets. It approximates the distance
   between the maxima of the two bands.
+- **Fluorescence rate** $k_r$ and **radiative lifetime** $\tau_r = 1/k_r$, for excited singlets: the formula of the
+  phosphorescence (5.9), $k_r = 0.6670\,f\,\tilde\nu^2$ s$^{-1}$, with the $f$ and $\tilde\nu$ of the vertical emission and a
+  refractive index of 1. An experiment gives $k_r = \Phi/\tau$ from the fluorescence quantum yield $\Phi$ (integrating
+  sphere) and the measured lifetime $\tau$. Two significant digits: Gaussian prints $f$ with four decimals, that is 7 % for
+  acetone ($f$ = 0.0007).
 - With S1 and T1 both optimized, the **adiabatic S1-T1 energy** is given under the table (acetone: 0.776 eV).
 
 A missing value is replaced by a dash, and its reason is given under the table: the report does not combine full TD-DFT

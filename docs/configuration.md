@@ -281,7 +281,7 @@ more. Both need the single points of the cation and of the anion at the referenc
 
 **`optimized_excited_states`** (logs of type `opt_es`): `transitions`, `emission_spectrum`,
 `CPL_spectrum`, `electron_density_difference` of the emitting state. `transitions` gives two tables: the
-emitting states, and their adiabatic, 0-0 and vertical energies with the Stokes shift
+emitting states, and their adiabatic, 0-0 and vertical energies with the Stokes shift and the fluorescence rate
 ([manual, section 5.8](manual/manual.md#58-optimized-excited-states-emission)). For the 0-0 energy, add the
 frequencies of the ground state (`freq`) and of the excited state (`freq_es`).
 

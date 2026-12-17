@@ -207,10 +207,12 @@ def _relaxed_states(cd: ComputedData):
         "states": [{"state": s.state, "file": s.log_file, "method": s.method, "solvent": s.solvent,
                     "vertical_absorption_eV": s.vertical_absorption, "vertical_absorption_file": s.absorption_log_file,
                     "adiabatic_eV": s.adiabatic, "zero_zero_eV": s.zero_zero, "vertical_emission_eV": s.vertical_emission,
-                    "stokes_shift_eV": s.stokes_shift, "not_given": s.reasons} for s in states],
+                    "stokes_shift_eV": s.stokes_shift, "fluorescence_rate_s-1": s.k_r,
+                    "radiative_lifetime_s": s.lifetime, "not_given": s.reasons} for s in states],
         "adiabatic_s1_t1_gap_eV": cd.derived.optimized_excited_states.s1_t1_gap,
         "convention": "adiabatic: E_Sn(R_Sn) - E_S0(R_S0); 0-0: adiabatic plus the difference of the harmonic zero-point "
-                      "energies, not scaled; Stokes shift: vertical absorption - vertical emission",
+                      "energies, not scaled; Stokes shift: vertical absorption - vertical emission; fluorescence rate: Strickler-Berg eq. 1, narrow "
+                      "band, refractive index 1",
     }
 
 
