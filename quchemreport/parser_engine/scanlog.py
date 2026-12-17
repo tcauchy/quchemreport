@@ -354,6 +354,14 @@ GAUSSIAN_GRIDS = {"sg1": "SG1Grid", "coarse": "CoarseGrid", "fine": "FineGrid", 
 SEMIEMPIRICAL_METHODS = {"AM1", "CNDO", "INDO", "MNDO", "PDDG", "PM3", "PM3MM", "PM6", "PM7", "ZINDO/S"}
 
 
+GRID_NOT_PRINTED = "default (not printed in the log)"
+
+
+def default_grid_label(version):
+    """"Gaussian 09 default (not printed in the log)", from cclib's package_version ("2009+D.01")."""
+    return f"{program_version_label('gaussian', version).split(',')[0]} {GRID_NOT_PRINTED}"
+
+
 def integration_grid_label(metadata):
     """DFT integration grid of a log as the report writes it, from cclib's metadata["dft_grid"]: the name of the
     Gaussian grid, "99 radial shells, 590 angular points", or the grids as ORCA prints them; None without DFT.
@@ -379,8 +387,7 @@ def integration_grid_label(metadata):
             or metadata.get("functional") in SEMIEMPIRICAL_METHODS
             or any(75 in route.get(3, {}) for route in routes)):
         return None
-    program = program_version_label("gaussian", metadata.get("package_version")).split(",")[0]
-    return f"{program} default (not printed in the log)"
+    return default_grid_label(metadata.get("package_version"))
 
 
 def general_param_subsection(data_model: LogData, data_json, data):
@@ -1245,6 +1252,7 @@ def process_logfile(config: Config, logfile, logfile_idx, log_storage_path=""):
             )
         raise ScanlogException(f"No completed calculation found in '{logfile}'.")
     data_list = []
+    file_version = None     # version of the program: in the first step only for Gaussian (below)
     
     if len(log_files) > 1:
         messages.note(f"'{logfile}' contains {len(log_files)} steps; each one is read as a separate log "
@@ -1266,6 +1274,14 @@ def process_logfile(config: Config, logfile, logfile_idx, log_storage_path=""):
         data_model.metadata.log_file = os.path.basename(logfile) + (
             f" (step {step + 1})" if len(log_files) > 1 else "")
         data_model.comp_details.general.job_type = config.logfiles[logfile_idx].type   
+        # Gaussian prints its version once, in the header of the first step: the default grid of the steps after a
+        # Link1 is named with the version of the file. Found on 17/12/2026 by the snapshots hcn_ts and camphor_g09:
+        # "Gaussian default" beside "Gaussian 09 default" was shown as a difference between the logs (same cause as
+        # the version check, conformity.extract_data_models, 12/12/2026).
+        general = data_model.comp_details.general
+        file_version = file_version or general.package_version
+        if general.package_version is None and (general.integration_grid or "").endswith(GRID_NOT_PRINTED):
+            general.integration_grid = default_grid_label(file_version)
         # job_type_guess(res_json) # jobtype logique replaced and metadata.discretizable moved over to metadata section
         quality_check_lvl2(data_model, program)
         # A log without any SCF energy (cclib scfenergies) is not the output of an electronic-structure

@@ -64,6 +64,16 @@ def test_read_in_the_logs(log, solver, grid, ri, auxiliary):
     assert (general.integration_grid, general.ri, general.auxiliary_basis_sets) == (grid, ri, auxiliary)
 
 
+def test_step_after_a_link1_has_the_version_of_its_file(tmp_path):
+    """Gaussian prints its version in the first step only: one grid in the report, not two."""
+    from quchemreport.config.config import Config
+    from quchemreport.parser_engine.scanlog import process_logfile_list
+    from tests.helpers import report_config
+    config = Config(**report_config([{"path": "gaussian/hcn_ts/OPT_FREQ.log", "type": ["opt", "freq"], "reference": True}]))
+    _, models = process_logfile_list(config, log_storage_path=str(tmp_path))
+    assert [m.comp_details.general.integration_grid for m in models] == [G09_DEFAULT] * 2
+
+
 def computed(grids, ri, auxiliary, package="orca"):
     cd = init_computed_data(len(grids))
     cd.metadata.log_files = [f"log{i}.out" for i in range(len(grids))]
