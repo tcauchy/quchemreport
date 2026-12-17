@@ -182,7 +182,12 @@ class CompDetailsGeneral(CustomModel):
     basis_set_size: int = None
     ao_names: List[str] = None
     is_closed_shell: bool = None
-    integration_grid: str = None
+    # DFT integration grid as the report writes it (scanlog.integration_grid_label); None without DFT or when not read
+    integration_grid: Optional[str] = None
+    # Resolution-of-the-identity (density fitting) approximations by term, as cclib gives them: J (Coulomb),
+    # K (exchange), C (correlation), e.g. {"J": "RI", "K": "COSX"} for RIJCOSX; None without any
+    ri: Optional[Dict[str, str]] = None
+    auxiliary_basis_sets: Optional[List[str]] = None
     solvent: str = None
     solvent_reaction_field: Optional[str] = None   # implicit solvent model (None: gas phase; "unknown": asked in the input, not read)
     # SCF convergence criteria of the program, in its order (cclib scftargets): energy changes in

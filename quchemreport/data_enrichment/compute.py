@@ -148,6 +148,8 @@ def extract_simple_data(list_data_models: List[LogData], ref_data:LogData, compu
         computed_data.comp_details.general.basis_set_size[i] = log.comp_details.general.basis_set_size
         computed_data.comp_details.general.is_closed_shell[i] = log.comp_details.general.is_closed_shell
         computed_data.comp_details.general.integration_grid[i] = log.comp_details.general.integration_grid
+        computed_data.comp_details.general.ri[i] = log.comp_details.general.ri
+        computed_data.comp_details.general.auxiliary_basis_sets[i] = log.comp_details.general.auxiliary_basis_sets
         computed_data.comp_details.general.solvent[i] = log.comp_details.general.solvent
         computed_data.comp_details.general.scf_targets[i] = log.comp_details.general.scf_targets
         

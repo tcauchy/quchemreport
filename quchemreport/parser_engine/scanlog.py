@@ -21,7 +21,7 @@ import cclib
 import numpy as np
 
 from quchemreport.config.config import Config
-from quchemreport.utility_services.log_data import LogData, level_of_theory
+from quchemreport.utility_services.log_data import LogData, level_of_theory, program_version_label
 from quchemreport.utility_services import atom_order, molecule_graph, units
 from quchemreport.parser_engine.orca_soc import read_orca_soc
 from quchemreport.utility_services.errors import QuchemreportError
@@ -345,6 +345,44 @@ def try_update_value(
 
 
 
+# Gaussian names of the integration grids (option Int=...), by the names of cclib
+GAUSSIAN_GRIDS = {"sg1": "SG1Grid", "coarse": "CoarseGrid", "fine": "FineGrid", "ultrafine": "UltraFine",
+                  "superfine": "SuperFineGrid"}
+
+
+# Semiempirical methods that cclib gives as DFT functionals (Gaussian, E(RPM6)...): they have no integration grid
+SEMIEMPIRICAL_METHODS = {"AM1", "CNDO", "INDO", "MNDO", "PDDG", "PM3", "PM3MM", "PM6", "PM7", "ZINDO/S"}
+
+
+def integration_grid_label(metadata):
+    """DFT integration grid of a log as the report writes it, from cclib's metadata["dft_grid"]: the name of the
+    Gaussian grid, "99 radial shells, 590 angular points", or the grids as ORCA prints them; None without DFT.
+
+    Gaussian 09 does not print its default grid: "Gaussian 09 default (not printed in the log)" (Thomas Cauchy,
+    17/12/2026). The name is not inferred: FineGrid in general, SG1Grid for some jobs (Gaussian 09 manual, keyword
+    Integral). A grid asked in the input sets IOp 3/75 in the route (checked on about 200 logs, 17/12/2026), so that the
+    default is written only when the route is read and has no such option: an older cclib, which reads no grid,
+    gives no row instead of a wrong one.
+
+    Parameters
+    ----------
+    metadata : dict
+        cclib metadata of the log.
+    """
+    grid = metadata.get("dft_grid")
+    if grid is not None:
+        if isinstance(grid, (tuple, list)):
+            return f"{grid[0]} radial shells, {grid[1]} angular points"
+        return GAUSSIAN_GRIDS.get(grid, str(grid))
+    routes = metadata.get("routes")
+    if (metadata.get("package") != "Gaussian" or not routes or "DFT" not in metadata.get("methods", [])
+            or metadata.get("functional") in SEMIEMPIRICAL_METHODS
+            or any(75 in route.get(3, {}) for route in routes)):
+        return None
+    program = program_version_label("gaussian", metadata.get("package_version")).split(",")[0]
+    return f"{program} default (not printed in the log)"
+
+
 def general_param_subsection(data_model: LogData, data_json, data):
     """Fill ``comp_details.general``: program and version, methods, functional and dispersion,
     basis set (pickled with its MD5 hash, to compare basis sets), atomic orbitals, closed or
@@ -420,8 +458,10 @@ def general_param_subsection(data_model: LogData, data_json, data):
     except (AttributeError, ValueError, TypeError):
         pass
     
-    # TODO : 'integration grid' not found in data by cclib (is it because of version differences or just not present in all formats?)
-    try_update_value(data_model, "comp_details.general.integration_grid", data_json, ['properties', 'integration grid'])
+    # Until 17/12/2026 the grid was read from a key that cclib never wrote, and the row of the report never appeared
+    data_model.comp_details.general.integration_grid = integration_grid_label(data.metadata)
+    data_model.comp_details.general.ri = data.metadata.get("ri") or None
+    data_model.comp_details.general.auxiliary_basis_sets = data.metadata.get("aux_basis") or None
     # Implicit solvent, as cclib reads it (metadata solvent_model, solvent_name, solvent_params).
     # Until 27/11/2026 the keys 'solvent' and 'scrf' were read, which cclib does not write: the
     # solvent never reached the report.

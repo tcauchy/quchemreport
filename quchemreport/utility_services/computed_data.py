@@ -71,6 +71,8 @@ class GeneralCompDetails:
     basis_set_size: List[Optional[str]]
     is_closed_shell: List[Optional[bool]]
     integration_grid: List[Optional[str]]
+    ri: List[Optional[Dict[str, str]]]
+    auxiliary_basis_sets: List[Optional[List[str]]]
     solvent: List[Optional[str]]
     scf_targets: List[Optional[List[List[float]]]]
 

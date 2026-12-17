@@ -271,7 +271,9 @@ last two sections say which and why. Values below are those of the acetone and c
   (optimized, or "of OPT.log") and states; then warnings on the structures: optimization not
   converged, imaginary frequencies.
 - **Computational details.** Program and version, method, functional with its dispersion
-  correction (`B3LYP + D3(BJ)`), basis set, solvent (model, solvent, dielectric constant; "unknown"
+  correction (`B3LYP + D3(BJ)`), basis set, DFT integration grid (Gaussian 09 does not print its
+  default grid: "Gaussian 09 default"), RI approximation (`RIJCOSX`...) and auxiliary basis sets,
+  shown but not compared between the log files, solvent (model, solvent, dielectric constant; "unknown"
   when the input asks for a model cclib does not read), SCF criteria; per log: convergence of the
   optimization against its thresholds, nuclear repulsion energy, temperature, excited states read
   and the **printing cutoff of the excitation amplitudes** (section 2).

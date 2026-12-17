@@ -60,6 +60,26 @@ def method_label(method, functional):
     return METHOD_NAMES.get(method, method)
 
 
+def ri_label(ri, package):
+    """Resolution-of-the-identity approximations as the report writes them (Thomas Cauchy, 17/12/2026), from the
+    terms given by cclib (log_data.CompDetailsGeneral.ri): the ORCA names RIJCOSX and RIJK, "RI-J" for the Coulomb
+    term alone, "density fitting (Coulomb)" for Gaussian, and "RI for the correlation" (RI-MP2, double hybrids);
+    None without any."""
+    if not ri:
+        return None
+    coulomb, exchange = ri.get("J"), ri.get("K")
+    parts = []
+    if coulomb and exchange:
+        parts.append({"COSX": "RIJCOSX", "RI": "RIJK"}.get(exchange, f"J: {coulomb}, K: {exchange}"))
+    elif coulomb:
+        parts.append("density fitting (Coulomb)" if package == "gaussian" else "RI-J")
+    elif exchange:
+        parts.append(f"K: {exchange}")
+    if ri.get("C"):
+        parts.append("RI for the correlation")
+    return "; ".join(parts) or None
+
+
 def latex_number(value):
     """0.1, 0.01, 0.001 as decimals; smaller values as powers of ten ($10^{-6}$, $2 \\times 10^{-5}$)."""
     if value >= 1e-3:
@@ -124,6 +144,11 @@ def fill_computational_details_section(doc, computed_data: ComputedData):
             # No "Electronic structure" row (closed / open shell): the table of the energies
             # gives restricted / unrestricted for each log (27/11/2026, redundant)
             render_grouped_values_with_logs(param_table, 'Integration grid', general.integration_grid, log_files, ref_id, table_col=2)
+            render_grouped_values_with_logs(param_table, 'RI approximation', [ri_label(ri, software) for ri in general.ri],
+                                            log_files, ref_id, table_col=2)
+            render_grouped_values_with_logs(param_table, 'Auxiliary basis set',
+                                            [", ".join(names) if names else None for names in general.auxiliary_basis_sets],
+                                            log_files, ref_id, table_col=2)
             render_grouped_values_with_logs(param_table, 'Solvent', general.solvent, log_files, ref_id, table_col=2)
 
             # Targets of the last SCF of the reference log

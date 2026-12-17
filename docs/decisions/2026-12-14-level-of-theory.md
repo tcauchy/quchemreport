@@ -23,7 +23,7 @@ one without comparing it.
   hybrids included), otherwise the last method that cclib reads (the target method), with the dispersion
   correction if any.
 - MP2 and RI-MP2 are not told apart: cclib names both MP2 (8.4e-5 hartree apart on H2O def2-SVP with ORCA 7.0).
-  RI, RIJCOSX and the integration grid are to be shown in the computational details when read (separate point),
+  RI, RIJCOSX and the integration grid are shown in the computational details when read (since 17/12/2026),
   not compared.
 - A log whose level of theory is not read (no functional and no method, or "DFT" without its functional) cannot
   be checked against the others. What matters is not to mix heterogeneous data, so: alone in the YAML file (its

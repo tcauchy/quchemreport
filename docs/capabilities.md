@@ -37,7 +37,7 @@ that are only approximate.
 
 - **Molecule and calculations**: picture with atom numbers, formula, mass, InChI, SMILES; table
   of the log files; computational details (method, functional and dispersion, basis set,
-  solvent, convergence).
+  integration grid, RI approximation and auxiliary basis sets, solvent, convergence).
 - **Wavefunction**: energies, frontier and requested orbitals, molecular electrostatic potential
   on the van der Waals surface with its minima and maxima, Mulliken, Hirshfeld and CM5 charges.
 - **Frequencies**: thermochemistry and intense IR vibrations.

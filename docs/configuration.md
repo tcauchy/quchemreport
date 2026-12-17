@@ -240,7 +240,9 @@ Every key below is required (write `false` to disable a part).
 | `ground_state_dipole` | Optional, `false` by default. Picture of the ground-state dipole moment of the reference beside its topology picture: one arrow, 1 D = 1 bohr, centred on the origin used by the program (Gaussian: the centre of nuclear charges in its standard orientation; ORCA: the centre of mass), drawn as `output.dipole_convention` says. For an ion the caption says that the arrow depends on this origin. |
 
 **`computational_details`**: table of the program, method, functional (with its dispersion
-correction), basis set, solvent and convergence criteria of each log file.
+correction), basis set, DFT integration grid, RI approximation, auxiliary basis sets, solvent and
+convergence criteria of each log file. The grid, the RI and the auxiliary basis sets are shown, not
+compared.
 
 **`wavefunction`**
 
