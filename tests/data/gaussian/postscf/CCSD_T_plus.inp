@@ -1,0 +1,12 @@
+%Chk=CCSD_T_plus
+%NProcShared=4
+%mem=2GB
+#p CCSD(T)/def2SVP pop=full gfprint
+
+H2O cation CCSD(T)
+
+1 2
+O 0.000 0.000 0.000
+H 0.000 0.757 0.587
+H 0.000 -0.757 0.587
+

@@ -40,6 +40,11 @@ def test_level_of_theory():
     (["gaussian/postscf/HF.log", "gaussian/postscf/MP2.log"], "gaussian"),
     (["orca7/postscf/HF.out", "orca7/postscf/MP2.out"], "orca"),
     (["orca7/postscf/MP2.out", "orca7/postscf/CCSD_T.out"], "orca"),
+    # ions: cclib read the functional "HF" in the unrestricted logs until 17/12/2026 (E(UHF) taken for a DFT
+    # energy), so that MP2 and coupled cluster ions were "HF" and passed with a Hartree-Fock reference
+    (["gaussian/postscf/HF.log", "gaussian/postscf/MP2_plus.log"], "gaussian"),
+    (["gaussian/postscf/HF.log", "gaussian/postscf/CCSD_T_plus.log"], "gaussian"),
+    (["gaussian/postscf/MP2.log", "gaussian/postscf/HF_plus.log"], "gaussian"),
 ])
 def test_different_methods_stop(paths, solver, tmp_path):
     output, stopped = _theory_check(paths, tmp_path, solver=solver)
@@ -51,6 +56,12 @@ def test_different_methods_stop(paths, solver, tmp_path):
     (["gaussian/postscf/MP2.log", "gaussian/postscf/MP2.log"], "gaussian"),
     (["orca7/postscf/CCSD_T.out", "orca7/postscf/CCSD_T.out"], "orca"),
     (["orca7/postscf/MP2.out", "orca7/postscf/RI_MP2.out"], "orca"),                # both MP2 for cclib
+    # the ion is unrestricted (or restricted open-shell), the neutral restricted: same method. Until 17/12/2026
+    # the MP2 and CCSD(T) pairs and the ROHF ion (functional "OHF") were refused
+    (["gaussian/postscf/HF.log", "gaussian/postscf/HF_plus.log"], "gaussian"),
+    (["gaussian/postscf/HF.log", "gaussian/postscf/ROHF_plus.log"], "gaussian"),
+    (["gaussian/postscf/MP2.log", "gaussian/postscf/MP2_plus.log"], "gaussian"),
+    (["gaussian/postscf/CCSD_T.log", "gaussian/postscf/CCSD_T_plus.log"], "gaussian"),
 ])
 def test_same_method_passes(paths, solver, tmp_path):
     output, stopped = _theory_check(paths, tmp_path, solver=solver)

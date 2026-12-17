@@ -63,7 +63,8 @@ made (tested with cclib master on the whole test suite), with these losses:
 | total MP2 energy of ORCA MP3 and coupled cluster outputs | none in the report (it uses the highest method); cclib's `mpenergies` holds the MP2 correlation energy |
 | solute coordinates of ORCA openCOSMO-RS outputs | none in the report (the output, which has no SCF energy, is refused); cclib reads the coordinates of the solvent |
 | DFT integration grid, RI and auxiliary basis sets (PR #1988) | rows absent from the computational details (the default grid of Gaussian 09 is still mentioned) |
-| `<S^2>` after the SCF (`spinexpect`) | no spin contamination of the ions and of open-shell references: no value, no warning |
+| `<S^2>` after the SCF (`spinexpect`, PR #1990) | no spin contamination of the ions and of open-shell references: no value, no warning |
+| UHF and ROHF references of Gaussian read as Hartree-Fock | Gaussian MP2 and coupled cluster ions are taken for Hartree-Fock: the level of theory check lets them pass with a Hartree-Fock reference, and refuses them with a reference of their own method |
 
 The installation of the laboratory (`/applis/cclib`) has all of them.
 

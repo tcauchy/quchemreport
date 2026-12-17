@@ -1,0 +1,12 @@
+%Chk=HF_plus
+%NProcShared=4
+%mem=2GB
+#p HF/def2SVP pop=full gfprint
+
+H2O cation HF
+
+1 2
+O 0.000 0.000 0.000
+H 0.000 0.757 0.587
+H 0.000 -0.757 0.587
+

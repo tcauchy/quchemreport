@@ -4,3 +4,7 @@ B2PLYP
 B2PLYP_D3BJ
 CCSD_T
 HF
+HF_plus
+ROHF_plus
+MP2_plus
+CCSD_T_plus

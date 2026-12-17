@@ -43,5 +43,5 @@ dependencies:
       - pytest==9.2.0
       # cclib: the fork of the maintainer, tag of the version installed in /applis (the release of cclib
       # lacks fixes that QuChemReport needs: core electrons of ECPs, dispersion models, ORCA moment
-      # origin, ORCA 7.0 MOIST solvation...; same package code as /applis/cclib 4273ed3b, 14/12/2026)
-      - "cclib @ git+https://github.com/tcauchy/cclib.git@quchemreport-2026-12-14"
+      # origin, ORCA 7.0 MOIST solvation...; same package code as /applis/cclib d38b1906, 17/12/2026)
+      - "cclib @ git+https://github.com/tcauchy/cclib.git@quchemreport-2026-12-17"
