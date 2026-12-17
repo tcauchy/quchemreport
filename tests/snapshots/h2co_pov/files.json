@@ -1,7 +1,7 @@
 {
  "h2co_pov/h2co_pov_full_report.pdf": "pdf, not compared (date of the run)",
  "h2co_pov/h2co_pov_full_report.tex": "0f33c6fada01e0d775231cbc307432f3c584bae02b012aa2ece96e49e153d0d4",
- "h2co_pov/h2co_pov_results.json": "db9a23edad4bda592965e354cf0505c7e75d72c3150c1ba5e178289717e27193",
+ "h2co_pov/h2co_pov_results.json": "aecd0cd293fd5ab5566e2a8b2893e9fba30f7062be22f2f43619e23acf70207f",
  "h2co_pov/img-dual_descriptor.png": "POV-Ray picture, not compared (random); scene compared",
  "h2co_pov/img-fukui-f_minus.png": "POV-Ray picture, not compared (random); scene compared",
  "h2co_pov/img-fukui-f_plus.png": "POV-Ray picture, not compared (random); scene compared",
@@ -30,7 +30,7 @@
  "h2co_pov/img-log4-EDD-T1.png": "POV-Ray picture, not compared (random); scene compared",
  "h2co_pov/img-log4-EDD-T2.png": "POV-Ray picture, not compared (random); scene compared",
  "h2co_pov/img-log4-EDD-T3.png": "POV-Ray picture, not compared (random); scene compared",
- "h2co_pov/log3-UV-Abso-Spectrum.txt": "849afb04fad90e541b5be8a421c66eea68ed51b7c160d8219e6caf5faebaf91c",
+ "h2co_pov/log3-UV-Abso-Spectrum.txt": "f22f44fb2de57a7cbf218cd9e2e471970a6d8829207581c0c16237bade164f44",
  "pov_scenes/img-dual_descriptor.pov": "f40f8bf24ad1add00f399085e6486e979a5bc109fc0897ddc86a480c2e4f827b",
  "pov_scenes/img-fukui-f_minus.pov": "97dd4871b41d4fa1f55fbf6c20379d0101d0c62689acb1cdc4370f269e12f704",
  "pov_scenes/img-fukui-f_plus.pov": "89f5f76531eec12d879e46514f9e4963767f3972be6061c8711034ba7a5584da",

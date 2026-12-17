@@ -1,7 +1,7 @@
 {
  "acetone_orca/acetone_orca_full_report.pdf": "pdf, not compared (date of the run)",
- "acetone_orca/acetone_orca_full_report.tex": "d56bc14b455232e7216436c0fcdc0889dab78ff022d0160d52015f08f501b581",
- "acetone_orca/acetone_orca_results.json": "e81fd5c6bda3ef50df63c1d88471fc1ba97d1c79f5acfdf3851708d61e1e733d",
+ "acetone_orca/acetone_orca_full_report.tex": "6cef69e0ab48a37334040916c12c48c6ed142ae8ca7755fc63d6619160fc29ce",
+ "acetone_orca/acetone_orca_results.json": "9e7aa63cac7aa79b3ce57e5927a4c72032f2bbf66bac58421da09b1f5a46e56b",
  "acetone_orca/img-log1-MEP.png": "5636910efcdeee5d71962d6ab79c03f05d6ce0d7d64e2a8c781b0cedde35e650",
  "acetone_orca/img-log1-MEP_colorbar.png": "b38c5437933c0630c45f5c177755796d01127e7fecc138987edf86c82d9f58da",
  "acetone_orca/img-log1-MO-homo-1.png": "b11a2663f69ac463cbfb2a949490ee6fc2af87b6ad6f1e0c03bcfec585955391",
@@ -9,12 +9,12 @@
  "acetone_orca/img-log1-MO-lumo+1.png": "8def738623cd7426f5238be449cf88267071987dfc8cad3cd3bac4d659c613d2",
  "acetone_orca/img-log1-MO-lumo.png": "49701ca02c1e5865f65f94a195f31c5683851af45e83ae656fd5a687eaef8d97",
  "acetone_orca/img-log1-TOPOLOGY.png": "a2a5b258f8363c6f2f955147b62c6ee1c9ec64d58211bc8bdf07e5b4f5c6ba60",
- "acetone_orca/img-log2-UV-Emi-Spectrum.png": "7f934c397d6a30d3c84157a82f523b9cdf657ae068d135d1b30c47852240bbf1",
+ "acetone_orca/img-log2-UV-Emi-Spectrum.png": "0e624ffdc08b1eb8898b9a82581058cda8fb22d8f127477b70b4fc0579bc73f3",
  "acetone_orca/img-log2-emi-EDD-S1.png": "7698ceb1794de0a1a5e75fe9210089c0fe7f2c0e5804c89b4d466f6439982749",
  "acetone_orca/img-log2-emi-TDEN-S1.png": "7a9ba8b6f8ea25d7fcc24b1bdfdd5c0f06139d0f77d0420e62b54fcdf0c82bc2",
  "acetone_orca/img-log2-emi-TDIP-S1.png": "1e574c7d43637ad9304b90b8a7dae20e910d751bc4fae73ed42ae58b0db504fe",
  "acetone_orca/img-log3-Jablonski.png": "2238f964b7c073412ce343b091b1261149f68784151391b54635ca321cc3fa99",
- "acetone_orca/img-log3-Phospho-Spectrum.png": "331b942cb1d952d95bbd1179c0c85c7544bbf5f4a1d6ea04922cb05fc3329843",
+ "acetone_orca/img-log3-Phospho-Spectrum.png": "8f25a59fa82831371e546e57024afe852d62e9f73226eca1d59a2202a3ff894a",
  "acetone_orca/img-log3-emi-EDD-T1.png": "16ca08b5c1075183b3887791813b3bdaaad428bae94fdd4a9277770e61a5ff3f",
- "acetone_orca/log2-UV-Emi-Spectrum.txt": "562d8914ab0b587c7ed5ecb3b977547944312e5c3897dca87a4fcaaf63121446"
+ "acetone_orca/log2-UV-Emi-Spectrum.txt": "e5da9cecc6a4debc8d9d051e364024bc30f481a2a9ee409b58348ecb8c158995"
 }

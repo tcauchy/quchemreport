@@ -231,12 +231,24 @@ T1&530&18852&0.000&0.00&0.00&0.50&85.79&0.74&H$\to$L (98)\\%
 \multicolumn{10}{>{\raggedright\arraybackslash}p{0.95\textwidth}}{\footnotesize H: HOMO (orbital 16), L: LUMO. \textit{f}: oscillator strength; R: rotatory strength ($10^{-40}$ erg.esu.cm/G) in the length and velocity gauges (velocity: computed from the printed velocity and magnetic transition dipoles, within 0.04); R(length) depends on the origin of the program, R(velocity) does not. $\Lambda$: hole-electron overlap (0 to 1, small for charge transfer; Peach et al., J. Chem. Phys. 2008, 128, 044118, doi:10.1063/1.2831900); d$_{CT}$, q$_{CT}$: charge-transfer distance and charge (Le Bahers et al., J. Chem. Theory Comput. 2011, 7, 2498, doi:10.1021/ct200308m), from the unrelaxed density difference (Furche and Ahlrichs, J. Chem. Phys. 2002, 117, 7433, doi:10.1063/1.1508368); beyond about 400-500 pm the relaxed density can give a markedly different d$_{CT}$ (Maschietto et al., J. Comput. Chem. 2018, 39, 735, doi:10.1002/jcc.25144).}\\%
 \end{tabular}%
 \end{center}%
+\begin{center}\footnotesize%
+\begin{tabular}{l c c c c c c c}%
+\multicolumn{8}{l}{Table. Relaxed excited states: energies (eV) and fluorescence.}\\%
+\hline%
+State&Vertical absorption&Adiabatic&0{-}0&Vertical emission&Stokes shift&$k_r$ (s$^{-1}$)&$\tau_r$\\%
+\hline%
+S1&--&4.019&--&3.222 (385 nm)&--&3.9 $\times$ 10$^{5}$&2.6 $\mu$s\\%
+T1&--&3.300&--&2.337 (530 nm)&--&--&--\\%
+\hline%
+\end{tabular}%
+\end{center}%
+\noindent{\footnotesize Adiabatic: energy of the excited state at its own optimized geometry minus the energy of the ground state at its geometry. 0{-}0: adiabatic energy plus the difference of the harmonic zero{-}point energies (not scaled). Stokes shift: vertical absorption minus vertical emission, without vibronic structure. Fluorescence rate $k_r = 0.6670\,f\,\tilde\nu^2$ s$^{-1}$ (vertical emission, refractive index 1: $n^2$ times larger in a medium of index $n$), radiative lifetime $\tau_r = 1/k_r$. The measured lifetime is the fluorescence quantum yield times $\tau_r$. Adiabatic S1{-}T1 energy difference: 0.719 eV. Not given: S1, vertical absorption: no excited{-}state calculation with S1 at the ground{-}state geometry; S1, 0{-}0 energy: no frequencies of S1 at this geometry; T1, vertical absorption: no excited{-}state calculation with T1 at the ground{-}state geometry; T1, 0{-}0 energy: no frequencies of T1 at this geometry.\par}\medskip%
 \begin{figure}[H]%
 \begin{center}%
 \includegraphics[width=10cm,trim=0.0bp 3.4bp 0.0bp 0.0bp,clip]{img-log2-UV-Emi-Spectrum.png}%
 \end{center}%
 \vspace{-5mm}%
-\caption{Calculated UV{-}visible emission spectrum with a Gaussian broadening (FWHM = 3000 cm{-}1). Band heights from the oscillator strengths as in the Gaussian, Inc. technical note "Creating UV/Visible Plots from the Results of Excited States Calculations" (gaussian.com/uvvisplot). (Source: OPT\_ES1.out)}%
+\caption{Calculated UV{-}visible emission spectrum with a Gaussian broadening (FWHM = 3000 cm{-}1). The curve is the molar coefficient of stimulated emission, equal to the absorption coefficient of the same transition: a measured emission spectrum is converted to it with its quantum yield and lifetime (Sperber et al., Opt. Quantum Electron. 1988, 20, 395, doi:10.1007/bf00632467, eq. 1). Band heights from the oscillator strengths as in the Gaussian, Inc. technical note "Creating UV/Visible Plots from the Results of Excited States Calculations" (gaussian.com/uvvisplot). (Source: OPT\_ES1.out)}%
 \end{figure}%
 \begin{longtable}{p{0.14\textwidth}>{\centering\arraybackslash}p{0.12\textwidth}>{\centering\arraybackslash}p{0.1\textwidth}>{\centering\arraybackslash}p{0.14\textwidth}>{\centering\arraybackslash}p{0.14\textwidth}}%
 \multicolumn{5}{p{0.72\textwidth}}{Table. Phosphorescence from the sublevels of T1 at its optimized geometry (vertical emission, spin-orbit coupled states). Radiative rates $k_r = 0.6670\,f\,\tilde\nu^2$ s$^{-1}$, $\tilde\nu$ in cm$^{-1}$: Strickler and Berg, J. Chem. Phys. 1962, 37, 814, doi:10.1063/1.1733166, eq. 1 for a narrow band, with the refractive index $n = 1$ (vacuum; in a medium of index $n$ the rate is $n^2$ times larger). Source: OPT\_ET1\_SOC.out}\\%
@@ -251,10 +263,10 @@ T1 (3)&18853&530&1.20e{-}06&285\\%
 \end{longtable}%
 \begin{figure}[H]%
 \begin{center}%
-\includegraphics[width=10cm,trim=1.0bp 3.4bp 0.0bp 0.0bp,clip]{img-log3-Phospho-Spectrum.png}%
+\includegraphics[width=10cm,trim=5.0bp 3.4bp 0.0bp 0.0bp,clip]{img-log3-Phospho-Spectrum.png}%
 \end{center}%
 \vspace{-5mm}%
-\caption{Calculated phosphorescence spectrum: one Gaussian band (FWHM = 3000 cm{-}1) per sublevel of the triplet, weighted by its oscillator strength. Band heights from the oscillator strengths as in the Gaussian, Inc. technical note "Creating UV/Visible Plots from the Results of Excited States Calculations" (gaussian.com/uvvisplot).}%
+\caption{Calculated phosphorescence spectrum: one Gaussian band (FWHM = 3000 cm{-}1) per sublevel of the triplet, weighted by its oscillator strength. The curve is the molar coefficient of stimulated emission of the triplet: the mean of the bands of its sublevels, in thermal equilibrium as for the radiative rate. Band heights from the oscillator strengths as in the Gaussian, Inc. technical note "Creating UV/Visible Plots from the Results of Excited States Calculations" (gaussian.com/uvvisplot).}%
 \end{figure}%
 \begin{longtable}{p{0.16\textwidth}>{\centering\arraybackslash}p{0.13\textwidth}>{\centering\arraybackslash}p{0.13\textwidth}>{\centering\arraybackslash}p{0.13\textwidth}>{\centering\arraybackslash}p{0.13\textwidth}}%
 \multicolumn{5}{>{\raggedright\arraybackslash}p{0.68\textwidth}}{Table. Spin-orbit couplings $|\langle T_n|H_{SO}|S_m\rangle|$ (cm$^{-1}$) between the triplets (rows) and the singlets (columns), state energies (eV) in parentheses. Source: OPT\_ET1\_SOC.out}\\%

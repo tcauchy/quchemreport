@@ -330,19 +330,30 @@ S1&395&25265&0.002&3.11&{-}3.73&0.56&52.07&0.69&H$\to$L (97)\\%
 \multicolumn{10}{>{\raggedright\arraybackslash}p{0.95\textwidth}}{\footnotesize H: HOMO (orbital 42), L: LUMO. \textit{f}: oscillator strength; R: rotatory strength ($10^{-40}$ erg.esu.cm/G) in the length and velocity gauges (velocity: computed from the printed velocity and magnetic transition dipoles, within 0.04); R(length) depends on the origin of the program, R(velocity) does not. $\Lambda$: hole-electron overlap (0 to 1, small for charge transfer; Peach et al., J. Chem. Phys. 2008, 128, 044118, doi:10.1063/1.2831900); d$_{CT}$, q$_{CT}$: charge-transfer distance and charge (Le Bahers et al., J. Chem. Theory Comput. 2011, 7, 2498, doi:10.1021/ct200308m), from the unrelaxed density difference (Furche and Ahlrichs, J. Chem. Phys. 2002, 117, 7433, doi:10.1063/1.1508368); beyond about 400-500 pm the relaxed density can give a markedly different d$_{CT}$ (Maschietto et al., J. Comput. Chem. 2018, 39, 735, doi:10.1002/jcc.25144).}\\%
 \end{tabular}%
 \end{center}%
+\begin{center}\footnotesize%
+\begin{tabular}{l c c c c c c c}%
+\multicolumn{8}{l}{Table. Relaxed excited states: energies (eV) and fluorescence.}\\%
+\hline%
+State&Vertical absorption&Adiabatic&0{-}0&Vertical emission&Stokes shift&$k_r$ (s$^{-1}$)&$\tau_r$\\%
+\hline%
+S1&4.350 (285 nm)&3.947&--&3.133 (396 nm)&1.218 (9822 cm$^{-1}$)&8.2 $\times$ 10$^{5}$&1.2 $\mu$s\\%
+\hline%
+\end{tabular}%
+\end{center}%
+\noindent{\footnotesize Adiabatic: energy of the excited state at its own optimized geometry minus the energy of the ground state at its geometry. 0{-}0: adiabatic energy plus the difference of the harmonic zero{-}point energies (not scaled). Stokes shift: vertical absorption minus vertical emission, without vibronic structure. Fluorescence rate $k_r = 0.6670\,f\,\tilde\nu^2$ s$^{-1}$ (vertical emission, refractive index 1: $n^2$ times larger in a medium of index $n$), radiative lifetime $\tau_r = 1/k_r$. The measured lifetime is the fluorescence quantum yield times $\tau_r$. Not given: S1, 0{-}0 energy: no frequencies of S1 at this geometry.\par}\medskip%
 \begin{figure}[H]%
 \begin{center}%
-\includegraphics[width=10cm,trim=0.0bp 3.4bp 0.0bp 0.0bp,clip]{img-log3-UV-Emi-Spectrum.png}%
+\includegraphics[width=10cm,trim=5.0bp 3.4bp 0.0bp 0.0bp,clip]{img-log3-UV-Emi-Spectrum.png}%
 \end{center}%
 \vspace{-5mm}%
-\caption{Calculated UV{-}visible emission spectrum with a Gaussian broadening (FWHM = 3000 cm{-}1). Band heights from the oscillator strengths as in the Gaussian, Inc. technical note "Creating UV/Visible Plots from the Results of Excited States Calculations" (gaussian.com/uvvisplot). (Source: OPT\_ES1.out)}%
+\caption{Calculated UV{-}visible emission spectrum with a Gaussian broadening (FWHM = 3000 cm{-}1). The curve is the molar coefficient of stimulated emission, equal to the absorption coefficient of the same transition: a measured emission spectrum is converted to it with its quantum yield and lifetime (Sperber et al., Opt. Quantum Electron. 1988, 20, 395, doi:10.1007/bf00632467, eq. 1). Band heights from the oscillator strengths as in the Gaussian, Inc. technical note "Creating UV/Visible Plots from the Results of Excited States Calculations" (gaussian.com/uvvisplot). (Source: OPT\_ES1.out)}%
 \end{figure}%
 \begin{figure}[H]%
 \begin{center}%
-\includegraphics[width=10cm,trim=0.7bp 3.4bp 0.0bp 0.0bp,clip]{img-log3-UV-CD-Emi-Spectrum.png}%
+\includegraphics[width=10cm,trim=1.9bp 3.4bp 0.0bp 0.0bp,clip]{img-log3-UV-CD-Emi-Spectrum.png}%
 \end{center}%
 \vspace{-5mm}%
-\caption{Calculated circularly polarized luminescence spectrum with a Gaussian broadening (FWHM = 3000 cm{-}1). Band heights from the rotatory strengths: Stephens and Harada, Chirality 2010, 22, 229, doi:10.1002/chir.20733. Rotatory strengths in the length gauge, R(length), which depends on the origin of the program: with the Tamm{-}Dancoff approximation (TDA), R(velocity) is farther from full TD{-}DFT. Dashed: the curve from R(velocity); the rotatory strength of the emitting state has opposite signs in the two gauges (R(length) +3.11, R(velocity) {-}3.73): the sign of the CPL is uncertain.}%
+\caption{Calculated circularly polarized luminescence spectrum with a Gaussian broadening (FWHM = 3000 cm{-}1). The curve is the difference of the molar coefficients of stimulated emission of left and right circularly polarized light; divided by the emission spectrum, it gives g. Band heights from the rotatory strengths: Stephens and Harada, Chirality 2010, 22, 229, doi:10.1002/chir.20733. Rotatory strengths in the length gauge, R(length), which depends on the origin of the program: with the Tamm{-}Dancoff approximation (TDA), R(velocity) is farther from full TD{-}DFT. Dashed: the curve from R(velocity); the rotatory strength of the emitting state has opposite signs in the two gauges (R(length) +3.11, R(velocity) {-}3.73): the sign of the CPL is uncertain.}%
 \end{figure}%
 \begin{figure}[H]%
 \centering%

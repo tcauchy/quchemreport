@@ -1,7 +1,7 @@
 {
  "hcfclbr_orca/hcfclbr_orca_full_report.pdf": "pdf, not compared (date of the run)",
  "hcfclbr_orca/hcfclbr_orca_full_report.tex": "cfc4f5b215845feac03fec636a1a2ac208b32fc498fa20935a6faec98039406b",
- "hcfclbr_orca/hcfclbr_orca_results.json": "58394c87fa7b076b9183d94054b04047de64963d812bd24b025fc815faebcec7",
+ "hcfclbr_orca/hcfclbr_orca_results.json": "9863cbdbb4e98f060a3d5dd63b65a83191f636405b64c3c0eb62f2d1982f20b5",
  "hcfclbr_orca/img-dual_descriptor.png": "7556905ba220dcc1cad51412b98344ea66f4ada09e51078b3eab4fb120057ca6",
  "hcfclbr_orca/img-fukui-f_minus.png": "d75262be4c68410bd6419b4e668648f83b2d9f91508f9125975099dfaba2e9a7",
  "hcfclbr_orca/img-fukui-f_plus.png": "a546ddae909fd940ed128e12213dfcea68f359523171aad81a6973b0f9a80304",
@@ -40,5 +40,5 @@
  "hcfclbr_orca/img-log2-TDIP-S7.png": "4ca0fe64076a7b48f53b2ea3ab1e219cb88ae19a8a744b5ba6821e32260e2cbd",
  "hcfclbr_orca/img-log2-UV-Abso-Spectrum.png": "3266758518a4821da6e003e25f125148e786bc574bd8489bde066706122e8c9f",
  "hcfclbr_orca/img-log2-UV-CD-Spectrum.png": "bb0c64981c262d13d15caa88c1d0dde1f61bde798b9823ef7402f70270270c49",
- "hcfclbr_orca/log2-UV-Abso-CD-Spectrum.txt": "3769ba415558f1049693ac83b518f5e09d2ed3f8087e961a0aad6c7a62f2b7c0"
+ "hcfclbr_orca/log2-UV-Abso-CD-Spectrum.txt": "cfd0b75c8ea9dcc93a3af8eaa6cee17c28d1e53fa805049bcd10cb0b1af1c198"
 }
