@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from typing import List
 
 from quchemreport.config.config import Config, TESTED_PROGRAMS
-from quchemreport.utility_services.log_data import LogData, level_of_theory, program_version_label
+from quchemreport.utility_services.log_data import EXCITED_GEOMETRY_TYPES, LogData, level_of_theory, program_version_label
 from quchemreport.utility_services.errors import QuchemreportError
 import numpy as np
 
@@ -158,10 +158,7 @@ def extract_data_models(list_data_models: List[LogData]):
         nres.append(data_model.results.geometry.nuclear_repulsion_energy_from_xyz)
         
         # TODO : Check if logic is correct (Jobtypes with only ES or jobtypes among wich ES is present)
-        if (
-            'opt_es' in data_model.comp_details.general.job_type
-            or 'freq_es' in data_model.comp_details.general.job_type
-        ):
+        if EXCITED_GEOMETRY_TYPES & set(data_model.comp_details.general.job_type):
             messages.info('Detected optimized excited state in :', data_model.metadata.log_file)
         else :
             nres_noES.append(data_model.results.geometry.nuclear_repulsion_energy_from_xyz)
@@ -510,7 +507,7 @@ def check_nuclear_repulsion(data: ExtractedData):
         values = []
         for model, nre in zip(data.list_data_models, data.nres):
             value = "not read" if nre is None else f"{nre:.6f}"
-            if {"opt_es", "freq_es"} & set(model.comp_details.general.job_type):
+            if EXCITED_GEOMETRY_TYPES & set(model.comp_details.general.job_type):
                 value += " (optimized excited state, not compared)"
             values.append(value)
         raise ConformityError(
@@ -521,9 +518,6 @@ def check_nuclear_repulsion(data: ExtractedData):
             "* xyzfile). The optimized excited states have their own geometry and are not compared.")
     check_same_conformer(data.list_data_models)
     messages.info("\tSame conformer for all logfiles:                 ...  Test OK")
-
-
-EXCITED_STATE_TYPES = {"opt_es", "freq_es"}
 
 
 def check_same_conformer(models: List[LogData]) -> None:
@@ -553,7 +547,7 @@ def check_same_conformer(models: List[LogData]) -> None:
     ConformityError
         Other atom order, mirror image or other conformer.
     """
-    ground = [m for m in models if not EXCITED_STATE_TYPES & set(m.comp_details.general.job_type or [])
+    ground = [m for m in models if not EXCITED_GEOMETRY_TYPES & set(m.comp_details.general.job_type or [])
               and m.results.geometry.elements_3D_coords is not None]
     if len(ground) < 2:
         return

@@ -131,6 +131,8 @@ class ExcitedStatesCompDetails:
     # CIS, ...), None when cclib does not say; it chooses the gauge of the CD and CPL spectra
     # (chiroptics.spectrum_rotatory_strengths, audit finding F-SCI-3)
     method: List[Optional[str]]
+    # solvent in equilibrium with the excited state or not (log_data.CompDetailsExcitedStates.solvation)
+    solvation: List[Optional[str]]
 
 
 @dataclass
@@ -682,10 +684,13 @@ class RelaxedState:
     method, solvent : str or None
         Method of the excited states (TD-DFT, TDA) and medium.
     vertical_emission : float
+    solvent_model : str or None
+        "linear response" in an implicit solvent, None in the gas phase.
+    emission_log_file, emission_regime, absorption_log_file, absorption_regime : str or None
+        Logs of the two vertical energies, and their solvent: "equilibrium" or "non-equilibrium" with the state (None in the gas
+        phase, or not printed).
     adiabatic, zero_zero, vertical_absorption : float or None
         None: not given, with the reason in ``reasons``.
-    absorption_log_file : str or None
-        TD log of the vertical absorption.
     stokes_shift : float or None
         Excited singlets of a closed-shell molecule only.
     k_r, lifetime : float or None
@@ -702,6 +707,10 @@ class RelaxedState:
     zero_zero: Optional[float] = None
     vertical_absorption: Optional[float] = None
     absorption_log_file: Optional[str] = None
+    solvent_model: Optional[str] = None
+    emission_log_file: Optional[str] = None
+    emission_regime: Optional[str] = None
+    absorption_regime: Optional[str] = None
     stokes_shift: Optional[float] = None
     k_r: Optional[float] = None
     lifetime: Optional[float] = None

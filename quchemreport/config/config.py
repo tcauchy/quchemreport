@@ -30,7 +30,8 @@ SUPPORTED_PROGRAMS = {
 # details say so (option a of Thomas Cauchy, 08/12/2026, audit point D1).
 TESTED_PROGRAMS = {"gaussian", "orca"}
 
-ALLOWED_CALCULATION_TYPES = {"sp", "opt", "opt_es", "freq", "freq_es", "td", "nmr"}
+# td_es (17/12/2026, audit finding F-SCI-6): excited states computed at the optimized geometry of one of them
+ALLOWED_CALCULATION_TYPES = {"sp", "opt", "opt_es", "freq", "freq_es", "td", "td_es", "nmr"}
 
 class LogFile(BaseModel):
     """One entry of ``logfiles``: a log file, the types of its calculations and its role.

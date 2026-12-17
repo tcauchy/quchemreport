@@ -25,6 +25,15 @@ Strickler and Berg 1962, eq. 1, narrow band, refractive index 1), given for the 
 is 0 without spin-orbit coupling. Gaussian prints f with 4 decimals, which limits the rate of a weak transition (acetone S1, f =
 0.0007: 7 %): the report shows two significant digits. No non-radiative rate, hence no quantum yield nor measured lifetime.
 
+In an implicit solvent (F-SCI-6, part D, 17/12/2026), a vertical transition is faster than the reorientation of the solvent:
+its energy is computed out of equilibrium, while the geometries, the frequencies, the adiabatic and 0-0 energies are in
+equilibrium (Jacquemin, Duchemin, Blase, J. Chem. Theory Comput. 2015, 11, 5340, doi:10.1021/acs.jctc.5b00619, section 2).
+Gaussian and ORCA follow this for their defaults, so that an opt_es log gives the emission in equilibrium and a td log the
+absorption out of equilibrium. Measured on S1 of trans-butadiene in water: the emission of the opt_es log is 0.41 eV (Gaussian
+09) and 0.60 eV (ORCA 6.1 and 7.0) below the single point out of equilibrium at the same geometry. Hence the type td_es, a TD
+single point at the geometry of the opt_es log, which gives the vertical emission in a solvent; the regime of each energy is
+the one printed in its log, and two regimes are never subtracted.
+
 State n keeps its label (S1, T1...) at both geometries; its character may change between them (state crossing), which
 nothing here detects.
 """
@@ -34,12 +43,15 @@ from quchemreport.config.config import Config
 from quchemreport.quality_check_engine.conformity import same_nre
 from quchemreport.utility_services import messages
 from quchemreport.utility_services.computed_data import ComputedData, RelaxedState
+from quchemreport.utility_services.log_data import EXCITED_GEOMETRY_TYPES, GAS_PHASE
 from quchemreport.utility_services.naming import emitting_state_index, spin_letter, state_caption
 from quchemreport.utility_services.units import EV_PER_HARTREE, RADIATIVE_RATE_PER_F_CM1_SQUARED, ev_from_cm1_cclib
 
 # Two logs of the same state at the same geometry have the same energy: the excitation energies are printed with 4 decimals
 # in eV (1.8e-6 hartree) and the SCF is converged to about 1e-8; OPT_ES1 and FREQ_ES1 of h2co are within 1e-6 hartree
 SAME_ENERGY = 1e-5
+EQUILIBRIUM, NON_EQUILIBRIUM = "equilibrium", "non-equilibrium"
+LINEAR_RESPONSE = "linear response"
 
 
 def _jobs(computed_data: ComputedData, i: int) -> list[str]:
@@ -47,7 +59,20 @@ def _jobs(computed_data: ComputedData, i: int) -> list[str]:
 
 
 def _is_excited(computed_data: ComputedData, i: int) -> bool:
-    return any("_es" in job for job in _jobs(computed_data, i))
+    return bool(EXCITED_GEOMETRY_TYPES & set(_jobs(computed_data, i)))
+
+
+def _is_optimization(computed_data: ComputedData, i: int) -> bool:
+    """Optimization or frequencies of the excited state (not a single point at its geometry)."""
+    return bool({"opt_es", "freq_es"} & set(_jobs(computed_data, i)))
+
+
+def _solvated(computed_data: ComputedData, i: int) -> bool:
+    return computed_data.comp_details.general.solvent[i] != GAS_PHASE
+
+
+def _regime(computed_data: ComputedData, i: int) -> Optional[str]:
+    return computed_data.comp_details.excited_states.solvation[i]
 
 
 def _imaginary(computed_data: ComputedData, i: int) -> list[float]:
@@ -63,17 +88,22 @@ def _imaginary_reason(computed_data: ComputedData, i: int, state: str) -> Option
 
 
 def _same_point(computed_data: ComputedData, i: int, j: int) -> bool:
-    """Whether two logs of an excited state are at the same geometry, with the same energy."""
+    """Whether two logs of an excited state are at the same geometry, with the same energy when both are optimizations or
+    frequencies (the energy of a single point depends on the regime of its solvent)."""
     nre = computed_data.results.geometry.nuclear_repulsion_energy_from_xyz
+    if not same_nre(nre[i], nre[j]):
+        return False
     energies = computed_data.results.wavefunction.optimized_state_energy
-    return same_nre(nre[i], nre[j]) and abs(energies[i] - energies[j]) < SAME_ENERGY
+    return (not (_is_optimization(computed_data, i) and _is_optimization(computed_data, j))
+            or abs(energies[i] - energies[j]) < SAME_ENERGY)
 
 
-def _vertical_absorption(computed_data: ComputedData, label: str, method: Optional[str],
-                         solvent: Optional[str]) -> tuple[Optional[float], Optional[str], Optional[str]]:
-    """(energy in cm-1, log file, None) of the state in the first TD log at the ground-state geometry with the
-    same method and medium, or (None, None, reason)."""
-    es, other = computed_data.results.excited_states, None
+def _vertical_absorption(computed_data: ComputedData, label: str, method: Optional[str], solvent: Optional[str],
+                         regime: Optional[str]) -> tuple[Optional[int], Optional[int], Optional[str]]:
+    """(log index, state index, None) of the TD log at the ground-state geometry with this state, the same method and the
+    same medium, or (None, None, reason): the first one in the regime of the emission, else the first one."""
+    found, other = [], None
+    es = computed_data.results.excited_states
     for i, log_file in enumerate(computed_data.metadata.log_files):
         symmetries = es.et_sym[i]
         if _is_excited(computed_data, i) or not symmetries or not es.et_energies[i]:
@@ -87,8 +117,11 @@ def _vertical_absorption(computed_data: ComputedData, label: str, method: Option
         elif computed_data.comp_details.general.solvent[i] != solvent:
             other = other or f"{log_file} is in another medium"
         else:
-            return es.et_energies[i][k], log_file, None
-    return None, None, other or f"no excited-state calculation with {label} at the ground-state geometry"
+            found.append((i, k))
+    if not found:
+        return None, None, other or f"no excited-state calculation with {label} at the ground-state geometry"
+    i, k = next(((i, k) for i, k in found if _regime(computed_data, i) == regime), found[0])
+    return i, k, None
 
 
 def _ground_state_zpe(computed_data: ComputedData, solvent: Optional[str]) -> tuple[Optional[float], Optional[str]]:
@@ -103,57 +136,127 @@ def _ground_state_zpe(computed_data: ComputedData, solvent: Optional[str]) -> tu
     return None, reason
 
 
-def _relaxed_state(computed_data: ComputedData, group: list[int], label: str, state_index: int) -> RelaxedState:
-    """Energies of one optimized state, from the logs of its group (same state, same geometry)."""
+def _adiabatic_reason(computed_data: ComputedData, solvent: Optional[str]) -> Optional[str]:
+    """Why no energy relative to the optimized ground state (the reference) can be given, None when it can."""
     wavefunction, general = computed_data.results.wavefunction, computed_data.comp_details.general
-    i = next((i for i in group if "opt_es" in _jobs(computed_data, i)), group[0])
     ref = computed_data.metadata.ref_log_file_idx
-    solvent, method = general.solvent[i], computed_data.comp_details.excited_states.method[i]
-    state = RelaxedState(state=label, log_file=computed_data.metadata.log_files[i], method=method, solvent=solvent,
-                         vertical_emission=float(ev_from_cm1_cclib(computed_data.results.excited_states.et_energies[i][state_index])))
+    if not any("opt" in _jobs(computed_data, j) for j in range(len(general.job_type))):
+        return "no optimization of the ground state among the log files"
+    if wavefunction.total_energy_method[ref] != "SCF" or wavefunction.total_molecular_energy[ref] is None:
+        return "the energy of the reference is not an SCF energy"
+    if general.solvent[ref] != solvent:
+        return "the reference is in another medium"
+    return None
 
-    optimized = any("opt" in _jobs(computed_data, j) for j in range(len(general.job_type)))
-    if not optimized:
-        state.reasons["adiabatic"] = "no optimization of the ground state among the log files"
-    elif wavefunction.total_energy_method[ref] != "SCF" or wavefunction.total_molecular_energy[ref] is None:
-        state.reasons["adiabatic"] = "the energy of the reference is not an SCF energy"
-    elif general.solvent[ref] != solvent:
-        state.reasons["adiabatic"] = "the reference is in another medium"
-    else:
-        state.adiabatic = (wavefunction.optimized_state_energy[i] - wavefunction.total_molecular_energy[ref]) * EV_PER_HARTREE
 
-    energy, log_file, reason = _vertical_absorption(computed_data, label, method, solvent)
+def _zero_zero(computed_data: ComputedData, group: list[int], state: RelaxedState) -> None:
+    """0-0 energy of a state from its adiabatic energy and the frequencies of both states, or the reason of its absence."""
+    if state.adiabatic is None:
+        state.reasons["zero_zero"] = state.reasons["adiabatic"]
+        return
+    zpe = computed_data.results.freq.zero_point_energy
+    zpe_ground, reason = _ground_state_zpe(computed_data, state.solvent)
+    with_zpe = next((j for j in group if zpe[j] is not None), None)
+    if reason is None and with_zpe is None:
+        reason = f"no frequencies of {state.state} at this geometry"
     if reason is None:
-        state.vertical_absorption, state.absorption_log_file = float(ev_from_cm1_cclib(energy)), log_file
+        reason = _imaginary_reason(computed_data, with_zpe, state.state)
+    if reason is None:
+        state.zero_zero = state.adiabatic + (zpe[with_zpe] - zpe_ground) * EV_PER_HARTREE
+    else:
+        state.reasons["zero_zero"] = reason
+
+
+def emission_log(computed_data: ComputedData, group: list[int]) -> int:
+    """Log of the group whose vertical emission is used: in a solvent the first single point out of equilibrium (td_es), else
+    the optimization, else the first log."""
+    if _solvated(computed_data, group[0]):
+        single_point = next((i for i in group if not _is_optimization(computed_data, i)
+                             and _regime(computed_data, i) == NON_EQUILIBRIUM), None)
+        if single_point is not None:
+            return single_point
+    return next((i for i in group if "opt_es" in _jobs(computed_data, i)), group[0])
+
+
+def _stokes_shift(computed_data: ComputedData, state: RelaxedState, solvated: bool) -> None:
+    """Stokes shift of a state with both vertical energies, when they are in the same regime of the solvent."""
+    if solvated and None in (state.absorption_regime, state.emission_regime):
+        state.reasons["stokes_shift"] = ("a log does not print the regime of its solvent (terse output of Gaussian, #t), and "
+                                         "absorption and emission can only be compared in the same one")
+    elif state.absorption_regime != state.emission_regime:
+        missing = ("add a TD single point at the geometry of the excited state, type td_es"
+                   if state.emission_regime == EQUILIBRIUM else "add a TD single point in this regime")
+        state.reasons["stokes_shift"] = (f"the solvent is in {state.absorption_regime} for the absorption and in "
+                                         f"{state.emission_regime} for the emission: {missing}")
+    else:
+        state.stokes_shift = state.vertical_absorption - state.vertical_emission
+
+
+def _relaxed_state(computed_data: ComputedData, config: Config, config_indexes: list[int], group: list[int],
+                   label: str) -> RelaxedState:
+    """Energies of one optimized state, from the logs of its group (same state, same geometry)."""
+    wavefunction, es = computed_data.results.wavefunction, computed_data.results.excited_states
+    details = computed_data.comp_details.excited_states
+    i = next((i for i in group if "opt_es" in _jobs(computed_data, i)), group[0])
+    e = emission_log(computed_data, group)
+    state_index = config.logfiles[config_indexes[e]].excited_state_number - 1
+    ref = computed_data.metadata.ref_log_file_idx
+    solvated = _solvated(computed_data, i)
+    state = RelaxedState(state=label, log_file=computed_data.metadata.log_files[i], method=details.method[i],
+                         solvent=computed_data.comp_details.general.solvent[i],
+                         solvent_model=LINEAR_RESPONSE if solvated else None,
+                         emission_log_file=computed_data.metadata.log_files[e], emission_regime=_regime(computed_data, e),
+                         vertical_emission=float(ev_from_cm1_cclib(es.et_energies[e][state_index])))
+
+    reason = _adiabatic_reason(computed_data, state.solvent)
+    if reason is None and solvated and _regime(computed_data, i) == NON_EQUILIBRIUM:
+        reason = f"{state.log_file} is out of equilibrium with the solvent: give the optimization of {label} (opt_es)"
+    if reason is None:
+        state.adiabatic = (wavefunction.optimized_state_energy[i] - wavefunction.total_molecular_energy[ref]) * EV_PER_HARTREE
+    else:
+        state.reasons["adiabatic"] = reason
+
+    absorption, k, reason = _vertical_absorption(computed_data, label, state.method, state.solvent, state.emission_regime)
+    if reason is None:
+        state.vertical_absorption = float(ev_from_cm1_cclib(es.et_energies[absorption][k]))
+        state.absorption_log_file = computed_data.metadata.log_files[absorption]
+        state.absorption_regime = _regime(computed_data, absorption)
     else:
         state.reasons["vertical_absorption"] = reason
-    es = computed_data.results.excited_states
-    spin_allowed = computed_data.molecule.multiplicity[ref] == 1 and spin_letter(es.et_sym[i][state_index]) == "S"
+    spin_allowed = computed_data.molecule.multiplicity[ref] == 1 and spin_letter(es.et_sym[e][state_index]) == "S"
     if spin_allowed and state.vertical_absorption is not None:
-        state.stokes_shift = state.vertical_absorption - state.vertical_emission
+        _stokes_shift(computed_data, state, solvated)
     if spin_allowed:
-        fosc = es.et_oscs[i][state_index] if es.et_oscs[i] else None
+        fosc = es.et_oscs[e][state_index] if es.et_oscs[e] else None
         if fosc:
-            state.k_r = float(RADIATIVE_RATE_PER_F_CM1_SQUARED * fosc * es.et_energies[i][state_index] ** 2)
+            state.k_r = float(RADIATIVE_RATE_PER_F_CM1_SQUARED * fosc * es.et_energies[e][state_index] ** 2)
             state.lifetime = 1.0 / state.k_r
         else:
             state.reasons["k_r"] = ("the log gives no oscillator strength" if fosc is None
                                     else "the oscillator strength of the emission is printed as zero")
-
-    if state.adiabatic is None:
-        state.reasons["zero_zero"] = state.reasons["adiabatic"]
-        return state
-    zpe_ground, reason = _ground_state_zpe(computed_data, solvent)
-    with_zpe = next((j for j in group if computed_data.results.freq.zero_point_energy[j] is not None), None)
-    if reason is None and with_zpe is None:
-        reason = f"no frequencies of {label} at this geometry"
-    if reason is None:
-        reason = _imaginary_reason(computed_data, with_zpe, label)
-    if reason is None:
-        state.zero_zero = state.adiabatic + (computed_data.results.freq.zero_point_energy[with_zpe] - zpe_ground) * EV_PER_HARTREE
-    else:
-        state.reasons["zero_zero"] = reason
+    _zero_zero(computed_data, group, state)
     return state
+
+
+def relaxed_state_groups(computed_data: ComputedData, config: Config,
+                         config_indexes: list[int]) -> list[tuple[list[int], str]]:
+    """([log indexes], label) of each optimized state at each of its geometries (_same_point)."""
+    groups = []
+    for i, _ in enumerate(computed_data.metadata.log_files):
+        if (not _is_excited(computed_data, i)
+                or computed_data.results.wavefunction.optimized_state_energy[i] is None):     # said once before
+            continue
+        symmetries = computed_data.results.excited_states.et_sym[i]
+        index = emitting_state_index(config.logfiles[config_indexes[i]].excited_state_number, len(symmetries or []))
+        if index is None:
+            continue
+        label = state_caption(symmetries, index)
+        group = next((g for g, name in groups if name == label and _same_point(computed_data, g[0], i)), None)
+        if group is None:
+            groups.append(([i], label))
+        else:
+            group.append(i)
+    return groups
 
 
 def compute_relaxed_states(computed_data: ComputedData, config: Config, config_indexes: list[int]) -> None:
@@ -167,27 +270,14 @@ def compute_relaxed_states(computed_data: ComputedData, config: Config, config_i
     config_indexes : list of int
         Entry of the YAML file (config.logfiles) of each model.
     """
-    derived, groups = computed_data.derived.optimized_excited_states, []
-    derived.relaxed_states, derived.s1_t1_gap = [], None
-    for i, log_file in enumerate(computed_data.metadata.log_files):
-        if (not _is_excited(computed_data, i)
-                or computed_data.results.wavefunction.optimized_state_energy[i] is None):     # said once before
-            continue
-        symmetries = computed_data.results.excited_states.et_sym[i]
-        index = emitting_state_index(config.logfiles[config_indexes[i]].excited_state_number, len(symmetries or []))
-        if index is None:
-            continue
-        label = state_caption(symmetries, index)
-        same_state = [g for g in groups if g[1] == label]
-        group = next((g for g in same_state if _same_point(computed_data, g[0][0], i)), None)
-        if group is not None:
-            group[0].append(i)
-            continue
-        if same_state:
-            messages.warning(f"{log_file} and {computed_data.metadata.log_files[same_state[0][0][0]]} describe {label} at two "
+    derived, log_files = computed_data.derived.optimized_excited_states, computed_data.metadata.log_files
+    groups, first = relaxed_state_groups(computed_data, config, config_indexes), {}
+    for group, label in groups:
+        if label in first:
+            messages.warning(f"{log_files[group[0]]} and {log_files[first[label]]} describe {label} at two "
                              "geometries: their energies and frequencies are not combined.")
-        groups.append(([i], label, index))
-    derived.relaxed_states = [_relaxed_state(computed_data, *group) for group in groups]
+        first.setdefault(label, group[0])
+    derived.relaxed_states = [_relaxed_state(computed_data, config, config_indexes, *group) for group in groups]
     derived.s1_t1_gap = _s1_t1_gap(derived.relaxed_states)
 
 

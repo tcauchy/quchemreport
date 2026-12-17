@@ -21,7 +21,7 @@ import cclib
 import numpy as np
 
 from quchemreport.config.config import Config
-from quchemreport.utility_services.log_data import LogData, level_of_theory, program_version_label
+from quchemreport.utility_services.log_data import EXCITED_GEOMETRY_TYPES, GAS_PHASE, LogData, level_of_theory, program_version_label
 from quchemreport.utility_services import atom_order, molecule_graph, units
 from quchemreport.parser_engine.orca_soc import read_orca_soc
 from quchemreport.utility_services.errors import QuchemreportError
@@ -632,7 +632,7 @@ def solvent_description(metadata):
         request = solvation_request(metadata)
         if request is not None:
             return f"unknown (the input asks for {request}, model not read)", "unknown"
-        return "none (gas phase)", None
+        return GAS_PHASE, None
     name = metadata.get("solvent_name")
     epsilon = (metadata.get("solvent_params") or {}).get("epsilon")
     details = model + (f", dielectric constant {epsilon:.2f}" if epsilon is not None else "")
@@ -666,6 +666,7 @@ def td_param_subsection(data_model: LogData, data_json, data):
     # approximation" line (cclib); the gauge of the CD and CPL spectra depends on it (audit finding F-SCI-3)
     if etenergies is not None and len(etenergies):
         try_update_value(data_model, "comp_details.excited_states.method", data.metadata, ['excited_states_method'])
+        try_update_value(data_model, "comp_details.excited_states.solvation", data.metadata, ['excited_states_solvation'])
     ## TODO:
     # data_model.comp_details.excited_states.et_sym_constraints = 'N/A/'
 
@@ -1369,8 +1370,7 @@ def align_atom_order(data_list, config: Config) -> None:
     them. Optimized excited states have their own geometry and are left out (the maintainer set
     them aside on 06/12/2026, audit point A2).
     """
-    excited = {"opt_es", "freq_es"}
-    ground = [m for m in data_list if not excited & set(m.comp_details.general.job_type or [])
+    ground = [m for m in data_list if not EXCITED_GEOMETRY_TYPES & set(m.comp_details.general.job_type or [])
               and m.results.geometry.elements_3D_coords is not None]
     reference_idx = next((i for i, entry in enumerate(config.logfiles) if entry.reference), None)
     reference = next((m for m in ground if m.metadata.config_idx == reference_idx), ground[0] if ground else None)

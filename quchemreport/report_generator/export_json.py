@@ -148,6 +148,7 @@ def _log_entry(cd: ComputedData, i: int):
         "free_energy_hartree": f.free_energy[i],
         "entropy_hartree_per_K": f.entropy[i],
         "excited_states_method": cd.comp_details.excited_states.method[i],
+        "excited_states_solvation": cd.comp_details.excited_states.solvation[i],
         "chiroptical_spectra": _chiroptical_spectra(cd, i),
         "excited_states": _excited_states(cd, i),
     }
@@ -205,6 +206,8 @@ def _relaxed_states(cd: ComputedData):
         return None
     return {
         "states": [{"state": s.state, "file": s.log_file, "method": s.method, "solvent": s.solvent,
+                    "solvent_model": s.solvent_model, "vertical_absorption_solvent": s.absorption_regime,
+                    "vertical_emission_solvent": s.emission_regime, "vertical_emission_file": s.emission_log_file,
                     "vertical_absorption_eV": s.vertical_absorption, "vertical_absorption_file": s.absorption_log_file,
                     "adiabatic_eV": s.adiabatic, "zero_zero_eV": s.zero_zero, "vertical_emission_eV": s.vertical_emission,
                     "stokes_shift_eV": s.stokes_shift, "fluorescence_rate_s-1": s.k_r,

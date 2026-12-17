@@ -64,6 +64,7 @@ made (tested with cclib master on the whole test suite), with these losses:
 | solute coordinates of ORCA openCOSMO-RS outputs | none in the report (the output, which has no SCF energy, is refused); cclib reads the coordinates of the solvent |
 | DFT integration grid, RI and auxiliary basis sets (PR #1988) | rows absent from the computational details (the default grid of Gaussian 09 is still mentioned) |
 | `<S^2>` after the SCF (`spinexpect`, PR #1990) | no spin contamination of the ions and of open-shell references: no value, no warning |
+| solvation regime of the excited states (`excited_states_solvation`) | in a solvent, no Stokes shift (the report says that the regime is not printed) and the emission of the optimization, in equilibrium, even with a `td_es` log |
 | UHF and ROHF references of Gaussian read as Hartree-Fock | Gaussian MP2 and coupled cluster ions are taken for Hartree-Fock: the level of theory check lets them pass with a Hartree-Fock reference, and refuses them with a reference of their own method |
 
 The installation of the laboratory (`/applis/cclib`) has all of them.

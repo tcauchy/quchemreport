@@ -215,6 +215,12 @@ class CompDetailsFreq(CustomModel):
     anharmonicity: List[List[float]] = None # TODO : TO CHECK (NOT SURE FOR TYPE)
 
 
+# Types of the calculations at the optimized geometry of an excited state: their geometry is not that of the reference
+EXCITED_GEOMETRY_TYPES = {"opt_es", "freq_es", "td_es"}
+# comp_details.general.solvent of a calculation without implicit solvent (scanlog.solvent_description)
+GAS_PHASE = "none (gas phase)"
+
+
 class CompDetailsExcitedStates(CustomModel):
     """Number of computed excited states."""
     # number of excited states computed
@@ -226,6 +232,10 @@ class CompDetailsExcitedStates(CustomModel):
     # "TD-DFT" or "RPA" (full linear response), "TDA" or "CIS" (Tamm-Dancoff), or another name (EOM-CCSD...);
     # it chooses the gauge of the CD and CPL spectra (chiroptics.spectrum_rotatory_strengths)
     method: str = None
+    # implicit solvent of the excitation energies, as printed (cclib metadata excited_states_solvation): "equilibrium"
+    # (default of the excited state optimizations of Gaussian and ORCA) or "non-equilibrium" (default of their single
+    # points); None in the gas phase or when the log does not print it (data_enrichment.relaxed_states; F-SCI-6)
+    solvation: str = None
     # et_sym_constraints: str = None # TODO: Maybe Later
 
 

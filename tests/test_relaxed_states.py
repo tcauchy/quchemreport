@@ -222,6 +222,82 @@ def test_table_and_json():
     assert [s["state"] for s in data["states"]] == ["S1", "T1"] and data["states"][0]["zero_zero_eV"] is None
 
 
+# Implicit solvent (part D of F-SCI-6): the regime of each energy is printed by the program
+
+B = "gaussian/butadiene_water/"
+BUTADIENE = [(B + "OPT.log", ["opt"]), (B + "TD.log", ["td"]), (B + "OPT_ES1.log", ["opt_es"])]
+
+
+def test_optimization_in_a_solvent_gives_the_emission_in_equilibrium():
+    """Butadiene in water: the Stokes shift of the two usual logs would subtract two regimes, 0.41 eV too large."""
+    s1 = states(computed(BUTADIENE))["S1"]
+    assert "Using equilibrium solvation" in text(B + "OPT_ES1.log") and "Using non-equilibrium" in text(B + "TD.log")
+    assert (s1.absorption_regime, s1.emission_regime) == ("non-equilibrium", "equilibrium")
+    assert s1.adiabatic == pytest.approx((e_td(B + "OPT_ES1.log") - scf(B + "OPT.log")) * EV, abs=2e-4)
+    assert s1.stokes_shift is None and "type td_es" in s1.reasons["stokes_shift"]
+
+
+def test_single_point_out_of_equilibrium_gives_the_emission():
+    cd = computed(BUTADIENE + [(B + "TD_ES1.log", ["td_es"])])
+    (s1,) = cd.derived.optimized_excited_states.relaxed_states
+    assert s1.vertical_emission == pytest.approx(excitation(B + "TD_ES1.log"), abs=1e-4)                  # 5.086, not 4.678
+    assert s1.emission_log_file == "TD_ES1.log" and s1.log_file == "OPT_ES1.log"
+    assert s1.stokes_shift == pytest.approx(excitation(B + "TD.log") - excitation(B + "TD_ES1.log"), abs=2e-4)
+    assert s1.adiabatic == pytest.approx((e_td(B + "OPT_ES1.log") - scf(B + "OPT.log")) * EV, abs=2e-4)   # in equilibrium
+    tex = table(cd)
+    assert "vertical absorption in non-equilibrium, vertical emission in non-equilibrium" in tex
+    data = export_json.results(cd)["relaxed_excited_states"]["states"][0]
+    assert data["vertical_emission_solvent"] == "non-equilibrium" and data["solvent_model"] == "linear response"
+
+
+def test_absorption_in_the_regime_of_the_emission():
+    """Two TD logs at the ground-state geometry: the one in the regime of the emission is used."""
+    s1 = states(computed([BUTADIENE[0], BUTADIENE[1], (B + "TD_eq.log", ["td"]), BUTADIENE[2]]))["S1"]
+    assert s1.absorption_log_file == "TD_eq.log" and s1.absorption_regime == s1.emission_regime == "equilibrium"
+    assert s1.stokes_shift == pytest.approx(excitation(B + "TD_eq.log") - excitation(B + "OPT_ES1.log"), abs=2e-4)
+
+
+def test_orca_prints_the_regime_too():
+    d = "orca7/butadiene_water/"
+    logs = [(d + "OPT.out", ["opt"]), (d + "TD.out", ["td"]), (d + "OPT_ES1.out", ["opt_es"])]
+    assert states(computed(logs))["S1"].stokes_shift is None
+    s1 = states(computed(logs + [(d + "TD_ES1.out", ["td_es"])]))["S1"]
+    state = r"STATE\s+1:\s+E=\s+\d+\.\d+ au\s+(\d+\.\d+) eV"
+    assert s1.vertical_emission == pytest.approx(last(state, d + "TD_ES1.out"), abs=1e-3)
+    assert s1.stokes_shift == pytest.approx(last(state, d + "TD.out") - last(state, d + "TD_ES1.out"), abs=2e-3)
+
+
+E_AC = "gaussian/acetaldehyde_ethanol/"
+ACETALDEHYDE = [(E_AC + "OPT_FREQ.log", ["opt", "freq"]), (E_AC + "TD.log", ["td"]), (E_AC + "OPT_FREQ_ES1.log", ["opt_es", "freq_es"]),
+                (E_AC + "TD_ES1.log", ["td_es"])]
+
+
+def test_gaussian_documentation_example_linear_response():
+    """Values published by Gaussian, Inc. (gaussian.com/scrf, fluorescence of acetaldehyde, B3LYP/6-31+G(d,p), ethanol)."""
+    s1 = states(computed(ACETALDEHYDE))["S1"]
+    assert s1.vertical_absorption == pytest.approx(4.3767, abs=1e-4)
+    assert s1.adiabatic == pytest.approx((-153.705917055 + 153.851763001) * EV, abs=2e-4)
+    pattern = r"Sum of electronic and zero-point Energies=\s+(-?\d+\.\d+)"
+    assert s1.zero_zero == pytest.approx((last(pattern, E_AC + "OPT_FREQ_ES1.log") - last(pattern, E_AC + "OPT_FREQ.log")) * EV, abs=2e-4)
+
+
+def test_spectra_and_density_differences_are_not_computed_twice():
+    from quchemreport.data_enrichment.optimized_excited_states import redundant_logs
+    cd = computed(BUTADIENE + [(B + "TD_ES1.log", ["td_es"])])
+    assert redundant_logs(cd, [([2, 3], "S1")]) == ({2}, {3})          # spectra of TD_ES1, density difference of OPT_ES1
+    assert redundant_logs(cd, [([2], "S1")]) == (set(), set())         # without td_es, nothing is left out
+
+
+def test_td_es_needs_the_number_of_its_state(tmp_path):
+    from pydantic import ValidationError
+    from quchemreport.config.config import LogFile
+    log = tmp_path / "a.log"
+    log.write_text("")
+    assert LogFile(path=log, type="td_es", excited_state_number=1).type == ["td_es"]
+    with pytest.raises(ValidationError, match="excited_state_number must be set"):
+        LogFile(path=log, type="td_es")
+
+
 def test_nothing_without_an_optimized_excited_state():
     cd = computed([(H + "OPT.log", ["opt"]), (H + "TD.log", ["td"])])
     assert cd.derived.optimized_excited_states.relaxed_states == []

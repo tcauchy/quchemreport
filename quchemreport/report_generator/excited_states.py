@@ -304,7 +304,9 @@ def render_excited_state_transitions_table(doc, computed_data: ComputedData, log
         q_ct = computed_data.derived.excited_states.q_ct[log_idx]
     
     if is_optimized:
-        title = "Table. Excited state at its optimized geometry (vertical emission)."
+        regime = computed_data.comp_details.excited_states.solvation[log_idx]
+        title = ("Table. Excited state at its optimized geometry (vertical emission"
+                 + (f", solvent in {regime}" if regime else "") + ").")
     else:
         title = "Table. Vertical excitations from the ground state."
 

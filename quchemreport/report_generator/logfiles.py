@@ -44,7 +44,8 @@ def quality_warnings(computed_data):
 JOB_SEQUENCE = {"opt": (0, "Ground-state optimization"), "freq": (1, "Frequencies"),
                 "td": (2, "Vertical excited states"), "sp": (3, "Single points"),
                 "nmr": (4, "NMR"), "opt_es": (5, "Excited-state optimizations"),
-                "freq_es": (6, "Excited-state frequencies")}
+                "freq_es": (6, "Excited-state frequencies"),
+                "td_es": (7, "Excited states at that geometry")}
 
 
 def logfile_rows(computed_data, config):
@@ -86,7 +87,7 @@ def logfile_rows(computed_data, config):
         details = []
         if "td" in jobs:
             details.append(states_summary(computed_data.results.excited_states.et_sym[i]))
-        if "opt_es" in jobs:
+        if "opt_es" in jobs or "td_es" in jobs:
             state = optimized_state_name(computed_data, config, i)
             if state:
                 details.append(state)

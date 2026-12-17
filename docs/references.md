@@ -87,6 +87,12 @@ Status of each entry:
   cross section = lambda^4 E(lambda) / (8 pi n^2 c tau_rad), E in photons, of area 1. Used for: the meaning of the emission
   spectrum, `spectrum_plots.plot_emission`.
 
+- D. Jacquemin, I. Duchemin, X. Blase, "0-0 Energies Using Hybrid Schemes: Benchmarks of TD-DFT, CIS(D), ADC(2), CC2, and
+  BSE/GW Formalisms for 80 Real-Life Compounds", *J. Chem. Theory Comput.* **2015**, 11, 5340-5359.
+  DOI [10.1021/acs.jctc.5b00619](https://doi.org/10.1021/acs.jctc.5b00619). DOI checked; section 2 and eqs. 1-8 read
+  (17/12/2026, open access): adiabatic and 0-0 energies in equilibrium with the solvent, vertical transitions out of
+  equilibrium; linear response overestimates the effect of the solvent. Used for: `relaxed_states`.
+
 ## Conceptual DFT and charges
 
 - R. G. Parr, W. Yang, "Density functional approach to the frontier-electron theory of chemical

@@ -485,6 +485,28 @@ reverse of the absorption picture of the same transition; the transition density
 emitting state are drawn as in 5.6. Emission and CPL spectra use the same bands as absorption.
 Emission is vertical, without vibronic structure.
 
+**In a solvent, one more calculation.** A vertical transition is faster than the reorientation of the solvent: only its
+electrons follow (non-equilibrium). The geometries, the frequencies, the adiabatic and the 0-0 energies are in equilibrium. Gaussian
+and ORCA choose these regimes by default, so that the optimization of S1 gives its emission energy **in equilibrium**, which is not
+the one of the fluorescence: for butadiene in water, 4.68 instead of 5.09 eV (Gaussian), 5.03 instead of 5.63 eV (ORCA).
+Add a TD single point at the geometry of S1, with the same solvent, and declare it `td_es`:
+
+```
+Gaussian:  #p PBE1PBE/6-31G(d) scrf=(solvent=water) td=(nstates=3) geom=check guess=read     (checkpoint of OPT_ES1)
+ORCA:      ! PBE0 def2-SVP CPCM(water)     %tddft nroots 3 end     * xyzfile 0 1 OPT_ES1.xyz
+```
+
+```yaml
+  - path: TD_ES1.log
+    type: td_es
+    excited_state_number: 1
+```
+
+The vertical emission, the Stokes shift, the fluorescence rate and the emission spectrum are then those of this log. Without it,
+the report gives the emission in equilibrium, says so, and leaves the Stokes shift out: the absorption of a `td` log is out of
+equilibrium. The regime is read in each log (Gaussian does not print it with `#t`: use `#p` or `#`). In the gas phase this log is
+not needed.
+
 **Comparing the emission spectrum with an experiment.** The curve is the molar coefficient of stimulated emission
 $\epsilon_{em}$, in L mol$^{-1}$ cm$^{-1}$: the equivalent of the absorption coefficient for the emission, on the same scale.
 A measured spectrum is converted to this unit with the fluorescence quantum yield $\Phi$ (integrating sphere), the lifetime

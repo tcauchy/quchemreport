@@ -18,6 +18,7 @@ from quchemreport.utility_services.naming import emitting_state_index, spin_lett
 from quchemreport.data_enrichment.excited_states import _has_orbitals, add_dissymmetry, spectrum_fwhm
 from quchemreport.utility_services import messages
 from quchemreport.data_enrichment.section_status import mark
+from quchemreport.data_enrichment.relaxed_states import emission_log, relaxed_state_groups
 
 
 def compute_optimized_ES_emission_and_CPL_spectrum(computed_data: ComputedData, log_idx: int, emi_state: int, do_emi: bool,
@@ -348,6 +349,25 @@ def compute_optimized_state_energies(computed_data: ComputedData, list_data_mode
                   f"computed ({reason}).")
 
 
+def redundant_logs(computed_data: ComputedData, groups) -> tuple[set[int], set[int]]:
+    """Logs of an optimized state (relaxed_states.relaxed_state_groups) whose emission and CPL spectra, and whose density
+    difference, are left out when another log gives them (17/12/2026, F-SCI-6, part D).
+
+    In a solvent the spectra come from the single point out of equilibrium (td_es) and not from the optimization, whose
+    emission energy is in equilibrium (relaxed_states.emission_log): 0.4 eV apart for butadiene in water. The density
+    difference of the single point is that of the optimization, at the same geometry: computed once. Without a td_es log
+    nothing is left out."""
+    without_spectra, without_densities = set(), set()
+    for group, _ in groups:
+        single_points = {i for i in group if "td_es" in computed_data.comp_details.general.job_type[i]}
+        if not single_points:
+            continue
+        without_spectra |= set(group) - {emission_log(computed_data, group)}
+        if set(group) - single_points:
+            without_densities |= single_points
+    return without_spectra, without_densities
+
+
 def compute_optimized_excited_states(computed_data: ComputedData, list_data_models: List[LogData],
                                      ref_data: LogData, config: Config,
                                      compute_flags: ComputeFlags, step: float, settings: Settings) -> None:
@@ -382,6 +402,8 @@ def compute_optimized_excited_states(computed_data: ComputedData, list_data_mode
     messages.info(" Compute : Computing Optimized Excited States")
     messages.info("=================================================================")
     
+    without_spectra, without_densities = redundant_logs(
+        computed_data, relaxed_state_groups(computed_data, config, [m.metadata.config_idx for m in list_data_models]))
     for log_idx,log in enumerate(list_data_models):
         log_file = log.metadata.log_file
         jobs = log.comp_details.general.job_type
@@ -391,7 +413,7 @@ def compute_optimized_excited_states(computed_data: ComputedData, list_data_mode
         
         emi_state = config.logfiles[log.metadata.config_idx].excited_state_number
         
-        if (do_emi or do_CPL):
+        if (do_emi or do_CPL) and log_idx not in without_spectra:
             messages.info("\n-----------------------------------------------------------------")
             messages.info(" Compute : Computing Optimized Excited States : Absorption and CPL Spectrum")
             messages.info(f" (Source : {log_file})")
@@ -399,11 +421,11 @@ def compute_optimized_excited_states(computed_data: ComputedData, list_data_mode
             
             compute_optimized_ES_emission_and_CPL_spectrum(computed_data, log_idx, emi_state, do_emi, do_CPL,
                                                       settings.spectra.range_cm)
-            if do_emi:
-                compute_phosphorescence(computed_data, log_idx, emi_state, settings.spectra.range_cm)
+        if do_emi:
+            compute_phosphorescence(computed_data, log_idx, emi_state, settings.spectra.range_cm)
         
         
-        if do_transitions_and_EDD:
+        if do_transitions_and_EDD and log_idx not in without_densities:
             messages.info("\n-----------------------------------------------------------------")
             messages.info(" Compute : Computing Optimized Excited States : Transition and EDD")
             messages.info(f" (Source : {log_file})")

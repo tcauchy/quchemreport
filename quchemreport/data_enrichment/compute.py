@@ -164,6 +164,7 @@ def extract_simple_data(list_data_models: List[LogData], ref_data:LogData, compu
         # Extract Excited States Computational Details
         computed_data.comp_details.excited_states.nb_et_states[i] = log.comp_details.excited_states.nb_et_states
         computed_data.comp_details.excited_states.method[i] = log.comp_details.excited_states.method
+        computed_data.comp_details.excited_states.solvation[i] = log.comp_details.excited_states.solvation
         
         # Extract Geometry Results
         computed_data.results.geometry.elements_3D_coords[i] = log.results.geometry.elements_3D_coords

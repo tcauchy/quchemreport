@@ -95,7 +95,7 @@ def render_optimized_ES_transitions(section, computed_data: ComputedData, layout
     isContentAdded = False
 
     for i, _ in enumerate(log_files):
-        if job_types[i] == None or "opt_es" not in job_types[i]:
+        if job_types[i] == None or not {"opt_es", "td_es"} & set(job_types[i]):
             continue
 
         emi_state = config_logfile(config, computed_data, i).excited_state_number
@@ -150,6 +150,22 @@ def _ev_and_nm(energy):
     return NoEscape(NOT_GIVEN) if energy is None else f"{energy:.3f} ({NM_PER_CM * EV_PER_CM1 / energy:.0f} nm)"
 
 
+def _regime_sentence(states) -> str:
+    """Solvent of the energies of the table: which are in equilibrium (relaxed_states)."""
+    if not any(s.solvent_model for s in states):
+        return ""
+    parts = []
+    for name, values in (("vertical absorption", [(s.state, s.absorption_regime) for s in states if s.vertical_absorption]),
+                         ("vertical emission", [(s.state, s.emission_regime) for s in states])):
+        regimes = {}
+        for state, regime in values:
+            regimes.setdefault(regime or "a regime that the log does not print", []).append(state)
+        parts += [f"{name} in {regime}" + (f" ({', '.join(names)})" if len(regimes) > 1 else "")
+                  for regime, names in regimes.items()]
+    return (" Implicit solvent, linear response: adiabatic and 0-0 energies in equilibrium, " + ", ".join(parts)
+            + " (non-equilibrium: only the electrons of the solvent follow a vertical transition).")
+
+
 def render_relaxed_states(section: Container, computed_data: ComputedData) -> bool:
     """Table of the adiabatic, 0-0 and vertical energies of the optimized excited states, the reasons of the missing ones,
     and the adiabatic S1 - T1 energy (data_enrichment.relaxed_states; audit finding F-SCI-6, 17/12/2026).
@@ -179,11 +195,12 @@ def render_relaxed_states(section: Container, computed_data: ComputedData) -> bo
                            NoEscape(NOT_GIVEN) if s.lifetime is None else _lifetime_text(s.lifetime)])
         table.add_hline()
     section.append(NoEscape(r'\end{center}'))
-    note = RELAXED_STATES_NOTE + (RATE_NOTE if any(s.k_r is not None for s in derived.relaxed_states) else "")
+    note = (RELAXED_STATES_NOTE + escape_latex(_regime_sentence(derived.relaxed_states))
+            + (RATE_NOTE if any(s.k_r is not None for s in derived.relaxed_states) else ""))
     if derived.s1_t1_gap is not None:
         note += rf" Adiabatic S1{{-}}T1 energy difference: {derived.s1_t1_gap:.3f} eV."
     names = {"adiabatic": "adiabatic energy", "vertical_absorption": "vertical absorption", "zero_zero": "0-0 energy",
-             "k_r": "fluorescence rate"}
+             "stokes_shift": "Stokes shift", "k_r": "fluorescence rate"}
     missing = {}
     for s in derived.relaxed_states:
         # one reason per state when the 0-0 energy is missing for want of the adiabatic energy
