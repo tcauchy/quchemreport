@@ -157,7 +157,10 @@ def compute_phosphorescence(computed_data: ComputedData, log_idx: int, emi_state
     k_mean = sum(s.k_r for s in sublevels) / len(sublevels)
     energies = [s.energy for s in sublevels]
     td_start, td_end, numpts = spectra.spectrum_grid(energies, spectrum_fwhm(computed_data), range_cm)
-    heights = [spectra.absorption_heights([s.fosc for s in sublevels], spectrum_fwhm(computed_data))]
+    # Mean of the bands of the sublevels, as for k_r: a molecule in T1 is in one sublevel at a time (thermal equilibrium),
+    # so its coefficient of stimulated emission is their mean. Until 17/12/2026 the bands were added, which gives the
+    # absorption coefficient S0 -> T1, three times larger (Thomas Cauchy's decision; g_u = 3 in Strickler-Berg eq. 1).
+    heights = [spectra.absorption_heights([s.fosc / len(sublevels) for s in sublevels], spectrum_fwhm(computed_data))]
     xvalues, spectrum = spectra.gaussian_spectrum(td_start, td_end, numpts, energies, heights, spectrum_fwhm(computed_data))
     computed_data.derived.optimized_excited_states.phosphorescence[log_idx] = Phosphorescence(
         state=label, sublevels=sublevels, k_r=k_mean, lifetime=1.0 / k_mean if k_mean > 0 else None,

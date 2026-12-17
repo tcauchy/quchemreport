@@ -519,6 +519,8 @@ oscillator strength to S0 and radiative rate of the three sublevels of T1, $k_r 
 s$^{-1}$ ($\tilde\nu$ in cm$^{-1}$; Strickler and Berg 1962, refractive index 1: in a medium of index $n$
 the rate is $n^2$ times larger), and their mean (sublevels in thermal equilibrium) with its inverse,
 the **radiative** lifetime; the measured lifetime is shorter (non-radiative decay is not computed).
+The phosphorescence spectrum is the molar coefficient of stimulated emission of T1 (5.8), the mean of the three sublevels like
+the rate; the absorption S0 $\to$ T1 is three times larger, as it adds them.
 Acetone T1: 530 nm, mean radiative rate 95.8 s$^{-1}$, radiative lifetime 10.4 ms. Gaussian does not
 compute these couplings.
 

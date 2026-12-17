@@ -284,6 +284,10 @@ def plot_absorption(et_energies: Sequence[float], et_oscs: Sequence[float], xval
                     file_name, spectra=spectra)
 
 
+# Axis of the emission and phosphorescence spectra (meaning: plot_emission)
+STIMULATED_EMISSION_LABEL = 'Molar stimulated emission coefficient $\\epsilon_{em}$\n/ L mol$^{-1}$ cm$^{-1}$'
+
+
 def plot_emission(et_energies: Sequence[float], et_oscs: Sequence[float], xvalues: np.ndarray, spectrum: np.ndarray,
           file_name: str | None = None, *, spectra: SpectrumSettings) -> None:
     """Emission spectrum of an optimized excited state; saved as file_name
@@ -301,7 +305,7 @@ def plot_emission(et_energies: Sequence[float], et_oscs: Sequence[float], xvalue
     measured spectrum (docs/manual/manual.md, section 5.8). With k_r from f (Strickler-Berg, n = 1) the area of the band is the same to
     1.5e-7 (tests/test_emission_spectrum.py)."""
     spectrum_figure(xvalues, spectrum[0], et_energies, et_oscs,
-                    'Molar stimulated emission coefficient $\\epsilon_{em}$\n/ L mol$^{-1}$ cm$^{-1}$', 'Oscillator strength',
+                    STIMULATED_EMISSION_LABEL, 'Oscillator strength',
                     file_name, spectra=spectra)
 
 
@@ -441,9 +445,10 @@ def plot_phosphorescence(energies: Sequence[float], foscs: Sequence[float], xval
     """Phosphorescence spectrum of the sublevels of a triplet, saved as file_name
     (naming.phosphorescence_spectrum_picture).
 
-    Parameters as plot_emission: the sticks are the sublevels with their oscillator strengths.
+    Parameters as plot_emission, and same quantity: the mean of the three sublevels, in thermal equilibrium. The sticks are the
+    sublevels with their oscillator strengths.
     """
     spectrum_figure(xvalues, spectrum[0], energies, foscs,
-                    r'molar emission / L mol$^{-1}$ cm$^{-1}$', 'Oscillator strength',
+                    STIMULATED_EMISSION_LABEL, 'Oscillator strength',
                     file_name, sci_sticks=True,
                     spectra=spectra)

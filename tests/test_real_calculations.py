@@ -539,6 +539,12 @@ def test_phosphorescence_from_optimized_triplet(tmp_path):
     assert phospho.state == "T1" and len(phospho.sublevels) == 3
     assert abs(1e7 / phospho.sublevels[0].energy - 531) < 2
     assert 80 < phospho.k_r < 110 and 8e-3 < phospho.lifetime < 13e-3
+    # The curve is the stimulated emission of T1, tied to its mean rate (Sperber et al. 1988, eq. 1, integrated over the
+    # narrow group of sublevels; tests/test_emission_spectrum.py): area = NA / (1000 ln 10) k_r / (8 pi c nu^2). Three
+    # times larger until 17/12/2026: the sublevels were added.
+    area = np.trapezoid(phospho.spectrum[0], phospho.xvalues)
+    nu = np.mean([s.energy for s in phospho.sublevels])
+    assert area == pytest.approx(6.02214076e23 / (1000 * np.log(10)) * phospho.k_r / (8 * np.pi * 2.99792458e10 * nu ** 2), rel=1e-3)
     spectrum_plots.jablonski(computed.results.excited_states.soc[0], file_name=str(tmp_path / "img-Jablonski.png"))
     assert (tmp_path / "img-Jablonski.png").is_file()
 

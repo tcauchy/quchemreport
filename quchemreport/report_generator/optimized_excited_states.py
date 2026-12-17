@@ -74,7 +74,8 @@ def render_phosphorescence(section, output_dir, computed_data: ComputedData, lay
         if pictures.drawn(picture):
             figure_one_col(section, picture, taillePng="10cm", caption=(
                 f"Calculated phosphorescence spectrum: one Gaussian band (FWHM = {fwhm_text(computed_data)}) per sublevel "
-                "of the triplet, weighted by its oscillator strength." + ABSORPTION_BANDS_SOURCE), output_dir=output_dir)
+                "of the triplet, weighted by its oscillator strength." + EMISSION_CURVE_TRIPLET + ABSORPTION_BANDS_SOURCE),
+                output_dir=output_dir)
         render_soc_couplings(section, output_dir, computed_data, log_idx, layout, pictures=pictures)
         added = True
     return added
@@ -199,6 +200,8 @@ def render_relaxed_states(section: Container, computed_data: ComputedData) -> bo
 EMISSION_CURVE = (" The curve is the molar coefficient of stimulated emission, equal to the absorption coefficient of the same "
                   "transition: a measured emission spectrum is converted to it with its quantum yield and lifetime (Sperber et "
                   "al., Opt. Quantum Electron. 1988, 20, 395, doi:10.1007/bf00632467, eq. 1).")
+EMISSION_CURVE_TRIPLET = (" The curve is the molar coefficient of stimulated emission of the triplet: the mean of the bands of its "
+                          "sublevels, in thermal equilibrium as for the radiative rate.")
 CPL_CURVE = (" The curve is the difference of the molar coefficients of stimulated emission of left and right circularly "
              "polarized light; divided by the emission spectrum, it gives g.")
 

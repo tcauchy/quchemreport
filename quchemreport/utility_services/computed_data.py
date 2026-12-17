@@ -657,7 +657,8 @@ class Phosphorescence:
     lifetime : float or None
         1 / k_r (s); None when k_r is 0.
     xvalues, spectrum : numpy.ndarray
-        Phosphorescence spectrum (cm-1, molar absorption coefficient scale of spectra.absorption_heights).
+        Phosphorescence spectrum (cm-1; molar coefficient of stimulated emission of the triplet, L mol-1 cm-1: mean of the
+        sublevels).
     """
     state: str
     sublevels: List[PhosphorescenceSublevel]
