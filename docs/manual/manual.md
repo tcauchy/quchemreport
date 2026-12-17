@@ -456,10 +456,10 @@ is the vertical emission. The table of the emitting state has the columns of 5.6
 A second table gives, for each optimized state, the energies to compare with an experiment (here acetone,
 Gaussian, PBE0/6-31G(d), gas phase):
 
-| State | Vertical absorption | Adiabatic | Vertical emission | Stokes shift | $k_r$ | $\tau_r$ |
-|---|---|---|---|---|---|---|
-| S1 | 4.456 eV (278 nm) | 3.964 eV | 3.122 eV (397 nm) | 1.334 eV | 3.0 $\times$ 10$^5$ s$^{-1}$ | 3.4 µs |
-| T1 | 3.733 eV (332 nm) | 3.188 eV | 2.093 eV (592 nm) | not given | not given | not given |
+| State | Vertical absorption | Adiabatic | 0-0 | Vertical emission | Stokes shift | $k_r$ | $\tau_r$ |
+|---|---|---|---|---|---|---|---|
+| S1 | 4.456 eV (278 nm) | 3.964 eV | 3.905 eV | 3.122 eV (397 nm) | 1.334 eV | 3.0 $\times$ 10$^5$ s$^{-1}$ | 3.4 µs |
+| T1 | 3.733 eV (332 nm) | 3.188 eV | not given | 2.093 eV (592 nm) | not given | not given | not given |
 
 - **Adiabatic**: the excited state at its own optimized geometry minus the ground state at its geometry.
 - **0-0**: the adiabatic energy plus the difference of the harmonic zero-point energies (not scaled). It needs the

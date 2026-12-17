@@ -128,6 +128,18 @@ def test_optimization_and_frequencies_make_one_state_and_a_saddle_point_has_no_0
     assert s1.zero_zero is None and "S1 has an imaginary frequency (560i cm-1)" in s1.reasons["zero_zero"]
 
 
+def test_0_0_energy_of_acetone():
+    """S1 is a minimum: 0-0 = difference of the sums E + ZPE printed by Gaussian (6 decimals in hartree for S1; FREQ.log of
+    the ground state also)."""
+    pattern = r"Sum of electronic and zero-point Energies=\s+(-?\d+\.\d+)"
+    cd = computed(ACETONE + [(A + "FREQ_ES1.log", ["freq_es"])])
+    s1 = states(cd)["S1"]
+    assert len(cd.derived.optimized_excited_states.relaxed_states) == 2 and s1.log_file == "OPT_ES1.log"
+    assert s1.zero_zero == pytest.approx((last(pattern, A + "FREQ_ES1.log") - last(pattern, A + "FREQ.log")) * EV, abs=2e-4)
+    assert s1.zero_zero == pytest.approx(3.905, abs=1e-3) and s1.zero_zero < s1.adiabatic
+    assert "&3.964&3.905 (317 nm)&" in table(cd)
+
+
 def test_0_0_energy_is_the_difference_of_the_sums_of_gaussian():
     """The formula only, on h2co with the sign of the imaginary frequency changed: Gaussian's own sums E + ZPE."""
     def change(cd):

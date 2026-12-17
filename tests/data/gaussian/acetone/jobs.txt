@@ -7,6 +7,8 @@ SPplus OPT
 SPminus OPT
 OPT_ES1 TD
 OPT_ET1 TD_T
+# frequencies of S1 at the OPT_ES1 geometry, 3 states and no orbitals to keep the log small (17/12/2026)
+FREQ_ES1 OPT_ES1
 # deliberately wrong logs for the checks chapter of the tutorial (validation/tutorial_20261212/wrong_logs, 12/12/2026)
 TD_B3LYP OPT
 SPplus_startgeom
