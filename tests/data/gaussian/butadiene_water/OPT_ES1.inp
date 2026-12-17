@@ -1,0 +1,10 @@
+%Chk=OPT_ES1
+%NProcShared=8
+%mem=8GB
+#p PBE1PBE/6-31G(d) scrf=(solvent=water) td=(nstates=3,root=1) opt geom=check guess=read
+
+butadiene OPT_ES1 in water
+
+0 1
+
+

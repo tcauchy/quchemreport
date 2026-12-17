@@ -1,0 +1,5 @@
+# trans-butadiene in water (CPCM), as gaussian/butadiene_water; the geometry is read from OPT.xyz / OPT_ES1.xyz
+OPT
+TD OPT
+OPT_ES1 OPT
+TD_ES1 OPT_ES1

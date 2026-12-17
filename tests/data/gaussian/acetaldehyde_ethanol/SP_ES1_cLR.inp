@@ -1,0 +1,11 @@
+%Chk=SP_ES1_cLR
+%NProcShared=8
+%mem=8GB
+#p B3LYP/6-31+G(d,p) scrf=(solvent=ethanol,read) nosymm geom=check guess=read
+
+acetaldehyde 06d
+
+0 1
+
+NonEq=load NoneqPartition=DynamicInertial
+

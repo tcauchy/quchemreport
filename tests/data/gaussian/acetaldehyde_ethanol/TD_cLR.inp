@@ -1,0 +1,9 @@
+%Chk=TD_cLR
+%NProcShared=8
+%mem=8GB
+#p B3LYP/6-31+G(d,p) td=(nstates=6,root=1,noneqsolv) scrf=(pisalr,solvent=ethanol) iop(10/74=10) geom=check guess=read
+
+acetaldehyde 03c
+
+0 1
+

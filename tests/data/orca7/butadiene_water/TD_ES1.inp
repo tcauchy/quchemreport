@@ -1,0 +1,7 @@
+! PBE0 def2-SVP CPCM(water) 
+%pal nprocs 8 end
+%maxcore 1500
+%tddft
+ nroots 3
+end
+* xyzfile 0 1 OPT_ES1.xyz

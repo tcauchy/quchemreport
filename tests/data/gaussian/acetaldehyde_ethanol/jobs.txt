@@ -1,0 +1,12 @@
+# absorption and fluorescence cycle of the Gaussian documentation (gaussian.com/scrf), ethanol; EI: external iteration, cLR: corrected linear response
+OPT_FREQ
+TD OPT_FREQ
+SP_save OPT_FREQ
+TD_EI SP_save
+TD_cLR OPT_FREQ
+OPT_FREQ_ES1
+TD_ES1 OPT_FREQ_ES1
+TD_ES1_EI OPT_FREQ_ES1
+SP_ES1_EI TD_ES1_EI
+TD_ES1_cLR OPT_FREQ_ES1
+SP_ES1_cLR TD_ES1_cLR

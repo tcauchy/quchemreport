@@ -1,0 +1,6 @@
+# trans-butadiene in water (PCM), S1 bright: regime of the solvent (F-SCI-6, 17/12/2026); no orbitals
+OPT
+TD OPT
+TD_eq OPT
+OPT_ES1 OPT
+TD_ES1 OPT_ES1

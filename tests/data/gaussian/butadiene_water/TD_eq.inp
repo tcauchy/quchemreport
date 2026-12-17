@@ -1,0 +1,10 @@
+%Chk=TD_eq
+%NProcShared=8
+%mem=8GB
+#p PBE1PBE/6-31G(d) scrf=(solvent=water) td=(nstates=3,eqsolv) geom=check guess=read
+
+butadiene TD_GS_eq in water
+
+0 1
+
+

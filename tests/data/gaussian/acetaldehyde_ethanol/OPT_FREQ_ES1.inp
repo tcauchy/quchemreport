@@ -1,0 +1,16 @@
+%Chk=OPT_FREQ_ES1
+%NProcShared=8
+%mem=8GB
+#p B3LYP/6-31+G(d,p) td=(nstates=6,root=1) scrf=(solvent=ethanol) opt freq nosymm
+
+acetaldehyde 04: S1, start distorted (aldehyde H and O out of the plane: S1 is pyramidal)
+
+0 1
+C   1.18859424 -0.14489207 0.
+C  -0.24504511  0.40764331 0.08
+O  -1.29669971 -0.28388776 -0.10
+H   1.17789510 -1.22999932 0.
+H   1.72039616  0.20716276 -0.88008651
+H   1.72039616  0.20716276  0.88008651
+H  -0.30638454  1.45026846 -0.35
+
