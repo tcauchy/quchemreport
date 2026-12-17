@@ -331,6 +331,25 @@ class Wavefunction:
         """Values of orbitals given by rows of coefficients in the file AO basis (e.g. NTOs)."""
         return self._evaluate(coefficients, X, Y, Z)
 
+    def weighted_products(self, weights, left, right, X, Y, Z):
+        """sum_k weights[k] phi_left[k] phi_right[k] on the grid, for orbitals given by rows of coefficients in the
+        file AO basis (right None: the squares of left), summed chunk by chunk.
+
+        Why (16/12/2026): the sum was made after all the orbitals had been put on the grid, up to 40 per state with
+        every amplitude printed, and their products beside them: 15.9 GiB for the report of camphor, against 6.5 GiB
+        with the default printing (6 orbitals). Only the sum is kept now."""
+        left = np.atleast_2d(np.asarray(left, dtype=float))
+        n = left.shape[0]
+        rows = left if right is None else np.vstack([left, np.atleast_2d(np.asarray(right, dtype=float))])
+        weights = np.asarray(weights, dtype=float)
+
+        def weighted_sum(values):
+            # One contiguous row per orbital: einsum then sums over k in the same order as on the whole grid, and
+            # gives the same bits (with the transposed view it changed the last one, 1e-16)
+            values = np.ascontiguousarray(values.T)
+            return np.einsum("k,kp->p", weights, values ** 2 if right is None else values[:n] * values[n:])
+        return self._evaluate(rows, X, Y, Z, reduce=weighted_sum)
+
     def abs_products(self, left, right, X, Y, Z):
         """Matrix M[l, r] = sum over the points of |phi_l| |phi_r| (no volume element), for the
         orbitals given by the rows of left and right (file AO basis).

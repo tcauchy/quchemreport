@@ -197,14 +197,14 @@ def attachment_detachment(transitions, deexcitations, mo_coefficients):
     return attach, detach
 
 
-def _orbitals_on_grid(data_model, rows, X, grid_step, nproc):
-    """Orbitals given by AO coefficient rows, on the grid of the density differences."""
-    rows = [np.asarray(r, dtype=float) for r in rows]
+def _sum_on_grid(data_model, weights, left, right, X, grid_step, nproc):
+    """sum_k weights[k] left[k] right[k] (right None: left[k]^2) of orbitals given by AO coefficient rows, on the
+    grid of the density differences (qmckl_backend.Wavefunction.weighted_products)."""
     wf = qmckl_backend.Wavefunction(data_model, nproc=nproc)
-    grids = wf.orbitals(np.array(rows), *wf.grid(grid_step))
-    if grids.shape[1:] != X.shape:
+    density = wf.weighted_products(weights, np.array(left), None if right is None else np.array(right), *wf.grid(grid_step))
+    if density.shape != X.shape:
         raise ValueError("The orbitals and the density differences are not on the same grid")
-    return grids
+    return density
 
 
 def difference_density(data_model, transitions, deexcitations, X, grid_step, nproc):
@@ -223,9 +223,8 @@ def difference_density(data_model, transitions, deexcitations, X, grid_step, npr
     attach, detach = attachment_detachment(transitions, deexcitations, wavefunction.MO_coefs)
     if not attach or not detach:
         return None
-    grids = _orbitals_on_grid(data_model, [r for _, r in attach] + [r for _, r in detach], X, grid_step, nproc)
-    weights = np.array([w for w, _ in attach] + [-w for w, _ in detach])
-    return np.einsum("k,kxyz->xyz", weights, grids ** 2)
+    return _sum_on_grid(data_model, [w for w, _ in attach] + [-w for w, _ in detach],
+                        [r for _, r in attach] + [r for _, r in detach], None, X, grid_step, nproc)
 
 
 def transition_density(data_model, transitions, deexcitations, X, grid_step, nproc):
@@ -236,9 +235,8 @@ def transition_density(data_model, transitions, deexcitations, X, grid_step, npr
     pairs = transition_orbital_pairs(transitions, deexcitations, wavefunction.MO_coefs)
     if not pairs:
         return None
-    grids = _orbitals_on_grid(data_model, [h for _, h, _ in pairs] + [e for _, _, e in pairs], X, grid_step, nproc)
-    n = len(pairs)
-    rho = np.einsum("k,kxyz->xyz", np.array([v for v, _, _ in pairs]), grids[:n] * grids[n:])
+    rho = _sum_on_grid(data_model, [v for v, _, _ in pairs], [h for _, h, _ in pairs], [e for _, _, e in pairs], X,
+                       grid_step, nproc)
     return rho * transition_density_factor(transitions)
 
 
