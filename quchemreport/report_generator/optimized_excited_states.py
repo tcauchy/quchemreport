@@ -195,6 +195,14 @@ def render_relaxed_states(section: Container, computed_data: ComputedData) -> bo
     return True
 
 
+# What the emission and CPL curves are (spectrum_plots.plot_emission; Thomas Cauchy, 17/12/2026)
+EMISSION_CURVE = (" The curve is the molar coefficient of stimulated emission, equal to the absorption coefficient of the same "
+                  "transition: a measured emission spectrum is converted to it with its quantum yield and lifetime (Sperber et "
+                  "al., Opt. Quantum Electron. 1988, 20, 395, doi:10.1007/bf00632467, eq. 1).")
+CPL_CURVE = (" The curve is the difference of the molar coefficients of stimulated emission of left and right circularly "
+             "polarized light; divided by the emission spectrum, it gives g.")
+
+
 def render_optimized_ES_emission_spectrum(section, output_dir, computed_data: ComputedData, layout, *,
                                           pictures: PictureManifest):
     
@@ -234,7 +242,7 @@ def render_optimized_ES_emission_spectrum(section, output_dir, computed_data: Co
         
         figure_one_col(section, imgNamePng, taillePng="10cm", 
             caption=(f"Calculated UV-visible emission spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)})."
-                     + ABSORPTION_BANDS_SOURCE + f" (Source: {log_files[log_idx]})"), output_dir=output_dir)
+                     + EMISSION_CURVE + ABSORPTION_BANDS_SOURCE + f" (Source: {log_files[log_idx]})"), output_dir=output_dir)
         
         if (isContentAdded == False):
             isContentAdded = True
@@ -286,7 +294,7 @@ def render_optimized_ES_CPL_spectrum(section, output_dir, computed_data: Compute
         
         figure_one_col(section, imgNamePng, taillePng="10cm", 
             caption=f"Calculated circularly polarized luminescence spectrum with a Gaussian broadening (FWHM = {fwhm_text(computed_data)})."
-                    + CD_BANDS_SOURCE + cd_gauge_sentence(computed_data, log_idx)
+                    + CPL_CURVE + CD_BANDS_SOURCE + cd_gauge_sentence(computed_data, log_idx)
                     + cpl_disagreement_sentence(computed_data, log_idx)
         , output_dir=output_dir)
         

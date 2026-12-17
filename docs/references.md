@@ -81,6 +81,11 @@ Status of each entry:
   technical note, https://gaussian.com/uvvisplot/ (updated 21/06/2017). No DOI; equations 1-5 checked:
   the absorption bands were rewritten from them on 29/11/2026 (`spectra.absorption_heights`).
   Used for: absorption, emission and phosphorescence spectra.
+- P. Sperber, W. Spangler, B. Meier, A. Penzkofer, "Experimental and theoretical investigation of tunable picosecond pulse
+  generation in longitudinally pumped dye laser generators and amplifiers", *Opt. Quantum Electron.* **1988**, 20, 395-431.
+  DOI [10.1007/bf00632467](https://doi.org/10.1007/bf00632467). DOI checked; eq. 1 read (17/12/2026): stimulated emission
+  cross section = lambda^4 E(lambda) / (8 pi n^2 c tau_rad), E in photons, of area 1. Used for: the meaning of the emission
+  spectrum, `spectrum_plots.plot_emission`.
 
 ## Conceptual DFT and charges
 

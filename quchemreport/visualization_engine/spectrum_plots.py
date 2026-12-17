@@ -287,9 +287,21 @@ def plot_absorption(et_energies: Sequence[float], et_oscs: Sequence[float], xval
 def plot_emission(et_energies: Sequence[float], et_oscs: Sequence[float], xvalues: np.ndarray, spectrum: np.ndarray,
           file_name: str | None = None, *, spectra: SpectrumSettings) -> None:
     """Emission spectrum of an optimized excited state; saved as file_name
-    (naming.emission_spectrum_picture; parameters as plot_absorption)."""
+    (naming.emission_spectrum_picture; parameters as plot_absorption).
+
+    The curve is the molar coefficient of stimulated emission epsilon_em (named so on 17/12/2026, Thomas Cauchy; "molar
+    emission" until then, which audit finding F-SCI-6 called undefined). The Einstein coefficients of absorption and of
+    stimulated emission of a transition between two non-degenerate states are equal, so it has the band height of the
+    absorption coefficient, spectra.absorption_heights, and it is compared with epsilon directly. It is tied to the
+    spontaneous emission by (Sperber, Spangler, Meier, Penzkofer 1988, doi:10.1007/bf00632467, eq. 1, in wavenumbers)
+
+        epsilon_em(nu) = NA / (1000 ln 10) k_r g(nu) / (8 pi c n^2 nu^2),
+
+    g being the emission spectrum in photons per cm-1, of area 1, and k_r = quantum yield / lifetime: this converts a
+    measured spectrum (docs/manual/manual.md, section 5.8). With k_r from f (Strickler-Berg, n = 1) the area of the band is the same to
+    1.5e-7 (tests/test_emission_spectrum.py)."""
     spectrum_figure(xvalues, spectrum[0], et_energies, et_oscs,
-                    r'molar emission / L mol$^{-1}$ cm$^{-1}$', 'Oscillator strength',
+                    'Molar stimulated emission coefficient $\\epsilon_{em}$\n/ L mol$^{-1}$ cm$^{-1}$', 'Oscillator strength',
                     file_name, spectra=spectra)
 
 
@@ -310,9 +322,10 @@ def plot_CPL(et_energies: Sequence[float], et_rotats: Sequence[float], xvalues: 
           gauges: tuple[str, str] | None = None) -> None:
     """CPL spectrum of an optimized excited state; saved as file_name (naming.cpl_spectrum_picture; other and
     gauges: the dashed curve of the other gauge, see spectrum_figure)."""
-    # the former label '$\Delta molar emission...' had an unclosed $ (raw mathtext text)
+    # difference of the coefficients of stimulated emission (plot_emission) of left and right circularly polarized light:
+    # divided by the emission curve it gives g
     spectrum_figure(xvalues, CDspectrum[0], et_energies, et_rotats,
-                    r'$\Delta$ molar emission / L mol$^{-1}$ cm$^{-1}$', 'Rotatory strength',
+                    r'$\Delta \epsilon_{em}$ / L mol$^{-1}$ cm$^{-1}$', 'Rotatory strength',
                     file_name, signed=True,
                     spectra=spectra, other_curve=None if other is None else other[0], gauges=gauges)
 

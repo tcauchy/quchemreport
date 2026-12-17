@@ -485,6 +485,24 @@ reverse of the absorption picture of the same transition; the transition density
 emitting state are drawn as in 5.6. Emission and CPL spectra use the same bands as absorption.
 Emission is vertical, without vibronic structure.
 
+**Comparing the emission spectrum with an experiment.** The curve is the molar coefficient of stimulated emission
+$\epsilon_{em}$, in L mol$^{-1}$ cm$^{-1}$: the equivalent of the absorption coefficient for the emission, on the same scale.
+A measured spectrum is converted to this unit with the fluorescence quantum yield $\Phi$ (integrating sphere), the lifetime
+$\tau$ and the refractive index $n$ of the medium (Sperber et al. 1988, eq. 1, written in wavenumbers):
+
+$$\epsilon_{em}(\tilde\nu) = \frac{N_A}{1000 \ln 10}\,\frac{\Phi}{\tau}\,\frac{g(\tilde\nu)}{8\pi c\,n^2\,\tilde\nu^2}$$
+
+with $N_A$ in mol$^{-1}$, $c$ in cm s$^{-1}$, $\tau$ in s, $\tilde\nu$ in cm$^{-1}$, and $g(\tilde\nu)$ the measured spectrum in **photons per
+cm$^{-1}$**, divided by its area. The quantum yield alone is not enough: $\Phi/\tau$ is the radiative rate $k_r$.
+
+- A spectrometer records photons per nm: multiply by $\lambda^2$ to get photons per cm$^{-1}$ (by $\lambda^3$ from a spectrum in energy
+  per nm), before the normalization.
+- The curve is not the shape seen on the instrument: photons per nm are $\tilde\nu^4 \epsilon_{em}$, whose maximum is at a shorter
+  wavelength (acetone S1, width 3000 cm$^{-1}$: 4 nm).
+- The CPL curve is $\Delta\epsilon_{em}$, left minus right; divided by the emission curve it gives $g$ (with
+  $R$ (velocity), within the difference of the dipole strengths of the two gauges: camphor 6.8 for 7.0 $\times$ 10$^{-3}$).
+- The calculation takes $n = 1$ and $f$ from the program, so the comparison of the heights is that of the radiative rates.
+
 ### 5.9 Spin-orbit coupling and phosphorescence (ORCA)
 
 With `dosoc true` in a TD calculation the report gives the couplings $|\langle T_n|H_{SO}|S_m\rangle|$
