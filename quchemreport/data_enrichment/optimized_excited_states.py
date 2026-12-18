@@ -338,6 +338,10 @@ def compute_optimized_state_energies(computed_data: ComputedData, list_data_mode
         if not any("_es" in jb for jb in jobs):
             continue
         state = config.logfiles[log.metadata.config_idx].excited_state_number
+        # External iteration: the SCF and the excitation energy are those of the last cycle, in the field of the excited
+        # state; their sum is not the energy of the state, which is state_specific["total_energy"] (relaxed_states)
+        if state is None or (log.comp_details.excited_states.state_specific or {}).get("method") == "external iteration":
+            continue
         energy, reason = optimized_state_energy(wavefunction.total_molecular_energy[i],
                                                 wavefunction.total_energy_method[i],
                                                 computed_data.results.excited_states.et_energies[i], state)
@@ -409,6 +413,10 @@ def compute_optimized_excited_states(computed_data: ComputedData, list_data_mode
         jobs = log.comp_details.general.job_type
         
         if not any("_es" in jb for jb in jobs):
+            continue
+        # no state (sp_es), or the last cycle of an external iteration: neither spectrum nor density difference
+        if (not log.results.excited_states.et_energies
+                or (log.comp_details.excited_states.state_specific or {}).get("method") == "external iteration"):
             continue
         
         emi_state = config.logfiles[log.metadata.config_idx].excited_state_number

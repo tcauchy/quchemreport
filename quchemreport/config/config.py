@@ -30,8 +30,9 @@ SUPPORTED_PROGRAMS = {
 # details say so (option a of Thomas Cauchy, 08/12/2026, audit point D1).
 TESTED_PROGRAMS = {"gaussian", "orca"}
 
-# td_es (17/12/2026, audit finding F-SCI-6): excited states computed at the optimized geometry of one of them
-ALLOWED_CALCULATION_TYPES = {"sp", "opt", "opt_es", "freq", "freq_es", "td", "td_es", "nmr"}
+# td_es, sp_es (17/12/2026, audit finding F-SCI-6): excited states, and ground state, computed at the optimized geometry of
+# an excited state (data_enrichment.relaxed_states)
+ALLOWED_CALCULATION_TYPES = {"sp", "opt", "opt_es", "freq", "freq_es", "td", "td_es", "sp_es", "nmr"}
 
 class LogFile(BaseModel):
     """One entry of ``logfiles``: a log file, the types of its calculations and its role.
@@ -39,7 +40,7 @@ class LogFile(BaseModel):
     ``type`` is a type or a list of types among ALLOWED_CALCULATION_TYPES (a log file with
     several steps, e.g. an optimization followed by frequencies, has a list); ``reference``
     marks the log used as reference (exactly one); ``excited_state_number`` is required for
-    optimized excited states (types ending in ``_es``) and forbidden otherwise.
+    optimized excited states (types ending in ``_es``, except ``sp_es``) and forbidden otherwise.
     """
     path: Path
     type: List[str] # Single string accepted but converted into a list
@@ -79,16 +80,16 @@ class LogFile(BaseModel):
     def check_excited_state_number(self) -> "LogFile":
         """Require a positive excited_state_number for the _es types only."""
         types = [self.type] if isinstance(self.type, str) else self.type or []
-        has_ES_type = any("_es" in t for t in types)
+        has_ES_type = any("_es" in t and t != "sp_es" for t in types)     # sp_es: a ground state
 
         if has_ES_type:
             if self.excited_state_number is None:
-                raise ValueError("excited_state_number must be set when a type contains '_es'")
+                raise ValueError("excited_state_number must be set when a type contains '_es' (except sp_es)")
             if self.excited_state_number <= 0:
                 raise ValueError("excited_state_number must be > 0")
         else:
             if self.excited_state_number is not None:
-                raise ValueError("excited_state_number should only be set if type contains '_es'")
+                raise ValueError("excited_state_number should only be set if type contains '_es' (except sp_es)")
         return self
 
 class QualityChecks(BaseModel):

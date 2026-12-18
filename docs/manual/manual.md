@@ -507,6 +507,48 @@ the report gives the emission in equilibrium, says so, and leaves the Stokes shi
 equilibrium. The regime is read in each log (Gaussian does not print it with `#t`: use `#p` or `#`). In the gas phase this log is
 not needed.
 
+**The solvent responding to the state (Gaussian).** In the linear response above the solvent follows the transition density,
+not the density of the excited state: the change of the dipole of the molecule does not polarize it. Gaussian has two
+state-specific schemes, in which the solvent responds to the density of the state: the corrected linear response (cLR,
+`scrf=(pisalr,...)` or `CorrectedLR` in Gaussian 16) and the external iteration (`scrf=(externaliteration,...)`). Each gives a
+total energy of the state, and the report puts each scheme in its own row of the table, column *Solvent* (LR, cLR, ext. it.),
+never mixed with another. The emission is the excited state in equilibrium at its geometry minus the **ground state in the
+solvent frozen by it**, a single point of type `sp_es`. The cycle of the Gaussian documentation (gaussian.com/scrf,
+acetaldehyde in ethanol, B3LYP/6-31+G(d,p)), cLR, after the optimization and the frequencies of S0 and S1:
+
+```
+TD_cLR      #p ... td=(nstates=6,root=1,noneqsolv) scrf=(pisalr,solvent=ethanol) iop(10/74=10) geom=check guess=read  (S0 geometry)
+TD_ES1_cLR  #p ... td=(nstates=6,root=1,eqsolv) scrf=(pisalr,solvent=ethanol,read) iop(10/74=20) geom=check guess=read  (S1 geometry)
+                   NonEq=save                                                     (after the blank line of the molecule)
+--Link1--
+SP_ES1_cLR  #p ... scrf=(solvent=ethanol,read) geom=check guess=read
+                   NonEq=load NoneqPartition=DynamicInertial
+```
+
+```yaml
+  - path: TD_cLR.log
+    type: td
+  - path: ES1_cLR.log          # the two steps above in one file
+    type: [td_es, sp_es]
+    excited_state_number: 1
+```
+
+`NoneqPartition=DynamicInertial` is needed: without it (Gaussian 09, default partition of the solvent) the emission is 0.05 eV too low (3.050 instead of 3.097 eV), without a message. The external iteration writes the
+frozen solvent with `NonEq=write` in its TD at the S1 geometry and reads it in the single point with `NonEq=read`. Keep each
+`sp_es` in the file of its TD (Link1): nothing in a separate single point says which state froze its solvent, and with both
+schemes at one geometry in separate files the report gives no emission. A single point in equilibrium (the `NonEq` line
+forgotten) gives no emission either, with the reason. The values found for acetaldehyde, with those of the documentation:
+
+| Solvent | Vertical absorption | Vertical emission |
+|---|---|---|
+| LR | 4.377 eV (4.3767) | 3.221 eV |
+| cLR | 4.360 eV (4.3603) | 3.097 eV (3.09) |
+| ext. it. | 4.465 eV (4.47) | 3.130 eV (3.13) |
+
+No fluorescence rate in these rows: the oscillator strength is that of the linear response. The excitation energies printed in
+an external-iteration log are those of its last cycle, in the field of one state: the report does not draw them as a spectrum.
+These schemes are read in Gaussian logs only (Gaussian 09 D.01 tested).
+
 **Comparing the emission spectrum with an experiment.** The curve is the molar coefficient of stimulated emission
 $\epsilon_{em}$, in L mol$^{-1}$ cm$^{-1}$: the equivalent of the absorption coefficient for the emission, on the same scale.
 A measured spectrum is converted to this unit with the fluorescence quantum yield $\Phi$ (integrating sphere), the lifetime

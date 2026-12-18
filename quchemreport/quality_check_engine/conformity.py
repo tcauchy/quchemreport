@@ -723,6 +723,8 @@ def check_emitting_states(list_data_models: List[LogData], config: Config) -> No
         idx = model.metadata.config_idx
         entry = config.logfiles[idx]
         n_states = len(model.results.excited_states.et_energies or [])
+        if n_states == 0 and "sp_es" in model.comp_details.general.job_type:    # the ground state at that geometry
+            continue
         if idx in warned or emitting_state_index(entry.excited_state_number, n_states) is not None:
             continue
         warned.add(idx)

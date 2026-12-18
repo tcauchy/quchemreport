@@ -10,3 +10,5 @@ TD_ES1_EI OPT_FREQ_ES1
 SP_ES1_EI TD_ES1_EI
 TD_ES1_cLR OPT_FREQ_ES1
 SP_ES1_cLR TD_ES1_cLR
+LINK1_ES1_cLR (geometry of OPT_FREQ_ES1 in the input; TD_ES1_cLR then SP_ES1_cLR in one file, Link1)
+LINK1_ES1_cLR_noload (same, NonEq=Load forgotten in the second step: ground state in equilibrium, wrong emission)

@@ -74,6 +74,7 @@ class GeneralCompDetails:
     ri: List[Optional[Dict[str, str]]]
     auxiliary_basis_sets: List[Optional[List[str]]]
     solvent: List[Optional[str]]
+    scf_solvation: List[Optional[str]]      # log_data.CompDetailsGeneral.scf_solvation
     scf_targets: List[Optional[List[List[float]]]]
 
 
@@ -133,6 +134,8 @@ class ExcitedStatesCompDetails:
     method: List[Optional[str]]
     # solvent in equilibrium with the excited state or not (log_data.CompDetailsExcitedStates.solvation)
     solvation: List[Optional[str]]
+    # energy of one state with the solvent polarized by its density (log_data.CompDetailsExcitedStates.state_specific)
+    state_specific: List[Optional[Dict[str, Any]]]
 
 
 @dataclass
@@ -683,13 +686,13 @@ class RelaxedState:
         Log file of the optimization (or of the frequencies, when it is the only one).
     method, solvent : str or None
         Method of the excited states (TD-DFT, TDA) and medium.
-    vertical_emission : float
     solvent_model : str or None
-        "linear response" in an implicit solvent, None in the gas phase.
+        "linear response", "cLR" (corrected linear response) or "external iteration" in an implicit solvent, None in the gas
+        phase.
     emission_log_file, emission_regime, absorption_log_file, absorption_regime : str or None
         Logs of the two vertical energies, and their solvent: "equilibrium" or "non-equilibrium" with the state (None in the gas
         phase, or not printed).
-    adiabatic, zero_zero, vertical_absorption : float or None
+    vertical_emission, adiabatic, zero_zero, vertical_absorption : float or None
         None: not given, with the reason in ``reasons``.
     stokes_shift : float or None
         Excited singlets of a closed-shell molecule only.
@@ -702,7 +705,7 @@ class RelaxedState:
     log_file: str
     method: Optional[str]
     solvent: Optional[str]
-    vertical_emission: float
+    vertical_emission: Optional[float] = None
     adiabatic: Optional[float] = None
     zero_zero: Optional[float] = None
     vertical_absorption: Optional[float] = None

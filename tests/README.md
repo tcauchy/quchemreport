@@ -74,6 +74,7 @@ phosphorescence (added on 29/11/2026); **sMG** / **sMO** (1R,4R)-camphor g09 / O
 | Renderer VTK / POV-Ray | all but AcP, sPV / AcP sPV |
 | Verbosity `full` / `si` / `text` | all others / sSI / sTX |
 | `camera_views: 2`, `spectrum_axis` nm / eV, `spectrum_range`, `colors`, `specular` | sCG (2 views, nm, range), sCO (eV, colours, specular 0.2); `camera_views: 1` and `if_exists`: unit tests only |
+| Excited states in a solvent: regimes, `td_es`, cLR and external iteration, `sp_es` (also in a Link1 file) | **none**: unit tests only (`tests/test_relaxed_states.py`, `gaussian/butadiene_water`, `gaussian/acetaldehyde_ethanol`, `orca7/butadiene_water`) |
 | Imaginary frequency (transition state) | sTS |
 | Additional molecule representation (other bond topology) | **none** |
 | IR text: no IR-active vibration / none above the threshold | sOG sOO / **none** |

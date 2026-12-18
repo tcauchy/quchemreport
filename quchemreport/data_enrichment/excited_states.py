@@ -673,7 +673,15 @@ def compute_excited_states(computed_data: ComputedData, list_data_models: List[L
         if do_nto:
             compute_nto_states(computed_data, log, orbitals, log_idx, config)
         
-        if (do_abso or do_CD):
+        # External iteration (F-SCI-6, part D): the excitation energies of the log are those of its last cycle, in the solvent
+        # polarized by one state, not an absorption spectrum; its absorption is a row of the relaxed-states table
+        if (do_abso or do_CD) and (log.comp_details.excited_states.state_specific or {}).get("method") == "external iteration":
+            reason = "excitation energies of the last cycle of an external iteration (solvent polarized by one state)"
+            messages.note(f"{log_file}: {reason}: no absorption or CD spectrum.")
+            for section, asked in (("absorption_spectrum", do_abso), ("cd_spectrum", do_CD)):
+                if asked:
+                    mark(computed_data, section, "unavailable", reason, computed_data.metadata.log_files[log_idx])
+        elif (do_abso or do_CD):
             messages.info("\n-----------------------------------------------------------------")
             messages.info(" Compute : Computing Excited States : Absorption and CD Spectrum")
             messages.info(f" (Source : {log_file})")

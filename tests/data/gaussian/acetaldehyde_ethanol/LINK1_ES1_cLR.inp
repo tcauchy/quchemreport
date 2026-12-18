@@ -1,0 +1,30 @@
+%Chk=LINK1_ES1_cLR
+%NProcShared=8
+%mem=8GB
+#p B3LYP/6-31+G(d,p) td=(nstates=6,root=1,eqsolv) scrf=(pisalr,solvent=ethanol,read) iop(10/74=20) nosymm
+
+acetaldehyde, step 1 of the cLR cycle in one file: S1 at its geometry (last geometry of OPT_FREQ_ES1.log), solvent in equilibrium with it
+
+0 1
+C   1.170442   -0.157543    0.009552
+C  -0.243306    0.391198    0.102721
+O  -1.167451   -0.235868   -0.577211
+H   1.190786   -1.210735    0.305172
+H   1.566800   -0.081261   -1.015454
+H   1.805856    0.422305    0.682606
+H  -0.363974    1.485361    0.122614
+
+NonEq=save
+
+--Link1--
+%Chk=LINK1_ES1_cLR
+%NProcShared=8
+%mem=8GB
+#p B3LYP/6-31+G(d,p) scrf=(solvent=ethanol,read) nosymm geom=check guess=read
+
+acetaldehyde, step 2: ground state in the solvent frozen by S1 (vertical emission)
+
+0 1
+
+NonEq=load NoneqPartition=DynamicInertial
+

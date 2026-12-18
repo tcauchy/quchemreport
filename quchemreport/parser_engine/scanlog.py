@@ -474,6 +474,7 @@ def general_param_subsection(data_model: LogData, data_json, data):
     # solvent never reached the report.
     data_model.comp_details.general.solvent, data_model.comp_details.general.solvent_reaction_field = \
         solvent_description(data.metadata)
+    data_model.comp_details.general.scf_solvation = data.metadata.get("scf_solvation")
     try_update_value(data_model, "comp_details.general.scf_targets", data_json, ['optimization', 'scf', 'targets'])
     try_update_value(data_model, "comp_details.general.core_electrons_per_atoms", data_json, ['atoms', 'core electrons'])
 
@@ -667,6 +668,9 @@ def td_param_subsection(data_model: LogData, data_json, data):
     if etenergies is not None and len(etenergies):
         try_update_value(data_model, "comp_details.excited_states.method", data.metadata, ['excited_states_method'])
         try_update_value(data_model, "comp_details.excited_states.solvation", data.metadata, ['excited_states_solvation'])
+        if "state_specific_solvation" in data.metadata:
+            data_model.comp_details.excited_states.state_specific = {
+                **data.metadata["state_specific_solvation"], "state": data.metadata.get("opt_state")}
     ## TODO:
     # data_model.comp_details.excited_states.et_sym_constraints = 'N/A/'
 

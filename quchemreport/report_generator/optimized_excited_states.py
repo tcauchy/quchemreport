@@ -97,6 +97,10 @@ def render_optimized_ES_transitions(section, computed_data: ComputedData, layout
     for i, _ in enumerate(log_files):
         if job_types[i] == None or not {"opt_es", "td_es"} & set(job_types[i]):
             continue
+        # a td_es log when it gives the vertical emission of the report (relaxed_states.emission_log)
+        if "opt_es" not in job_types[i] and log_files[i] not in {
+                s.emission_log_file for s in computed_data.derived.optimized_excited_states.relaxed_states or []}:
+            continue
 
         emi_state = config_logfile(config, computed_data, i).excited_state_number
         et_energies = computed_data.results.excited_states.et_energies[i]
@@ -150,10 +154,18 @@ def _ev_and_nm(energy):
     return NoEscape(NOT_GIVEN) if energy is None else f"{energy:.3f} ({NM_PER_CM * EV_PER_CM1 / energy:.0f} nm)"
 
 
+# Solvent models of the table: in the column, in the note (relaxed_states)
+SOLVENT_MODELS = {"linear response": ("LR", "linear response"), "cLR": ("cLR", "Corrected linear response (cLR)"),
+                  "external iteration": ("ext. it.", "External iteration (ext. it.)")}
+
+
 def _regime_sentence(states) -> str:
     """Solvent of the energies of the table: which are in equilibrium (relaxed_states)."""
-    if not any(s.solvent_model for s in states):
+    models = {s.solvent_model for s in states} - {None}
+    if not models:
         return ""
+    specific = models - {"linear response"}
+    states = [s for s in states if s.solvent_model == "linear response"]
     parts = []
     for name, values in (("vertical absorption", [(s.state, s.absorption_regime) for s in states if s.vertical_absorption]),
                          ("vertical emission", [(s.state, s.emission_regime) for s in states])):
@@ -162,8 +174,12 @@ def _regime_sentence(states) -> str:
             regimes.setdefault(regime or "a regime that the log does not print", []).append(state)
         parts += [f"{name} in {regime}" + (f" ({', '.join(names)})" if len(regimes) > 1 else "")
                   for regime, names in regimes.items()]
-    return (" Implicit solvent, linear response: adiabatic and 0-0 energies in equilibrium, " + ", ".join(parts)
+    text = (" Implicit solvent, linear response (LR): adiabatic and 0-0 energies in equilibrium, " + ", ".join(parts)
             + " (non-equilibrium: only the electrons of the solvent follow a vertical transition).")
+    if specific:
+        text += (" " + " and ".join(SOLVENT_MODELS[m][1] for m in sorted(specific)) + ": the solvent responds to the density of the "
+                 "state; emission towards the ground state in the solvent frozen by the excited state.")
+    return text
 
 
 def render_relaxed_states(section: Container, computed_data: ComputedData) -> bool:
@@ -179,16 +195,18 @@ def render_relaxed_states(section: Container, computed_data: ComputedData) -> bo
     if not derived.relaxed_states:
         return False
     section.append(NoEscape(r'\begin{center}\footnotesize'))
-    with section.create(Tabular("l c c c c c c c")) as table:
-        table.add_row([MultiColumn(8, align='l', data="Table. Relaxed excited states: energies (eV) and fluorescence.")])
+    solvated = any(s.solvent_model for s in derived.relaxed_states)
+    with section.create(Tabular("l " + ("l " if solvated else "") + "c c c c c c c")) as table:
+        table.add_row([MultiColumn(9 if solvated else 8, align='l', data="Table. Relaxed excited states: energies (eV) and fluorescence.")])
         table.add_hline()
-        table.add_row(["State", "Vertical absorption", "Adiabatic", "0-0", "Vertical emission", "Stokes shift",
+        table.add_row(["State"] + (["Solvent"] if solvated else []) + ["Vertical absorption", "Adiabatic", "0-0", "Vertical emission", "Stokes shift",
                        NoEscape(r"$k_r$ (s$^{-1}$)"), NoEscape(r"$\tau_r$")])
         table.add_hline()
         for s in derived.relaxed_states:
             stokes = (NoEscape(NOT_GIVEN) if s.stokes_shift is None
                       else NoEscape(f"{s.stokes_shift:.3f} ({s.stokes_shift / EV_PER_CM1:.0f} cm$^{{-1}}$)"))
-            table.add_row([s.state, _ev_and_nm(s.vertical_absorption),
+            table.add_row([s.state] + ([SOLVENT_MODELS[s.solvent_model][0] if s.solvent_model else ""] if solvated else [])
+                          + [_ev_and_nm(s.vertical_absorption),
                            NoEscape(NOT_GIVEN) if s.adiabatic is None else f"{s.adiabatic:.3f}",
                            _ev_and_nm(s.zero_zero), _ev_and_nm(s.vertical_emission), stokes,
                            NoEscape(NOT_GIVEN) if s.k_r is None else _rate_text(s.k_r),
@@ -200,12 +218,14 @@ def render_relaxed_states(section: Container, computed_data: ComputedData) -> bo
     if derived.s1_t1_gap is not None:
         note += rf" Adiabatic S1{{-}}T1 energy difference: {derived.s1_t1_gap:.3f} eV."
     names = {"adiabatic": "adiabatic energy", "vertical_absorption": "vertical absorption", "zero_zero": "0-0 energy",
-             "stokes_shift": "Stokes shift", "k_r": "fluorescence rate"}
+             "vertical_emission": "vertical emission", "stokes_shift": "Stokes shift", "k_r": "fluorescence rate"}
     missing = {}
     for s in derived.relaxed_states:
         # one reason per state when the 0-0 energy is missing for want of the adiabatic energy
         for key, reason in s.reasons.items():
-            missing.setdefault((s.state, reason), []).append(names[key])
+            name = s.state + (f" ({SOLVENT_MODELS[s.solvent_model][0]})" if len({r.solvent_model for r in derived.relaxed_states}) > 1
+                              else "")
+            missing.setdefault((name, reason), []).append(names[key])
     if missing:
         note += " Not given: " + escape_latex("; ".join(f"{state}, {' and '.join(keys)}: {reason}"
                                                          for (state, reason), keys in missing.items())) + "."

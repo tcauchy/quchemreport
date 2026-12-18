@@ -309,6 +309,10 @@ def render_excited_state_transitions_table(doc, computed_data: ComputedData, log
                  + (f", solvent in {regime}" if regime else "") + ").")
     else:
         title = "Table. Vertical excitations from the ground state."
+        specific = computed_data.comp_details.excited_states.state_specific[log_idx]
+        if specific and specific["method"] == "external iteration":
+            title = ("Table. Excitations in the solvent polarized by one state (last cycle of an external iteration): not the "
+                     "absorption of the molecule.")
 
     et_nm = [NM_PER_CM / e if e else 0 for e in et_energies]
 

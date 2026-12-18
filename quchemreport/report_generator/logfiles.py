@@ -45,7 +45,8 @@ JOB_SEQUENCE = {"opt": (0, "Ground-state optimization"), "freq": (1, "Frequencie
                 "td": (2, "Vertical excited states"), "sp": (3, "Single points"),
                 "nmr": (4, "NMR"), "opt_es": (5, "Excited-state optimizations"),
                 "freq_es": (6, "Excited-state frequencies"),
-                "td_es": (7, "Excited states at that geometry")}
+                "td_es": (7, "Excited states at that geometry"),
+                "sp_es": (8, "Ground state at that geometry")}
 
 
 def logfile_rows(computed_data, config):

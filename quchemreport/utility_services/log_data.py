@@ -189,6 +189,7 @@ class CompDetailsGeneral(CustomModel):
     ri: Optional[Dict[str, str]] = None
     auxiliary_basis_sets: Optional[List[str]] = None
     solvent: str = None
+    scf_solvation: Optional[str] = None            # "non-equilibrium": SCF in the solvent frozen by another state (sp_es)
     solvent_reaction_field: Optional[str] = None   # implicit solvent model (None: gas phase; "unknown": asked in the input, not read)
     # SCF convergence criteria of the program, in its order (cclib scftargets): energy changes in
     # hartree, density changes and DIIS errors in atomic units (Gaussian: RMS density, max density,
@@ -216,7 +217,7 @@ class CompDetailsFreq(CustomModel):
 
 
 # Types of the calculations at the optimized geometry of an excited state: their geometry is not that of the reference
-EXCITED_GEOMETRY_TYPES = {"opt_es", "freq_es", "td_es"}
+EXCITED_GEOMETRY_TYPES = {"opt_es", "freq_es", "td_es", "sp_es"}
 # comp_details.general.solvent of a calculation without implicit solvent (scanlog.solvent_description)
 GAS_PHASE = "none (gas phase)"
 
@@ -236,6 +237,10 @@ class CompDetailsExcitedStates(CustomModel):
     # (default of the excited state optimizations of Gaussian and ORCA) or "non-equilibrium" (default of their single
     # points); None in the gas phase or when the log does not print it (data_enrichment.relaxed_states; F-SCI-6)
     solvation: str = None
+    # energy of one state with the solvent polarized by its own density (cclib metadata state_specific_solvation, Gaussian):
+    # {"method": "cLR" (corrected linear response) or "external iteration", "regime", "total_energy" (hartree), "state"
+    # (0-based)}; None otherwise
+    state_specific: Dict[str, Any] = None
     # et_sym_constraints: str = None # TODO: Maybe Later
 
 

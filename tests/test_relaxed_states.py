@@ -53,14 +53,14 @@ def final_energy(relpath):
 
 def computed(logs, change=None):
     """ComputedData with the relaxed states of logs, a list of (path, types); the first one is the reference, the
-    optimized state is the first of its log. change(computed_data): alter the parsed values before the computation."""
+    optimized state is the first of its log (none for sp_es, as in the YAML file). change(computed_data): alter the parsed values before the computation."""
     models = []
     for k, (path, types) in enumerate(logs):
         for model in read_steps(path, "gaussian" if path.startswith("gaussian") else "orca"):
             model.comp_details.general.job_type, model.metadata.config_idx = list(types), k
             model.metadata.log_file = os.path.basename(path)
             models.append(model)
-    config = SimpleNamespace(logfiles=[SimpleNamespace(excited_state_number=1 if any("_es" in t for t in types) else None)
+    config = SimpleNamespace(logfiles=[SimpleNamespace(excited_state_number=1 if any("_es" in t and t != "sp_es" for t in types) else None)
                                        for _, types in logs])
     cd = init_computed_data(len(models))
     cd.metadata.log_files = [m.metadata.log_file for m in models]
@@ -302,3 +302,130 @@ def test_nothing_without_an_optimized_excited_state():
     cd = computed([(H + "OPT.log", ["opt"]), (H + "TD.log", ["td"])])
     assert cd.derived.optimized_excited_states.relaxed_states == []
     assert not render_relaxed_states(Section("x"), cd) and export_json.results(cd)["relaxed_excited_states"] is None
+
+
+# State-specific schemes of Gaussian (step 2 of part D): the solvent responds to the density of the state
+
+CLR = [(E_AC + "TD_cLR.log", ["td"]), (E_AC + "TD_ES1_cLR.log", ["td_es"]), (E_AC + "SP_ES1_cLR.log", ["sp_es"])]
+EI = [(E_AC + "TD_EI.log", ["td"]), (E_AC + "TD_ES1_EI.log", ["td_es"]), (E_AC + "SP_ES1_EI.log", ["sp_es"])]
+CORRECTED = r"Total energy after correction\s+=\s+(-?\d+\.\d+)"
+ITERATED = r"SC-PCM: The total energy including the PCM contribution is\s+(-?\d+\.\d+)"
+
+
+def rows(cd):
+    return {s.solvent_model: s for s in cd.derived.optimized_excited_states.relaxed_states}
+
+
+def test_gaussian_documentation_example_corrected_linear_response():
+    """gaussian.com/scrf: cLR absorption 4.3603 eV, emission 3.09 eV. One row per scheme, the linear response unchanged."""
+    cd = computed(ACETALDEHYDE + CLR)
+    lr, clr = rows(cd)["linear response"], rows(cd)["cLR"]
+    assert lr.vertical_absorption == pytest.approx(4.3767, abs=1e-4) and lr.emission_log_file == "TD_ES1.log"
+    ground = scf(E_AC + "OPT_FREQ.log")
+    assert clr.vertical_absorption == pytest.approx((last(CORRECTED, E_AC + "TD_cLR.log") - ground) * EV, abs=1e-6)
+    assert clr.vertical_absorption == pytest.approx(4.3603, abs=2e-4)
+    assert clr.adiabatic == pytest.approx((last(CORRECTED, E_AC + "TD_ES1_cLR.log") - ground) * EV, abs=1e-6)
+    emission = (last(CORRECTED, E_AC + "TD_ES1_cLR.log") - scf(E_AC + "SP_ES1_cLR.log")) * EV
+    assert clr.vertical_emission == pytest.approx(emission, abs=1e-6) and clr.vertical_emission == pytest.approx(3.09, abs=0.01)
+    assert clr.emission_log_file == "SP_ES1_cLR.log" and clr.emission_regime == "non-equilibrium"
+    assert clr.stokes_shift == pytest.approx(clr.vertical_absorption - clr.vertical_emission)
+    assert clr.zero_zero - clr.adiabatic == pytest.approx(lr.zero_zero - lr.adiabatic)      # same frequencies
+    assert clr.k_r is None and not clr.reasons                # f is that of the linear response: no rate, and nothing missing
+    assert cd.derived.optimized_excited_states.s1_t1_gap is None
+
+
+def test_gaussian_documentation_example_external_iteration():
+    """gaussian.com/scrf: external iteration, absorption 4.47 eV, emission 3.13 eV. The excitation energies of these logs are
+    those of the last cycle, in the field of one state: not an absorption spectrum, not the energy of the optimized state."""
+    cd = computed(ACETALDEHYDE + EI)
+    ei = rows(cd)["external iteration"]
+    ground = scf(E_AC + "OPT_FREQ.log")
+    assert ei.vertical_absorption == pytest.approx((last(ITERATED, E_AC + "TD_EI.log") - ground) * EV, abs=1e-6)
+    assert ei.vertical_absorption == pytest.approx(4.47, abs=0.01)
+    emission = (last(ITERATED, E_AC + "TD_ES1_EI.log") - scf(E_AC + "SP_ES1_EI.log")) * EV
+    assert ei.vertical_emission == pytest.approx(emission, abs=1e-6) and ei.vertical_emission == pytest.approx(3.13, abs=0.01)
+    assert ei.adiabatic == pytest.approx((last(ITERATED, E_AC + "TD_ES1_EI.log") - ground) * EV, abs=1e-6)
+    names = cd.metadata.log_files
+    assert cd.results.wavefunction.optimized_state_energy[names.index("TD_ES1_EI.log")] is None
+    lr = rows(cd)["linear response"]
+    assert lr.absorption_log_file == "TD.log" and lr.emission_log_file == "TD_ES1.log"
+
+
+def test_two_frozen_solvents_at_one_geometry_give_no_emission():
+    """Both schemes in separate files: nothing says which excited state froze the solvent of each ground state."""
+    cd = computed(ACETALDEHYDE + CLR + EI)
+    for scheme in ("cLR", "external iteration"):
+        row = rows(cd)[scheme]
+        assert row.vertical_emission is None and row.stokes_shift is None
+        assert "several calculations with a frozen solvent" in row.reasons["vertical_emission"]
+        assert row.vertical_absorption is not None and row.adiabatic is not None
+    assert rows(cd)["linear response"].vertical_emission == pytest.approx(excitation(E_AC + "TD_ES1.log"), abs=1e-4)
+    tex = table(cd)
+    assert "S1 (cLR), vertical emission: several calculations" in tex and "S1 (ext. it.), vertical emission" in tex
+
+
+def test_link1_file_gives_each_step_its_role():
+    """TD then SP in one file (types [td_es, sp_es]): the SP is the ground state of the TD step, even when the other scheme
+    is there too; the same energies as the two separate files."""
+    link = [(E_AC + "LINK1_ES1_cLR.log", ["td_es", "sp_es"])]
+    clr = rows(computed(ACETALDEHYDE + CLR[:1] + link))["cLR"]
+    separate = rows(computed(ACETALDEHYDE + CLR))["cLR"]
+    assert clr.vertical_emission == pytest.approx(separate.vertical_emission, abs=1e-5)         # SCF converged to 1e-8
+    assert clr.adiabatic == pytest.approx(separate.adiabatic, abs=1e-6) and clr.emission_log_file == "LINK1_ES1_cLR.log"
+    cd = computed(ACETALDEHYDE + CLR[:1] + link + EI)
+    assert rows(cd)["cLR"].vertical_emission == pytest.approx(separate.vertical_emission, abs=1e-5)
+    assert "several calculations" in rows(cd)["external iteration"].reasons["vertical_emission"]
+    lr = rows(cd)["linear response"]
+    assert lr.emission_log_file == "TD_ES1.log" and lr.vertical_emission == pytest.approx(excitation(E_AC + "TD_ES1.log"), abs=1e-4)
+
+
+def test_ground_state_in_equilibrium_gives_no_emission():
+    """NonEq=Load forgotten: the SP is in equilibrium with the ground state, an emission 0.05 eV too high, so none."""
+    clr = rows(computed(ACETALDEHYDE + CLR[:1] + [(E_AC + "LINK1_ES1_cLR_noload.log", ["td_es", "sp_es"])]))["cLR"]
+    assert clr.vertical_emission is None and "is in equilibrium with the solvent" in clr.reasons["vertical_emission"]
+    assert "NonEq=Load (cLR) is missing" in clr.reasons["vertical_emission"]
+
+
+def test_scheme_without_its_ground_state_and_without_its_absorption():
+    clr = rows(computed(ACETALDEHYDE + CLR[1:2]))["cLR"]
+    assert clr.adiabatic is not None and clr.vertical_emission is None and clr.vertical_absorption is None
+    assert "type sp_es" in clr.reasons["vertical_emission"]
+    assert "out of equilibrium at the ground-state geometry (td)" in clr.reasons["vertical_absorption"]
+    clr = rows(computed(ACETALDEHYDE + CLR[:1]))["cLR"]
+    assert clr.vertical_absorption is not None and "in equilibrium at the geometry of S1 (td_es)" in clr.reasons["adiabatic"]
+
+
+def test_sp_es_is_a_ground_state_without_state_number(tmp_path):
+    from pydantic import ValidationError
+    from quchemreport.config.config import LogFile
+    log = tmp_path / "a.log"
+    log.write_text("")
+    assert LogFile(path=log, type="sp_es").excited_state_number is None
+    with pytest.raises(ValidationError, match="should only be set"):
+        LogFile(path=log, type="sp_es", excited_state_number=1)
+    with pytest.raises(ValidationError, match="must be set"):
+        LogFile(path=log, type=["td_es", "sp_es"])
+    assert LogFile(path=log, type=["td_es", "sp_es"], excited_state_number=1).type == ["td_es", "sp_es"]
+
+
+def test_no_spectrum_from_the_last_cycle_of_an_external_iteration():
+    """TD_EI.log prints the excitations of its last cycle, in the solvent polarized by S1: no absorption spectrum from it."""
+    from quchemreport.data_enrichment.compute_flags import ComputeFlags
+    from quchemreport.data_enrichment.excited_states import compute_excited_states, compute_velocity_rotatory_strengths
+    models = []
+    for path in (E_AC + "TD.log", E_AC + "TD_EI.log"):
+        for model in read_steps(path):
+            model.comp_details.general.job_type, model.metadata.log_file = ["td"], os.path.basename(path)
+            models.append(model)
+    cd = init_computed_data(len(models))
+    cd.metadata.log_files = [m.metadata.log_file for m in models]
+    flags = ComputeFlags(compute_ES_transitions_and_EDD=False, compute_ES_NTO=False)
+    settings = SimpleNamespace(spectra=SimpleNamespace(range_cm=None), nproc=1)
+    with contextlib.redirect_stdout(io.StringIO()):
+        compute.extract_simple_data(models, models[0], cd)
+        compute_velocity_rotatory_strengths(cd)
+        compute_excited_states(cd, models, models[0], None, flags, 0.2, settings)
+    spectra = cd.derived.excited_states.absorption_spectrum
+    assert spectra[0] is not None and len(spectra[0]) and not spectra[1]
+    (status,) = [s for s in cd.derived.section_status if s.section == "absorption_spectrum"]
+    assert status.status == "unavailable" and status.log_file == "TD_EI.log" and "external iteration" in status.reason

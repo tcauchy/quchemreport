@@ -34,6 +34,18 @@ absorption out of equilibrium. Measured on S1 of trans-butadiene in water: the e
 single point at the geometry of the opt_es log, which gives the vertical emission in a solvent; the regime of each energy is
 the one printed in its log, and two regimes are never subtracted.
 
+These energies come from the linear response: the solvent responds to the transition density. The state-specific schemes of
+Gaussian let it respond to the density of the state (step 2 of part D): corrected linear response (cLR, SCRF=CorrectedLR or
+PisaLR) and external iteration (SCRF=ExternalIteration). Each gives a total energy of the state, printed in its own line, and
+makes its own row, never mixed with another scheme:
+
+    vertical absorption  E_Sn(R_S0), non-equilibrium - E_S0(R_S0)        td log with the scheme, minus the reference
+    adiabatic            E_Sn(R_Sn), equilibrium - E_S0(R_S0)            td_es log with the scheme, minus the reference
+    vertical emission    E_Sn(R_Sn), equilibrium - E_S0(R_Sn), in the solvent frozen by the state: sp_es log (NonEq=Read)
+
+The cycle is that of the Gaussian documentation (gaussian.com/scrf, acetaldehyde), whose energies are the expected values of
+tests/test_relaxed_states.py. No fluorescence rate in these rows: the oscillator strength is that of the linear response.
+
 State n keeps its label (S1, T1...) at both geometries; its character may change between them (state crossing), which
 nothing here detects.
 """
@@ -51,7 +63,7 @@ from quchemreport.utility_services.units import EV_PER_HARTREE, RADIATIVE_RATE_P
 # in eV (1.8e-6 hartree) and the SCF is converged to about 1e-8; OPT_ES1 and FREQ_ES1 of h2co are within 1e-6 hartree
 SAME_ENERGY = 1e-5
 EQUILIBRIUM, NON_EQUILIBRIUM = "equilibrium", "non-equilibrium"
-LINEAR_RESPONSE = "linear response"
+LINEAR_RESPONSE, EXTERNAL_ITERATION = "linear response", "external iteration"
 
 
 def _jobs(computed_data: ComputedData, i: int) -> list[str]:
@@ -73,6 +85,11 @@ def _solvated(computed_data: ComputedData, i: int) -> bool:
 
 def _regime(computed_data: ComputedData, i: int) -> Optional[str]:
     return computed_data.comp_details.excited_states.solvation[i]
+
+
+def _scheme(computed_data: ComputedData, i: int) -> Optional[str]:
+    """State-specific scheme of a log ("cLR", "external iteration"), None for the linear response alone."""
+    return (computed_data.comp_details.excited_states.state_specific[i] or {}).get("method")
 
 
 def _imaginary(computed_data: ComputedData, i: int) -> list[float]:
@@ -106,7 +123,8 @@ def _vertical_absorption(computed_data: ComputedData, label: str, method: Option
     es = computed_data.results.excited_states
     for i, log_file in enumerate(computed_data.metadata.log_files):
         symmetries = es.et_sym[i]
-        if _is_excited(computed_data, i) or not symmetries or not es.et_energies[i]:
+        if (_is_excited(computed_data, i) or not symmetries or not es.et_energies[i]
+                or _scheme(computed_data, i) == EXTERNAL_ITERATION):      # excitation energy of the last cycle
             continue
         k = next((k for k in range(len(symmetries)) if state_caption(symmetries, k) == label), None)
         if k is None:
@@ -238,6 +256,91 @@ def _relaxed_state(computed_data: ComputedData, config: Config, config_indexes: 
     return state
 
 
+def _state_specific_log(computed_data: ComputedData, scheme: str, label: str, regime: str, reference: RelaxedState,
+                        nre: Optional[float]) -> Optional[int]:
+    """First log with the energy of this state in this scheme and regime, same method and medium as the linear-response row:
+    at the geometry of nuclear repulsion energy nre, or at that of the ground state (nre None)."""
+    details, general = computed_data.comp_details.excited_states, computed_data.comp_details.general
+    for i, data in enumerate(details.state_specific):
+        symmetries = computed_data.results.excited_states.et_sym[i]
+        if (_scheme(computed_data, i) != scheme or data.get("regime") != regime or data.get("state") is None
+                or data.get("total_energy") is None or state_caption(symmetries, data["state"]) != label
+                or details.method[i] != reference.method or general.solvent[i] != reference.solvent):
+            continue
+        geometry = computed_data.results.geometry.nuclear_repulsion_energy_from_xyz[i]
+        if (same_nre(geometry, nre) if nre is not None else not _is_excited(computed_data, i)):
+            return i
+    return None
+
+
+def _frozen_solvent_ground_state(computed_data: ComputedData, config_indexes: list[int], excited: int,
+                                 nre: float) -> tuple[Optional[int], Optional[str]]:
+    """(log of the ground state in the solvent frozen by the excited state of log ``excited``, None) or (None, reason).
+
+    The log does not say which state froze the solvent: it is the step of the same file (Link1), else the only such log at
+    this geometry when a single scheme is present."""
+    general, es = computed_data.comp_details.general, computed_data.results.excited_states
+    nres = computed_data.results.geometry.nuclear_repulsion_energy_from_xyz
+    at_geometry = [i for i in range(len(nres)) if _is_excited(computed_data, i) and not es.et_energies[i]
+                   and same_nre(nres[i], nre) and general.solvent[i] == general.solvent[excited]]
+    frozen = [i for i in at_geometry if general.scf_solvation[i] == NON_EQUILIBRIUM]
+    if not frozen:
+        return None, (f"{computed_data.metadata.log_files[at_geometry[0]]} is in equilibrium with the solvent: NonEq=Read (external "
+                      "iteration) or NonEq=Load (cLR) is missing" if at_geometry else "no ground state in the solvent frozen by the excited state (type sp_es)")
+    same_file = [i for i in frozen if config_indexes[i] == config_indexes[excited]]
+    schemes = {_scheme(computed_data, i) for i in range(len(nres)) if _is_excited(computed_data, i)} - {None}
+    if len(same_file) == 1:
+        return same_file[0], None
+    if len(frozen) == 1 and len(schemes) == 1:
+        return frozen[0], None
+    return None, ("several calculations with a frozen solvent at this geometry: put the excited state and its ground state in "
+                  "one file (Link1)")
+
+
+def _state_specific_rows(computed_data: ComputedData, config_indexes: list[int], group: list[int],
+                         reference: RelaxedState) -> list[RelaxedState]:
+    """One RelaxedState per state-specific scheme found for the state of a linear-response row."""
+    ref, rows = computed_data.metadata.ref_log_file_idx, []
+    log_files, details = computed_data.metadata.log_files, computed_data.comp_details.excited_states
+    nre = computed_data.results.geometry.nuclear_repulsion_energy_from_xyz[group[0]]
+    ground = computed_data.results.wavefunction.total_molecular_energy
+    energy = lambda i: details.state_specific[i]["total_energy"]
+    for scheme in ("cLR", EXTERNAL_ITERATION):
+        absorption = _state_specific_log(computed_data, scheme, reference.state, NON_EQUILIBRIUM, reference, None)
+        relaxed = _state_specific_log(computed_data, scheme, reference.state, EQUILIBRIUM, reference, nre)
+        if absorption is None and relaxed is None:
+            continue
+        row = RelaxedState(state=reference.state, log_file=log_files[absorption if relaxed is None else relaxed],
+                           method=reference.method, solvent=reference.solvent, solvent_model=scheme)
+        no_reference = _adiabatic_reason(computed_data, reference.solvent)
+        missing = no_reference or f"no calculation with {scheme} out of equilibrium at the ground-state geometry (td)"
+        if absorption is None or no_reference:
+            row.reasons["vertical_absorption"] = missing
+        else:
+            row.vertical_absorption = (energy(absorption) - ground[ref]) * EV_PER_HARTREE
+            row.absorption_log_file, row.absorption_regime = log_files[absorption], NON_EQUILIBRIUM
+        if relaxed is None:
+            for key in ("adiabatic", "vertical_emission"):
+                row.reasons[key] = f"no calculation with {scheme} in equilibrium at the geometry of {reference.state} (td_es)"
+        else:
+            if no_reference:
+                row.reasons["adiabatic"] = no_reference
+            else:
+                row.adiabatic = (energy(relaxed) - ground[ref]) * EV_PER_HARTREE
+            frozen, reason = _frozen_solvent_ground_state(computed_data, config_indexes, relaxed, nre)
+            if reason:
+                row.reasons["vertical_emission"] = reason
+            else:
+                row.vertical_emission = (energy(relaxed) - ground[frozen]) * EV_PER_HARTREE
+                row.emission_log_file, row.emission_regime = log_files[frozen], NON_EQUILIBRIUM
+        if reference.stokes_shift is not None or "stokes_shift" in reference.reasons:        # a spin-allowed transition
+            if row.vertical_absorption is not None and row.vertical_emission is not None:
+                row.stokes_shift = row.vertical_absorption - row.vertical_emission
+        _zero_zero(computed_data, group, row)
+        rows.append(row)
+    return rows
+
+
 def relaxed_state_groups(computed_data: ComputedData, config: Config,
                          config_indexes: list[int]) -> list[tuple[list[int], str]]:
     """([log indexes], label) of each optimized state at each of its geometries (_same_point)."""
@@ -277,16 +380,20 @@ def compute_relaxed_states(computed_data: ComputedData, config: Config, config_i
             messages.warning(f"{log_files[group[0]]} and {log_files[first[label]]} describe {label} at two "
                              "geometries: their energies and frequencies are not combined.")
         first.setdefault(label, group[0])
-    derived.relaxed_states = [_relaxed_state(computed_data, config, config_indexes, *group) for group in groups]
+    derived.relaxed_states = []
+    for group, label in groups:
+        row = _relaxed_state(computed_data, config, config_indexes, group, label)
+        derived.relaxed_states += [row] + _state_specific_rows(computed_data, config_indexes, group, row)
     derived.s1_t1_gap = _s1_t1_gap(derived.relaxed_states)
 
 
 def _s1_t1_gap(states: list[RelaxedState]) -> Optional[float]:
     """Adiabatic energy of S1 minus that of T1 (eV), each at its own geometry; None unless each is optimized once, with
-    the same method and in the same medium."""
+    the same method and in the same medium. Linear response in a solvent."""
     found = []
     for label in ("S1", "T1"):
-        same = [s for s in states if s.state == label and s.adiabatic is not None]
+        same = [s for s in states if s.state == label and s.adiabatic is not None
+                and s.solvent_model in (None, LINEAR_RESPONSE)]
         if len(same) != 1:
             return None
         found += same
