@@ -96,7 +96,7 @@ environment; a full installation on a clean machine is still to be done, audit p
 
    or, for exactly the packages of the laboratory: `conda create -n quchemreport --file
    environment-lock-linux-64.txt`, then the `pip` lines of `environment.yml`. cclib is installed from
-   the fork of the maintainer, tag `quchemreport-2026-12-17` (the release of cclib lacks fixes that
+   the fork of the maintainer, tag `quchemreport-2026-12-18` (the release of cclib lacks fixes that
    QuChemReport needs; the code is that of the cluster's cclib). Open Babel is in the environment
    although QuChemReport does not use it: cclib imports it when present, which changes the runs (see
    the comment in `environment.yml`).
