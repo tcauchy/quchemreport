@@ -108,7 +108,8 @@ of the review):
 - simple data copied from each log (`compute.extract_simple_data`), topologies
   (`molecule.py`);
 - conventions of the thermochemistry (entropy model, change of standard state to 1 mol/L in a
-  solvent: `thermochemistry.compute_thermochemistry_conventions`);
+  solvent, symmetry number of the geometry, low frequencies:
+  `thermochemistry.compute_thermochemistry_conventions`);
 - MO labels and energies, MO pictures (`wavefunction.compute_MO_diagrams`);
 - molecular electrostatic potential and its extrema on the molecular surface
   (`wavefunction.compute_MEP_maps`, `mep_surface.py`), population analysis (`wavefunction.py`);

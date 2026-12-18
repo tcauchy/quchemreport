@@ -12,6 +12,7 @@ import math
 import os
 import re
 
+import numpy as np
 import pytest
 
 from quchemreport.data_enrichment import compute
@@ -121,3 +122,76 @@ def test_no_sentence_without_thermochemistry():
     assert cd.comp_details.freq.temperature[0] is None
     assert thermochemistry_conventions(cd, 0) == ""
     assert export_json.results(cd)["logs"][0]["frequencies_scaled"] is None
+
+
+# Symmetry number of the geometry and low frequencies (commit B of F-SCI-5)
+
+from quchemreport.data_enrichment.thermochemistry import geometry_symmetry_number
+from quchemreport.report_generator.frequencies import thermochemistry_warnings
+
+
+def _regular(n, radius, z):
+    return [[radius * math.cos(2 * math.pi * k / n), radius * math.sin(2 * math.pi * k / n), z] for k in range(n)]
+
+
+def _symmetric_molecules():
+    """Ideal geometries and the symmetry numbers of their point groups (textbook values: C3v 3, D3d 6, Td 12,
+    D6h 12, Oh 24, C2v 2, D-inf-h 2, C-inf-v 1)."""
+    a = 1.09 / math.sqrt(3)
+    yield "NH3 C3v", [[0, 0, 0.12]] + _regular(3, 0.94, -0.27), [7, 1, 1, 1], 3
+    yield "CH4 Td", [[0, 0, 0], [a, a, a], [a, -a, -a], [-a, a, -a], [-a, -a, a]], [6, 1, 1, 1, 1], 12
+    yield "benzene D6h", _regular(6, 1.39, 0) + _regular(6, 2.48, 0), [6] * 6 + [1] * 6, 12
+    yield ("SF6 Oh", [[0, 0, 0], [1.56, 0, 0], [-1.56, 0, 0], [0, 1.56, 0], [0, -1.56, 0], [0, 0, 1.56], [0, 0, -1.56]],
+           [16] + [9] * 6, 24)
+    staggered = _regular(3, 1.02, 1.16)
+    eclipsed_down = [[x * math.cos(math.pi / 3) - y * math.sin(math.pi / 3), x * math.sin(math.pi / 3) + y * math.cos(math.pi / 3), -z]
+                     for x, y, z in staggered]
+    yield "ethane D3d", [[0, 0, 0.77], [0, 0, -0.77]] + staggered + eclipsed_down, [6, 6] + [1] * 6, 6
+    yield "H2O C2v", [[0, 0, 0.12], [0.76, 0, -0.47], [-0.76, 0, -0.47]], [8, 1, 1], 2
+    yield "CO2 D-inf-h", [[0, 0, 0], [0, 0, 1.16], [0, 0, -1.16]], [6, 8, 8], 2
+    yield "HCN C-inf-v", [[0, 0, -1.07], [0, 0, 0], [0, 0, 1.15]], [1, 6, 7], 1
+
+
+@pytest.mark.parametrize("name,xyz,z,sigma", list(_symmetric_molecules()), ids=lambda v: v if isinstance(v, str) else "")
+def test_symmetry_number_of_ideal_geometries(name, xyz, z, sigma):
+    assert geometry_symmetry_number(sum(xyz, []), z) == sigma
+    # slightly distorted (1e-3 A, as an optimization without symmetry), it keeps its symmetry number
+    noise = np.random.default_rng(0).normal(scale=1e-3, size=(len(z), 3))
+    assert geometry_symmetry_number((np.array(xyz) + noise).ravel(), z) == sigma
+
+
+@pytest.mark.parametrize("relpath,sigma", [("gaussian/acetone/FREQ.log", 2), ("orca7/acetone/OPT_FREQ.out", 2),
+                                           ("gaussian/biphenyl/OPT.log", 4), ("orca6/nh3_plan/OPT_FREQ.out", 6),
+                                           ("gaussian/h2co/FREQ.log", 2), ("gaussian/camphor/OPT.log", 1),
+                                           ("gaussian/hcfclbr/FREQ.log", 1), ("gaussian/hcn_ts/OPT_FREQ.log", 1)])
+def test_symmetry_number_of_the_logs(relpath, sigma):
+    """Acetone (C2v), twisted biphenyl (D2) and planar NH3 (D3h) were found less symmetric by the program; the others agree."""
+    cd = computed(relpath)
+    assert cd.derived.thermochemistry.geometry_symmetry_number[0] == sigma
+    used = cd.comp_details.freq.rotational_symmetry_number[0]
+    shift = cd.derived.thermochemistry.symmetry_free_energy_shift[0]
+    if sigma > used:
+        assert shift * KCAL_MOL_PER_HARTREE == pytest.approx(R_KCAL * 298.15 * math.log(sigma / used), abs=1e-6)
+    else:
+        assert shift is None
+
+
+def test_acetone_warnings():
+    """Gaussian acetone: sigma 1 used for a C2v geometry (G 0.41 kcal/mol too low), and the methyl torsion at 24.9 cm-1."""
+    relpath = "gaussian/acetone/FREQ.log"
+    frequencies = [float(f) for line in re.findall(r"Frequencies --(.*)", text(relpath)) for f in line.split()]
+    low = [f for f in frequencies if 0 < f < 100]
+    cd = computed(relpath)
+    assert cd.derived.thermochemistry.low_frequencies[0] == pytest.approx(low) and len(low) == 1
+    symmetry, frequencies_line = thermochemistry_warnings(cd, 0)
+    assert symmetry.startswith("Symmetry: the geometry has the rotational symmetry number 2 (rotations within 0.05 A),"
+                               " the program used 1: its entropy is too large by R ln(2/1) and its free energy too low by 0.41 kcal/mol")
+    assert frequencies_line == (f"Real frequencies below 100 cm-1: {low[0]:.1f} cm-1. The harmonic entropy of such modes (torsions,"
+                                " hindered rotations) is unreliable (treated as harmonic oscillators by the program).")
+    entry = export_json.results(cd)["logs"][0]
+    assert entry["geometry_rotational_symmetry_number"] == 2 and entry["low_frequencies_cm1"] == pytest.approx(low)
+
+
+def test_no_warning_for_a_symmetric_molecule_without_low_modes():
+    cd = computed("gaussian/h2co/FREQ.log")
+    assert thermochemistry_warnings(cd, 0) == [] and cd.derived.thermochemistry.low_frequencies[0] == []

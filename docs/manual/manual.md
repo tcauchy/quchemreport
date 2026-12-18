@@ -344,6 +344,11 @@ The values agree with Gaussian `cubegen` within 0.75 kcal/mol.
   so that S and G of the two programs differ for a molecule with modes below about 100 cm$^{-1}$. In
   an implicit solvent, G is still that of the gas standard state: the line gives the correction to
   1 mol/L, $RT \ln(cRT/P)$ = 1.89 kcal/mol at 298.15 K and 1 atm, which the report does not add.
+  Two warnings follow when needed, without correcting any value: the geometry is more symmetric
+  than the symmetry number the program used (rotations within 0.05 Å; the acetone logs of this
+  manual, C2v optimized without symmetry, were found C1 by both programs: S too large by $R \ln 2$,
+  G 0.41 kcal/mol too low), and the real frequencies below 100 cm$^{-1}$, whose harmonic entropy is
+  unreliable.
 - **IR.** The vibrations above 50 km/mol (acetone: C=O stretching, 1861 cm$^{-1}$, 160 km/mol);
   otherwise the most intense one, or a sentence when none is IR-active.
 

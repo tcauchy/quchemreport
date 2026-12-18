@@ -804,9 +804,21 @@ class ThermochemistryDerivedData:
         Hartree. For a log in an implicit solvent: what changes the free energy of the ideal gas at
         the pressure of the log into that of a solution at 1 mol/L, RT ln(c R T / P); not added to
         any value of the report. None in the gas phase or without temperature and pressure.
+    geometry_symmetry_number : list of int or None
+        Rotational symmetry number of the last geometry of the log, found with a tolerance of
+        parameters.SYMMETRY_TOLERANCE (data_enrichment.thermochemistry.geometry_symmetry_number).
+    symmetry_free_energy_shift : list of float or None
+        Hartree. When the geometry has a larger symmetry number than the one the program used:
+        k T ln(sigma_geometry / sigma_program), what G would gain with the symmetry number of the geometry
+        (the entropy of the log is too large by k ln of that ratio); not applied. None otherwise.
+    low_frequencies : list of list of float or None
+        Real frequencies (cm-1) below parameters.LOW_FREQUENCY_THRESHOLD.
     """
     vibrational_entropy_model: List[Optional[str]]
     solution_standard_state_correction: List[Optional[float]]
+    geometry_symmetry_number: List[Optional[int]]
+    symmetry_free_energy_shift: List[Optional[float]]
+    low_frequencies: List[Optional[List[float]]]
 
 
 @dataclass

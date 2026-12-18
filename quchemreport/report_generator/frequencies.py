@@ -8,7 +8,8 @@ from pylatex import Section, MultiColumn,Tabular, LongTable
 from pylatex.utils import bold, NoEscape, escape_latex
 from quchemreport.config.config import Config, OutputInclude
 from quchemreport.utility_services.computed_data import ComputedData, reference_first
-from quchemreport.utility_services.parameters import THRESHOLD_IR_INTENSITIES
+from quchemreport.utility_services.parameters import (LOW_FREQUENCY_THRESHOLD, SYMMETRY_TOLERANCE,
+                                                      THRESHOLD_IR_INTENSITIES)
 from quchemreport.utility_services.units import (KCAL_MOL_PER_HARTREE)
 from quchemreport.report_generator.layout import (
     CENTERED,
@@ -135,8 +136,38 @@ def render_thermo_data(section, computed_data: ComputedData, config: Config) -> 
         conventions = thermochemistry_conventions(computed_data, i)
         if conventions:
             section.append(NoEscape(r"{\footnotesize " + escape_latex(conventions) + r"}\\[2mm]"))
+        for warning in thermochemistry_warnings(computed_data, i):
+            section.append(NoEscape(r"{\footnotesize \textbf{" + escape_latex(warning) + r"}}\\[2mm]"))
     
     return isContentAdded
+
+
+def thermochemistry_warnings(computed_data: ComputedData, i: int) -> list:
+    """Warnings under the thermochemistry table of log i (audit finding F-SCI-5, 18/12/2026;
+    data_enrichment.thermochemistry): a geometry more symmetric than the symmetry number the program used, and the
+    real frequencies below parameters.LOW_FREQUENCY_THRESHOLD. Nothing is corrected: the values stay those of the log.
+    """
+    derived = computed_data.derived.thermochemistry
+    if computed_data.comp_details.freq.temperature[i] is None:
+        return []
+    warnings = []
+    shift = derived.symmetry_free_energy_shift[i]
+    if shift is not None:
+        sigma, used = derived.geometry_symmetry_number[i], computed_data.comp_details.freq.rotational_symmetry_number[i]
+        warnings.append(f"Symmetry: the geometry has the rotational symmetry number {sigma} (rotations within "
+                        f"{SYMMETRY_TOLERANCE} A), the program used {used}: its entropy is too large by R ln({sigma}/{used}) "
+                        f"and its free energy too low by {shift * KCAL_MOL_PER_HARTREE:.2f} kcal/mol ({shift:.5f} hartree), "
+                        f"not corrected here.")
+    low = derived.low_frequencies[i]
+    if low:
+        listed = ", ".join(f"{f:.1f}" for f in low)
+        model = derived.vibrational_entropy_model[i]
+        treated = (" (the quasi-RRHO of the program interpolates their entropy towards that of a free rotor)"
+                   if model == "QRRHO" else " (treated as harmonic oscillators by the program)" if model == "harmonic"
+                   else "")
+        warnings.append(f"Real frequencies below {LOW_FREQUENCY_THRESHOLD:g} cm-1: {listed} cm-1. The harmonic entropy "
+                        f"of such modes (torsions, hindered rotations) is unreliable{treated}.")
+    return warnings
 
 
 def thermochemistry_conventions(computed_data: ComputedData, i: int) -> str:

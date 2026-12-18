@@ -14,13 +14,18 @@ implicit solvent the change of standard state of G from the gas at the pressure 
 at 1 mol/L, RT ln(c R T / P) (1.89 kcal/mol at 298.15 K and 1 atm), which neither program adds.
 """
 
+import itertools
 import math
-from typing import Optional
+from typing import Optional, Sequence
+
+import numpy as np
 
 from quchemreport.utility_services.computed_data import ComputedData
 from quchemreport.utility_services.log_data import GAS_PHASE
+from quchemreport.utility_services.parameters import LOW_FREQUENCY_THRESHOLD, SYMMETRY_TOLERANCE
+from quchemreport.utility_services import messages
 from quchemreport.utility_services.units import (AVOGADRO_PER_MOL, BOLTZMANN_HARTREE_PER_K, BOLTZMANN_J_PER_K,
-                                                 MOL_M3_PER_MOL_L, PA_PER_ATM)
+                                                 KCAL_MOL_PER_HARTREE, MOL_M3_PER_MOL_L, PA_PER_ATM)
 
 
 def vibrational_entropy_model(package: Optional[str], named_model: Optional[str]) -> Optional[str]:
@@ -68,6 +73,76 @@ def solution_standard_state_correction(temperature: Optional[float], pressure: O
     return BOLTZMANN_HARTREE_PER_K * temperature * math.log(MOL_M3_PER_MOL_L / gas_mol_per_m3)
 
 
+def _rotation(axis: np.ndarray, angle: float) -> np.ndarray:
+    """Matrix of the rotation by angle (radians) about axis (Rodrigues)."""
+    a = axis / np.linalg.norm(axis)
+    k = np.array([[0.0, -a[2], a[1]], [a[2], 0.0, -a[0]], [-a[1], a[0], 0.0]])
+    return np.eye(3) + math.sin(angle) * k + (1.0 - math.cos(angle)) * k @ k
+
+
+def _is_symmetry(rotation: np.ndarray, xyz: np.ndarray, atoms_z: np.ndarray, tolerance: float) -> bool:
+    """Whether the rotation brings every atom within tolerance of an atom of the same element, and back."""
+    moved = xyz @ rotation.T
+    for z in np.unique(atoms_z):
+        d = np.linalg.norm(xyz[atoms_z == z][:, None, :] - moved[atoms_z == z][None, :, :], axis=2)
+        if d.min(axis=1).max() > tolerance or d.min(axis=0).max() > tolerance:
+            return False
+    return True
+
+
+def geometry_symmetry_number(coordinates: Sequence[float], atoms_z: Sequence[int],
+                             tolerance: float = SYMMETRY_TOLERANCE) -> int:
+    """Rotational symmetry number of a geometry: the number of proper rotations (identity included) that leave it
+    unchanged within tolerance (Angstrom).
+
+    Why it is computed here: the program takes the symmetry number from the point group it finds with its own,
+    tight, tolerance; a molecule optimized slightly off its symmetry then gets 1, and its rotational entropy is
+    too large by R ln(sigma) (acetone, C2v: Gaussian 09 and ORCA 6.1 / 7.0 used 1; validation/fsci5_20261218).
+
+    How: centre on the atomic numbers (any weight equal on equivalent atoms keeps the symmetry elements). For an
+    asymmetric top every rotation axis is a principal axis of inertia and only C2 rotations are possible: test
+    the three axes. Otherwise (symmetric and spherical tops) test C2 to C6 about the principal axes, the atoms and
+    the midpoints of pairs of the same element at the same distance from the centre, then close the set of
+    rotations under products. Linear molecules: 2 when a C2 perpendicular to the axis exists (D-inf-h), else 1.
+    Rotations of order above 6 are not searched (no molecule of the tests needs them).
+    """
+    z = np.asarray(atoms_z)
+    xyz = np.asarray(coordinates, dtype=float).reshape((-1, 3))
+    if len(z) < 2:
+        return 1
+    xyz = xyz - (z[:, None] * xyz).sum(axis=0) / z.sum()
+    r2 = (xyz ** 2).sum(axis=1)
+    inertia = (z[:, None, None] * (r2[:, None, None] * np.eye(3) - np.einsum("ij,ik->ijk", xyz, xyz))).sum(axis=0)
+    moments, axes = np.linalg.eigh(inertia)
+    scale = max(moments[2], 1e-12)
+    if moments[0] < 1e-3 * scale:
+        return 2 if _is_symmetry(_rotation(axes[:, 1], math.pi), xyz, z, tolerance) else 1
+    degenerate = (moments[1] - moments[0] < 1e-2 * scale) or (moments[2] - moments[1] < 1e-2 * scale)
+    if not degenerate:
+        return 1 + sum(_is_symmetry(_rotation(axes[:, k], math.pi), xyz, z, tolerance) for k in range(3))
+    candidates = [axes[:, k] for k in range(3)] + [p for p in xyz if np.linalg.norm(p) > tolerance]
+    for i, j in itertools.combinations(range(len(z)), 2):
+        middle = (xyz[i] + xyz[j]) / 2
+        if z[i] == z[j] and abs(math.sqrt(r2[i]) - math.sqrt(r2[j])) < tolerance and np.linalg.norm(middle) > tolerance:
+            candidates.append(middle)
+    rotations = [np.eye(3)]
+    for axis in candidates:
+        for order in range(2, 7):
+            rotation = _rotation(axis, 2 * math.pi / order)
+            if (_is_symmetry(rotation, xyz, z, tolerance)
+                    and not any(np.allclose(rotation, known, atol=1e-2) for known in rotations)):
+                rotations.append(rotation)
+    grown = True
+    while grown and len(rotations) <= 60:     # 60: the rotations of the icosahedral group
+        grown = False
+        for a, b in itertools.product(list(rotations), repeat=2):
+            product = a @ b
+            if not any(np.allclose(product, known, atol=5e-2) for known in rotations):
+                rotations.append(product)
+                grown = True
+    return len(rotations)
+
+
 def compute_thermochemistry_conventions(computed_data: ComputedData) -> None:
     """Fill ``derived.thermochemistry`` for every log with a temperature (a frequency calculation)."""
     freq = computed_data.comp_details.freq
@@ -82,3 +157,22 @@ def compute_thermochemistry_conventions(computed_data: ComputedData) -> None:
         if solvent and solvent != GAS_PHASE and not solvent.startswith("unknown"):
             derived.solution_standard_state_correction[i] = solution_standard_state_correction(
                 temperature, freq.pressure[i])
+        # Symmetry number of the geometry against the one the program used
+        coordinates = computed_data.results.geometry.elements_3D_coords[i]
+        atoms_z = computed_data.molecule.atoms_Z[i]
+        sigma_program = freq.rotational_symmetry_number[i]
+        if coordinates is not None and atoms_z is not None:
+            sigma = geometry_symmetry_number(coordinates, atoms_z)
+            derived.geometry_symmetry_number[i] = sigma
+            if sigma_program and sigma > sigma_program:
+                derived.symmetry_free_energy_shift[i] = BOLTZMANN_HARTREE_PER_K * temperature * math.log(sigma / sigma_program)
+                messages.warning(
+                    f"{computed_data.metadata.log_files[i]}: the program used the rotational symmetry number "
+                    f"{sigma_program}, the geometry has {sigma} (rotations within {SYMMETRY_TOLERANCE} A): its entropy "
+                    f"is too large and its free energy too low by RT ln({sigma}/{sigma_program}) = "
+                    f"{derived.symmetry_free_energy_shift[i] * KCAL_MOL_PER_HARTREE:.2f} kcal/mol. Optimize with the "
+                    f"symmetry imposed, or more tightly, for the program to find it.")
+        # Real frequencies below the reference of the quasi-RRHO
+        frequencies = computed_data.results.freq.vibrational_freq[i]
+        if frequencies is not None:
+            derived.low_frequencies[i] = [float(f) for f in frequencies if 0 < f < LOW_FREQUENCY_THRESHOLD]

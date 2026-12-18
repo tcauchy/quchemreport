@@ -97,6 +97,17 @@ SAME_GEOMETRY_ATOL = 1e-4
 # repulsion energy does not separate (1,3-butanediol, MMFF, 1.5e-6 relative) is 0.35 A apart,
 # and the mirror image of HCFClBr 1.23 A. 0.01 A is 18 times above the first and 35 below the second.
 SAME_CONFORMER_RMSD = 0.01
+# Rotational symmetry number of a geometry (data_enrichment.thermochemistry.geometry_symmetry_number): a proper
+# rotation is a symmetry of the molecule when it brings every atom within this distance (Angstrom) of an atom of the
+# same element. Measured on 18/12/2026 on the 26 frequency logs of tests/data (audit finding F-SCI-5,
+# validation/fsci5_20261218/FINDINGS.md): 0.01 and 0.05 A give the same symmetry numbers on all of them (acetone 2,
+# biphenyl 4, planar NH3 6, camphor and HCFClBr 1); 0.15 A is too loose (acetone 3). 0.05 A keeps the geometries
+# optimized without symmetry, a few 1e-3 A off (CHIRAL_MIRROR_RMSD), well inside.
+SYMMETRY_TOLERANCE = 0.05
+# Real frequencies (cm-1) below which the harmonic vibrational entropy is unreliable (hindered rotations,
+# torsions): the reference frequency of the quasi-RRHO of Grimme (Chem. Eur. J. 2012, 18, 9955), which ORCA
+# uses by default; the report lists them under the thermochemistry (audit finding F-SCI-5, 18/12/2026).
+LOW_FREQUENCY_THRESHOLD = 100.0
 # Printing cutoff |c| of the excitation (and de-excitation) amplitudes above which the pictures and values
 # built from the printed amplitudes are approximate (data_enrichment.excited_states.printing_limits): Gaussian
 # IOp(9/40=N) prints |c| > 10^-N; ORCA tprint t prints the weights c^2 > t, i.e. |c| > sqrt(t). Thomas Cauchy's
