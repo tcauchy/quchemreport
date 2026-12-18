@@ -502,7 +502,7 @@ ORCA:      ! PBE0 def2-SVP CPCM(water)     %tddft nroots 3 end     * xyzfile 0 1
     excited_state_number: 1
 ```
 
-The vertical emission, the Stokes shift, the fluorescence rate and the emission spectrum are then those of this log. Without it,
+The vertical emission, the Stokes shift, the fluorescence rate and the emission spectrum are then those of this log. It must be at the geometry of the `opt_es` log (the report stops otherwise, and also when a log of an excited-state type is at the geometry of the ground state: a TD there is the absorption, type `td`). Without it,
 the report gives the emission in equilibrium, says so, and leaves the Stokes shift out: the absorption of a `td` log is out of
 equilibrium. The regime is read in each log (Gaussian does not print it with `#t`: use `#p` or `#`). In the gas phase this log is
 not needed.

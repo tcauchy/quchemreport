@@ -16,7 +16,9 @@ for the grid computations (MO, MEP, Fukui, EDD): it must have the basis set and 
 coefficients. The result is a ValidatedData object.
 
 Optimized excited states (types opt_es, freq_es) have another geometry and are left out of the
-geometry test; single points (type sp) are left out of the charge and multiplicity tests.
+ground-state geometry test; the calculations at their geometry (td_es, sp_es) must be at the geometry of
+one of them, and none of these types at that of the ground state (check_excited_state_geometries).
+Single points (type sp) are left out of the charge and multiplicity tests.
 """
 
 from dataclasses import dataclass
@@ -517,6 +519,7 @@ def check_nuclear_repulsion(data: ExtractedData):
             "states at the optimized geometry of the ground state (Gaussian geom=check, ORCA "
             "* xyzfile). The optimized excited states have their own geometry and are not compared.")
     check_same_conformer(data.list_data_models)
+    check_excited_state_geometries(data)
     messages.info("\tSame conformer for all logfiles:                 ...  Test OK")
 
 
@@ -551,36 +554,88 @@ def check_same_conformer(models: List[LogData]) -> None:
               and m.results.geometry.elements_3D_coords is not None]
     if len(ground) < 2:
         return
-    first = ground[0]
-    target = np.asarray(first.results.geometry.elements_3D_coords, dtype=float).reshape(-1, 3)
     for model in ground[1:]:
-        names = f"{model.metadata.log_file} and {first.metadata.log_file}"
-        if list(model.molecule.atoms_Z) != list(first.molecule.atoms_Z):
-            # scanlog.align_atom_order has put the atoms of the same conformer in the order of the
-            # reference: these could not be matched (other bonds, other conformer or mirror image)
-            raise ConformityError(
-                f"The atoms of {names} are not in the same order (same formula), and they could not be "
-                "matched: the bonds or the geometry differ (other conformer, mirror image). Compute the "
-                "log from the geometry of the reference (Gaussian geom=check, ORCA * xyzfile).")
-        source = np.asarray(model.results.geometry.elements_3D_coords, dtype=float).reshape(-1, 3)
-        rmsd = superposition_rmsd(source, target)
-        messages.debug(f"RMSD of {names} after superposition: {rmsd:.4f} A (same conformer below "
-                       f"{SAME_CONFORMER_RMSD} A)")
-        if rmsd <= SAME_CONFORMER_RMSD:
-            continue
-        mirror = superposition_rmsd(source, target, mirror=True)
-        if mirror <= SAME_CONFORMER_RMSD:
-            raise ConformityError(
-                f"The geometry of {model.metadata.log_file} is the mirror image of that of "
-                f"{first.metadata.log_file} (the other enantiomer; RMSD {mirror:.4f} A after a reflection, "
-                f"{rmsd:.3f} A without): its rotatory strengths, CD and CPL have the opposite sign. "
-                "Compute it from the geometry of the reference (Gaussian geom=check, ORCA * xyzfile).")
-        raise ConformityError(
-            f"{names} have the same nuclear repulsion energy but are not the same conformer: RMSD "
-            f"{rmsd:.3f} A after superposition (same conformer below {SAME_CONFORMER_RMSD} A). A report "
-            "describes one conformer: compute every log from the geometry of the reference (Gaussian "
-            "geom=check, ORCA * xyzfile).")
+        _same_conformer_or_stop(model, ground[0], "the reference")
 
+
+def _same_conformer_or_stop(model: LogData, first: LogData, whose: str) -> None:
+    """Stop the program unless ``model`` is the conformer of ``first`` by superposition (check_same_conformer); ``whose``
+    names the geometry to compute it from in the messages ("the reference", "the optimized excited state")."""
+    target = np.asarray(first.results.geometry.elements_3D_coords, dtype=float).reshape(-1, 3)
+    names = f"{model.metadata.log_file} and {first.metadata.log_file}"
+    if list(model.molecule.atoms_Z) != list(first.molecule.atoms_Z):
+        # scanlog.align_atom_order has put the atoms of the same conformer in the order of the
+        # reference: these could not be matched (other bonds, other conformer or mirror image)
+        raise ConformityError(
+            f"The atoms of {names} are not in the same order (same formula), and they could not be "
+            "matched: the bonds or the geometry differ (other conformer, mirror image). Compute the "
+            f"log from the geometry of {whose} (Gaussian geom=check, ORCA * xyzfile).")
+    source = np.asarray(model.results.geometry.elements_3D_coords, dtype=float).reshape(-1, 3)
+    rmsd = superposition_rmsd(source, target)
+    messages.debug(f"RMSD of {names} after superposition: {rmsd:.4f} A (same conformer below "
+                   f"{SAME_CONFORMER_RMSD} A)")
+    if rmsd <= SAME_CONFORMER_RMSD:
+        return
+    mirror = superposition_rmsd(source, target, mirror=True)
+    if mirror <= SAME_CONFORMER_RMSD:
+        raise ConformityError(
+            f"The geometry of {model.metadata.log_file} is the mirror image of that of "
+            f"{first.metadata.log_file} (the other enantiomer; RMSD {mirror:.4f} A after a reflection, "
+            f"{rmsd:.3f} A without): its rotatory strengths, CD and CPL have the opposite sign. "
+            f"Compute it from the geometry of {whose} (Gaussian geom=check, ORCA * xyzfile).")
+    raise ConformityError(
+        f"{names} have the same nuclear repulsion energy but are not the same conformer: RMSD "
+        f"{rmsd:.3f} A after superposition (same conformer below {SAME_CONFORMER_RMSD} A). A report "
+        f"describes one conformer: compute every log from the geometry of {whose} (Gaussian "
+        "geom=check, ORCA * xyzfile).")
+
+
+# Types whose geometry is that of an optimized excited state (log_data.EXCITED_GEOMETRY_TYPES): the optimization and its
+# frequencies, and the calculations done at that geometry
+OPTIMIZED_EXCITED_TYPES = {"opt_es", "freq_es"}
+
+
+def check_excited_state_geometries(data: ExtractedData) -> None:
+    """Stop the program if a log of an excited-state type is at the geometry of the ground state, or if a calculation at
+    the geometry of an optimized excited state (td_es, sp_es) is not at the geometry of an opt_es or freq_es log.
+
+    Why (18/12/2026, audit finding F-SCI-6, part D, Thomas Cauchy's request): the energies of these logs are combined as
+    those of one optimized state (data_enrichment.relaxed_states), and nothing else checks their geometry. Measured on the
+    acetaldehyde logs of tests/data before this check: the TD at the ground-state geometry declared td_es gave a row S1
+    with a vertical emission equal to the absorption, 4.377 eV, and a Stokes shift of 0, without a message; a td_es log
+    without its optimization gave an "adiabatic" energy (3.969 eV) from a single point whose geometry nothing showed to be
+    a minimum. Same comparison as the ground-state logs: nuclear repulsion energy (same_nre), then superposition (a
+    mirror image would give a CPL of the opposite sign).
+
+    Parameters
+    ----------
+    data : ExtractedData
+    """
+    models, nres = data.list_data_models, data.nres
+    ground = [nre for nre in data.nres_noES if nre is not None]       # one geometry (check_nuclear_repulsion)
+    optimized = [k for k, m in enumerate(models)
+                 if OPTIMIZED_EXCITED_TYPES & set(m.comp_details.general.job_type or []) and nres[k] is not None]
+    for k, model in enumerate(models):
+        jobs = set(model.comp_details.general.job_type or [])
+        if not EXCITED_GEOMETRY_TYPES & jobs or nres[k] is None:
+            continue
+        name, types = model.metadata.log_file, ", ".join(sorted(jobs & EXCITED_GEOMETRY_TYPES))
+        if ground and same_nre(nres[k], ground[0]):
+            raise ConformityError(
+                f"{name} has the type {types} (geometry of an optimized excited state), but it is at the geometry "
+                f"of the ground state (nuclear repulsion energy {nres[k]:.6f} hartree, as the reference). A TD at "
+                "this geometry is the absorption, type td; a single point, type sp.")
+        if OPTIMIZED_EXCITED_TYPES & jobs:
+            continue
+        same = [j for j in optimized if same_nre(nres[j], nres[k])]
+        if not same:
+            known = "; ".join(f"{models[j].metadata.log_file}: {nres[j]:.6f}" for j in optimized) or "none"
+            raise ConformityError(
+                f"{name} has the type {types}, but it is not at the geometry of an optimized excited state: its "
+                f"nuclear repulsion energy is {nres[k]:.6f} hartree; those of the opt_es and freq_es logs: {known}. "
+                "Compute it from the optimized geometry of the excited state (Gaussian geom=check, ORCA * xyzfile), "
+                "and give that optimization (type opt_es) in the YAML file.")
+        _same_conformer_or_stop(model, models[same[0]], "the optimized excited state")
 
 
 SINGLE_POINTS_ONLY = (

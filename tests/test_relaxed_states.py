@@ -429,3 +429,64 @@ def test_no_spectrum_from_the_last_cycle_of_an_external_iteration():
     assert spectra[0] is not None and len(spectra[0]) and not spectra[1]
     (status,) = [s for s in cd.derived.section_status if s.section == "absorption_spectrum"]
     assert status.status == "unavailable" and status.log_file == "TD_EI.log" and "external iteration" in status.reason
+
+
+# Geometry of the calculations at an optimized excited state (conformity.check_excited_state_geometries, 18/12/2026)
+
+def conformity_check(logs, change=None):
+    """conformity.check_nuclear_repulsion on the models of logs, a list of (path, types)."""
+    from quchemreport.quality_check_engine import conformity
+    models = []
+    for path, types in logs:
+        for model in read_steps(path, "gaussian" if path.startswith("gaussian") else "orca"):
+            model.comp_details.general.job_type, model.metadata.log_file = list(types), os.path.basename(path)
+            models.append(model)
+    if change:
+        change(models)
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        conformity.check_nuclear_repulsion(conformity.extract_data_models(models))
+
+
+def test_calculations_at_the_optimized_excited_state_pass():
+    LINK = [(E_AC + "LINK1_ES1_cLR.log", ["td_es", "sp_es"])]
+    conformity_check(ACETALDEHYDE + CLR + EI + LINK)
+    conformity_check(BUTADIENE + [(B + "TD_ES1.log", ["td_es"])])
+    d = "orca7/butadiene_water/"
+    conformity_check([(d + "OPT.out", ["opt"]), (d + "TD.out", ["td"]), (d + "OPT_ES1.out", ["opt_es"]), (d + "TD_ES1.out", ["td_es"])])
+
+
+def test_absorption_declared_td_es_stops():
+    """Before the check: a row S1 with an emission equal to the absorption (4.377 eV) and a Stokes shift of 0."""
+    from quchemreport.quality_check_engine.conformity import ConformityError
+    for logs in (ACETALDEHYDE[:3] + [(E_AC + "TD.log", ["td_es"])], ACETALDEHYDE[:2] + [(E_AC + "TD.log", ["td_es"])]):
+        with pytest.raises(ConformityError, match="TD.log has the type td_es .* at the geometry of the ground state"):
+            conformity_check(logs)
+    with pytest.raises(ConformityError, match="OPT_FREQ.log has the type freq_es, opt_es .* geometry of the ground state"):
+        conformity_check([(E_AC + "OPT_FREQ.log", ["opt", "freq"]), (E_AC + "OPT_FREQ.log", ["opt_es", "freq_es"])])
+
+
+def test_single_point_without_its_optimized_excited_state_stops():
+    """Before the check: an "adiabatic" energy of 3.969 eV from a single point (TD_ES1_cLR) taken for the optimized state."""
+    from quchemreport.quality_check_engine.conformity import ConformityError
+    with pytest.raises(ConformityError, match="TD_ES1.log has the type td_es, but it is not at the geometry of an optimized"):
+        conformity_check(ACETALDEHYDE[:2] + [(E_AC + "TD_ES1.log", ["td_es"])])
+    with pytest.raises(ConformityError, match="TD_ES1_cLR.log has the type td_es, but .*those of the opt_es and freq_es logs: none"):
+        conformity_check(ACETALDEHYDE[:2] + CLR)
+
+    def elsewhere(models):           # the ground state of another geometry: nuclear repulsion energy 0.1 % larger
+        models[-1].results.geometry.nuclear_repulsion_energy_from_xyz *= 1.001
+    with pytest.raises(ConformityError, match="SP_ES1_cLR.log has the type sp_es, but it is not at the geometry"):
+        conformity_check(ACETALDEHYDE + [(E_AC + "SP_ES1_cLR.log", ["sp_es"])], change=elsewhere)
+
+
+def test_mirror_image_of_the_optimized_excited_state_stops():
+    """The pyramidal S1 of acetaldehyde is chiral: a TD on its mirror image has the same nuclear repulsion energy and a CPL of
+    the opposite sign."""
+    from quchemreport.quality_check_engine.conformity import ConformityError
+
+    def mirror(models):
+        model = next(m for m in models if m.metadata.log_file == "TD_ES1.log")
+        flat = model.results.geometry.elements_3D_coords                 # x1, y1, z1, x2...
+        model.results.geometry.elements_3D_coords = [-v if k % 3 == 0 else v for k, v in enumerate(flat)]
+    with pytest.raises(ConformityError, match="TD_ES1.log is the mirror image of that of OPT_FREQ_ES1.log"):
+        conformity_check(ACETALDEHYDE, change=mirror)
