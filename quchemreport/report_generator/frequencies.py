@@ -132,8 +132,52 @@ def render_thermo_data(section, computed_data: ComputedData, config: Config) -> 
                     thermo_data_table.add_row(["Entropy at %.2f K" % rtemper,
                                         NoEscape(r"%.3f cal mol$^{-1}$ K$^{-1}$" % (entropy * KCAL_MOL_PER_HARTREE * 1000.0)), " "])
                 thermo_data_table.add_row([" ", " " , " "])
+        conventions = thermochemistry_conventions(computed_data, i)
+        if conventions:
+            section.append(NoEscape(r"{\footnotesize " + escape_latex(conventions) + r"}\\[2mm]"))
     
     return isContentAdded
+
+
+def thermochemistry_conventions(computed_data: ComputedData, i: int) -> str:
+    """Sentence under the thermochemistry table of log i: the conventions of its values (audit finding
+    F-SCI-5, 18/12/2026; data_enrichment.thermochemistry). Empty without a temperature.
+
+    Why: G and S hold only for the standard state, symmetry number and entropy model the program used,
+    and Gaussian and ORCA do not use the same vibrational entropy (harmonic / quasi-RRHO); a free energy
+    given to 1e-5 hartree without them invites comparisons that do not hold (with another program, or
+    with a value at 1 mol/L).
+    """
+    freq = computed_data.comp_details.freq
+    derived = computed_data.derived.thermochemistry
+    temperature = freq.temperature[i]
+    if temperature is None:
+        return ""
+    pressure = freq.pressure[i]
+    state = f"ideal gas at {temperature:.2f} K" + (f" and {pressure:.2f} atm" if pressure is not None else "")
+    model = derived.vibrational_entropy_model[i]
+    if model == "harmonic":
+        vibrations = "harmonic oscillator for every mode"
+    elif model == "QRRHO":
+        reference = freq.vibrational_entropy_reference_frequency[i]
+        vibrations = ("vibrational entropy from the quasi-RRHO model of Grimme (Chem. Eur. J. 2012, 18, 9955"
+                      + (f", reference frequency {reference:g} cm-1" if reference is not None else "") + ")")
+    else:
+        vibrations = "model of the vibrational entropy not stated in the log"
+    sentence = f"Conventions of the program: {state}, rigid rotor, {vibrations}"
+    sigma = freq.rotational_symmetry_number[i]
+    group = freq.point_group[i]
+    if sigma is not None:
+        sentence += f"; rotational symmetry number {sigma}"
+        if group:
+            sentence += f" (point group {group[0].upper() + group[1:]} found by the program)"
+    sentence += "; frequencies not scaled."
+    correction = derived.solution_standard_state_correction[i]
+    if correction is not None:
+        sentence += (f" In the implicit solvent, the free energy is that of the gas standard state (the program adds"
+                     f" the solvation of the SCF only); for a solution at 1 mol/L, add RT ln(cRT/P) ="
+                     f" {correction * KCAL_MOL_PER_HARTREE:.2f} kcal/mol ({correction:.5f} hartree), not added here.")
+    return sentence
 
 
 def render_IR_spectrum(section, computed_data: ComputedData):

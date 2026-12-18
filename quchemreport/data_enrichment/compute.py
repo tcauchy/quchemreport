@@ -48,6 +48,7 @@ from quchemreport.data_enrichment.optimized_excited_states import (
     compute_optimized_state_energies)
 from quchemreport.data_enrichment.reactivity import compute_reactivity
 from quchemreport.data_enrichment.spin_contamination import compute_spin_states
+from quchemreport.data_enrichment.thermochemistry import compute_thermochemistry_conventions
 from quchemreport.data_enrichment.wavefunction import (
     compute_MEP_maps,
     compute_MO_diagrams,
@@ -160,6 +161,9 @@ def extract_simple_data(list_data_models: List[LogData], ref_data:LogData, compu
         # Extract Frequency Computational Details
         computed_data.comp_details.freq.temperature[i] = log.comp_details.freq.temperature
         computed_data.comp_details.freq.anharmonicity[i] = log.comp_details.freq.anharmonicity
+        for name in ("pressure", "rotational_symmetry_number", "point_group", "vibrational_entropy_model",
+                     "vibrational_entropy_reference_frequency"):
+            getattr(computed_data.comp_details.freq, name)[i] = getattr(log.comp_details.freq, name)
     
         # Extract Excited States Computational Details
         computed_data.comp_details.excited_states.nb_et_states[i] = log.comp_details.excited_states.nb_et_states
@@ -258,6 +262,9 @@ def compute_data(list_data_models: List[LogData], validated_data: ValidatedData,
     compute_optimized_state_energies(computed_data, list_data_models, config)
     # Their adiabatic, 0-0 and vertical energies, from the energies of all the logs (F-SCI-6): no flag either
     compute_relaxed_states(computed_data, config, [log.metadata.config_idx for log in list_data_models])
+
+    # Conventions of the thermochemistry (F-SCI-5): no flag, a description per frequency log
+    compute_thermochemistry_conventions(computed_data)
 
     # Models sharing one geometry (one coordinate table each group): no flag, every report has the
     # section of the atomic coordinates

@@ -214,6 +214,18 @@ class CompDetailsFreq(CustomModel):
     temperature: Union[float, List[float]] = None # TODO : TO CHECK (DATA NOT FOUND IN SCANLOG & NOT SURE FOR TYPE)
     # cm-1 (cclib vibanharms)
     anharmonicity: List[List[float]] = None # TODO : TO CHECK (NOT SURE FOR TYPE)
+    # Conventions of the thermochemistry, as the program states them (audit finding F-SCI-5, 18/12/2026):
+    # atm (cclib pressure)
+    pressure: Optional[float] = None
+    # symmetry number of the rotational entropy (cclib metadata rotational_symmetry_number) and the point
+    # group it comes from (Gaussian: the full point group, metadata symmetry_detected; ORCA: the point group
+    # of its thermochemistry, metadata thermochemistry_point_group), lower case as cclib gives it
+    rotational_symmetry_number: Optional[int] = None
+    point_group: Optional[str] = None
+    # model of the vibrational entropy when the program names it: "QRRHO" (ORCA 5 and later, Grimme's
+    # quasi-RRHO) and its reference frequency in cm-1 (ORCA 6 and later); None when not named (Gaussian)
+    vibrational_entropy_model: Optional[str] = None
+    vibrational_entropy_reference_frequency: Optional[float] = None
 
 
 # Types of the calculations at the optimized geometry of an excited state: their geometry is not that of the reference

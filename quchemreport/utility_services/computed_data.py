@@ -89,6 +89,12 @@ class FrequencyCompDetails:
     """Frequency options of each model."""
     temperature: List[Optional[float]]
     anharmonicity: List[Optional[List[List[float]]]]
+    # conventions of the thermochemistry as the program states them (log_data.CompDetailsFreq)
+    pressure: List[Optional[float]]
+    rotational_symmetry_number: List[Optional[int]]
+    point_group: List[Optional[str]]
+    vibrational_entropy_model: List[Optional[str]]
+    vibrational_entropy_reference_frequency: List[Optional[float]]
 
 
 @dataclass
@@ -785,6 +791,25 @@ class SectionStatus:
 
 
 @dataclass
+class ThermochemistryDerivedData:
+    """Conventions of the thermochemistry of each model (data_enrichment.thermochemistry, audit
+    finding F-SCI-5, 18/12/2026).
+
+    Attributes
+    ----------
+    vibrational_entropy_model : list of str or None
+        "harmonic" (Gaussian, which does not name its model: the rigid rotor and harmonic
+        oscillator) or "QRRHO" (ORCA's quasi-RRHO of Grimme for the entropy); None when not known.
+    solution_standard_state_correction : list of float or None
+        Hartree. For a log in an implicit solvent: what changes the free energy of the ideal gas at
+        the pressure of the log into that of a solution at 1 mol/L, RT ln(c R T / P); not added to
+        any value of the report. None in the gas phase or without temperature and pressure.
+    """
+    vibrational_entropy_model: List[Optional[str]]
+    solution_standard_state_correction: List[Optional[float]]
+
+
+@dataclass
 class DerivedData:
     """Everything computed for the report from the parsed data."""
     molecule: MoleculeDerivedData
@@ -792,6 +817,7 @@ class DerivedData:
     reactivity: ReactivityDerivedData
     excited_states: ExcitedStatesDerivedData
     optimized_excited_states: OptimizedExcitedStatesDerivedData
+    thermochemistry: ThermochemistryDerivedData
     # status of each section of the report (data_enrichment.section_status, audit point B3)
     section_status: Optional[List[SectionStatus]] = None
 

@@ -110,6 +110,20 @@ ERG_PER_GAUSS_PER_BOHR_MAGNETON = 9.2740100657e-21
 ROTATORY_STRENGTH_PER_EBOHR_BOHR_MAGNETON = ESU_CM_PER_EBOHR * ERG_PER_GAUSS_PER_BOHR_MAGNETON * 1e40
 DIPOLE_STRENGTH_PER_EBOHR2 = ESU_CM_PER_EBOHR ** 2 * 1e40
 
+## Thermochemistry
+
+## Boltzmann constant in hartree per kelvin, and the pascal in one atmosphere, for the change of
+## standard state of the free energy from the ideal gas at the pressure of the log to 1 mol/L
+## (data_enrichment.thermochemistry, audit finding F-SCI-5, 18/12/2026): k = 1.380649e-23 J/K and
+## e = 1.602176634e-19 C are exact (SI 2019), the hartree is EV_PER_HARTREE eV; 1 atm = 101325 Pa
+## exactly. The gas constant per mole is k N_A, with N_A = 6.02214076e23 mol-1 exact.
+BOLTZMANN_HARTREE_PER_K = 1.380649e-23 / (EV_PER_HARTREE * 1.602176634e-19)
+BOLTZMANN_J_PER_K = 1.380649e-23
+AVOGADRO_PER_MOL = 6.02214076e23
+PA_PER_ATM = 101325.0
+## mol/m3 in 1 mol/L
+MOL_M3_PER_MOL_L = 1000.0
+
 ## Masses
 
 ## Electron mass in unified atomic mass units (CODATA 2022), for the mass of an ion

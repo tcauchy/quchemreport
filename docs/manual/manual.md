@@ -337,7 +337,13 @@ The values agree with Gaussian `cubegen` within 0.75 kcal/mol.
   -0.43 e with 6-31G(d), -0.22 e with def2-SVP.
 - **Thermochemistry** of the frequency log, as printed by the program (zero-point energy, thermal
   energy, enthalpy, free energy, entropy at its temperature); for `freq_es`, from the energy of the
-  excited state.
+  excited state. A line under the table gives the conventions these values hold with: ideal gas at
+  the temperature and pressure of the log, rigid rotor, rotational symmetry number and the point group
+  the program found, unscaled frequencies, and the vibrational entropy, which differs between the
+  programs: harmonic in Gaussian, quasi-RRHO of Grimme (reference 100 cm$^{-1}$) in ORCA 5 and later,
+  so that S and G of the two programs differ for a molecule with modes below about 100 cm$^{-1}$. In
+  an implicit solvent, G is still that of the gas standard state: the line gives the correction to
+  1 mol/L, $RT \ln(cRT/P)$ = 1.89 kcal/mol at 298.15 K and 1 atm, which the report does not add.
 - **IR.** The vibrations above 50 km/mol (acetone: C=O stretching, 1861 cm$^{-1}$, 160 km/mol);
   otherwise the most intense one, or a sentence when none is IR-active.
 

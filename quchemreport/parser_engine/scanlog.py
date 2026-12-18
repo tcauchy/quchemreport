@@ -646,9 +646,26 @@ def geometry_param_subsection(data_model: LogData, data_json, data):
 
 
 def freq_param_subsection(data_model: LogData, data_json, data):
-    """Fill ``comp_details.freq`` (temperature, anharmonicity)."""
+    """Fill ``comp_details.freq`` (temperature, anharmonicity, and the conventions of the thermochemistry:
+    pressure, rotational symmetry number and its point group, model of the vibrational entropy)."""
     try_update_value(data_model, "comp_details.freq.temperature", data_json, ['properties', 'temperature'])
     try_update_value(data_model, "comp_details.freq.anharmonicity", data_json, ['vibrations', 'anharmonicity constants'])
+    # Conventions of the thermochemistry (audit finding F-SCI-5, 18/12/2026): the report states them under
+    # the table, since G and S depend on them. Only for a log with a thermochemistry (temperature read):
+    # Gaussian prints its full point group in every log.
+    if getattr(data, "temperature", None) is None:
+        return
+    metadata = data.metadata
+    pressure = getattr(data, "pressure", None)
+    data_model.comp_details.freq.pressure = float(pressure) if pressure is not None else None
+    data_model.comp_details.freq.rotational_symmetry_number = metadata.get("rotational_symmetry_number")
+    # Gaussian takes the symmetry number from the full point group (symmetry_detected); ORCA detects a
+    # point group for it at the start of its thermochemistry, even without symmetry in the SCF
+    data_model.comp_details.freq.point_group = (metadata.get("thermochemistry_point_group")
+                                                or metadata.get("symmetry_detected"))
+    data_model.comp_details.freq.vibrational_entropy_model = metadata.get("vibrational_entropy_model")
+    data_model.comp_details.freq.vibrational_entropy_reference_frequency = \
+        metadata.get("vibrational_entropy_reference_frequency")
 
 
 def td_param_subsection(data_model: LogData, data_json, data):
