@@ -246,8 +246,8 @@ def _program_scaled(factor: Optional[float], what: str) -> Optional[str]:
     if factor == 1.0:
         return None
     if factor is None:
-        return f"the program does not print the scale factor of its {what}: the factor of the user is not applied"
-    return f"the program already scaled its {what} by {factor:g}: the factor of the user is not applied"
+        return f"the program does not print the scale factor of its {what}"
+    return f"the program already scaled its {what} by {factor:g}"
 
 
 def scaled_thermochemistry(computed_data: ComputedData, thermochemistry_factor: Optional[float],
@@ -279,16 +279,16 @@ def scaled_thermochemistry(computed_data: ComputedData, thermochemistry_factor: 
             if derived.IR_scale_factor_not_applied[i] is None:
                 derived.scaled_frequencies[i] = [float(f) * ir_factor for f in frequencies]
             else:
-                messages.warning(f"{computed_data.metadata.log_files[i]}: {derived.IR_scale_factor_not_applied[i]} "
-                                 f"(IR_scale_factor).")
+                messages.warning(f"{computed_data.metadata.log_files[i]}: {derived.IR_scale_factor_not_applied[i]}: "
+                                 f"the factor of the user (IR_scale_factor) is not applied.")
         temperature = freq.temperature[i]
         if thermochemistry_factor is None or temperature is None or results.zero_point_energy[i] is None:
             continue
         derived.scale_factor_not_applied[i] = _program_scaled(freq.thermochemistry_frequency_scale_factor[i],
                                                               "thermochemistry")
         if derived.scale_factor_not_applied[i] is not None:
-            messages.warning(f"{computed_data.metadata.log_files[i]}: {derived.scale_factor_not_applied[i]} "
-                             f"(thermochemistry_scale_factor).")
+            messages.warning(f"{computed_data.metadata.log_files[i]}: {derived.scale_factor_not_applied[i]}: "
+                             f"the factor of the user (thermochemistry_scale_factor) is not applied.")
             continue
         scaled = [f * thermochemistry_factor for f in frequencies]
         zpe, thermal, entropy = harmonic_vibrations(frequencies, temperature)

@@ -406,14 +406,15 @@ def test_factor_of_the_user_not_applied_to_a_log_the_program_scaled(caplog):
     cd = scaled_computed("orca7/acetone/FREQ_scaled097.out", 0.97, 0.96)
     th = cd.derived.thermochemistry
     assert th.scaled_zero_point_energy[0] is th.scaled_free_energy[0] is th.scaled_frequencies[0] is None
-    assert th.scale_factor_not_applied[0] == ("the program already scaled its thermochemistry by 0.97: the factor of the "
-                                              "user is not applied")
-    assert th.IR_scale_factor_not_applied[0] == ("the program already scaled its printed frequencies by 0.97: the factor of "
-                                                 "the user is not applied")
-    assert "Scale factor of the user (0.97) not applied: the program already scaled" in thermochemistry_conventions(cd, 0)
+    assert th.scale_factor_not_applied[0] == "the program already scaled its thermochemistry by 0.97"
+    assert th.IR_scale_factor_not_applied[0] == "the program already scaled its printed frequencies by 0.97"
+    # said once (until the presentation commit after 347eef4: "...by 0.97: the factor of the user is not applied.")
+    assert thermochemistry_conventions(cd, 0).endswith(
+        "Scale factor of the user (0.97) not applied: the program already scaled its thermochemistry by 0.97.")
     section = Section("x")
     assert render_IR_spectrum(section, cd)
-    assert "Scale factor of the user (0.96) not applied" in section.dumps()
+    assert "Scale factor of the user (0.96) not applied: the program already scaled its printed frequencies by 0.97." \
+        in section.dumps()
     entry = export_json.results(cd)["logs"][0]
     assert entry["scale_factor_not_applied"] == th.scale_factor_not_applied[0]
     # Gaussian scaled its thermochemistry only: the IR factor of the user applies to its unscaled printed frequencies
@@ -432,7 +433,7 @@ def test_factor_of_the_user_needs_the_factor_of_the_program():
     scaled_thermochemistry(cd, 0.97, None)
     assert cd.derived.thermochemistry.scaled_zero_point_energy[0] is None
     assert cd.derived.thermochemistry.scale_factor_not_applied[0] == (
-        "the program does not print the scale factor of its thermochemistry: the factor of the user is not applied")
+        "the program does not print the scale factor of its thermochemistry")
 
 
 def test_orca_entropy_not_recomputed_without_the_reference_frequency():
