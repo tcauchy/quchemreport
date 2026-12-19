@@ -162,7 +162,8 @@ def extract_simple_data(list_data_models: List[LogData], ref_data:LogData, compu
         computed_data.comp_details.freq.temperature[i] = log.comp_details.freq.temperature
         computed_data.comp_details.freq.anharmonicity[i] = log.comp_details.freq.anharmonicity
         for name in ("pressure", "rotational_symmetry_number", "point_group", "vibrational_entropy_model",
-                     "vibrational_entropy_reference_frequency"):
+                     "vibrational_entropy_reference_frequency", "thermochemistry_frequency_scale_factor",
+                     "vibfreqs_scale_factor"):
             getattr(computed_data.comp_details.freq, name)[i] = getattr(log.comp_details.freq, name)
     
         # Extract Excited States Computational Details

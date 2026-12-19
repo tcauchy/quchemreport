@@ -226,6 +226,11 @@ class CompDetailsFreq(CustomModel):
     # quasi-RRHO) and its reference frequency in cm-1 (ORCA 6 and later); None when not named (Gaussian)
     vibrational_entropy_model: Optional[str] = None
     vibrational_entropy_reference_frequency: Optional[float] = None
+    # frequency scale factors applied by the program (F-SCI-5, 19/12/2026; cclib metadata of the same names): for the
+    # thermochemistry, and already in the printed frequencies (vibrational_freq). Gaussian Freq=ReadIsotopes scales the
+    # thermochemistry only; ORCA ScalFreq both. 1.0 when not scaled, None when the program does not print it.
+    thermochemistry_frequency_scale_factor: Optional[float] = None
+    vibfreqs_scale_factor: Optional[float] = None
 
 
 # Types of the calculations at the optimized geometry of an excited state: their geometry is not that of the reference

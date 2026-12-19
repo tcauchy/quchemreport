@@ -2,7 +2,7 @@
 
 Why: the free energy and the entropy given by Gaussian and ORCA hold only with their conventions, which the
 report did not state: the ideal gas at the temperature and pressure of the log (1 atm by default), the
-rotational symmetry number of the point group the program found, unscaled frequencies, and the model of the
+rotational symmetry number of the point group the program found, the frequency scale factor, and the model of the
 vibrational entropy, which is not the same in the two programs. Measured on the 26 frequency logs of
 tests/data (studies, validation/fsci5_20261218/FINDINGS.md): ORCA 6.1 and 7.0 compute the vibrational
 entropy with the quasi-RRHO of Grimme (Chem. Eur. J. 2012, 18, 9955; reference frequency 100 cm-1) by

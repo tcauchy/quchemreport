@@ -126,10 +126,23 @@ def render_optimized_ES_transitions(section, computed_data: ComputedData, layout
     return isContentAdded
 
 
-RELAXED_STATES_NOTE = (r"Adiabatic: energy of the excited state at its own optimized geometry minus the energy of the ground "
-                       r"state at its geometry. 0{-}0: adiabatic energy plus the difference of the harmonic zero{-}point "
-                       r"energies (not scaled). Stokes shift: vertical absorption minus vertical emission, without "
-                       r"vibronic structure.")
+def relaxed_states_note(states) -> str:
+    """Definitions under the table of the relaxed states, with the frequency scale factors of the zero-point energies of the
+    0-0 energies (F-SCI-5, 19/12/2026: "not scaled" until then, true for every log of tests/data; Gaussian Freq=ReadIsotopes
+    and ORCA ScalFreq scale them)."""
+    scaled = [s for s in states if s.zero_zero_scale_factors not in (None, (1.0, 1.0))]
+    if not scaled:
+        zpe = "not scaled"
+    else:
+        def factor(value):
+            return "not printed" if value is None else f"{value:g}"
+        zpe = "frequency scale factors of the programs: " + "; ".join(
+            f"{s.state}, {factor(s.zero_zero_scale_factors[0])} for the ground state and {factor(s.zero_zero_scale_factors[1])} "
+            f"for {s.state}" for s in scaled)
+    return (r"Adiabatic: energy of the excited state at its own optimized geometry minus the energy of the ground "
+            r"state at its geometry. 0{-}0: adiabatic energy plus the difference of the harmonic zero{-}point "
+            rf"energies ({zpe}). Stokes shift: vertical absorption minus vertical emission, without "
+            r"vibronic structure.")
 RATE_NOTE = (rf" Fluorescence rate $k_r = {RADIATIVE_RATE_PER_F_CM1_SQUARED:.4f}\,f\,\tilde\nu^2$ s$^{{-1}}$ (vertical emission, "
              r"refractive index 1: $n^2$ times larger in a medium of index $n$), radiative lifetime $\tau_r = 1/k_r$. The measured "
              r"lifetime is the fluorescence quantum yield times $\tau_r$.")
@@ -213,7 +226,7 @@ def render_relaxed_states(section: Container, computed_data: ComputedData) -> bo
                            NoEscape(NOT_GIVEN) if s.lifetime is None else _lifetime_text(s.lifetime)])
         table.add_hline()
     section.append(NoEscape(r'\end{center}'))
-    note = (RELAXED_STATES_NOTE + escape_latex(_regime_sentence(derived.relaxed_states))
+    note = (relaxed_states_note(derived.relaxed_states) + escape_latex(_regime_sentence(derived.relaxed_states))
             + (RATE_NOTE if any(s.k_r is not None for s in derived.relaxed_states) else ""))
     if derived.s1_t1_gap is not None:
         note += rf" Adiabatic S1{{-}}T1 energy difference: {derived.s1_t1_gap:.3f} eV."

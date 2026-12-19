@@ -650,6 +650,13 @@ def freq_param_subsection(data_model: LogData, data_json, data):
     pressure, rotational symmetry number and its point group, model of the vibrational entropy)."""
     try_update_value(data_model, "comp_details.freq.temperature", data_json, ['properties', 'temperature'])
     try_update_value(data_model, "comp_details.freq.anharmonicity", data_json, ['vibrations', 'anharmonicity constants'])
+    # Frequency scale factors applied by the program (F-SCI-5, 19/12/2026): for the thermochemistry, and already in
+    # the printed frequencies. Read for every log with frequencies, before the test on the temperature: ORCA prints
+    # its factor with the frequencies. Measured on the 37 Gaussian and ORCA frequency outputs of tests/data and of
+    # cclib: every one gives both factors (1.0 but in the two logs made with 0.97).
+    data_model.comp_details.freq.thermochemistry_frequency_scale_factor = \
+        data.metadata.get("thermochemistry_frequency_scale_factor")
+    data_model.comp_details.freq.vibfreqs_scale_factor = data.metadata.get("vibfreqs_scale_factor")
     # Conventions of the thermochemistry (audit finding F-SCI-5, 18/12/2026): the report states them under
     # the table, since G and S depend on them. Only for a log with a thermochemistry (temperature read):
     # Gaussian prints its full point group in every log.

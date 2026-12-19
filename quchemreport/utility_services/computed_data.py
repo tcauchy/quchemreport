@@ -95,6 +95,8 @@ class FrequencyCompDetails:
     point_group: List[Optional[str]]
     vibrational_entropy_model: List[Optional[str]]
     vibrational_entropy_reference_frequency: List[Optional[float]]
+    thermochemistry_frequency_scale_factor: List[Optional[float]]
+    vibfreqs_scale_factor: List[Optional[float]]
 
 
 @dataclass
@@ -700,6 +702,9 @@ class RelaxedState:
         phase, or not printed).
     vertical_emission, adiabatic, zero_zero, vertical_absorption : float or None
         None: not given, with the reason in ``reasons``.
+    zero_zero_scale_factors : tuple or None
+        Frequency scale factors of the zero-point energies of the 0-0 energy, ground state then excited state, as the
+        programs applied them (1.0: not scaled; None in the tuple: not printed by the program); None without 0-0 energy.
     stokes_shift : float or None
         Excited singlets of a closed-shell molecule only.
     k_r, lifetime : float or None
@@ -714,6 +719,7 @@ class RelaxedState:
     vertical_emission: Optional[float] = None
     adiabatic: Optional[float] = None
     zero_zero: Optional[float] = None
+    zero_zero_scale_factors: Optional[Tuple[Optional[float], Optional[float]]] = None
     vertical_absorption: Optional[float] = None
     absorption_log_file: Optional[str] = None
     solvent_model: Optional[str] = None

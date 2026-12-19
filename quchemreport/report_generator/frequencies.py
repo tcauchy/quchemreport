@@ -14,6 +14,7 @@ from quchemreport.utility_services.units import (KCAL_MOL_PER_HARTREE)
 from quchemreport.report_generator.layout import (
     CENTERED,
     format_imaginary,
+    frequency_scaling,
     imaginary_frequencies,
     optimized_state_name,
 )
@@ -202,7 +203,9 @@ def thermochemistry_conventions(computed_data: ComputedData, i: int) -> str:
         sentence += f"; rotational symmetry number {sigma}"
         if group:
             sentence += f" (point group {group[0].upper() + group[1:]} found by the program)"
-    sentence += "; frequencies not scaled."
+    # the frequency scale factors the program applied (F-SCI-5, 19/12/2026; "frequencies not scaled" until then, true
+    # for every log of tests/data but not for Gaussian Freq=ReadIsotopes or ORCA ScalFreq)
+    sentence += "; " + frequency_scaling(freq.thermochemistry_frequency_scale_factor[i], freq.vibfreqs_scale_factor[i]) + "."
     correction = derived.solution_standard_state_correction[i]
     if correction is not None:
         sentence += (f" In the implicit solvent, the free energy is that of the gas standard state (the program adds"
@@ -252,6 +255,11 @@ def render_IR_spectrum(section, computed_data: ComputedData):
         log_file = log_files[i]
         if len(vibrational_freq) == 0 or len(vibrational_int) != len(vibrational_freq):
             continue
+        # Frequencies scaled by the program (ORCA ScalFreq; F-SCI-5, 19/12/2026): said under the table, nothing when not
+        # scaled (Gaussian prints them unscaled whatever the factor of its thermochemistry)
+        printed = computed_data.comp_details.freq.vibfreqs_scale_factor[i]
+        scaling = ("" if printed == 1.0 else " Frequency scale factor not printed by the program." if printed is None
+                   else f" Frequencies scaled by {printed:g} by the program.")
         isContentAdded = True
         all_freq, all_int = vibrational_freq, vibrational_int
         vib_filter = vibrational_int > THRESHOLD_IR_INTENSITIES
@@ -271,7 +279,7 @@ def render_IR_spectrum(section, computed_data: ComputedData):
                 k = int(np.argmax(all_int))
                 text = (f"No vibration more intense than {THRESHOLD_IR_INTENSITIES:.0f} km/mol; the most intense: "
                         f"{all_freq[k]:.0f} cm$^{{-1}}$ ({all_int[k]:.1f} km/mol).")
-            section.append(NoEscape(text + f" (Source: {escape_latex(log_file)})"))
+            section.append(NoEscape(text + escape_latex(scaling) + f" (Source: {escape_latex(log_file)})"))
             continue
 
         # The symmetry column only when the program gives it (ORCA: none)
@@ -282,6 +290,8 @@ def render_IR_spectrum(section, computed_data: ComputedData):
             ir_spectrum_table.add_row([MultiColumn(ncol, align='c', data=NoEscape(
                 f"Table. Most intense (> {THRESHOLD_IR_INTENSITIES:.0f} km/mol) vibrations."))])
             ir_spectrum_table.add_row([MultiColumn(ncol, align='c', data=f"Source: {log_file}")])
+            if scaling:
+                ir_spectrum_table.add_row([MultiColumn(ncol, align='c', data=scaling.strip())])
             ir_spectrum_table.add_hline()
             ir_spectrum_table.add_row([NoEscape(r"Wavenumber (cm$^{-1}$)"), "Intensity (km/mol)"]
                                       + (["Symmetry"] if has_sym else []))

@@ -438,6 +438,27 @@ def imaginary_frequencies(freqs):
     return [f for f in (freqs or []) if f is not None and f < 0]
 
 
+def frequency_scaling(thermochemistry, printed) -> str:
+    """Words for the frequency scale factors a program applied (cclib metadata thermochemistry_frequency_scale_factor and
+    vibfreqs_scale_factor; F-SCI-5, 19/12/2026): to the thermochemistry, and to the frequencies it printed.
+
+    Why: Gaussian (Freq=ReadIsotopes) scales the frequencies of its thermochemistry only and prints them unscaled; ORCA
+    (ScalFreq) scales both. A zero-point energy, an enthalpy or a free energy is compared with another only at the same
+    factor, so the report states it wherever these values appear (thermochemistry table, 0-0 energy, IR table).
+    """
+    if thermochemistry is None:
+        return "frequency scale factor not printed by the program"
+    if thermochemistry == 1.0 and printed in (1.0, None):
+        return "frequencies not scaled"
+    if printed == thermochemistry:
+        return f"frequencies scaled by {thermochemistry:g} by the program, in the thermochemistry and in the frequencies printed"
+    if printed in (1.0, None):
+        return (f"frequencies scaled by {thermochemistry:g} by the program for the thermochemistry"
+                + (" (the frequencies printed are not scaled)" if printed == 1.0 else ""))
+    return (f"frequencies scaled by {thermochemistry:g} by the program for the thermochemistry and by {printed:g} in the "
+            f"frequencies printed")
+
+
 def format_imaginary(freqs):
     """Imaginary frequencies as text: ``1157.2i, 830.2i``."""
     return ", ".join("%.1fi" % abs(f) for f in freqs)

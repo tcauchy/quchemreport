@@ -92,6 +92,13 @@ the densities and the full TD-DFT log for the CD (velocity gauge).
 together, in increasing energy: 1 for S1 of a singlet-only job and for T1; for S1 of a job that
 also computes the triplets, its rank among all of them (2 or more).
 
+**Scaled frequencies.** When the program scales the frequencies (Gaussian `Freq=ReadIsotopes`, ORCA
+`%freq ScalFreq`), the report reads the factor and gives it under the thermochemistry, the 0-0 energy and
+the IR table: Gaussian scales the thermochemistry only and prints the frequencies unscaled, ORCA scales
+both. With Gaussian, put `Freq=ReadIsotopes` in a job of its own, or in a `--Link1--` step that reads the
+checkpoint: in one `Opt Freq=ReadIsotopes` job, Gaussian 09 reads the factor for the optimization and
+drops it in the frequency step it adds, without any message (Gaussian 16 not checked).
+
 **Not needed.** The reference need not be a separate file (the first step of an `[opt, freq]`
 file). Frequencies, single points and TD need no orbitals for their numbers; the Fukui pictures
 need those of the single points; a TD log without orbitals uses those of the reference (fine with
@@ -339,8 +346,8 @@ The values agree with Gaussian `cubegen` within 0.75 kcal/mol.
   energy, enthalpy, free energy, entropy at its temperature); for `freq_es`, from the energy of the
   excited state. A line under the table gives the conventions these values hold with: ideal gas at
   the temperature and pressure of the log, rigid rotor, rotational symmetry number and the point group
-  the program found, unscaled frequencies, and the vibrational entropy, which differs between the
-  programs: harmonic in Gaussian, quasi-RRHO of Grimme (reference 100 cm$^{-1}$) in ORCA 5 and later,
+  the program found, the frequency scale factor of the program (usually none), and the vibrational
+  entropy, which differs between the programs: harmonic in Gaussian, quasi-RRHO of Grimme (reference 100 cm$^{-1}$) in ORCA 5 and later,
   so that S and G of the two programs differ for a molecule with modes below about 100 cm$^{-1}$. In
   an implicit solvent, G is still that of the gas standard state: the line gives the correction to
   1 mol/L, $RT \ln(cRT/P)$ = 1.89 kcal/mol at 298.15 K and 1 atm, which the report does not add.
@@ -474,7 +481,8 @@ Gaussian, PBE0/6-31G(d), gas phase):
 | T1 | 3.733 eV (332 nm) | 3.188 eV | not given | 2.093 eV (592 nm) | not given | not given | not given |
 
 - **Adiabatic**: the excited state at its own optimized geometry minus the ground state at its geometry.
-- **0-0**: the adiabatic energy plus the difference of the harmonic zero-point energies (not scaled). It needs the
+- **0-0**: the adiabatic energy plus the difference of the harmonic zero-point energies, as the programs computed them
+  (the caption gives their frequency scale factors when one is not 1). It needs the
   frequencies of both states, without any imaginary one: add a `freq_es` log at the geometry of the `opt_es` log.
   This is the energy to compare with the origin of the emission and absorption bands.
 - **Stokes shift**: vertical absorption minus vertical emission, for excited singlets. It approximates the distance

@@ -6,7 +6,8 @@ total energies to subtract by hand. With R_S0 the geometry of the ground state a
 
     vertical absorption  E_Sn(R_S0) - E_S0(R_S0)     excitation energy of state n in a TD log at R_S0
     adiabatic            E_Sn(R_Sn) - E_S0(R_S0)     optimized_state_energy of the opt_es log, minus the reference
-    0-0                  adiabatic + ZPE_Sn(R_Sn) - ZPE_S0(R_S0)     harmonic zero-point energies, not scaled
+    0-0                  adiabatic + ZPE_Sn(R_Sn) - ZPE_S0(R_S0)     harmonic zero-point energies of the logs, with the
+                                                                 frequency scale factor of each (1 when not scaled)
     vertical emission    E_Sn(R_Sn) - E_S0(R_Sn)     excitation energy of state n in the opt_es log
     Stokes shift         vertical absorption - vertical emission
     fluorescence rate    k_r = RADIATIVE_RATE_PER_F_CM1_SQUARED f nu^2, f and nu of the vertical emission; radiative lifetime 1 / k_r
@@ -142,15 +143,15 @@ def _vertical_absorption(computed_data: ComputedData, label: str, method: Option
     return i, k, None
 
 
-def _ground_state_zpe(computed_data: ComputedData, solvent: Optional[str]) -> tuple[Optional[float], Optional[str]]:
-    """(zero-point energy of the ground state in hartree, None) or (None, reason)."""
+def _ground_state_zpe(computed_data: ComputedData, solvent: Optional[str]) -> tuple[Optional[int], Optional[str]]:
+    """(index of the log with the zero-point energy of the ground state, None) or (None, reason)."""
     reason = "no frequencies of the ground state"
     for i, zpe in enumerate(computed_data.results.freq.zero_point_energy):
         if zpe is None or _is_excited(computed_data, i) or computed_data.comp_details.general.solvent[i] != solvent:
             continue
         reason = _imaginary_reason(computed_data, i, "the ground state")
         if reason is None:
-            return zpe, None
+            return i, None
     return None, reason
 
 
@@ -173,14 +174,18 @@ def _zero_zero(computed_data: ComputedData, group: list[int], state: RelaxedStat
         state.reasons["zero_zero"] = state.reasons["adiabatic"]
         return
     zpe = computed_data.results.freq.zero_point_energy
-    zpe_ground, reason = _ground_state_zpe(computed_data, state.solvent)
+    ground, reason = _ground_state_zpe(computed_data, state.solvent)
     with_zpe = next((j for j in group if zpe[j] is not None), None)
     if reason is None and with_zpe is None:
         reason = f"no frequencies of {state.state} at this geometry"
     if reason is None:
         reason = _imaginary_reason(computed_data, with_zpe, state.state)
     if reason is None:
-        state.zero_zero = state.adiabatic + (zpe[with_zpe] - zpe_ground) * EV_PER_HARTREE
+        state.zero_zero = state.adiabatic + (zpe[with_zpe] - zpe[ground]) * EV_PER_HARTREE
+        # the zero-point energies are those of the programs, scaled when the user asked them to (F-SCI-5, 19/12/2026):
+        # the report states the factor of each log
+        factors = computed_data.comp_details.freq.thermochemistry_frequency_scale_factor
+        state.zero_zero_scale_factors = (factors[ground], factors[with_zpe])
     else:
         state.reasons["zero_zero"] = reason
 

@@ -74,6 +74,7 @@ def test_gaussian_harmonic_symmetry_number_from_the_log():
     assert "ideal gas at 298.15 K and 1.00 atm, rigid rotor, harmonic oscillator for every mode" in sentence
     assert "rotational symmetry number 2 (point group C2v found by the program)" in sentence
     assert sentence.endswith("frequencies not scaled.")
+    assert (freq.thermochemistry_frequency_scale_factor[0], freq.vibfreqs_scale_factor[0]) == (1.0, 1.0)
 
 
 @pytest.mark.parametrize("relpath", ["orca7/acetone/OPT_FREQ.out", "orca6/h2co/OPT_FREQ.out"])
@@ -114,14 +115,16 @@ def test_json_has_the_conventions():
     entry = export_json.results(computed("orca7/acetone/OPT_FREQ.out"))["logs"][0]
     assert (entry["pressure_atm"], entry["rotational_symmetry_number"], entry["thermochemistry_point_group"]) == (1.0, 1, "c1")
     assert (entry["vibrational_entropy_model"], entry["vibrational_entropy_reference_frequency_cm1"]) == ("QRRHO", 100.0)
-    assert entry["frequencies_scaled"] is False and entry["solution_standard_state_correction_hartree"] is None
+    assert (entry["thermochemistry_frequency_scale_factor"], entry["frequencies_scale_factor"]) == (1.0, 1.0)
+    assert entry["solution_standard_state_correction_hartree"] is None
 
 
 def test_no_sentence_without_thermochemistry():
     cd = computed("gaussian/h2co/TD.log")
     assert cd.comp_details.freq.temperature[0] is None
     assert thermochemistry_conventions(cd, 0) == ""
-    assert export_json.results(cd)["logs"][0]["frequencies_scaled"] is None
+    entry = export_json.results(cd)["logs"][0]
+    assert entry["thermochemistry_frequency_scale_factor"] is None and entry["frequencies_scale_factor"] is None
 
 
 # Symmetry number of the geometry and low frequencies (commit B of F-SCI-5)
@@ -195,3 +198,76 @@ def test_acetone_warnings():
 def test_no_warning_for_a_symmetric_molecule_without_low_modes():
     cd = computed("gaussian/h2co/FREQ.log")
     assert thermochemistry_warnings(cd, 0) == [] and cd.derived.thermochemistry.low_frequencies[0] == []
+
+
+# Frequency scale factors applied by the program (F-SCI-5, 19/12/2026). Acetone at the geometry of the test series, frequencies
+# scaled by 0.97 by Gaussian 09 (Freq=ReadIsotopes: thermochemistry only) and ORCA 7.0 (ScalFreq: frequencies and
+# thermochemistry). Before, the line said "frequencies not scaled" and the JSON "frequencies_scaled": false for both.
+
+from pylatex import Section
+from quchemreport.report_generator.frequencies import render_IR_spectrum
+from quchemreport.report_generator.layout import frequency_scaling
+from quchemreport.report_generator.optimized_excited_states import relaxed_states_note
+from quchemreport.utility_services.computed_data import RelaxedState
+
+
+def test_gaussian_scales_the_thermochemistry_only():
+    relpath = "gaussian/acetone/FREQ_scaled097.log"
+    log = text(relpath)
+    factor = float(re.findall(r"Thermochemistry will use frequencies scaled by (\S+)\.", log)[-1])
+    printed = [float(f) for line in re.findall(r"Frequencies --(.*)", log) for f in line.split()]
+    unscaled = [float(f) for line in re.findall(r"Frequencies --(.*)", text("gaussian/acetone/FREQ.log")) for f in line.split()]
+    assert factor == 0.97 and printed == pytest.approx(unscaled, abs=0.01)   # printed frequencies not scaled
+    cd = computed(relpath)
+    freq = cd.comp_details.freq
+    assert (freq.thermochemistry_frequency_scale_factor[0], freq.vibfreqs_scale_factor[0]) == (0.97, 1.0)
+    assert thermochemistry_conventions(cd, 0).endswith(
+        "; frequencies scaled by 0.97 by the program for the thermochemistry (the frequencies printed are not scaled).")
+    entry = export_json.results(cd)["logs"][0]
+    assert (entry["thermochemistry_frequency_scale_factor"], entry["frequencies_scale_factor"]) == (0.97, 1.0)
+    section = Section("FREQUENCIES")
+    render_IR_spectrum(section, cd)
+    assert "scaled by" not in section.dumps()
+
+
+def test_orca_scales_the_printed_frequencies_too():
+    relpath = "orca7/acetone/FREQ_scaled097.out"
+    log = text(relpath)
+    factor = float(re.findall(r"Scaling factor for frequencies =\s+(\S+)", log)[-1])
+    assert factor == 0.97
+    cd = computed(relpath)
+    freq = cd.comp_details.freq
+    assert (freq.thermochemistry_frequency_scale_factor[0], freq.vibfreqs_scale_factor[0]) == (0.97, 0.97)
+    assert thermochemistry_conventions(cd, 0).endswith(
+        "; frequencies scaled by 0.97 by the program, in the thermochemistry and in the frequencies printed.")
+    entry = export_json.results(cd)["logs"][0]
+    assert (entry["thermochemistry_frequency_scale_factor"], entry["frequencies_scale_factor"]) == (0.97, 0.97)
+    section = Section("FREQUENCIES")
+    render_IR_spectrum(section, cd)
+    assert "Frequencies scaled by 0.97 by the program." in section.dumps()
+
+
+def test_ir_table_says_nothing_for_unscaled_frequencies():
+    cd = computed("orca7/acetone/OPT_FREQ.out")
+    section = Section("FREQUENCIES")
+    render_IR_spectrum(section, cd)
+    assert "scale" not in section.dumps().lower()
+
+
+def test_wording_of_the_scale_factors():
+    assert frequency_scaling(1.0, 1.0) == "frequencies not scaled"
+    assert frequency_scaling(None, None) == "frequency scale factor not printed by the program"
+    assert frequency_scaling(0.97, None) == "frequencies scaled by 0.97 by the program for the thermochemistry"
+    assert frequency_scaling(0.97, 0.95) == ("frequencies scaled by 0.97 by the program for the thermochemistry and by 0.95 "
+                                             "in the frequencies printed")
+
+
+def test_zero_zero_caption_gives_the_scale_factors():
+    """Unchanged text when every 0-0 energy comes from unscaled frequencies (the reports of tests/snapshots)."""
+    def state(name, factors):
+        return RelaxedState(state=name, log_file="OPT_ES1.log", method="TD-DFT", solvent=None, zero_zero_scale_factors=factors)
+    unscaled = relaxed_states_note([state("S1", (1.0, 1.0)), state("T1", None)])
+    assert "difference of the harmonic zero{-}point energies (not scaled). Stokes shift" in unscaled
+    scaled = relaxed_states_note([state("S1", (0.97, 0.97)), state("T1", (0.97, None))])
+    assert ("energies (frequency scale factors of the programs: S1, 0.97 for the ground state and 0.97 for S1; T1, 0.97 for "
+            "the ground state and not printed for T1). Stokes shift") in scaled

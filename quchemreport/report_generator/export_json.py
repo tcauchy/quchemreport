@@ -148,7 +148,10 @@ def _log_entry(cd: ComputedData, i: int):
         "thermochemistry_point_group": cd.comp_details.freq.point_group[i],
         "vibrational_entropy_model": cd.derived.thermochemistry.vibrational_entropy_model[i],
         "vibrational_entropy_reference_frequency_cm1": cd.comp_details.freq.vibrational_entropy_reference_frequency[i],
-        "frequencies_scaled": False if cd.comp_details.freq.temperature[i] is not None else None,
+        # frequency scale factors applied by the program (F-SCI-5, 19/12/2026; "frequencies_scaled": false until then):
+        # to its thermochemistry, and already in "frequencies_cm1"; 1.0 when not scaled, null when not printed
+        "thermochemistry_frequency_scale_factor": cd.comp_details.freq.thermochemistry_frequency_scale_factor[i],
+        "frequencies_scale_factor": cd.comp_details.freq.vibfreqs_scale_factor[i],
         "solution_standard_state_correction_hartree": cd.derived.thermochemistry.solution_standard_state_correction[i],
         "geometry_rotational_symmetry_number": cd.derived.thermochemistry.geometry_symmetry_number[i],
         "symmetry_free_energy_shift_hartree": cd.derived.thermochemistry.symmetry_free_energy_shift[i],
@@ -220,13 +223,16 @@ def _relaxed_states(cd: ComputedData):
                     "solvent_model": s.solvent_model, "vertical_absorption_solvent": s.absorption_regime,
                     "vertical_emission_solvent": s.emission_regime, "vertical_emission_file": s.emission_log_file,
                     "vertical_absorption_eV": s.vertical_absorption, "vertical_absorption_file": s.absorption_log_file,
-                    "adiabatic_eV": s.adiabatic, "zero_zero_eV": s.zero_zero, "vertical_emission_eV": s.vertical_emission,
+                    "adiabatic_eV": s.adiabatic, "zero_zero_eV": s.zero_zero,
+                    "zero_zero_frequency_scale_factors": list(s.zero_zero_scale_factors) if s.zero_zero_scale_factors else None,
+                    "vertical_emission_eV": s.vertical_emission,
                     "stokes_shift_eV": s.stokes_shift, "fluorescence_rate_s-1": s.k_r,
                     "radiative_lifetime_s": s.lifetime, "not_given": s.reasons} for s in states],
         "adiabatic_s1_t1_gap_eV": cd.derived.optimized_excited_states.s1_t1_gap,
         "convention": "adiabatic: E_Sn(R_Sn) - E_S0(R_S0); 0-0: adiabatic plus the difference of the harmonic zero-point "
-                      "energies, not scaled; Stokes shift: vertical absorption - vertical emission; fluorescence rate: Strickler-Berg eq. 1, narrow "
-                      "band, refractive index 1",
+                      "energies of the programs, with their frequency scale factors in zero_zero_frequency_scale_factors "
+                      "(ground state, excited state); Stokes shift: vertical absorption - vertical emission; fluorescence "
+                      "rate: Strickler-Berg eq. 1, narrow band, refractive index 1",
     }
 
 
