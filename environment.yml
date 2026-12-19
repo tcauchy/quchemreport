@@ -44,4 +44,4 @@ dependencies:
       # cclib: the fork of the maintainer, tag of the version installed in /applis (the release of cclib
       # lacks fixes that QuChemReport needs: core electrons of ECPs, dispersion models, ORCA moment
       # origin, ORCA 7.0 MOIST solvation...; same package code as /applis/cclib 7c6a8b28, 18/12/2026)
-      - "cclib @ git+https://github.com/tcauchy/cclib.git@quchemreport-2026-12-18"
+      - "cclib @ git+https://github.com/tcauchy/cclib.git@quchemreport-2026-12-19"
