@@ -19,6 +19,7 @@ What is not given, and why (a value that mixes calculations is worse than none):
 - a Stokes shift for the excited singlets of a closed-shell molecule only: the absorption S0 -> T1 is not observed;
 - no 0-0 energy without the frequencies of both states, or with an imaginary one: the S1 of planar formaldehyde is a saddle
   point (560i cm-1 in tests/data), and the zero-point energy leaves this mode out;
+- no 0-0 energy from two frequency logs scaled by different factors by the programs (_scale_factor_reason);
 - frequencies of the excited state at another geometry than its optimization are not used, with a warning.
 
 The fluorescence rate is the Einstein coefficient of the phosphorescence (optimized_excited_states.compute_phosphorescence;
@@ -168,6 +169,26 @@ def _adiabatic_reason(computed_data: ComputedData, solvent: Optional[str]) -> Op
     return None
 
 
+def _scale_factor_reason(ground: Optional[float], excited: Optional[float], label: str) -> Optional[str]:
+    """Why two zero-point energies cannot be subtracted for their frequency scale factors, None when they can (F-SCI-5 step 3,
+    rule approved by Thomas Cauchy on 19/12/2026).
+
+    Why: the scale factor multiplies every frequency, hence the zero-point energy. Acetone, Gaussian 09 PBE0/6-31G(d): the
+    ground state scaled by 0.97 (tests/data gaussian/acetone/FREQ_scaled097) and S1 unscaled (FREQ_ES1) gave a 0-0 energy 0.069
+    eV too high (3.974 instead of 3.905 eV), without any message. Equal factors, both 1 or both the same factor, give the 0-0
+    energy; when neither log prints a factor (ORCA before 4.1) they cannot be compared and the 0-0 energy is given, the caption
+    then saying "not printed"; when only one prints it, the two cannot be checked to be the same and the 0-0 energy is not given.
+    """
+    if ground == excited:
+        return None
+    if ground is None or excited is None:
+        missing, other, value = ("the ground state", label, excited) if ground is None else (label, "the ground state", ground)
+        return (f"the frequency scale factor of the zero-point energy of {missing} is not printed by the program, that of "
+                f"{other} is {value:g}")
+    return (f"the zero-point energies were computed with different frequency scale factors ({ground:g} for the ground state, "
+            f"{excited:g} for {label})")
+
+
 def _zero_zero(computed_data: ComputedData, group: list[int], state: RelaxedState) -> None:
     """0-0 energy of a state from its adiabatic energy and the frequencies of both states, or the reason of its absence."""
     if state.adiabatic is None:
@@ -180,11 +201,13 @@ def _zero_zero(computed_data: ComputedData, group: list[int], state: RelaxedStat
         reason = f"no frequencies of {state.state} at this geometry"
     if reason is None:
         reason = _imaginary_reason(computed_data, with_zpe, state.state)
+    factors = computed_data.comp_details.freq.thermochemistry_frequency_scale_factor
+    if reason is None:
+        reason = _scale_factor_reason(factors[ground], factors[with_zpe], state.state)
     if reason is None:
         state.zero_zero = state.adiabatic + (zpe[with_zpe] - zpe[ground]) * EV_PER_HARTREE
         # the zero-point energies are those of the programs, scaled when the user asked them to (F-SCI-5, 19/12/2026):
         # the report states the factor of each log
-        factors = computed_data.comp_details.freq.thermochemistry_frequency_scale_factor
         state.zero_zero_scale_factors = (factors[ground], factors[with_zpe])
     else:
         state.reasons["zero_zero"] = reason

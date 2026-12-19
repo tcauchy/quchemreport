@@ -140,6 +140,57 @@ def test_0_0_energy_of_acetone():
     assert "&3.964&3.905 (317 nm)&" in table(cd)
 
 
+ACETONE_SCALED_S0 = [(A + "FREQ_scaled097.log", ["freq"]) if path == A + "FREQ.log" else (path, types) for path, types in ACETONE]
+
+
+def test_no_0_0_energy_from_two_scale_factors():
+    """F-SCI-5 step 3 (19/12/2026): the ground state with frequencies scaled by 0.97 (Freq=ReadIsotopes) and S1 unscaled.
+    Until then the 0-0 energy subtracted the two zero-point energies: too high by the difference of the zero-point energies
+    of the ground state printed in the two logs (0.069 eV)."""
+    zpe = r"Zero-point correction=\s+(\d+\.\d+)"
+    assert re.search(r"Thermochemistry will use frequencies scaled by 0\.9700\.", text(A + "FREQ_scaled097.log"))
+    assert "Thermochemistry will use frequencies scaled" not in text(A + "FREQ_ES1.log")
+    error = (last(zpe, A + "FREQ.log") - last(zpe, A + "FREQ_scaled097.log")) * EV
+    assert error == pytest.approx(0.069, abs=1e-3)
+    cd = computed(ACETONE_SCALED_S0 + [(A + "FREQ_ES1.log", ["freq_es"])])
+    s1 = states(cd)["S1"]
+    assert s1.adiabatic == pytest.approx(3.964, abs=1e-3)
+    assert s1.zero_zero is None and s1.zero_zero_scale_factors is None
+    assert s1.reasons["zero_zero"] == ("the zero-point energies were computed with different frequency scale factors (0.97 for "
+                                       "the ground state, 1 for S1)")
+    assert "S1, 0-0 energy: the zero-point energies were computed with different frequency scale factors" in table(cd)
+    assert export_json.results(cd)["relaxed_excited_states"]["states"][0]["zero_zero_eV"] is None
+
+
+def test_0_0_energy_with_unknown_scale_factors():
+    """Both factors not printed (ORCA before 4.1): the 0-0 energy is given, the caption says so; one factor not printed: not
+    given, the two cannot be checked to be the same."""
+    log = A + "FREQ_ES1.log"
+    def no_factor(indices):
+        def change(cd):
+            for i, name in enumerate(cd.metadata.log_files):
+                if name in indices:
+                    cd.comp_details.freq.thermochemistry_frequency_scale_factor[i] = None
+        return change
+    both = computed(ACETONE + [(log, ["freq_es"])], change=no_factor({"FREQ.log", "FREQ_ES1.log"}))
+    s1 = states(both)["S1"]
+    assert s1.zero_zero == pytest.approx(3.905, abs=1e-3) and s1.zero_zero_scale_factors == (None, None)
+    assert "energies (frequency scale factors of the programs: S1, not printed for the ground state and not printed for S1)" \
+        in table(both)
+    one = computed(ACETONE + [(log, ["freq_es"])], change=no_factor({"FREQ_ES1.log"}))
+    s1 = states(one)["S1"]
+    assert s1.zero_zero is None
+    assert s1.reasons["zero_zero"] == ("the frequency scale factor of the zero-point energy of S1 is not printed by the program, "
+                                       "that of the ground state is 1")
+
+
+def test_0_0_energy_of_unscaled_frequencies_states_their_factors():
+    cd = computed(ACETONE + [(A + "FREQ_ES1.log", ["freq_es"])])
+    assert states(cd)["S1"].zero_zero_scale_factors == (1.0, 1.0)
+    assert export_json.results(cd)["relaxed_excited_states"]["states"][0]["zero_zero_frequency_scale_factors"] == [1.0, 1.0]
+    assert "harmonic zero-point energies (not scaled)" in table(cd)
+
+
 def test_0_0_energy_is_the_difference_of_the_sums_of_gaussian():
     """The formula only, on h2co with the sign of the imaginary frequency changed: Gaussian's own sums E + ZPE."""
     def change(cd):

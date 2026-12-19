@@ -483,7 +483,8 @@ Gaussian, PBE0/6-31G(d), gas phase):
 - **Adiabatic**: the excited state at its own optimized geometry minus the ground state at its geometry.
 - **0-0**: the adiabatic energy plus the difference of the harmonic zero-point energies, as the programs computed them
   (the caption gives their frequency scale factors when one is not 1). It needs the
-  frequencies of both states, without any imaginary one: add a `freq_es` log at the geometry of the `opt_es` log.
+  frequencies of both states, without any imaginary one and with the same scale factor: add a `freq_es` log at the
+  geometry of the `opt_es` log.
   This is the energy to compare with the origin of the emission and absorption bands.
 - **Stokes shift**: vertical absorption minus vertical emission, for excited singlets. It approximates the distance
   between the maxima of the two bands.
