@@ -89,7 +89,17 @@ def render_thermo_data(section, computed_data: ComputedData, config: Config) -> 
             isContentAdded = True
         
         with section.create(LongTable("p{0.6\\textwidth} " + CENTERED + "{0.15\\textwidth} " + CENTERED + "{0.15\\textwidth}")) as thermo_data_table :
-            thermo_data_table.add_row(["Frequency and Thermochemistry specific results", " " , " "])
+            # Third column: the values with the frequencies scaled by the factor of the user (F-SCI-5), when given
+            th = computed_data.derived.thermochemistry
+            factor = th.thermochemistry_scale_factor if th.scaled_zero_point_energy[i] is not None else None
+
+            def scaled(values, text="%.5f Hartrees"):
+                value = values[i] if factor is not None else None
+                return text % value if value is not None else " "
+
+            thermo_data_table.add_row(["Frequency and Thermochemistry specific results",
+                                       "program" if factor is not None else " ",
+                                       f"frequencies x {factor:g} (user)" if factor is not None else " "])
             thermo_data_table.add_row([f"Source: {log_file}", " ", " "])
             
             imag = imaginary_frequencies(computed_data.results.freq.vibrational_freq[i])
@@ -107,7 +117,7 @@ def render_thermo_data(section, computed_data: ComputedData, config: Config) -> 
                     # enthalpy and free energy below come from the log and already contain the
                     # excited state. No row when that energy is unknown (compute warned).
                     thermo_data_table.add_row(['Zero-point correction',
-                                        "%.5f Hartrees" % zero_point_energy, " "])
+                                        "%.5f Hartrees" % zero_point_energy, scaled(th.scaled_zero_point_energy)])
                     # the label names the state (S1, T1...) of an excited-state frequency job
                     label = 'Sum of electronic and zero-point energies'
                     if "freq_es" in (computed_data.comp_details.general.job_type[i] or []):
@@ -118,21 +128,26 @@ def render_thermo_data(section, computed_data: ComputedData, config: Config) -> 
                     else:
                         electronic_energy = computed_data.results.wavefunction.total_molecular_energy[i]
                     if electronic_energy is not None:
+                        zpe_s = th.scaled_zero_point_energy[i] if factor is not None else None
                         thermo_data_table.add_row([label,
-                                        "%.5f Hartrees" % (electronic_energy + zero_point_energy), " "])
+                                        "%.5f Hartrees" % (electronic_energy + zero_point_energy),
+                                        "%.5f Hartrees" % (electronic_energy + zpe_s) if zpe_s is not None else " "])
                 if electronic_thermal_energy != None:
                     thermo_data_table.add_row(["Sum of electronic and thermal energies at  %.2f K"  % rtemper, 
-                                        "%.5f Hartrees" % electronic_thermal_energy, " "])
+                                        "%.5f Hartrees" % electronic_thermal_energy,
+                                        scaled(th.scaled_electronic_thermal_energy)])
                 if enthalpy != None:
                     thermo_data_table.add_row(["Enthalpy at %.2f K" % rtemper,
-                                        "%.5f Hartrees" % enthalpy, " "])
+                                        "%.5f Hartrees" % enthalpy, scaled(th.scaled_enthalpy)])
                 if free_energy != None :
                     thermo_data_table.add_row(["Gibbs free energy at %.2f K" % rtemper,
-                                        "%.5f Hartrees" % free_energy, " "])
+                                        "%.5f Hartrees" % free_energy, scaled(th.scaled_free_energy)])
                 if entropy != None :
                     # cclib entropy in hartree/K -> cal/(mol K)
                     thermo_data_table.add_row(["Entropy at %.2f K" % rtemper,
-                                        NoEscape(r"%.3f cal mol$^{-1}$ K$^{-1}$" % (entropy * KCAL_MOL_PER_HARTREE * 1000.0)), " "])
+                                        NoEscape(r"%.3f cal mol$^{-1}$ K$^{-1}$" % (entropy * KCAL_MOL_PER_HARTREE * 1000.0)),
+                                        NoEscape(r"%.3f cal mol$^{-1}$ K$^{-1}$" % (th.scaled_entropy[i] * KCAL_MOL_PER_HARTREE * 1000.0))
+                                        if factor is not None and th.scaled_entropy[i] is not None else " "])
                 thermo_data_table.add_row([" ", " " , " "])
         conventions = thermochemistry_conventions(computed_data, i)
         if conventions:
@@ -206,6 +221,21 @@ def thermochemistry_conventions(computed_data: ComputedData, i: int) -> str:
     # the frequency scale factors the program applied (F-SCI-5, 19/12/2026; "frequencies not scaled" until then, true
     # for every log of tests/data but not for Gaussian Freq=ReadIsotopes or ORCA ScalFreq)
     sentence += "; " + frequency_scaling(freq.thermochemistry_frequency_scale_factor[i], freq.vibfreqs_scale_factor[i]) + "."
+    # Third column: the factor of the user (F-SCI-5 commit C), or why it is not applied to this log (rule (i))
+    factor = derived.thermochemistry_scale_factor
+    if factor is not None and derived.scaled_zero_point_energy[i] is not None:
+        sentence += (f" Third column: frequencies multiplied by {factor:g}, a factor given by the user (its value and source are"
+                     f" not checked by QuChemReport); only the vibrational part of the values of the program is recomputed,"
+                     f" the energies as harmonic oscillators")
+        if derived.entropy_not_scaled[i] is not None:
+            sentence += f"; entropy and free energy not recomputed: {derived.entropy_not_scaled[i]}."
+        elif model == "QRRHO":
+            sentence += (", the entropy with the quasi-RRHO of the program (moment B_av of the slow modes: the mean moment"
+                         " of inertia of the molecule, which reproduces the values of ORCA).")
+        else:
+            sentence += ", the entropy too."
+    elif factor is not None and derived.scale_factor_not_applied[i] is not None:
+        sentence += f" Scale factor of the user ({factor:g}) not applied: {derived.scale_factor_not_applied[i]}."
     correction = derived.solution_standard_state_correction[i]
     if correction is not None:
         sentence += (f" In the implicit solvent, the free energy is that of the gas standard state (the program adds"
@@ -284,23 +314,38 @@ def render_IR_spectrum(section, computed_data: ComputedData):
 
         # The symmetry column only when the program gives it (ORCA: none)
         has_sym = any(str(x) not in ("N/A", "", "None") for x in vibrational_sym)
+        # Wavenumbers scaled by the factor of the user (F-SCI-5): a column beside those of the program
+        ir_factor = computed_data.derived.thermochemistry.IR_scale_factor
+        scaled_all = computed_data.derived.thermochemistry.scaled_frequencies[i]
+        scaled_freq = (np.array(scaled_all)[vib_filter][vib_order]
+                       if ir_factor is not None and scaled_all is not None else None)
         section.append(NoEscape(r'\begin{center}'))
-        with section.create(Tabular('rc' + ('c' if has_sym else ''))) as ir_spectrum_table:
-            ncol = 3 if has_sym else 2
+        with section.create(Tabular('r' + ('r' if scaled_freq is not None else '') + 'c' + ('c' if has_sym else ''))) as ir_spectrum_table:
+            ncol = 2 + has_sym + (scaled_freq is not None)
             ir_spectrum_table.add_row([MultiColumn(ncol, align='c', data=NoEscape(
                 f"Table. Most intense (> {THRESHOLD_IR_INTENSITIES:.0f} km/mol) vibrations."))])
             ir_spectrum_table.add_row([MultiColumn(ncol, align='c', data=f"Source: {log_file}")])
             if scaling:
                 ir_spectrum_table.add_row([MultiColumn(ncol, align='c', data=scaling.strip())])
             ir_spectrum_table.add_hline()
-            ir_spectrum_table.add_row([NoEscape(r"Wavenumber (cm$^{-1}$)"), "Intensity (km/mol)"]
-                                      + (["Symmetry"] if has_sym else []))
+            ir_spectrum_table.add_row([NoEscape(r"Wavenumber (cm$^{-1}$)")]
+                                      + ([NoEscape(rf"$\times$ {ir_factor:g} (user)")] if scaled_freq is not None else [])
+                                      + ["Intensity (km/mol)"] + (["Symmetry"] if has_sym else []))
             ir_spectrum_table.add_hline()
             for k in range(len(vibrational_freq)):
-                ir_spectrum_table.add_row(["%d" % vibrational_freq[k], "%d" % vibrational_int[k]]
-                                          + ([vibrational_sym[k]] if has_sym else []))
+                ir_spectrum_table.add_row(["%d" % vibrational_freq[k]]
+                                          + (["%d" % scaled_freq[k]] if scaled_freq is not None else [])
+                                          + ["%d" % vibrational_int[k]] + ([vibrational_sym[k]] if has_sym else []))
             ir_spectrum_table.add_hline()
         section.append(NoEscape(r'\end{center}'))
+        if scaled_freq is not None:
+            section.append(NoEscape(r"{\footnotesize " + escape_latex(
+                f"Second column: wavenumbers multiplied by {ir_factor:g}, a factor given by the user (its value and source are"
+                f" not checked by QuChemReport).") + r"}\\[2mm]"))
+        elif ir_factor is not None and computed_data.derived.thermochemistry.IR_scale_factor_not_applied[i] is not None:
+            section.append(NoEscape(r"{\footnotesize " + escape_latex(
+                f"Scale factor of the user ({ir_factor:g}) not applied: "
+                f"{computed_data.derived.thermochemistry.IR_scale_factor_not_applied[i]}.") + r"}\\[2mm]"))
 
     return isContentAdded
 

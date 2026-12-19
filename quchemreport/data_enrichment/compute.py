@@ -48,7 +48,7 @@ from quchemreport.data_enrichment.optimized_excited_states import (
     compute_optimized_state_energies)
 from quchemreport.data_enrichment.reactivity import compute_reactivity
 from quchemreport.data_enrichment.spin_contamination import compute_spin_states
-from quchemreport.data_enrichment.thermochemistry import compute_thermochemistry_conventions
+from quchemreport.data_enrichment.thermochemistry import compute_thermochemistry_conventions, scaled_thermochemistry
 from quchemreport.data_enrichment.wavefunction import (
     compute_MEP_maps,
     compute_MO_diagrams,
@@ -138,6 +138,7 @@ def extract_simple_data(list_data_models: List[LogData], ref_data:LogData, compu
         computed_data.molecule.charges[i] = log.molecule.charge
         computed_data.molecule.multiplicity[i] = log.molecule.multiplicity
         computed_data.molecule.atoms_Z[i] = log.molecule.atoms_Z
+        computed_data.molecule.atoms_masses[i] = log.molecule.atoms_masses
         computed_data.molecule.connectivity.atom_pairs[i] = log.molecule.connectivity.atom_pairs
         
         # Extract General Computational Details
@@ -266,6 +267,8 @@ def compute_data(list_data_models: List[LogData], validated_data: ValidatedData,
 
     # Conventions of the thermochemistry (F-SCI-5): no flag, a description per frequency log
     compute_thermochemistry_conventions(computed_data)
+    frequencies = config.output.include.frequencies
+    scaled_thermochemistry(computed_data, frequencies.thermochemistry_scale_factor, frequencies.IR_scale_factor)
 
     # Models sharing one geometry (one coordinate table each group): no flag, every report has the
     # section of the atomic coordinates

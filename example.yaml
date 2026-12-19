@@ -177,6 +177,14 @@ output:
     frequencies:
       thermo_data: true
       IR_spectrum: true
+      # Frequency scale factors of your choice (none by default: the report gives the values of the program).
+      # Separate factors, as the literature gives them per method and basis set: one for the thermochemistry
+      # (zero-point energy, thermal energy, enthalpy, entropy and free energy), one for the IR wavenumbers. The
+      # report shows the scaled values beside those of the program, as given by you: their value and source are
+      # not checked. Not applied to a log the program scaled itself (Freq=ReadIsotopes, ScalFreq). Between 0.5
+      # and 1.5.
+      thermochemistry_scale_factor: null
+      IR_scale_factor: null
 
     # ⚠️ Warning : The NMR section has yet to be implemented.
     # Even if the NMR outputs are enabled, they won't appear in the final report

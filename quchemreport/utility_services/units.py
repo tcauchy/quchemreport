@@ -123,12 +123,20 @@ AVOGADRO_PER_MOL = 6.02214076e23
 PA_PER_ATM = 101325.0
 ## mol/m3 in 1 mol/L
 MOL_M3_PER_MOL_L = 1000.0
+## Planck constant (J s, exact, SI 2019), for the vibrational energies and entropies recomputed with the
+## frequencies scaled by the user (data_enrichment.thermochemistry.scaled_thermochemistry)
+PLANCK_J_S = 6.62607015e-34
+HARTREE_J = EV_PER_HARTREE * 1.602176634e-19
 
 ## Masses
 
 ## Electron mass in unified atomic mass units (CODATA 2022), for the mass of an ion
 ## (formerly molecule_graph.ELECTRON_MASS; until step 3b 5.48579909065e-4, CODATA 2018)
 ELECTRON_MASS_IN_U = 5.485799090441e-4
+## Atomic mass constant (kg, CODATA 2022) and the angstrom in metres (exact), for the moments of inertia of the
+## quasi-RRHO entropy of ORCA (data_enrichment.thermochemistry.mean_moment_of_inertia)
+KG_PER_U = 1.66053906892e-27
+M_PER_ANGSTROM = 1e-10
 
 ## Radiative rates
 

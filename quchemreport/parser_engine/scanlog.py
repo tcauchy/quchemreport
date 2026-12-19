@@ -1052,7 +1052,9 @@ def molecule_section(data_model: LogData, data_json, data):
     try_update_value(data_model, "molecule.multiplicity", data_json, ['properties', 'multiplicity'])
     try_update_value(data_model, "molecule.atoms_Z", data_json, ['atoms', 'elements', 'number'])
     
-    # try_update_value(data_model, "molecule.atoms_masses", data.atommasses.tolist())
+    # masses of the program (F-SCI-5, 19/12/2026): the quasi-RRHO entropy of ORCA depends on the moments of inertia
+    if getattr(data, "atommasses", None) is not None and len(data.atommasses) == len(data.atomnos):
+        data_model.molecule.atoms_masses = [float(m) for m in data.atommasses]
     # try_update_value(data_model, "molecule.nuclear_spins", data.nuclearspins.tolist())
     # try_update_value(data_model, "molecule.atoms_Zeff", data.atomzeff.tolist())
     # try_update_value(data_model, "molecule.nuclear_QMom", data.nuclearqmom.tolist())

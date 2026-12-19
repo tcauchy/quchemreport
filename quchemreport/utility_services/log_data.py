@@ -146,7 +146,9 @@ class Molecule(CustomModel):
     multiplicity: int = None
     # atomic numbers
     atoms_Z: List[int] = None
-    # atoms_masses: List[float] = None # TODO: TO CHECK (Value unused / Maybe later)
+    # masses of the atoms used by the program (u, cclib atommasses): average atomic masses for ORCA (C 12.011),
+    # isotope masses for Gaussian (C 12.0); for the moments of inertia of the quasi-RRHO entropy of ORCA (F-SCI-5)
+    atoms_masses: List[float] = None
     # nuclear_spins: List[float] = None # TODO: TO CHECK (Value unused / Maybe later)
     # atoms_Zeff: List[float] = None # TODO: TO CHECK (Value unused / Maybe later)
     # nuclear_QMom: List[float] = None # TODO: TO CHECK (Value unused / Maybe later)

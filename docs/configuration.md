@@ -256,7 +256,17 @@ compared.
 | `MEP_maps` | Molecular electrostatic potential on the molecular surface, with its minima and maxima (see [the manual, section 5.3](manual/manual.md#53-molecular-electrostatic-potential)). Memory-hungry for large molecules: if it fails, the report goes on without it. |
 | `population_analysis` | Atomic charges that deviate from the mean (Mulliken, Hirshfeld, CM5 when available). |
 
-**`frequencies`**: `thermo_data` (thermochemistry) and `IR_spectrum` (intense IR vibrations).
+**`frequencies`**: `thermo_data` (thermochemistry) and `IR_spectrum` (intense IR vibrations); optional
+`thermochemistry_scale_factor` and `IR_scale_factor` (default `null`, between 0.5 and 1.5): frequency scale
+factors of your choice, separate because the literature gives separate factors for the zero-point energy and
+the fundamentals of a method and basis set (e.g. the NIST CCCBDB). The report adds a column of scaled values
+beside those of the program and says that the factor was given by the user: QuChemReport does not check its
+value or its source. Thermochemistry: only the vibrational part of the values of the program is recomputed
+(zero-point energy, thermal energy, enthalpy, entropy and free energy), the energies as harmonic oscillators
+and the entropy with the model of the program (harmonic for Gaussian, quasi-RRHO for ORCA): at 0.97 this
+gives the values of Gaussian 09 and ORCA 7.0 scaled by themselves within 1e-6 hartree. A log whose
+frequencies the program already scaled (Gaussian `Freq=ReadIsotopes`, ORCA `ScalFreq`), or whose factor it
+does not print, keeps the values of the program: the factor is not applied on top, and the report says so.
 
 **`reactivity`**: `CDFT_indices` (what needs no grid: conceptual DFT global indices and
 condensed Fukui functions, from the energies and atomic charges) and `fukui_functions` (3D

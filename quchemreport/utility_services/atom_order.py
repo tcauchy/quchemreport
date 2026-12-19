@@ -215,6 +215,7 @@ def reorder_atoms(model, perm: Sequence[int]) -> None:
             setattr(section, field, [values[p] for p in perm])
 
     take(molecule, "atoms_Z")
+    take(molecule, "atoms_masses")
     take(molecule, "starting_geometry")
     if geometry.elements_3D_coords is not None:
         coords = np.asarray(geometry.elements_3D_coords, dtype=float).reshape(-1, 3)[perm]

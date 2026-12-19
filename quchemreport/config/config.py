@@ -157,9 +157,16 @@ class WavefunctionInclude(BaseModel):
 
 
 class FrequenciesInclude(BaseModel):
-    """``output.include.frequencies``: thermochemistry and IR spectrum."""
+    """``output.include.frequencies``: thermochemistry and IR spectrum, and the optional frequency scale
+    factors chosen by the user (audit finding F-SCI-5, 18/12/2026): one for the thermochemistry (zero-point
+    energy, thermal energy, enthalpy, entropy, free energy) and one for the IR wavenumbers, as the literature
+    gives separate factors for the zero-point energy and the fundamentals of a method and basis set. The report
+    shows the scaled values beside those of the program and says that the factor was given by the user: where
+    it comes from is not checked."""
     thermo_data: bool
     IR_spectrum: bool
+    thermochemistry_scale_factor: Optional[float] = Field(default=None, gt=0.5, lt=1.5)
+    IR_scale_factor: Optional[float] = Field(default=None, gt=0.5, lt=1.5)
 
 
 class ReactivityInclude(BaseModel):

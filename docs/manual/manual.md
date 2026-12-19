@@ -351,6 +351,10 @@ The values agree with Gaussian `cubegen` within 0.75 kcal/mol.
   so that S and G of the two programs differ for a molecule with modes below about 100 cm$^{-1}$. In
   an implicit solvent, G is still that of the gas standard state: the line gives the correction to
   1 mol/L, $RT \ln(cRT/P)$ = 1.89 kcal/mol at 298.15 K and 1 atm, which the report does not add.
+  With `thermochemistry_scale_factor` (and `IR_scale_factor` for the IR table) in the YAML file, a third
+  column gives the values with the frequencies multiplied by your factor, the vibrational part recomputed
+  with the model of the program; the report does not check the factor, and does not apply it to a log the
+  program already scaled.
   Two warnings follow when needed, without correcting any value: the geometry is more symmetric
   than the symmetry number the program used (rotations within 0.05 Å; the acetone logs of this
   manual, C2v optimized without symmetry, were found C1 by both programs: S too large by $R \ln 2$,

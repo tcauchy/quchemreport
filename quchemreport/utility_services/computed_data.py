@@ -48,6 +48,8 @@ class Molecule:
     charges: List[Optional[int]]
     multiplicity: List[Optional[int]]
     atoms_Z: List[Optional[List[int]]]
+    # masses of the atoms used by the program, u (log_data.Molecule.atoms_masses)
+    atoms_masses: List[Optional[List[float]]]
     # u (Da), most abundant isotope of each atom, electrons of an ion removed
     monoisotopic_mass: Optional[float]
     inchi: Optional[str]
@@ -825,6 +827,23 @@ class ThermochemistryDerivedData:
     geometry_symmetry_number: List[Optional[int]]
     symmetry_free_energy_shift: List[Optional[float]]
     low_frequencies: List[Optional[List[float]]]
+    # Frequency scale factors given by the user (output.include.frequencies; not checked: shown as the user's),
+    # and the values recomputed with them (data_enrichment.thermochemistry.scaled_thermochemistry): hartree
+    # (entropy hartree/K as cclib), None when not recomputed (no factor, or the reason in *_not_applied); IR
+    # wavenumbers in cm-1, in the order of the log.
+    thermochemistry_scale_factor: Optional[float] = None
+    IR_scale_factor: Optional[float] = None
+    scaled_zero_point_energy: List[Optional[float]] = None
+    scaled_electronic_thermal_energy: List[Optional[float]] = None
+    scaled_enthalpy: List[Optional[float]] = None
+    scaled_entropy: List[Optional[float]] = None
+    scaled_free_energy: List[Optional[float]] = None
+    scaled_frequencies: List[Optional[List[float]]] = None
+    # why the factor of the user is not applied to a log (the program scaled it already, or does not say), or why
+    # its entropy and free energy are not recomputed; None when applied
+    scale_factor_not_applied: List[Optional[str]] = None
+    entropy_not_scaled: List[Optional[str]] = None
+    IR_scale_factor_not_applied: List[Optional[str]] = None
 
 
 @dataclass
