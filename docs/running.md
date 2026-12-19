@@ -42,10 +42,10 @@ dies at the first picture with `Illegal instruction` (see [Troubleshooting](trou
 `logging.level: debug` each step also gives the peak so far, to see which part raises it. Reserve
 `--mem` from that line for a comparable molecule and YAML file, with a margin (POV-Ray and pdflatex, not
 counted, take less than 0.2 GiB). It counts resident
-memory only: on a node that swaps, the need is larger and the run slower. Measured on 14/12/2026
-(4 threads, gn03): [6]helicene (42 atoms, 422 basis functions, 40 singlets and 20 triplets, 15 states
-shown, no NTO) 23 min and 12.6 GiB; camphor (27 atoms, every part, NTO included, small pictures)
-12 min and 13.8 GiB resident, 16.2 GiB with what the node swapped. The peak is not in the PDF nor in
+memory only: on a node that swaps, the need is larger and the run slower. Measured on 18/12/2026
+(4 threads, gn02, QuChemReport 27ecd20): [6]helicene (42 atoms, 422 basis functions, 40 singlets and
+20 triplets, 15 states shown, no NTO) 17 min and 9.5 GiB; camphor (27 atoms, every part, NTO included,
+small pictures) 9 min and 6.2 GiB, nothing swapped. The peak is not in the PDF nor in
 the JSON file: it describes the machine, not the molecule.
 
 ## Output

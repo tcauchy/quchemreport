@@ -14,7 +14,7 @@ YAML files are in [`examples/`](../../examples).
 
 ## 1. What QuChemReport does
 
-![Four of the 14 pages of the report of acetone (Gaussian 09, 8 log files, every part on): molecule and log files, MEP, excited states and absorption spectrum, transition densities and dipoles.](figures/fig01_overview.png)
+![Four of the 14 pages of the report of acetone (Gaussian 09, 8 log files, every part on): molecule and log files, MEP, Fukui functions and excited states, transition densities and dipoles.](figures/fig01_overview.png)
 
 1. **Reading.** The logs are read by [cclib](https://cclib.github.io) (a multi-step file, Gaussian
    `--Link1--` or ORCA compound job, is split into its steps first).
@@ -74,8 +74,9 @@ when the printed amplitudes of a state sum to more than 0.99. The report gives t
 of each log, and says "approximate" for the states whose printed amplitudes sum to less than 0.99,
 for the density differences, $\Lambda$, $d_{CT}$ and NTO when the cutoff is above $|c| = 10^{-3}$
 (`IOp(9/40=3)`, `tprint 1e-6`) and for the transition densities when it is above $|c| = 10^{-4}$ (`IOp(9/40=4)`,
-`tprint 1e-8`). For quantitative pictures, print every amplitude (`IOp(9/40=4)`, `tprint 1e-8`); the log is larger,
-the report time hardly changes.
+`tprint 1e-8`). For quantitative pictures, print every amplitude (`IOp(9/40=4)`, `tprint 1e-8`); the log is larger
+and the report longer, in the computation of the excited-state grids: +10 % for acetone, +70 % for camphor
+(5 to 8 min).
 
 **ORCA: keep the Tamm-Dancoff approximation** (the default). With `tda false`, ORCA prints for each
 excitation the weight $X^2 - Y^2$ only, not its signed amplitude: the report then has the energies,
@@ -217,12 +218,12 @@ On another computer, install QuChemReport and its environment first
 ([Running QuChemReport](../running.md#installing-elsewhere)); the 3D pictures need a display or
 `xvfb-run`.
 
-**Time and memory.** The grid computations and the pictures are the long part. Measured with 8
-threads, every part on (the reports of this manual, three at a time on one node): acetone, 8
-Gaussian logs: 6 min; acetone, 9 ORCA logs with spin-orbit coupling: 12 min; camphor (27 atoms),
-opt + freq, TD, optimized S1: 8 min. [6]helicene (42 atoms, 422 basis functions), opt + 40 singlets + 20
-triplets, 15 states shown, no NTO, 4 threads: 23 min and 12.6 GiB on gn03 (2 h 04 and 40.8 GiB on cn04 before 14/12/2026,
-when the grids of every excited state were computed and kept). Each run ends with its peak memory, in
+**Time and memory.** The grid computations and the pictures are the long part. Measured on
+18/12/2026 with 8 threads, every part on, one report at a time (the reports of this manual): acetone,
+8 Gaussian logs: 4 min and 6.2 GiB; acetone, 9 ORCA logs with spin-orbit coupling: 8.5 min and 8.1 GiB;
+camphor (27 atoms), opt + freq, TD, optimized S1: 8 min and 7.1 GiB. [6]helicene (42 atoms, 422 basis
+functions), opt + 40 singlets + 20 triplets, 15 states shown, no NTO, 4 threads: 17 min and 9.5 GiB.
+Each run ends with its peak memory, in
 the terminal and `quchemreport.log` (resident memory only: see [Running QuChemReport](../running.md));
 reserve `--mem` from it. If a job runs out of memory, lower
 `excited_states.selection.max_selected_states` or switch off the MEP.

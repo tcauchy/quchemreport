@@ -7,6 +7,11 @@
   figures 9 and 10 remade on 15/12/2026 with QuChemReport d86a213 (CD and CPL from R(velocity) for full
   TD-DFT, audit finding F-SCI-3; job 63375).
 
+Figures 1, 10 and 11 remade on 19/12/2026 from the three reports of QuChemReport 27ecd20 (cclib 7c6a8b28),
+installed version, job 64624 (validation/manual_point4_20261218/timing, folders *_new): emission and
+phosphorescence curves in stimulated-emission coefficients (F-SCI-6). The report of acetone moved by a page
+from Fukui onwards, hence pages 1, 4, 6, 9 in figure 1 (pages 1, 4, 6, 8 before).
+
 Make each report in a folder of that name (logs gunzipped beside its report.yaml), all under one
 folder RUNS, then, with the python of the conda environment (Pillow; pdftoppm for figure 1):
 
@@ -54,7 +59,7 @@ def save(image, name, width):
 
 
 def fig01():
-    save(row(pages(R1 / "acetone_full_report.pdf", [1, 4, 6, 8])), "fig01_overview", 1400)
+    save(row(pages(R1 / "acetone_full_report.pdf", [1, 4, 6, 9])), "fig01_overview", 1400)
 
 
 R2 = RUNS / "R2_acetone_orca/output/acetone"
