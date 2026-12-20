@@ -500,6 +500,17 @@ def test_energy_zero_with_the_charge_of_the_excited_state():
                                            "state (charge 1, multiplicity 2)")
 
 
+def test_table_of_two_media():
+    """Codex review of 20/12/2026 (finding B1 of the review of role E): with an optimized excited state in the gas phase
+    and one in water (decision D5), the PDF table failed (KeyError: no solvation scheme for the gas-phase row). The
+    Solvent column now names the medium of each row, and so do the reasons of the missing values."""
+    tex = table(computed(BUTADIENE + BUTADIENE_GAS))
+    rows = [line for line in tex.splitlines() if line.startswith("S1&")]
+    assert [row.split("&")[1] for row in rows] == ["water, LR", "gas phase"]
+    assert "S1 (water, LR), 0-0 energy: no frequencies of the ground state" in tex
+    assert "S1 (gas phase), 0-0 energy: no frequencies of the ground state" in tex
+
+
 def test_energy_zero_at_the_level_of_the_excited_state():
     """Decision D1 (Codex review of aad557c, finding B2): the energy zero has the level of theory of the excited state.
     With quality_control.checks theory off, a Hartree-Fock optimization of butadiene in the gas phase

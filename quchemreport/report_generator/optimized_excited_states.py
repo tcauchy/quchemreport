@@ -4,12 +4,14 @@ phosphorescence, density differences at the excited-state geometry).
 Moved from generate_report.py, unchanged (step 6 of the review, 04/12/2026).
 """
 
+from typing import Optional, Sequence
+
 from pylatex import Document, Section, MultiColumn, LongTable, Tabular
 from pylatex.base_classes import Container
 from pylatex.utils import NoEscape, escape_latex
 from quchemreport.utility_services.picture_manifest import PictureManifest
 from quchemreport.config.config import Config, OutputInclude
-from quchemreport.utility_services.computed_data import ComputedData, config_logfile
+from quchemreport.utility_services.computed_data import ComputedData, RelaxedState, config_logfile
 from quchemreport.utility_services.settings import SurfaceColors
 from quchemreport.utility_services.units import EV_PER_CM1, NM_PER_CM, RADIATIVE_RATE_PER_F_CM1_SQUARED
 from quchemreport.utility_services.naming import (cpl_spectrum_picture, edd_picture, emitting_state_index,
@@ -172,6 +174,32 @@ SOLVENT_MODELS = {"linear response": ("LR", "linear response"), "cLR": ("cLR", "
                   "external iteration": ("ext. it.", "External iteration (ext. it.)")}
 
 
+def _medium(solvent: Optional[str], short: bool) -> str:
+    """Medium of a row as the table writes it: "gas phase", the name of the solvent (short), or its full description
+    (scanlog.solvent_description: model and dielectric constant), needed when two media have the same solvent name."""
+    if solvent is None or solvent.endswith("(gas phase)"):
+        return "gas phase"
+    return solvent.split(" (")[0] if short else solvent
+
+
+def _row_labels(states: Sequence[RelaxedState]) -> list[str]:
+    """Text of the Solvent column of each row: the scheme of the solvent (LR, cLR, ext. it.), preceded by the medium
+    when the rows are in several media.
+
+    Why (Codex review of 20/12/2026, finding B1 of the review of role E): with the energy zero chosen per medium (decision
+    D5), one report can hold an excited state in the gas phase and one in a solvent; the column gave the scheme only,
+    and a gas-phase row (no scheme) made the table fail (KeyError) as soon as a solvated row was there. Two solvated
+    rows in two solvents also looked alike."""
+    media = {s.solvent for s in states}
+    short = len({_medium(m, True) for m in media}) == len(media)
+    labels = []
+    for s in states:
+        scheme = SOLVENT_MODELS[s.solvent_model][0] if s.solvent_model else ""
+        medium = _medium(s.solvent, short) if len(media) > 1 else ""
+        labels.append(", ".join(part for part in (medium, scheme) if part))
+    return labels
+
+
 def _regime_sentence(states) -> str:
     """Solvent of the energies of the table: which are in equilibrium (relaxed_states)."""
     models = {s.solvent_model for s in states} - {None}
@@ -208,17 +236,18 @@ def render_relaxed_states(section: Container, computed_data: ComputedData) -> bo
     if not derived.relaxed_states:
         return False
     section.append(NoEscape(r'\begin{center}\footnotesize'))
-    solvated = any(s.solvent_model for s in derived.relaxed_states)
+    labels = _row_labels(derived.relaxed_states)
+    solvated = any(labels)
     with section.create(Tabular("l " + ("l " if solvated else "") + "c c c c c c c")) as table:
         table.add_row([MultiColumn(9 if solvated else 8, align='l', data="Table. Relaxed excited states: energies (eV) and fluorescence.")])
         table.add_hline()
         table.add_row(["State"] + (["Solvent"] if solvated else []) + ["Vertical absorption", "Adiabatic", "0-0", "Vertical emission", "Stokes shift",
                        NoEscape(r"$k_r$ (s$^{-1}$)"), NoEscape(r"$\tau_r$")])
         table.add_hline()
-        for s in derived.relaxed_states:
+        for s, label in zip(derived.relaxed_states, labels):
             stokes = (NoEscape(NOT_GIVEN) if s.stokes_shift is None
                       else NoEscape(f"{s.stokes_shift:.3f} ({s.stokes_shift / EV_PER_CM1:.0f} cm$^{{-1}}$)"))
-            table.add_row([s.state] + ([SOLVENT_MODELS[s.solvent_model][0] if s.solvent_model else ""] if solvated else [])
+            table.add_row([s.state] + ([label] if solvated else [])
                           + [_ev_and_nm(s.vertical_absorption),
                            NoEscape(NOT_GIVEN) if s.adiabatic is None else f"{s.adiabatic:.3f}",
                            _ev_and_nm(s.zero_zero), _ev_and_nm(s.vertical_emission), stokes,
@@ -233,11 +262,11 @@ def render_relaxed_states(section: Container, computed_data: ComputedData) -> bo
     names = {"adiabatic": "adiabatic energy", "vertical_absorption": "vertical absorption", "zero_zero": "0-0 energy",
              "vertical_emission": "vertical emission", "stokes_shift": "Stokes shift", "k_r": "fluorescence rate"}
     missing = {}
-    for s in derived.relaxed_states:
+    several = len(set(labels)) > 1
+    for s, label in zip(derived.relaxed_states, labels):
         # one reason per state when the 0-0 energy is missing for want of the adiabatic energy
         for key, reason in s.reasons.items():
-            name = s.state + (f" ({SOLVENT_MODELS[s.solvent_model][0]})" if len({r.solvent_model for r in derived.relaxed_states}) > 1
-                              else "")
+            name = s.state + (f" ({label})" if several and label else "")
             missing.setdefault((name, reason), []).append(names[key])
     if missing:
         note += " Not given: " + escape_latex("; ".join(f"{state}, {' and '.join(keys)}: {reason}"

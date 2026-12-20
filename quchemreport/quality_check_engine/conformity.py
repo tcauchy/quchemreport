@@ -899,8 +899,9 @@ def check_reference_type(logfile):
         return
     raise ConformityError(
         f"The reference ({logfile.path}, type {', '.join(logfile.type)}) is not a calculation of the "
-        "optimized ground state. Its energy is the zero of the adiabatic and 0-0 energies and the "
-        "N-electron energy of the ions: put reference: true on the ground state optimization or "
+        "optimized ground state. It gives the geometry and pictures of the report and is preferred for the "
+        "energy zero of the excited states and the N-electron energy of the ions: put reference: true on the "
+        "ground state optimization or "
         "frequency calculation (type opt or freq, without opt_es, freq_es, td_es or sp_es).")
 
 

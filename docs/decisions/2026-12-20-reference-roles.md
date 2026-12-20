@@ -155,8 +155,9 @@ where the implementation differs from the decision above. Each open point is to 
   two media with the same nuclear repulsion energy are grouped as one state (relaxed_states._same_point does not
   compare the medium; audit A3); the solvation regime of the SCF of the zero (equilibrium) is not checked, nor the
   convergence and the imaginary modes of the excited-state optimization (audit A6, excited side); the text of D1
-  and the status above differ on M (eligibility of M to be decided); the PDF table of the relaxed states names the
-  solvation scheme, not the solvent, so two solvated rows in two solvents look alike.
+  and the status above differ on M (eligibility of M to be decided). The PDF table of the relaxed states failed with a
+  gas-phase row beside a solvated one and named the solvation scheme only: it names the medium of each row since
+  20/12/2026 (finding B1).
 
 Checks recorded in `REPRISE.md` (20/12/2026): fast tests in a frozen checkout of e0e1680 (866 passed), f32c8a0
 (869) and f3956eb (883); slow tests of e0e1680 (Slurm job 65087) and f32c8a0 (65231), 28 passed each; for the
