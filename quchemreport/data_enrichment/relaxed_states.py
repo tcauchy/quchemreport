@@ -54,6 +54,7 @@ nothing here detects.
 from typing import Optional
 
 from quchemreport.config.config import Config
+from quchemreport.data_enrichment.reference_roles import energy_zero, ground_multiplicity
 from quchemreport.quality_check_engine.conformity import same_nre
 from quchemreport.utility_services import messages
 from quchemreport.utility_services.computed_data import ComputedData, RelaxedState
@@ -156,19 +157,6 @@ def _ground_state_zpe(computed_data: ComputedData, solvent: Optional[str]) -> tu
     return None, reason
 
 
-def _adiabatic_reason(computed_data: ComputedData, solvent: Optional[str]) -> Optional[str]:
-    """Why no energy relative to the optimized ground state (the reference) can be given, None when it can."""
-    wavefunction, general = computed_data.results.wavefunction, computed_data.comp_details.general
-    ref = computed_data.metadata.ref_log_file_idx
-    if not any("opt" in _jobs(computed_data, j) for j in range(len(general.job_type))):
-        return "no optimization of the ground state among the log files"
-    if wavefunction.total_energy_method[ref] != "SCF" or wavefunction.total_molecular_energy[ref] is None:
-        return "the energy of the reference is not an SCF energy"
-    if general.solvent[ref] != solvent:
-        return "the reference is in another medium"
-    return None
-
-
 def _scale_factor_reason(ground: Optional[float], excited: Optional[float], label: str) -> Optional[str]:
     """Why two zero-point energies cannot be subtracted for their frequency scale factors, None when they can (F-SCI-5 step 3,
     rule approved by Thomas Cauchy on 19/12/2026).
@@ -246,7 +234,6 @@ def _relaxed_state(computed_data: ComputedData, config: Config, config_indexes: 
     i = next((i for i in group if "opt_es" in _jobs(computed_data, i)), group[0])
     e = emission_log(computed_data, group)
     state_index = config.logfiles[config_indexes[e]].excited_state_number - 1
-    ref = computed_data.metadata.ref_log_file_idx
     solvated = _solvated(computed_data, i)
     state = RelaxedState(state=label, log_file=computed_data.metadata.log_files[i], method=details.method[i],
                          solvent=computed_data.comp_details.general.solvent[i],
@@ -254,11 +241,11 @@ def _relaxed_state(computed_data: ComputedData, config: Config, config_indexes: 
                          emission_log_file=computed_data.metadata.log_files[e], emission_regime=_regime(computed_data, e),
                          vertical_emission=float(ev_from_cm1_cclib(es.et_energies[e][state_index])))
 
-    reason = _adiabatic_reason(computed_data, state.solvent)
+    zero, reason = energy_zero(computed_data, state.solvent)
     if reason is None and solvated and _regime(computed_data, i) == NON_EQUILIBRIUM:
         reason = f"{state.log_file} is out of equilibrium with the solvent: give the optimization of {label} (opt_es)"
     if reason is None:
-        state.adiabatic = (wavefunction.optimized_state_energy[i] - wavefunction.total_molecular_energy[ref]) * EV_PER_HARTREE
+        state.adiabatic = (wavefunction.optimized_state_energy[i] - wavefunction.total_molecular_energy[zero]) * EV_PER_HARTREE
     else:
         state.reasons["adiabatic"] = reason
 
@@ -269,7 +256,7 @@ def _relaxed_state(computed_data: ComputedData, config: Config, config_indexes: 
         state.absorption_regime = _regime(computed_data, absorption)
     else:
         state.reasons["vertical_absorption"] = reason
-    spin_allowed = computed_data.molecule.multiplicity[ref] == 1 and spin_letter(es.et_sym[e][state_index]) == "S"
+    spin_allowed = ground_multiplicity(computed_data) == 1 and spin_letter(es.et_sym[e][state_index]) == "S"
     if spin_allowed and state.vertical_absorption is not None:
         _stokes_shift(computed_data, state, solvated)
     if spin_allowed:
@@ -328,7 +315,7 @@ def _frozen_solvent_ground_state(computed_data: ComputedData, config_indexes: li
 def _state_specific_rows(computed_data: ComputedData, config_indexes: list[int], group: list[int],
                          reference: RelaxedState) -> list[RelaxedState]:
     """One RelaxedState per state-specific scheme found for the state of a linear-response row."""
-    ref, rows = computed_data.metadata.ref_log_file_idx, []
+    rows = []
     log_files, details = computed_data.metadata.log_files, computed_data.comp_details.excited_states
     nre = computed_data.results.geometry.nuclear_repulsion_energy_from_xyz[group[0]]
     ground = computed_data.results.wavefunction.total_molecular_energy
@@ -340,12 +327,12 @@ def _state_specific_rows(computed_data: ComputedData, config_indexes: list[int],
             continue
         row = RelaxedState(state=reference.state, log_file=log_files[absorption if relaxed is None else relaxed],
                            method=reference.method, solvent=reference.solvent, solvent_model=scheme)
-        no_reference = _adiabatic_reason(computed_data, reference.solvent)
+        zero, no_reference = energy_zero(computed_data, reference.solvent)
         missing = no_reference or f"no calculation with {scheme} out of equilibrium at the ground-state geometry (td)"
         if absorption is None or no_reference:
             row.reasons["vertical_absorption"] = missing
         else:
-            row.vertical_absorption = (energy(absorption) - ground[ref]) * EV_PER_HARTREE
+            row.vertical_absorption = (energy(absorption) - ground[zero]) * EV_PER_HARTREE
             row.absorption_log_file, row.absorption_regime = log_files[absorption], NON_EQUILIBRIUM
         if relaxed is None:
             for key in ("adiabatic", "vertical_emission"):
@@ -354,7 +341,7 @@ def _state_specific_rows(computed_data: ComputedData, config_indexes: list[int],
             if no_reference:
                 row.reasons["adiabatic"] = no_reference
             else:
-                row.adiabatic = (energy(relaxed) - ground[ref]) * EV_PER_HARTREE
+                row.adiabatic = (energy(relaxed) - ground[zero]) * EV_PER_HARTREE
             frozen, reason = _frozen_solvent_ground_state(computed_data, config_indexes, relaxed, nre)
             if reason:
                 row.reasons["vertical_emission"] = reason
