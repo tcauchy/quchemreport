@@ -14,19 +14,19 @@ findings A1 and B1):
 - P, the orbitals of the grids (quality_check_engine.conformity.select_reference_data);
 - G, the identity and geometry shown (the reference itself).
 
-E and M are asked here (energy_zero, ground_multiplicity), still answered by the reference (marked in the YAML file
-or, without a mark, chosen by config.Config.choose_reference) with the conditions relaxed_states._adiabatic_reason
-applied until 20/12/2026 (step 1, f58ccf7): no eligibility and no disagreement check yet. The roles are to choose
-among the ground-state candidates (ground_state_candidates) with one rule (choose) and its tolerance
-(GROUND_STATE_TOLERANCE), never by the order of the YAML file: the next steps use them, role by role; Z
-(relaxed_states._ground_state_zpe) and N (reactivity.n_electron_system) since 20/12/2026. Equivalent candidates of
-equal kind are still ranked by their model index, that is the order of the YAML file across files (_priority).
+E and M are asked here (energy_zero, ground_multiplicity; step 1, f58ccf7). The roles choose among the ground-state
+candidates (ground_state_candidates) with one rule (choose) and its tolerance (GROUND_STATE_TOLERANCE): Z
+(relaxed_states._ground_state_zpe), E (energy_zero) and N (reactivity.n_electron_system) since 20/12/2026. M is the
+multiplicity of the reference, which every candidate has. Equivalent candidates of equal kind are still ranked by
+their model index, that is the order of the YAML file across files (_priority).
 """
+from types import SimpleNamespace
 from typing import Callable, Optional, Sequence
 
+from quchemreport.quality_check_engine.conformity import same_nre
 from quchemreport.utility_services import messages
 from quchemreport.utility_services.computed_data import ComputedData
-from quchemreport.utility_services.log_data import EXCITED_GEOMETRY_TYPES
+from quchemreport.utility_services.log_data import EXCITED_GEOMETRY_TYPES, level_of_theory
 from quchemreport.utility_services.units import EV_PER_HARTREE
 
 # Two ground-state logs whose energies (or zero-point energies) agree within GROUND_STATE_TOLERANCE are the
@@ -48,25 +48,178 @@ def _jobs(computed_data: ComputedData, i: int) -> list[str]:
     return computed_data.comp_details.general.job_type[i] or []
 
 
-def energy_zero(computed_data: ComputedData, solvent: Optional[str]) -> tuple[Optional[int], Optional[str]]:
-    """(index of the log whose SCF energy is the ground-state zero of the optimized excited states in this medium, None),
-    or (None, why none can be given).
+def imaginary(computed_data: ComputedData, i: int) -> list[float]:
+    """Imaginary frequencies of a model.
 
     Parameters
     ----------
     computed_data : ComputedData
-    solvent : str or None
-        Medium of the excited state (scanlog.solvent_description).
+    i : int
+        Model index (0-based, as computed_data).
+
+    Returns
+    -------
+    list of float
+        Its imaginary frequencies (cm-1, as negative numbers, cclib vibfreqs); [] when it has none and when its
+        frequencies are not known (not a frequency job).
+    """
+    return [f for f in computed_data.results.freq.vibrational_freq[i] or [] if f is not None and f < 0]
+
+
+def imaginary_reason(computed_data: ComputedData, i: int, state: str) -> Optional[str]:
+    """Why the geometry of a model is not a minimum.
+
+    Parameters
+    ----------
+    computed_data : ComputedData
+    i : int
+        Model index (0-based, as computed_data).
+    state : str
+        Name of the state in the sentence ("the ground state", "S1").
+
+    Returns
+    -------
+    str or None
+        A sentence for the report naming its imaginary frequencies (cm-1), None when it has none or when its
+        frequencies are not known.
+    """
+    frequencies = imaginary(computed_data, i)
+    if not frequencies:
+        return None
+    values = ", ".join(f"{abs(f):.0f}i" for f in frequencies)
+    return f"{state} has an imaginary frequency ({values} cm-1): its geometry is not a minimum"
+
+
+def level(computed_data: ComputedData, i: int) -> tuple[Optional[str], Optional[str]]:
+    """Level of theory of a model, as the messages write it.
+
+    Parameters
+    ----------
+    computed_data : ComputedData
+    i : int
+        Model index (0-based, as computed_data).
+
+    Returns
+    -------
+    tuple of (str or None, str or None)
+        The functional with its dispersion correction, or the method without a functional (log_data.level_of_theory),
+        and the name of the basis set; None for a value that the log does not give.
+    """
+    general = computed_data.comp_details.general
+    theory = SimpleNamespace(functional=general.functional[i], dispersion=general.dispersion[i],
+                             last_theory=general.last_theory[i])
+    return level_of_theory(theory), general.basis_set_name[i]
+
+
+def same_level(computed_data: ComputedData, i: int, j: int) -> bool:
+    """Whether two models are at one level of theory, as quality_check_engine.conformity.check_theory compares the logs
+    with the values kept in computed_data: the same level_of_theory (functional with dispersion, or method), and the
+    same basis set: the number of basis functions when both give it (it tells 5D and 6D apart, and two synonymous names
+    have the same number), otherwise the name in lower case when both give it (the printed basis set, which
+    check_theory also compares, is not kept after the conformity checks).
+
+    Why (Codex review of 71405f4, finding B2): comparing the exact name passed Gaussian 6-31G(2df) 5D/10F with 6D/7F
+    (tests/data/gaussian/mixed, 62 and 60 functions) and refused two spellings of one name.
+
+    Parameters
+    ----------
+    computed_data : ComputedData
+    i, j : int
+        Model indexes (0-based, as computed_data).
+    """
+    (theory_i, name_i), (theory_j, name_j) = level(computed_data, i), level(computed_data, j)
+    if theory_i != theory_j:
+        return False
+    sizes = computed_data.comp_details.general.basis_set_size
+    if sizes[i] and sizes[j]:
+        return sizes[i] == sizes[j]
+    return not (name_i and name_j) or name_i.lower() == name_j.lower()
+
+
+def energy_zero(computed_data: ComputedData, config_indexes: Sequence[int],
+                excited: int) -> tuple[Optional[int], Optional[str]]:
+    """(index of the log whose SCF energy is the ground-state zero of the optimized excited states in this medium, None),
+    or (None, why none can be given) (role E).
+
+    The candidates (ground_state_candidates) with the charge and multiplicity, in the medium and at the level of theory
+    (same_level) of the excited state, that
+    are converged optimizations: of type opt, with cclib optdone true (decision D1: a frequency or other job at the
+    same point is not a candidate, nor the frequency step of an ORCA multi-step file, which carries the types of its
+    YAML entry but has no optdone; with ORCA it may differ by up to 7.3e-5 hartree through its SCF settings. The
+    frequency step of a Gaussian Link1 file prints "Optimization completed" and stays a candidate, with the energy of
+    the optimization in every file of tests/data: open point, Codex review of 71405f4, finding B1;
+    studies/2026-12-20-reference-tolerance), with an SCF energy; then reference_roles.choose (1e-6 hartree); then no
+    imaginary frequency in the one chosen nor in a candidate of that medium and level at its geometry (a frequency log
+    there tells whether the optimization reached a minimum or a saddle point). An optimization that did not converge
+    is left out, not a reason to refuse the others (Thomas Cauchy, 20/12/2026: a failed attempt beside a converged
+    one is common); it refuses the value only when no other optimization remains. A transition state is a valid
+    reference for the ions, the pictures and the geometry, not for an adiabatic or 0-0 energy, which are differences
+    between minima (decision D1).
+
+    Why (Codex audit of 20/12/2026, findings A1 and A6; decisions D1, D2, D5 of docs/decisions/2026-12-20-reference-roles.md;
+    Codex review of aad557c, findings B2, B3, F1): until 20/12/2026 the zero was the reference whatever its convergence,
+    frequencies and level, and an excited state in another medium than the reference had no adiabatic energy even when a
+    ground-state optimization in its medium was given (with quality_control.checks solvent and nuclear_repulsion off, the
+    way to combine two media whose optimized geometries differ). Measured: butadiene in the gas phase and in water
+    (tests/data/gaussian/butadiene_gas and butadiene_water), the S1 in the medium other than the reference gets 5.742 eV
+    (gas) or 5.125 eV (water) instead of no value; a Hartree-Fock optimization in the gas phase
+    (tests/data/gaussian/butadiene/HF_OPT, with checks.theory off) would have given the PBE0 S1 -17.908 eV.
+
+    Parameters
+    ----------
+    computed_data : ComputedData
+    config_indexes : sequence of int
+        Entry of the YAML file of each model.
+    excited : int
+        Model index (0-based) of the excited state whose energy the zero is subtracted from: its medium
+        (scanlog.solvent_description) and level of theory are those of the zero.
+
+    Returns
+    -------
+    tuple of (int or None, str or None)
+        The model index (0-based, as computed_data) and None, or None and the reason, a sentence for the report.
     """
     wavefunction, general = computed_data.results.wavefunction, computed_data.comp_details.general
-    ref = computed_data.metadata.ref_log_file_idx
-    if not any("opt" in _jobs(computed_data, j) for j in range(len(general.job_type))):
+    solvent = general.solvent[excited]
+    candidates = ground_state_candidates(computed_data)
+    if not any("opt" in _jobs(computed_data, i) for i in candidates):
         return None, "no optimization of the ground state among the log files"
-    if wavefunction.total_energy_method[ref] != "SCF" or wavefunction.total_molecular_energy[ref] is None:
-        return None, "the energy of the reference is not an SCF energy"
-    if general.solvent[ref] != solvent:
-        return None, "the reference is in another medium"
-    return ref, None
+    # the candidates have the charge and multiplicity of the reference; the excited state must have them too (Codex
+    # review of 71405f4, finding B4: with checks.charge or checks.multiplicity off, a cation excited state got the
+    # neutral ground state as its zero, which is not an excitation energy of one system)
+    charges, multiplicities = computed_data.molecule.charges, computed_data.molecule.multiplicity
+    candidates = [i for i in candidates
+                  if charges[i] == charges[excited] and multiplicities[i] == multiplicities[excited]]
+    if not candidates:
+        return None, (f"no optimization of the ground state with the charge and multiplicity of this state (charge "
+                      f"{charges[excited]}, multiplicity {multiplicities[excited]})")
+    here = [i for i in candidates if general.solvent[i] == solvent]
+    if not any("opt" in _jobs(computed_data, i) for i in here):
+        return None, f"no optimization of the ground state in the medium of this state ({solvent})"
+    here = [i for i in here if same_level(computed_data, i, excited)]
+    optimizations = [i for i in here if "opt" in _jobs(computed_data, i)]
+    if not optimizations:
+        theory, basis = level(computed_data, excited)
+        size = computed_data.comp_details.general.basis_set_size[excited]
+        return None, (f"no optimization of the ground state at the level of this state ({theory}/{basis}"
+                      + (f", {size} basis functions)" if size else ")"))
+    converged = [i for i in optimizations if computed_data.results.geometry.OPT_DONE[i] is True]
+    if not converged:
+        return None, f"the optimization of the ground state did not converge ({computed_data.metadata.log_files[optimizations[0]]})"
+    scf = [i for i in converged
+           if wavefunction.total_energy_method[i] == "SCF" and wavefunction.total_molecular_energy[i] is not None]
+    if not scf:
+        return None, "the energy of the ground state is not an SCF energy"
+    zero, reason = choose(computed_data, config_indexes, scf, lambda i: wavefunction.total_molecular_energy[i],
+                          "SCF energy of the ground state")
+    if zero is None:
+        return None, reason
+    nre = computed_data.results.geometry.nuclear_repulsion_energy_from_xyz
+    saddle = next((i for i in [zero] + here if imaginary(computed_data, i) and (i == zero or same_nre(nre[i], nre[zero]))),
+                  None)
+    if saddle is not None:
+        return None, imaginary_reason(computed_data, saddle, "the ground state")
+    return zero, None
 
 
 def ground_multiplicity(computed_data: ComputedData) -> Optional[int]:

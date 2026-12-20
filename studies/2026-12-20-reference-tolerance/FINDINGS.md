@@ -86,8 +86,8 @@ block, not %method) and were not rerun, since the four jobs above settle the tol
   section 2) and reach the third decimal of an energy in eV (0.001 eV = 3.7e-5 Eh).
 - A tolerance of **1e-6 Eh** (0.027 meV) sits two decades above the first group and five times below the
   smallest difference of settings: it accepts OPT + FREQ + TD of Gaussian and refuses ORCA OPT_FREQ + FREQ
-  unless one is flagged, as candidates of Z and N since 20/12/2026 (both are of type opt or freq). For E, once
-  it is chosen this way, only optimizations are candidates (D1): FREQ.out alone would not be one.
+  unless one is flagged, as candidates of Z and N since 20/12/2026 (both are of type opt or freq). For E, chosen
+  this way since 20/12/2026, only optimizations are candidates (D1): FREQ.out is not one.
 - Any tolerance from 1e-7 to 5e-6 Eh splits the observed SCF pairs the same way. Not the zero-point energies:
   of the 8 pairs with a zero-point energy on both sides, the ORCA 7 acetone OPT_FREQ / FREQ pair (rows 207-208
   of `pairs.tsv`, same scale factor, 4.06e-6 Eh) is refused at 1e-6 and would be accepted from 4.1e-6
@@ -100,8 +100,8 @@ neutral single points). They suggest, without measuring it, a difference of that
 electron affinity of ORCA computed as a single point of the ion minus the optimization of the neutral molecule: role N
 does this when the reference is the only neutral log in the medium of the ion (with another neutral log in that
 medium, N takes the equivalent one or refuses both, D2). The vertical energies of a TD job are internally
-consistent. The adiabatic energy subtracts the energy zero (role E, still the reference) from an optimization of the
-excited state; with a frequency job marked as reference it mixes settings: ORCA 7 acetone S1, 4.018976 eV with
+consistent. The adiabatic energy subtracts the energy zero (role E) from an optimization of the excited state; until role E
+was chosen among optimizations (20/12/2026), a frequency job marked as reference mixed settings: ORCA 7 acetone S1, 4.018976 eV with
 OPT_FREQ, 4.020352 eV with FREQ marked (5.06e-5 Eh, Codex review of 20/12/2026). To size and present separately.
 
 ## 5. Reproduce

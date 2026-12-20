@@ -55,7 +55,7 @@ Types:
 
 The **reference** is the ground state optimization of the molecule, a log of type `opt` or `freq`
 without an excited-state type (`opt_es`, `freq_es`, `td_es`, `sp_es`): the report stops otherwise,
-because its energy is the zero of the adiabatic and 0-0 energies and, usually, the N-electron energy of the
+because its energy is usually the zero of the adiabatic and 0-0 energies and the N-electron energy of the
 ions (a `freq` log alone is accepted, but then gives no adiabatic nor 0-0 energy: that zero needs an
 optimization). The molecule section, the orbitals, the MEP and the Fukui functions are drawn from it. It
 should contain the basis set and the MO coefficients (see [the manual, section 2](manual/manual.md#2-preparing-the-calculations)), read
@@ -74,7 +74,12 @@ geometry of each ion, a single point of the neutral molecule included). Logs tha
 value within 1e-6 hartree are equivalent and taken in this order: the marked one, `[opt, freq]`,
 `opt`, `freq`, a single point, then the order of the file. When they disagree, the value is not
 given, unless one of them is marked `reference: true`, which is then used, with a note. The energy
-zero of the optimized excited states is still the energy of the reference, without this comparison.
+zero of an optimized excited state follows the same rule among the converged ground-state optimizations in
+its medium and at its level of theory (a frequency job is not one, nor the frequency step of an ORCA file; an optimization that did not
+converge is left out; an imaginary frequency at that geometry refuses the adiabatic and 0-0 energies). With
+several media, each excited state gets the optimization of its medium: this needs `checks.solvent: false`
+and, when the optimized geometries of the media differ (the usual case), `checks.nuclear_repulsion: false`
+and `reference: true` on one of them (the automatic choice stops with two media).
 The JSON export names the log of the ground-state energy and zero-point energy of each optimized
 state and the neutral molecule of each ion (not yet the ground state of a state-specific absorption
 computed alone); the PDF adds one sentence under the table of the log files when one of them is not

@@ -869,9 +869,10 @@ REFERENCE_EXCLUDED_TYPES = {"opt_es", "freq_es", "td_es", "sp_es"}
 def check_reference_type(logfile):
     """Stop the program if the reference is not a calculation of the optimized ground state.
 
-    Why: the SCF energy of the reference is the zero of the adiabatic and 0-0 energies of the
-    optimized excited states and the N-electron energy of the ionization energy and affinity, and
-    its multiplicity decides whether a fluorescence rate is given. Until 20/12/2026 only the number
+    Why: the reference gives the geometry and the pictures of the report, its multiplicity decides whether a
+    fluorescence rate is given, and it wins the ties and disagreements of the other roles (energy zero, zero-point
+    energy, neutral molecule of the ions, data_enrichment.reference_roles); until 20/12/2026 its SCF energy was
+    also, always, the zero of the adiabatic and 0-0 energies and the N-electron energy of the ions. Until 20/12/2026 only the number
     of references was checked (audit validation/audit_codex_20261219/AUDIT.md, finding A1, reproduced
     with the Gaussian acetone logs of tests/data): with the cation single point SPplus as reference,
     S1 got an adiabatic energy of -5.471 eV and a 0-0 wavelength of -224 nm instead of 3.964 eV and
@@ -886,7 +887,7 @@ def check_reference_type(logfile):
 
     This narrow rule is a first step (Thomas Cauchy, 20/12/2026); the choice of the log by
     quchemreport for each use of the reference is in data_enrichment.reference_roles (zero-point
-    energy and ions since 20/12/2026; energy zero per medium planned).
+    energy, ions and energy zero per medium since 20/12/2026).
 
     Parameters
     ----------

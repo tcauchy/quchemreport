@@ -505,7 +505,11 @@ Gaussian, PBE0/6-31G(d), gas phase):
 | S1 | 4.456 eV (278 nm) | 3.964 eV | 3.905 eV | 3.122 eV (397 nm) | 1.334 eV | 3.0 $\times$ 10$^5$ s$^{-1}$ | 3.4 µs |
 | T1 | 3.733 eV (332 nm) | 3.188 eV | not given | 2.093 eV (592 nm) | not given | not given | not given |
 
-- **Adiabatic**: the excited state at its own optimized geometry minus the ground state at its geometry.
+- **Adiabatic**: the excited state at its own optimized geometry minus the ground state at its geometry: a converged
+  optimization of the ground state in the medium and at the level of theory of the excited state (with several media,
+  each state gets the one of its medium), not a frequency job at that point; an optimization that did not converge is
+  left out. With an imaginary frequency at that geometry, or two such optimizations more
+  than 10$^{-6}$ hartree apart without one marked `reference: true`, the adiabatic and 0-0 energies are not given.
 - **0-0**: the adiabatic energy plus the difference of the harmonic zero-point energies, as the programs computed them
   (the caption gives their frequency scale factors when one is not 1). It needs the
   frequencies of both states, without any imaginary one and with the same scale factor: add a `freq_es` log at the
@@ -670,7 +674,7 @@ are written in `quchemreport.log` even when the check passes. A check switched o
 | Conformer | ground-state logs (optimized excited states left out): nuclear repulsion energy within $5 \times 10^{-6}$ (relative), then RMSD $\leq$ 0.01 Å after superposition by rotation; the mirror image is named | stop | `nuclear_repulsion` (true) |
 | Charge, multiplicity | logs other than single points; all single points: stop | stop | `charge`, `multiplicity` (true) |
 | Ground state | at least one `opt` or `freq` | stop | `ground_state_optimization` (true) |
-| Reference | at most one `reference: true`, on a log of type `opt` or `freq` without `opt_es`, `freq_es`, `td_es` or `sp_es` (the zero of the adiabatic and 0-0 energies and the N-electron energy of the ions); without it, the `[opt, freq]`, `opt` or `freq` entry, and the ground-state logs of its charge and multiplicity with one nuclear repulsion energy and one medium | stop | — |
+| Reference | at most one `reference: true`, on a log of type `opt` or `freq` without `opt_es`, `freq_es`, `td_es` or `sp_es` (the geometry and pictures of the report, usually the zero of the adiabatic and 0-0 energies and the N-electron energy of the ions); without it, the `[opt, freq]`, `opt` or `freq` entry, and the ground-state logs of its charge and multiplicity with one nuclear repulsion energy and one medium | stop | — |
 
 **Why these thresholds and defaults.**
 

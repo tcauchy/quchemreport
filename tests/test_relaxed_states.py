@@ -271,7 +271,108 @@ def test_other_medium_is_not_mixed():
         cd.comp_details.general.solvent[-1] = "water (SMD-IEFPCM)"
     s1 = states(computed([(H + "OPT.log", ["opt"]), (H + "TD.log", ["td"]), (H + "OPT_ES1.log", ["opt_es"])], change))["S1"]
     assert s1.adiabatic is None and s1.vertical_absorption is None and s1.stokes_shift is None
-    assert s1.reasons["adiabatic"] == "the reference is in another medium"
+    assert s1.reasons["adiabatic"] == "no optimization of the ground state in the medium of this state (water (SMD-IEFPCM))"
+
+
+def test_no_adiabatic_energy_from_a_ground_state_that_is_not_a_minimum():
+    """Codex audit of 20/12/2026, finding A6, decision D1 (docs/decisions/2026-12-20-reference-roles.md): an optimization
+    that did not converge, or a ground state with an imaginary frequency, is not the zero of an adiabatic energy (a
+    difference between minima). Until then the adiabatic energy of h2co S1 was given (3.797 eV here), with only a separate
+    warning on the log. The values are changed in the parsed data (no such log in tests/data)."""
+    logs = H2CO[:3] + [(H + "OPT_ES1.log", ["opt_es"])]
+    assert states(computed(logs))["S1"].adiabatic is not None
+
+    def unconverged(cd):
+        cd.results.geometry.OPT_DONE[0] = False
+    s1 = states(computed(logs, unconverged))["S1"]
+    assert s1.adiabatic is None and s1.zero_zero is None
+    assert s1.reasons["adiabatic"] == "the optimization of the ground state did not converge (OPT.log)"
+
+    def saddle(cd):
+        cd.results.freq.vibrational_freq[1] = [-250.0] + list(cd.results.freq.vibrational_freq[1][1:])
+    s1 = states(computed(logs, saddle))["S1"]
+    assert s1.adiabatic is None
+    assert s1.reasons["adiabatic"] == ("the ground state has an imaginary frequency (250i cm-1): its geometry is not a "
+                                       "minimum")
+
+
+def test_energy_zero_is_an_optimization():
+    """Decision D1: the energy zero is an optimization of the ground state, not a frequency job at the same point.
+    ORCA 7.0 acetone, OPT_FREQ.out and FREQ.out (the same geometry) print SCF energies 5.06e-5 hartree (1.38 meV)
+    apart (final COSX integration under other SCF settings, studies/2026-12-20-reference-tolerance): the zero is
+    OPT_FREQ.out, whichever log is the reference, without a disagreement."""
+    o = "orca7/acetone/"
+    spread = abs(final_energy(o + "OPT_FREQ.out") - final_energy(o + "FREQ.out"))
+    assert spread == pytest.approx(5.057e-5, abs=1e-8)
+    adiabatic = (final_energy(o + "OPT_ES1.out") - final_energy(o + "OPT_FREQ.out")) * EV                # 4.019 eV
+    for logs in ([(o + "OPT_FREQ.out", ["opt", "freq"]), (o + "FREQ.out", ["freq"])],
+                 [(o + "FREQ.out", ["freq"]), (o + "OPT_FREQ.out", ["opt", "freq"])]):
+        s1 = states(computed(logs + [(o + "TD.out", ["td"]), (o + "OPT_ES1.out", ["opt_es"])]))["S1"]
+        assert s1.adiabatic == pytest.approx(adiabatic, abs=1e-5) and s1.ground_state_log_file == "OPT_FREQ.out"
+
+
+def test_ground_state_optimizations_that_disagree(caplog):
+    """Decision D2: two optimizations of the ground state whose SCF energies differ by more than 1e-6 hartree. ORCA 7.0
+    acetone OPT_FREQ.out and OPT_FREQ_noMO.out print the same energy; the second one is moved here by 5.06e-5 hartree
+    in the parsed data, the difference of two ORCA jobs with other SCF settings (no pair of optimizations of tests/data
+    differs this way). The flagged one is the zero, with a note; neither flagged: no adiabatic energy, the reason naming
+    both."""
+    from quchemreport.data_enrichment import reference_roles
+    o = "orca7/acetone/"
+    assert final_energy(o + "OPT_FREQ.out") == final_energy(o + "OPT_FREQ_noMO.out")
+
+    def apart(cd):
+        cd.results.wavefunction.total_molecular_energy[1] += 5.057e-5
+    cd = computed([(o + "OPT_FREQ.out", ["opt", "freq"]), (o + "OPT_FREQ_noMO.out", ["opt", "freq"]),
+                   (o + "TD.out", ["td"]), (o + "OPT_ES1.out", ["opt_es"])], apart)
+    indexes = list(range(len(cd.metadata.log_files)))
+    s1 = states(cd)["S1"]                  # the first log is flagged (computed)
+    assert s1.adiabatic == pytest.approx((final_energy(o + "OPT_ES1.out") - final_energy(o + "OPT_FREQ.out")) * EV, abs=1e-5)
+    assert any("SCF energy of the ground state differs by 5.1e-05 hartree (1.38 meV) between OPT_FREQ.out, "
+               "OPT_FREQ_noMO.out; OPT_FREQ.out (reference: true) is used" in r.getMessage() for r in caplog.records)
+    # the same logs with the reference chosen by quchemreport (no reference: true, decision D4): not a choice of the user
+    cd.metadata.reference_automatic = True
+    zero, reason = reference_roles.energy_zero(cd, indexes, cd.metadata.log_files.index("OPT_ES1.out"))
+    assert zero is None
+    assert reason == ("the SCF energy of the ground state differs by 5.1e-05 hartree (1.38 meV) between OPT_FREQ.out, "
+                      "OPT_FREQ_noMO.out: mark the log to use with reference: true")
+
+
+def test_frequency_step_is_not_the_energy_zero():
+    """Decision D1 (Codex review of aad557c, finding B3): every step of a multi-step file carries the types of its YAML
+    entry, [opt, freq] for an optimization then frequencies. A step that is not an optimization (cclib optdone not
+    true) is not the energy zero. ORCA 7 acetone FREQ.out (a frequency job, optdone not set) declared [opt, freq] and
+    listed first, the case of a frequency step before the optimization: the zero is OPT_FREQ.out, 4.018975 eV, not
+    the 4.020352 eV of FREQ.out (5.06e-5 hartree apart, SCF settings)."""
+    o = "orca7/acetone/"
+    cd = computed([(o + "FREQ.out", ["opt", "freq"]), (o + "OPT_FREQ.out", ["opt", "freq"]), (o + "TD.out", ["td"]),
+                   (o + "OPT_ES1.out", ["opt_es"])])
+    s1 = states(cd)["S1"]
+    assert s1.ground_state_log_file == "OPT_FREQ.out"
+    assert s1.adiabatic == pytest.approx((final_energy(o + "OPT_ES1.out") - final_energy(o + "OPT_FREQ.out")) * EV, abs=1e-5)
+
+
+def test_an_unconverged_optimization_is_left_out():
+    """Thomas Cauchy, 20/12/2026 (Codex review of aad557c, finding F1): an optimization that did not converge beside a
+    converged one is left out, it does not refuse the energy zero. h2co OPT.log (converged) and OPT_noMO.log (the same
+    optimization without orbitals) marked unconverged in the parsed data (no such pair in tests/data)."""
+    def failed(cd):
+        cd.results.geometry.OPT_DONE[cd.metadata.log_files.index("OPT_noMO.log")] = False
+    logs = H2CO[:3] + [(H + "OPT_noMO.log", ["opt"]), (H + "OPT_ES1.log", ["opt_es"])]
+    s1 = states(computed(logs, failed))["S1"]
+    assert s1.ground_state_log_file == "OPT.log"
+    assert s1.adiabatic == pytest.approx((e_td(H + "OPT_ES1.log") - scf(H + "OPT.log")) * EV, abs=2e-4)      # 3.797
+
+
+def test_a_transition_state_is_not_the_energy_zero():
+    """Decision D1, on a real saddle point: hcn_ts OPT_FREQ.log (one imaginary frequency, 1157i cm-1 printed in the log)
+    is not the zero of an adiabatic energy (no excited state of HCN in tests/data: the role is asked directly)."""
+    from quchemreport.data_enrichment import reference_roles
+    cd = computed([("gaussian/hcn_ts/OPT_FREQ.log", ["opt", "freq"])])
+    assert "1157" in text("gaussian/hcn_ts/OPT_FREQ.log")
+    zero, reason = reference_roles.energy_zero(cd, [0] * len(cd.metadata.log_files), 0)
+    assert zero is None
+    assert reason == "the ground state has an imaginary frequency (1157i cm-1): its geometry is not a minimum"
 
 
 NIST_A = 2.02613e18       # A (s-1) = 2.02613e18 S / lambda^3, line strength S in atomic units, lambda in angstrom
@@ -343,6 +444,76 @@ def test_absorption_in_the_regime_of_the_emission():
     s1 = states(computed([BUTADIENE[0], BUTADIENE[1], (B + "TD_eq.log", ["td"]), BUTADIENE[2]]))["S1"]
     assert s1.absorption_log_file == "TD_eq.log" and s1.absorption_regime == s1.emission_regime == "equilibrium"
     assert s1.stokes_shift == pytest.approx(excitation(B + "TD_eq.log") - excitation(B + "OPT_ES1.log"), abs=2e-4)
+
+
+G = "gaussian/butadiene_gas/"
+BUTADIENE_GAS = [(G + "OPT.log", ["opt"]), (G + "TD.log", ["td"]), (G + "OPT_ES1.log", ["opt_es"])]
+
+
+@pytest.mark.parametrize("reference", ["gas", "water"])
+def test_each_medium_has_the_energy_zero_of_its_medium(reference):
+    """Decision D5 (docs/decisions/2026-12-20-reference-roles.md): with quality_control.checks solvent and
+    nuclear_repulsion off (the optimized geometries of the two media differ), the energy zero of an optimized excited state
+    is the ground-state optimization in its medium (role E), whichever log is the reference. Butadiene in the gas phase
+    (gaussian/butadiene_gas, Slurm job 65654) and in water (PCM), same inputs otherwise. Until 20/12/2026 the zero was
+    the reference: the S1 of the other medium had no adiabatic energy ("the reference is in another medium"). Expected
+    values: the energies printed in the logs."""
+    gas, water = (BUTADIENE_GAS, BUTADIENE) if reference == "gas" else (BUTADIENE, BUTADIENE_GAS)
+    in_gas, in_water = sorted(computed(gas + water).derived.optimized_excited_states.relaxed_states,
+                              key=lambda s: not s.solvent.endswith("(gas phase)"))
+    assert in_gas.solvent == "none (gas phase)" and in_water.solvent.startswith("water")
+    assert in_gas.adiabatic == pytest.approx((e_td(G + "OPT_ES1.log") - scf(G + "OPT.log")) * EV, abs=2e-4)     # 5.742
+    assert in_water.adiabatic == pytest.approx((e_td(B + "OPT_ES1.log") - scf(B + "OPT.log")) * EV, abs=2e-4)   # 5.125
+    assert in_gas.reasons.get("adiabatic") is None and in_water.reasons.get("adiabatic") is None
+
+
+def test_energy_zero_with_the_basis_functions_of_the_excited_state():
+    """Codex review of 71405f4, finding B2: the basis set of the zero is compared as check_theory compares it, by the
+    number of basis functions when both logs give it. Gaussian 6-31G(2df) with 6D/7F (gaussian/mixed/OPT_6D7F.log, 60
+    functions) and 5D/10F (SP_5D10F.log, a TD job, 62 functions) have the same name; the first version compared the
+    name only and took the 6D/7F optimization as the zero of the 5D/10F calculation. Without the numbers, the names
+    are compared in lower case (values changed in the parsed data)."""
+    from quchemreport.data_enrichment import reference_roles
+    m = "gaussian/mixed/"
+    cd = computed([(m + "OPT_6D7F.log", ["opt"]), (m + "SP_5D10F.log", ["td"])])
+    assert cd.comp_details.general.basis_set_size[:2] == [60, 62]
+    assert reference_roles.energy_zero(cd, [0, 1], 1) == (None, "no optimization of the ground state at the level of "
+                                                              "this state (PBE1PBE/6-31G(2df), 62 basis functions)")
+    general = cd.comp_details.general
+    general.basis_set_size[:2] = [None, None]
+    general.basis_set_name[1] = general.basis_set_name[0].lower()
+    assert reference_roles.energy_zero(cd, [0, 1], 1) == (0, None)
+
+
+def test_energy_zero_with_the_charge_of_the_excited_state():
+    """Codex review of 71405f4, finding B4: with checks.charge or checks.multiplicity off, an excited state of another
+    charge or multiplicity than the ground-state optimizations has no zero (the difference would not be an excitation
+    energy of one system). Butadiene in two media, the gas-phase S1 given charge +1 and multiplicity 2 in the parsed
+    data (no such log in tests/data)."""
+    def cation(cd):
+        last = len(cd.metadata.log_files) - 1
+        cd.molecule.charges[last], cd.molecule.multiplicity[last] = 1, 2
+    rows = computed(BUTADIENE + BUTADIENE_GAS, cation).derived.optimized_excited_states.relaxed_states
+    in_gas = next(s for s in rows if s.solvent == "none (gas phase)")
+    assert in_gas.adiabatic is None
+    assert in_gas.reasons["adiabatic"] == ("no optimization of the ground state with the charge and multiplicity of this "
+                                           "state (charge 1, multiplicity 2)")
+
+
+def test_energy_zero_at_the_level_of_the_excited_state():
+    """Decision D1 (Codex review of aad557c, finding B2): the energy zero has the level of theory of the excited state.
+    With quality_control.checks theory off, a Hartree-Fock optimization of butadiene in the gas phase
+    (gaussian/butadiene/HF_OPT.log, -154.919654 hartree) beside the PBE0 S1 optimized in the gas phase gave an adiabatic
+    energy of -17.908 eV; it is refused, and the PBE0 optimization is used when it is given (5.742 eV)."""
+    hf = ("gaussian/butadiene/HF_OPT.log", ["opt"])
+    rows = computed(BUTADIENE + [hf] + BUTADIENE_GAS[1:]).derived.optimized_excited_states.relaxed_states
+    in_gas = next(s for s in rows if s.solvent == "none (gas phase)")
+    assert in_gas.adiabatic is None
+    assert in_gas.reasons["adiabatic"] == ("no optimization of the ground state at the level of this state "
+                                           "(PBE1PBE/6-31G(d), 72 basis functions)")  # 72: OPT_ES1.log
+    rows = computed(BUTADIENE + [hf] + BUTADIENE_GAS).derived.optimized_excited_states.relaxed_states
+    in_gas = next(s for s in rows if s.solvent == "none (gas phase)")
+    assert in_gas.adiabatic == pytest.approx((e_td(G + "OPT_ES1.log") - scf(G + "OPT.log")) * EV, abs=2e-4)     # 5.742
 
 
 def test_orca_prints_the_regime_too():

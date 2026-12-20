@@ -29,8 +29,9 @@ logfiles:
   - path: "examples/h2co/OPT.log"
     type: opt
     # The reference is the ground state optimization (type opt or freq, no excited-state type: the report
-    # stops otherwise): its energy is the zero of the adiabatic and 0-0 energies and the N-electron energy
-    # of the ions; the molecule, the orbitals and the MEP are drawn from it (basis set and MO coefficients).
+    # stops otherwise): the molecule, the orbitals and the MEP are drawn from it (basis set and MO
+    # coefficients); it is usually the zero of the adiabatic and 0-0 energies and the N-electron energy of
+    # the ions, and it is preferred when other logs could serve and disagree.
     # Optional, at most one: without it, the [opt, freq] entry, else opt, else freq, with a note
     # (docs/configuration.md says which values are then taken from another log).
     reference: true

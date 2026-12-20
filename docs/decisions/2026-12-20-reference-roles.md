@@ -77,8 +77,9 @@ in water.
 Commits, one kind each, in the order of the implementation: e0e1680 (science, the narrow check), 387732c
 (refactor, its documentation), f58ccf7 (refactor, roles asked to `reference_roles`), 2459cc4 (calibration, D2 and D3), f32c8a0 (science, Z by the rule), 1e843e4
 (science, N), bb0a525 (presentation, roles in the PDF and JSON), f3956eb (science, the flag optional), then the
-documentation and the snapshot regeneration; E and M per medium and eligibility (D1, D5) come last, with a real
-two-media test (gas-phase butadiene computed for it).
+documentation (e1a0408, refactor) and the snapshot regeneration (0516a5d, refactor); then the logs of gas-phase
+butadiene computed for D5 (refactor, `tests/data/gaussian/butadiene_gas`) and E per medium with its eligibility
+(science, D1, D2, D5). M is not chosen apart: every candidate has the multiplicity of the reference (D1).
 
 ## Addenda (20/12/2026, during the implementation)
 
@@ -108,13 +109,17 @@ Two Codex reviews of the commits above (`validation/codex_review/284d68d..f3956e
 documentation commit) checked that every science commit has tests that fail before it and pass after it, and found
 where the implementation differs from the decision above. Each open point is to be decided on its own.
 
-- Done: the narrow check (a); Z and N chosen by D2 and D3; the flag optional (D4); traceability as above.
-- Not done yet: E is still the energy of the reference, with the conditions applied until 20/12/2026 (an
-  optimization among the logs, an SCF energy, the same medium), without eligibility (convergence, imaginary modes)
-  and without the comparison of D2; D5 for E. M is the multiplicity of the reference, read without any condition.
-  Without the flag, the automatic reference therefore decides the energy zero. A reference of type `freq` alone
-  is accepted: E then refuses the adiabatic and 0-0 energies ("no optimization of the ground state"), while the
-  vertical absorption, the Stokes shift and the rates, which do not use E, are still given.
+- Done: the narrow check (a); Z and N chosen by D2 and D3; the flag optional (D4); traceability as above; E
+  chosen per medium (D5) among the converged ground-state optimizations (type opt and cclib optdone true) with the
+  charge and multiplicity, in the medium and at the level of theory of the excited state (functional or method, and
+  basis set: number of functions, else name), with an SCF energy, by D2 and D3, then refused when the one chosen, or
+  a log of that medium at its geometry, has an imaginary frequency (D1). A frequency job, or the frequency step of
+  an ORCA multi-step file, is not a candidate of E (D1): ORCA 7 acetone OPT_FREQ and FREQ no longer compete. An optimization that did not converge is left out, and refuses the value only when no other remains
+  (Thomas Cauchy, 20/12/2026, Codex review of aad557c, finding F1).
+- M is the multiplicity of the reference, which every candidate shares by definition (D1): not chosen apart. A
+  reference of type `freq` alone is accepted: E then refuses the adiabatic and 0-0 energies ("no optimization of
+  the ground state"), while the vertical absorption, the Stokes shift and the rates, which do not use E, are
+  still given.
 - D2 as implemented: equivalent candidates of the same kind in different files are ranked by the order of the
   YAML file (the model index), not only by the order of the steps within one log.
 - D4 as implemented: the stop compares the nuclear repulsion energy (relative tolerance) and the medium of the
@@ -124,9 +129,18 @@ where the implementation differs from the decision above. Each open point is to 
 - Z of the excited state as implemented: the first zero-point energy found among the logs of that state, whatever
   their YAML types; a missing one is skipped, and a wrong scale factor or an imaginary mode on that log refuses the
   0-0 energy even when a later log would give it.
+- Open points from the review of 71405f4 (Codex, 20/12/2026, validation/codex_review/ef727b5..24340b3): the
+  frequency step of a Gaussian Link1 file prints "Optimization completed" (cclib optdone true) and stays a candidate
+  of E, with the energy of the optimization in every file of tests/data (it matters only when the optimization step
+  failed; the kind of each step is not known after the split); the state-specific rows (cLR, external iteration)
+  ask E with the level of the first log of their group, not of the log of their energy, which can depend on the
+  order of the YAML file when the levels differ (`checks.theory: false`); the notes of the table (regimes of the
+  solvent, scale factors) and the warning of two geometries name the rows by their state only; the user
+  documentation promises checks that `checks.nuclear_repulsion: false` switches off (geometry of a `td_es` log).
 - Open points found by the reviews (code, one decision each): a reference whose list of types also contains `sp`
-  escapes the charge and multiplicity checks (a cation single point typed `[sp, freq]` gives acetone S1 an
-  adiabatic energy of -5.471 eV); the fallback of N to the reference is not checked for geometry or kind of
+  escapes the charge and multiplicity checks (a cation single point typed `[sp, freq]` became the reference: until
+  role E, acetone S1 got an adiabatic energy of -5.471 eV; since, no adiabatic energy, with a misleading reason, and
+  the molecule, pictures and multiplicity of the cation); the fallback of N to the reference is not checked for geometry or kind of
   energy (with `checks.nuclear_repulsion: false`, acetone SPplus_startgeom gives I = 9.4358 eV against OPT) and
   gives no warning in the same medium; the cation and the anion can be matched with neutral molecules in two
   media, and the global indices then combine them; Z is not tied to the geometry of the energy zero when
@@ -136,7 +150,13 @@ where the implementation differs from the decision above. Each open point is to 
   condition; the spin-contamination marks of the CDFT section are given for the reference even when it did not
   serve as neutral, and repeated for a neutral shared by both ions; two logs with the same name in two folders
   are shown with the same name (parent folder and file), so the PDF sentence and the JSON cannot tell them apart;
-  the docstrings of `reference_roles` and of the N functions of `reactivity` lack their Returns sections.
+  the docstrings of `reference_roles` and of the N functions of `reactivity` lack their Returns sections. From the
+  review of role E (Codex, 20/12/2026, validation/codex_review/0516a5d..aad557c): two optimized excited states in
+  two media with the same nuclear repulsion energy are grouped as one state (relaxed_states._same_point does not
+  compare the medium; audit A3); the solvation regime of the SCF of the zero (equilibrium) is not checked, nor the
+  convergence and the imaginary modes of the excited-state optimization (audit A6, excited side); the text of D1
+  and the status above differ on M (eligibility of M to be decided); the PDF table of the relaxed states names the
+  solvation scheme, not the solvent, so two solvated rows in two solvents look alike.
 
 Checks recorded in `REPRISE.md` (20/12/2026): fast tests in a frozen checkout of e0e1680 (866 passed), f32c8a0
 (869) and f3956eb (883); slow tests of e0e1680 (Slurm job 65087) and f32c8a0 (65231), 28 passed each; for the

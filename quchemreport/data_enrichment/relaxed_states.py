@@ -5,7 +5,7 @@ These are the quantities an experiment is compared with. The logs hold them, and
 total energies to subtract by hand. With R_S0 the geometry of the ground state and R_Sn that of the optimized state n:
 
     vertical absorption  E_Sn(R_S0) - E_S0(R_S0)     excitation energy of state n in a TD log at R_S0
-    adiabatic            E_Sn(R_Sn) - E_S0(R_S0)     optimized_state_energy of the opt_es log, minus the reference
+    adiabatic            E_Sn(R_Sn) - E_S0(R_S0)     optimized_state_energy of the opt_es log, minus the energy zero (role E)
     0-0                  adiabatic + ZPE_Sn(R_Sn) - ZPE_S0(R_S0)     harmonic zero-point energies of the logs, with the
                                                                  frequency scale factor of each (1 when not scaled)
     vertical emission    E_Sn(R_Sn) - E_S0(R_Sn)     excitation energy of state n in the opt_es log
@@ -43,8 +43,8 @@ Gaussian let it respond to the density of the state (step 2 of part D): correcte
 PisaLR) and external iteration (SCRF=ExternalIteration). Each gives a total energy of the state, printed in its own line, and
 makes its own row, never mixed with another scheme:
 
-    vertical absorption  E_Sn(R_S0), non-equilibrium - E_S0(R_S0)        td log with the scheme, minus the reference
-    adiabatic            E_Sn(R_Sn), equilibrium - E_S0(R_S0)            td_es log with the scheme, minus the reference
+    vertical absorption  E_Sn(R_S0), non-equilibrium - E_S0(R_S0)        td log with the scheme, minus the energy zero (role E)
+    adiabatic            E_Sn(R_Sn), equilibrium - E_S0(R_S0)            td_es log with the scheme, minus the energy zero (role E)
     vertical emission    E_Sn(R_Sn), equilibrium - E_S0(R_Sn), in the solvent frozen by the state: sp_es log (NonEq=Read)
 
 The cycle is that of the Gaussian documentation (gaussian.com/scrf, acetaldehyde), whose energies are the expected values of
@@ -57,7 +57,7 @@ from typing import Optional
 
 from quchemreport.config.config import Config
 from quchemreport.data_enrichment.reference_roles import (by_priority, choose, energy_zero, ground_multiplicity,
-                                                          ground_state_candidates)
+                                                          ground_state_candidates, imaginary, imaginary_reason)
 from quchemreport.quality_check_engine.conformity import same_nre
 from quchemreport.utility_services import messages
 from quchemreport.utility_services.computed_data import ComputedData, RelaxedState
@@ -96,18 +96,6 @@ def _regime(computed_data: ComputedData, i: int) -> Optional[str]:
 def _scheme(computed_data: ComputedData, i: int) -> Optional[str]:
     """State-specific scheme of a log ("cLR", "external iteration"), None for the linear response alone."""
     return (computed_data.comp_details.excited_states.state_specific[i] or {}).get("method")
-
-
-def _imaginary(computed_data: ComputedData, i: int) -> list[float]:
-    return [f for f in computed_data.results.freq.vibrational_freq[i] or [] if f is not None and f < 0]
-
-
-def _imaginary_reason(computed_data: ComputedData, i: int, state: str) -> Optional[str]:
-    frequencies = _imaginary(computed_data, i)
-    if not frequencies:
-        return None
-    values = ", ".join(f"{abs(f):.0f}i" for f in frequencies)
-    return f"{state} has an imaginary frequency ({values} cm-1): its geometry is not a minimum"
 
 
 def _same_point(computed_data: ComputedData, i: int, j: int) -> bool:
@@ -155,8 +143,8 @@ def _ground_state_minima(computed_data: ComputedData, solvent: Optional[str]) ->
                 if zpe[i] is not None and computed_data.comp_details.general.solvent[i] == solvent]
     if not with_zpe:
         return [], "no frequencies of the ground state"
-    minima = [i for i in with_zpe if not _imaginary(computed_data, i)]
-    return (minima, None) if minima else ([], _imaginary_reason(computed_data, with_zpe[0], "the ground state"))
+    minima = [i for i in with_zpe if not imaginary(computed_data, i)]
+    return (minima, None) if minima else ([], imaginary_reason(computed_data, with_zpe[0], "the ground state"))
 
 
 def _ground_state_zpe(computed_data: ComputedData, config_indexes: list[int], minima: list[int], factor: Optional[float],
@@ -210,7 +198,7 @@ def _zero_zero(computed_data: ComputedData, config_indexes: list[int], group: li
     if reason is None and with_zpe is None:
         reason = f"no frequencies of {state.state} at this geometry"
     if reason is None:
-        reason = _imaginary_reason(computed_data, with_zpe, state.state)
+        reason = imaginary_reason(computed_data, with_zpe, state.state)
     factors = computed_data.comp_details.freq.thermochemistry_frequency_scale_factor
     if reason is None:
         ground, reason = _ground_state_zpe(computed_data, config_indexes, minima, factors[with_zpe], state.state)
@@ -264,7 +252,7 @@ def _relaxed_state(computed_data: ComputedData, config: Config, config_indexes: 
                          emission_log_file=computed_data.metadata.log_files[e], emission_regime=_regime(computed_data, e),
                          vertical_emission=float(ev_from_cm1_cclib(es.et_energies[e][state_index])))
 
-    zero, reason = energy_zero(computed_data, state.solvent)
+    zero, reason = energy_zero(computed_data, config_indexes, i)
     if reason is None and solvated and _regime(computed_data, i) == NON_EQUILIBRIUM:
         reason = f"{state.log_file} is out of equilibrium with the solvent: give the optimization of {label} (opt_es)"
     if reason is None:
@@ -351,7 +339,7 @@ def _state_specific_rows(computed_data: ComputedData, config_indexes: list[int],
             continue
         row = RelaxedState(state=reference.state, log_file=log_files[absorption if relaxed is None else relaxed],
                            method=reference.method, solvent=reference.solvent, solvent_model=scheme)
-        zero, no_reference = energy_zero(computed_data, reference.solvent)
+        zero, no_reference = energy_zero(computed_data, config_indexes, group[0])
         missing = no_reference or f"no calculation with {scheme} out of equilibrium at the ground-state geometry (td)"
         if absorption is None or no_reference:
             row.reasons["vertical_absorption"] = missing
