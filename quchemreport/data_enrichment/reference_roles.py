@@ -16,7 +16,8 @@ findings A1 and B1):
 E and M are asked here (energy_zero, ground_multiplicity), still answered by the flagged reference with the
 conditions relaxed_states._adiabatic_reason applied until 20/12/2026 (step 1, f58ccf7). The roles are to choose
 among the ground-state candidates (ground_state_candidates) with one rule (choose) and its tolerance
-(GROUND_STATE_TOLERANCE), never by the order of the YAML file: the next steps use them, role by role.
+(GROUND_STATE_TOLERANCE), never by the order of the YAML file: the next steps use them, role by role; Z first
+(relaxed_states._ground_state_zpe, 20/12/2026).
 """
 from typing import Callable, Optional, Sequence
 

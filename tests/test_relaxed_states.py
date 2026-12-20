@@ -162,6 +162,43 @@ def test_no_0_0_energy_from_two_scale_factors():
     assert export_json.results(cd)["relaxed_excited_states"]["states"][0]["zero_zero_eV"] is None
 
 
+@pytest.mark.parametrize("ground", [[(A + "FREQ_scaled097.log", ["freq"]), (A + "FREQ.log", ["freq"])],
+                                    [(A + "FREQ.log", ["freq"]), (A + "FREQ_scaled097.log", ["freq"])]])
+def test_0_0_energy_does_not_depend_on_the_order_of_the_logs(ground):
+    """Codex audit of 20/12/2026, finding B1 (decisions D2 and D3, docs/decisions/2026-12-20-reference-roles.md): with both
+    ground-state frequency logs, scaled by 0.97 and unscaled, the first one in the YAML file was taken. FREQ_scaled097 first
+    gave no 0-0 energy (its factor differs from that of FREQ_ES1), FREQ first gave 3.905 eV. The zero-point energy of the
+    ground state is now the one with the factor of the excited state: 3.905 eV in both orders, the difference of the sums E +
+    ZPE printed by Gaussian."""
+    pattern = r"Sum of electronic and zero-point Energies=\s+(-?\d+\.\d+)"
+    cd = computed([(A + "OPT.log", ["opt"])] + ground + [(A + "OPT_ES1.log", ["opt_es"]), (A + "FREQ_ES1.log", ["freq_es"])])
+    s1 = states(cd)["S1"]
+    assert s1.zero_zero == pytest.approx((last(pattern, A + "FREQ_ES1.log") - last(pattern, A + "FREQ.log")) * EV, abs=2e-4)
+    assert s1.zero_zero == pytest.approx(3.905, abs=1e-3) and s1.zero_zero_scale_factors == (1.0, 1.0)
+
+
+def test_ground_state_zero_point_energies_that_disagree():
+    """Decision D2: two ground-state logs whose zero-point energies differ by more than 1e-6 hartree (ORCA 7.0 acetone,
+    OPT_FREQ.out and FREQ.out, same geometry: 4.06e-6 hartree, printed in the logs) are not interchangeable. The flagged one
+    is used with a note; when neither is flagged, no zero-point energy is chosen, with the spread and the files."""
+    from quchemreport.data_enrichment import relaxed_states as rs
+    o = "orca7/acetone/"
+    zpe = r"Zero point energy\s+\.\.\.\s+(-?\d+\.\d+) Eh"
+    spread = abs(last(zpe, o + "OPT_FREQ.out") - last(zpe, o + "FREQ.out"))
+    assert spread == pytest.approx(4.06e-6, abs=2e-8)
+    cd = computed([(o + "OPT_FREQ.out", ["opt", "freq"]), (o + "FREQ.out", ["freq"]), (o + "TD.out", ["td"])])
+    indexes = list(range(len(cd.metadata.log_files)))
+    minima, reason = rs._ground_state_minima(cd, cd.comp_details.general.solvent[0])
+    assert reason is None and [cd.metadata.log_files[i] for i in minima] == ["OPT_FREQ.out", "FREQ.out"]
+    flagged, reason = rs._ground_state_zpe(cd, indexes, minima, 1.0, "S1")      # OPT_FREQ.out is the reference
+    assert reason is None and cd.metadata.log_files[flagged] == "OPT_FREQ.out"
+    cd.metadata.ref_log_file_idx = 2       # a reference that has no frequencies: neither of the two is flagged
+    neither, reason = rs._ground_state_zpe(cd, indexes, minima, 1.0, "S1")
+    assert neither is None
+    assert reason.startswith("the zero-point energy of the ground state differs by 4.1e-06 hartree (0.11 meV) between "
+                             "OPT_FREQ.out, FREQ.out: mark the log to use with reference: true")
+
+
 def test_0_0_energy_with_unknown_scale_factors():
     """Both factors not printed (ORCA before 4.1): the 0-0 energy is given, the caption says so; one factor not printed: not
     given, the two cannot be checked to be the same."""

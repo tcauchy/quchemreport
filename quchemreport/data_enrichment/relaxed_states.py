@@ -54,7 +54,8 @@ nothing here detects.
 from typing import Optional
 
 from quchemreport.config.config import Config
-from quchemreport.data_enrichment.reference_roles import energy_zero, ground_multiplicity
+from quchemreport.data_enrichment.reference_roles import (by_priority, choose, energy_zero, ground_multiplicity,
+                                                          ground_state_candidates)
 from quchemreport.quality_check_engine.conformity import same_nre
 from quchemreport.utility_services import messages
 from quchemreport.utility_services.computed_data import ComputedData, RelaxedState
@@ -145,16 +146,35 @@ def _vertical_absorption(computed_data: ComputedData, label: str, method: Option
     return i, k, None
 
 
-def _ground_state_zpe(computed_data: ComputedData, solvent: Optional[str]) -> tuple[Optional[int], Optional[str]]:
-    """(index of the log with the zero-point energy of the ground state, None) or (None, reason)."""
-    reason = "no frequencies of the ground state"
-    for i, zpe in enumerate(computed_data.results.freq.zero_point_energy):
-        if zpe is None or _is_excited(computed_data, i) or computed_data.comp_details.general.solvent[i] != solvent:
-            continue
-        reason = _imaginary_reason(computed_data, i, "the ground state")
-        if reason is None:
-            return i, None
-    return None, reason
+def _ground_state_minima(computed_data: ComputedData, solvent: Optional[str]) -> tuple[list[int], Optional[str]]:
+    """(ground-state candidates with a zero-point energy in this medium and no imaginary frequency, None), or ([], reason)."""
+    zpe = computed_data.results.freq.zero_point_energy
+    with_zpe = [i for i in ground_state_candidates(computed_data)
+                if zpe[i] is not None and computed_data.comp_details.general.solvent[i] == solvent]
+    if not with_zpe:
+        return [], "no frequencies of the ground state"
+    minima = [i for i in with_zpe if not _imaginary(computed_data, i)]
+    return (minima, None) if minima else ([], _imaginary_reason(computed_data, with_zpe[0], "the ground state"))
+
+
+def _ground_state_zpe(computed_data: ComputedData, config_indexes: list[int], minima: list[int], factor: Optional[float],
+                      label: str) -> tuple[Optional[int], Optional[str]]:
+    """(index of the log with the zero-point energy of the ground state, None) or (None, reason): among the minima, those
+    computed with the frequency scale factor of the excited state, chosen by reference_roles.choose (role Z).
+
+    Why (Codex audit of 20/12/2026, finding B1; decisions D2 and D3 of docs/decisions/2026-12-20-reference-roles.md): until
+    20/12/2026 the first log of the YAML file with a zero-point energy was taken before its scale factor was compared. Acetone,
+    Gaussian 09 PBE0/6-31G(d), tests/data gaussian/acetone: OPT, FREQ_scaled097, FREQ, OPT_ES1, FREQ_ES1 gave no 0-0 energy
+    (FREQ_scaled097, 0.97, against FREQ_ES1, 1), and FREQ before FREQ_scaled097 gave 3.905 eV: the same files, two results.
+    Any log of the ground state, charge and multiplicity of the reference, was taken (an ion with frequencies too).
+    """
+    factors = computed_data.comp_details.freq.thermochemistry_frequency_scale_factor
+    same_factor = [i for i in minima if factors[i] == factor]
+    if not same_factor:
+        best = by_priority(computed_data, config_indexes, minima)[0]
+        return None, _scale_factor_reason(factors[best], factor, label)
+    zpe = computed_data.results.freq.zero_point_energy
+    return choose(computed_data, config_indexes, same_factor, lambda i: zpe[i], "zero-point energy of the ground state")
 
 
 def _scale_factor_reason(ground: Optional[float], excited: Optional[float], label: str) -> Optional[str]:
@@ -177,13 +197,13 @@ def _scale_factor_reason(ground: Optional[float], excited: Optional[float], labe
             f"{excited:g} for {label})")
 
 
-def _zero_zero(computed_data: ComputedData, group: list[int], state: RelaxedState) -> None:
+def _zero_zero(computed_data: ComputedData, config_indexes: list[int], group: list[int], state: RelaxedState) -> None:
     """0-0 energy of a state from its adiabatic energy and the frequencies of both states, or the reason of its absence."""
     if state.adiabatic is None:
         state.reasons["zero_zero"] = state.reasons["adiabatic"]
         return
     zpe = computed_data.results.freq.zero_point_energy
-    ground, reason = _ground_state_zpe(computed_data, state.solvent)
+    minima, reason = _ground_state_minima(computed_data, state.solvent)
     with_zpe = next((j for j in group if zpe[j] is not None), None)
     if reason is None and with_zpe is None:
         reason = f"no frequencies of {state.state} at this geometry"
@@ -191,7 +211,7 @@ def _zero_zero(computed_data: ComputedData, group: list[int], state: RelaxedStat
         reason = _imaginary_reason(computed_data, with_zpe, state.state)
     factors = computed_data.comp_details.freq.thermochemistry_frequency_scale_factor
     if reason is None:
-        reason = _scale_factor_reason(factors[ground], factors[with_zpe], state.state)
+        ground, reason = _ground_state_zpe(computed_data, config_indexes, minima, factors[with_zpe], state.state)
     if reason is None:
         state.zero_zero = state.adiabatic + (zpe[with_zpe] - zpe[ground]) * EV_PER_HARTREE
         # the zero-point energies are those of the programs, scaled when the user asked them to (F-SCI-5, 19/12/2026):
@@ -267,7 +287,7 @@ def _relaxed_state(computed_data: ComputedData, config: Config, config_indexes: 
         else:
             state.reasons["k_r"] = ("the log gives no oscillator strength" if fosc is None
                                     else "the oscillator strength of the emission is printed as zero")
-    _zero_zero(computed_data, group, state)
+    _zero_zero(computed_data, config_indexes, group, state)
     return state
 
 
@@ -351,7 +371,7 @@ def _state_specific_rows(computed_data: ComputedData, config_indexes: list[int],
         if reference.stokes_shift is not None or "stokes_shift" in reference.reasons:        # a spin-allowed transition
             if row.vertical_absorption is not None and row.vertical_emission is not None:
                 row.stokes_shift = row.vertical_absorption - row.vertical_emission
-        _zero_zero(computed_data, group, row)
+        _zero_zero(computed_data, config_indexes, group, row)
         rows.append(row)
     return rows
 
