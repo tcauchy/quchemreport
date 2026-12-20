@@ -11,9 +11,9 @@ optimization or frequency calculation of the ground state. A failed test prints 
 differ, log file by log file, and what to change, and stops the program (ConformityError, printed
 by cli.py).
 
-The reference log (``reference: true`` in the YAML file) is then chosen, with the model used
-for the grid computations (MO, MEP, Fukui, EDD): it must have the basis set and the MO
-coefficients. The result is a ValidatedData object.
+The reference log (``reference: true`` in the YAML file, or without it the entry chosen by
+config.Config.choose_reference) is then checked, with the model used for the grid computations
+(MO, MEP, Fukui, EDD): it must have the basis set and the MO coefficients. The result is a ValidatedData object.
 
 Optimized excited states (types opt_es, freq_es) have another geometry and are left out of the
 ground-state geometry test; the calculations at their geometry (td_es, sp_es) must be at the geometry of
@@ -420,8 +420,8 @@ def check_solvent(data: ExtractedData, enabled: bool) -> None:
     because the CDFT indices, Fukui functions and energies then combine several media.
 
     Why it stops by default (04/12/2026, Thomas Cauchy; docs/decisions/2026-12-04-solvent-consistency.md):
-    on formaldehyde with a gas-phase reference and ions in water, I and A move by the
-    solvation energy of the neutral (-0.05 eV with SMD, -0.15 eV with CPCM), the condensed f+
+    on formaldehyde with a gas-phase reference and ions in water, I moves by the solvation
+    energy of the neutral (-0.05 eV with SMD, -0.15 eV with CPCM) and A by its opposite, the condensed f+
     of O by up to 0.09 e and the Fukui grids by 0.13 to 0.18 e (integral of |difference|):
     more than the solvent effect itself (0.06 to 0.10 e between the gas and water grids).
 
@@ -794,8 +794,10 @@ def check_emitting_states(list_data_models: List[LogData], config: Config) -> No
 def select_reference_log(data: ExtractedData, config: Config):
     """Index, in the YAML file, of the log file marked ``reference: true``.
 
-    Stops the program if no log file, or more than one, is marked, or if the marked one is not a
-    calculation of the optimized ground state (check_reference_type).
+    The mark is optional: without it, config.Config.choose_reference has already marked an entry of
+    type opt or freq (decision D4, 20/12/2026), and a note says so. Stops the program if no log file,
+    or more than one, is marked, or if the marked one is not a calculation of the optimized ground
+    state (check_reference_type).
 
     Parameters
     ----------
@@ -873,15 +875,18 @@ def check_reference_type(logfile):
     of references was checked (audit validation/audit_codex_20261219/AUDIT.md, finding A1, reproduced
     with the Gaussian acetone logs of tests/data): with the cation single point SPplus as reference,
     S1 got an adiabatic energy of -5.471 eV and a 0-0 wavelength of -224 nm instead of 3.964 eV and
-    317 nm (the shift, -9.435 eV, is the ionization energy), and no fluorescence rate (doublet
+    317 nm (the shift, -9.435 eV, is minus the ionization energy), and no fluorescence rate (doublet
     reference); with the S1 optimization OPT_ES1 as reference, the adiabatic energy was its own
     vertical emission. The other checks do not catch this: charge and multiplicity are compared
     among the logs that are not single points, and check_ground_state_presence asks for an opt or a
     freq anywhere, not for the reference. Ground-state types (opt, freq) fix charge and multiplicity
-    to those of the other optimizations through check_charge and check_multiplicity.
+    to those of the other optimizations through check_charge and check_multiplicity, except when the
+    list of types also contains sp, which exempts the log from these checks: a cation single point
+    declared [sp, freq] or [opt, sp] still passes (Codex review of 20/12/2026, open point).
 
     This narrow rule is a first step (Thomas Cauchy, 20/12/2026); the choice of the log by
-    quchemreport for each use of the reference (energy zero per medium, ions, pictures) is planned.
+    quchemreport for each use of the reference is in data_enrichment.reference_roles (zero-point
+    energy and ions since 20/12/2026; energy zero per medium planned).
 
     Parameters
     ----------

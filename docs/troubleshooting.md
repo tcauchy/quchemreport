@@ -92,8 +92,14 @@ optimization as reference.
 **`None of the log files is an optimization or a frequency calculation of the ground state`**
 Add the optimization or the frequency calculation.
 
-**`No log file is marked as reference`** / **`Several log files are marked as reference`** Mark
-exactly one entry with `reference: true`.
+**`No log file is marked as reference`** No entry is of type `opt` or `freq` without an excited-state
+type, so none could be chosen: add the ground state optimization. **`Several log files are marked as
+reference`** Keep `reference: true` on one entry only.
+
+**`No log file is marked reference: true, and the ground-state logs ... are not at the same geometry
+or in the same medium`** The reference is chosen automatically only when the ground-state logs of its charge and
+multiplicity have the same nuclear repulsion energy and medium, also with `checks.solvent` or
+`checks.nuclear_repulsion` off: mark the one to use with `reference: true`.
 
 **`Fatal Python error: Illegal instruction`** (or the job ends at once with `Illegal instruction
 (core dumped)`, return code 132 or -4) when the first picture is drawn: the job ran on a node
@@ -129,7 +135,8 @@ node with more memory (Slurm `--mem`), or disable `MEP_maps`. Until
 MO used in the transitions`, although the report went on.
 
 **`Fukui functions skipped`** The single points are missing, or have no orbitals, or have an
-electron count problem (given in the message).
+electron count problem, or the neutral molecule of an ion is in another medium than the orbitals of the
+pictures (given in the message).
 
 **`no excitation amplitudes in the log for the state(s) ...`** The program did not print the
 excitations of these states: no density difference nor charge-transfer indices for them.

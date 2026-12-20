@@ -1,0 +1,4 @@
+ Integral Threshold     Thresh          ....  1.000e-12 Eh
+ Energy Change          TolE            ....  1.000e-09 Eh
+Exchange energy change after final integration :     -0.000010110 Eh
+FINAL SINGLE POINT ENERGY      -192.786411071325

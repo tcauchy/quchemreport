@@ -1,0 +1,9 @@
+node cn02
+SP_normal	1	FINAL SINGLE POINT ENERGY      -192.786472911728
+Exchange energy change after final integration :     -0.000071951 Eh
+SP_tight	1	FINAL SINGLE POINT ENERGY      -192.786395952437
+Exchange energy change after final integration :      0.000005002 Eh
+SP_verytight	1	FINAL SINGLE POINT ENERGY      -192.786411071325
+Exchange energy change after final integration :     -0.000010110 Eh
+SP_normal_thresh	0	
+SP_tight_thresh_normal	0	

@@ -673,9 +673,11 @@ class Config(BaseModel):
         optional; the logs of the energies are chosen per role (data_enrichment.reference_roles), and the reference
         still gives the geometry shown and the orbitals of the grids. The entry is marked here, before the logs are
         read, because the reading uses it (scanlog: atom order, logs that stop as the reference). The conformity
-        checks stop when the ground-state logs are not one molecule in one medium
-        (quality_check_engine.conformity.check_automatic_reference), so that the order of the file never decides a
-        result. An automatic choice is not a choice of the user: when two logs of a role disagree, the value is not
+        checks stop when the ground-state logs of that charge and multiplicity do not have one nuclear repulsion energy
+        and one medium (quality_check_engine.conformity.check_automatic_reference), so that the order of the file
+        does not decide the reference among them; it still decides among equivalent logs (by_priority) and, with
+        the types declared wrongly (a single point of an ion typed [opt, sp]), it can pick a log that these checks
+        do not compare (open points of the decision record). An automatic choice is not a choice of the user: when two logs of a role disagree, the value is not
         given (reference_roles.choose), where a reference marked by the user would be used."""
         if any(entry.reference for entry in self.logfiles):
             return self

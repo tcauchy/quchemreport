@@ -133,10 +133,12 @@ are incomplete`, X being the excitation amplitudes). Leave the parts that need n
    `OPT_ES1` entry at the end of the list, and the comments inside the entries you replace.
    `molecule_designated_name` is the user's choice (it is the title of the report and names the
    folder and the PDF): propose a short name without spaces and let the user change it.
-3. `logfiles`: paths relative to the folder where the command will run; exactly one
-   `reference: true` (the ground state optimization); a multi-step log is one entry with a list of
-   types (`[opt, freq]`).
-4. `excited_state_number` (for `opt_es`, `freq_es` only) is the rank of the optimized state among
+3. `logfiles`: paths relative to the folder where the command will run; `reference: true` on the
+   ground state optimization (optional, at most one: without it, the `[opt, freq]`, `opt` or `freq`
+   entry is taken; mark it when several ground-state logs could serve); a multi-step log is one entry
+   with a list of types (`[opt, freq]`).
+4. `excited_state_number` (required for `opt_es`, `freq_es` and `td_es`, forbidden otherwise, `sp_es`
+   alone included; `[td_es, sp_es]` in one file takes it) is the rank of the optimized state among
    **all** the excited states of that log, singlets and triplets together, in increasing energy.
    Read [the YAML configuration file](configuration.md#logfiles-required) before choosing it; when
    the TD of the optimization computes both multiplicities, read the energies at the last step of

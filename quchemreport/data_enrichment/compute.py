@@ -101,7 +101,8 @@ def extract_simple_data(list_data_models: List[LogData], ref_data:LogData, compu
     """Copy the data of the parsed models into ComputedData (one value per model).
 
     Molecule identity and atomic charges are taken from the reference log (YAML
-    ``reference: true``), which is not necessarily the model used for the grids.
+    ``reference: true``, or the entry chosen by config.Config.choose_reference), which is not
+    necessarily the model used for the grids.
 
     Parameters
     ----------

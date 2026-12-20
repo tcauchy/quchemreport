@@ -21,10 +21,11 @@ from quchemreport.data_enrichment.section_status import mark
 def compute_CDFT_global_indices(computed_data: ComputedData, ref_data: LogData, log_SP_plus: LogData, log_SP_minus: LogData,
                                 neutral_plus: Optional[LogData] = None, neutral_minus: Optional[LogData] = None):
     
-    """Conceptual DFT global indices and condensed Fukui functions of the reference.
+    """Conceptual DFT global indices and condensed Fukui functions of the neutral molecule.
 
     Electron affinity A, ionization potential I, electronegativity, hardness,
-    electrophilicity and DeltaN, from the energies of the reference and of the single
+    electrophilicity and DeltaN, from the energies of the N-electron system of each ion (the
+    reference, or the neutral molecule in the medium of that ion: n_electron_system) and of the single
     points with one more and one electron less, and condensed Fukui functions from their
     Mulliken and Hirshfeld charges (data_enrichment.conceptual_dft.CDFT_indices). Values that cannot
     be computed are None.
@@ -38,6 +39,10 @@ def compute_CDFT_global_indices(computed_data: ComputedData, ref_data: LogData, 
         Single point with one more electron (N+1).
     log_SP_minus : LogData or None
         Single point with one electron less (N-1).
+    neutral_plus, neutral_minus : LogData or None
+        N-electron system of the N+1 and N-1 single points; None for the reference. The two can be
+        different logs, in different media when quality_control.checks.solvent is off: the global
+        indices then combine two media (Codex review of 20/12/2026, open point).
     """
     messages.info("\n=================================================================")
     messages.info(" Compute : Computing CDFT Global Indices")
@@ -219,6 +224,9 @@ def ion_single_point(list_data_models: List[LogData], charges: List[int], charge
         Charge of each model (ValidatedData.charges).
     charge : int
     reference : LogData
+    warn_other_medium : bool
+        Warn when the ion is in another medium than the reference; compute_reactivity passes False and
+        warns itself once it knows the N-electron system of the ion (n_electron_system).
 
     Returns
     -------
@@ -263,7 +271,9 @@ def n_electron_system(computed_data: ComputedData, list_data_models: List[LogDat
     Why: until 20/12/2026 the reference was the N-electron system of both ions whatever their medium. Formaldehyde,
     Gaussian 09 PBE0/6-31G(d) SMD (tests/data/gaussian/h2co): with the reference in the gas phase and the cation in water,
     I = 7.129 eV, while the neutral molecule in water at the same geometry (SP_SMD) gives 7.180 eV, the ionization energy
-    in water; the 0.051 eV is the solvation energy of the neutral molecule (docs/decisions/2026-12-04-solvent-consistency.md).
+    in water; 7.129 = 7.180 + (-0.051) eV, the solvation energy of the neutral molecule
+    (docs/decisions/2026-12-04-solvent-consistency.md). When no log fits, the fallback to the reference is not checked
+    for geometry or kind of energy, only for the medium (Codex review of 20/12/2026, open point).
 
     Parameters
     ----------

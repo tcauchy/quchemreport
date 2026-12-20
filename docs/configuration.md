@@ -37,7 +37,7 @@ List of the log files, one entry per file:
 |---|---|---|
 | `path` | yes | Path of the log file (`.log` for Gaussian, `.out` for ORCA). |
 | `type` | yes | Type of calculation, or a list of types for a file with several steps (e.g. `[opt, freq]`). |
-| `reference` | exactly one entry | `true` for the reference calculation (see below). |
+| `reference` | no, at most one entry | `true` for the reference calculation (see below); without it, quchemreport chooses one. |
 | `excited_state_number` | for `opt_es`, `freq_es`, `td_es` (not `sp_es`) | Rank of the optimized excited state among **all** the excited states of its log, singlets and triplets together, in increasing energy (spin-orbit sublevels not counted); forbidden for the other types. It is 1 when the TD of the optimization computes one multiplicity only (Gaussian `td=(nstates=10,root=1)` for S1, `td=(triplets,...,root=1)` for T1; ORCA without `triplets true`), and 1 for T1 with ORCA `triplets true`, `iroot 1`, `irootmult triplet`, where T1 is the lowest state. When the TD computes both multiplicities, S1 comes after T1 (and often T2): its rank is 2 or more, read in the log at the final geometry (not tested yet: no such log among the test cases). A number that is not among the states of the log gives one warning, and the report has no emission part for that log. |
 
 Types:
@@ -55,10 +55,30 @@ Types:
 
 The **reference** is the ground state optimization of the molecule, a log of type `opt` or `freq`
 without an excited-state type (`opt_es`, `freq_es`, `td_es`, `sp_es`): the report stops otherwise,
-because its energy is the zero of the adiabatic and 0-0 energies and the N-electron energy of the
-ions. The molecule section, the orbitals, the MEP and the Fukui functions are drawn from it. It
-must contain the basis set and the MO coefficients (see [the manual, section 2](manual/manual.md#2-preparing-the-calculations)); if it does not, a log
-at the same geometry that has them is used for the pictures.
+because its energy is the zero of the adiabatic and 0-0 energies and, usually, the N-electron energy of the
+ions (a `freq` log alone is accepted, but then gives no adiabatic nor 0-0 energy: that zero needs an
+optimization). The molecule section, the orbitals, the MEP and the Fukui functions are drawn from it. It
+should contain the basis set and the MO coefficients (see [the manual, section 2](manual/manual.md#2-preparing-the-calculations)), read
+from its first step that has them; if it does not, another log with them, with the same charge,
+multiplicity, medium, geometry and orientation, is used for the pictures (a note names it); without
+one, the report has no orbital, MEP or Fukui pictures.
+
+`reference: true` is optional. Without it, quchemreport takes the entry of type `[opt, freq]`, else
+`opt`, else `freq` (the first one in the file), says so in a note, and stops when the ground-state
+logs with the charge and multiplicity of that entry (type `opt` or `freq`) do not have the same
+nuclear repulsion energy or the same medium (the superposition and the mirror image are checked
+by `checks.nuclear_repulsion` only). Some values come from the log that suits them rather than from
+the reference: the zero-point energy of the ground state in a 0-0 energy (a frequency log with the
+scale factor of the excited state) and the neutral molecule of the ions (in the medium and at the
+geometry of each ion, a single point of the neutral molecule included). Logs that give the same
+value within 1e-6 hartree are equivalent and taken in this order: the marked one, `[opt, freq]`,
+`opt`, `freq`, a single point, then the order of the file. When they disagree, the value is not
+given, unless one of them is marked `reference: true`, which is then used, with a note. The energy
+zero of the optimized excited states is still the energy of the reference, without this comparison.
+The JSON export names the log of the ground-state energy and zero-point energy of each optimized
+state and the neutral molecule of each ion (not yet the ground state of a state-specific absorption
+computed alone); the PDF adds one sentence under the table of the log files when one of them is not
+the reference ([decision record](decisions/2026-12-20-reference-roles.md)).
 
 ```yaml
 logfiles:
@@ -90,15 +110,16 @@ the program with the values that differ.
 | `checks.charge` | `true`/`false` | Same charge, single points apart. |
 | `checks.multiplicity` | `true`/`false` | Same multiplicity, single points apart. |
 | `checks.ground_state_optimization` | `true`/`false` | At least one `opt` or `freq` calculation. |
-| `checks.solvent` | `true`/`false` | Same medium: same implicit solvent, solvation model and dielectric constant, or all in the gas phase. `false` accepts a mixture (for instance a gas-phase optimization with a TD-DFT in a solvent): the program goes on with a warning listing the medium of each log. |
+| `checks.solvent` | `true`/`false` | Same medium: same implicit solvent, solvation model and dielectric constant, or all in the gas phase. `false` accepts a mixture (for instance a gas-phase optimization with a TD-DFT in a solvent): the program goes on with a warning listing the medium of each log, except without `reference: true`: the automatic choice still stops when two ground-state optimizations (or frequency logs) are in two media (mark one). |
 | `checks.program_version` | `true`/`false` | Same version of the program, as the report writes it (ORCA 6.1.0, Gaussian 09 revision D.01): ORCA 7.0.0 and 7.0.1 differ. `false` (default) goes on with a warning listing the version of each log; `true` stops. A program can change its defaults between versions: the ORCA 7.0 and 6.1 reports of acetone agree within numerical noise except the spin-orbit couplings (phosphorescence lifetime 0.4 % different; measured on 12/12/2026). |
 
 All checks default to `true`, except `checks.program_version` (`false`).
 
 Why `checks.solvent` stops by default: the conceptual DFT indices and Fukui functions combine
 the reference with its cation and anion. Measured on formaldehyde (PBE0, a gas-phase reference
-with ions in water, `tests/data/gaussian/h2co` and `orca6/h2co`): I and A move by the solvation
-energy of the neutral molecule (−0.05 eV with SMD, −0.15 eV with CPCM), the condensed f+ of
+with ions in water, `tests/data/gaussian/h2co` and `orca6/h2co`): I moves by the solvation
+energy of the neutral molecule (−0.05 eV with SMD, −0.15 eV with CPCM) and A by its opposite, the
+condensed f+ of
 the oxygen by up to 0.09 e, and the Fukui grids by 0.13 to 0.18 e, more than the solvent
 itself changes them (0.06 to 0.10 e). See `docs/decisions/2026-12-04-solvent-consistency.md`.
 The medium is the one cclib reads in the log (checked with Gaussian 09 and ORCA 6.1). When the
@@ -274,8 +295,10 @@ does not print, keeps the values of the program: the factor is not applied on to
 condensed Fukui functions, from the energies and atomic charges) and `fukui_functions` (3D
 Fukui functions and dual descriptor, computed on a grid). `fukui_functions: true` sets
 `CDFT_indices` to true, with a Note: the indices use the same single points and cost nothing
-more. Both need the single points of the cation and of the anion at the reference geometry
-(type `sp`).
+more. They need the single point of the cation (I, f−) or of the anion (A, f+) at the reference
+geometry (type `sp`); the global indices other than I and A need both. With ions in another medium
+(`checks.solvent: false`), a log of the neutral molecule in their medium is used when given (see the
+manual, section 5.5).
 
 **`excited_states`** (logs of type `td`)
 

@@ -10,7 +10,7 @@
 # - Use true/false (without quotes) for options.
 # - Any output option will be ignored if the necessary data is not present.
 #
-# Supported log file types: sp, opt, opt_es, freq, freq_es, td, nmr
+# Supported log file types: sp, opt, freq, td, opt_es, freq_es, td_es, sp_es, nmr
 # Documentation: docs/README.md (options: docs/configuration.md)
 # ==============================================================================
 
@@ -31,6 +31,8 @@ logfiles:
     # The reference is the ground state optimization (type opt or freq, no excited-state type: the report
     # stops otherwise): its energy is the zero of the adiabatic and 0-0 energies and the N-electron energy
     # of the ions; the molecule, the orbitals and the MEP are drawn from it (basis set and MO coefficients).
+    # Optional, at most one: without it, the [opt, freq] entry, else opt, else freq, with a note
+    # (docs/configuration.md says which values are then taken from another log).
     reference: true
   - path: "examples/h2co/FREQ.log"
     type: freq
@@ -53,7 +55,8 @@ quality_control:
     multiplicity: true
     ground_state_optimization: true
     # same solvent, solvation model and dielectric constant (or all gas phase); false accepts
-    # a mixture with a warning (see docs/configuration.md)
+    # a mixture with a warning (see docs/configuration.md); without reference: true, two
+    # ground-state optimizations in two media still stop the report (mark one)
     solvent: true
     # same program version (ORCA 6.1.0, Gaussian 09 revision D.01...); false gives a warning
     # listing the version of each log, true stops (see docs/configuration.md)
@@ -198,9 +201,10 @@ output:
         enabled: false
         elements: ["H"]
 
-    # Computation of the Fukui functions requires comparing a reference state
-    # (neutral molecule) with either an anion state (one electron more)
-    # and/or a cation state (one electron less), using the same molecular geometry.
+    # Computation of the Fukui functions requires comparing the neutral molecule (the
+    # reference, or a single point of it in the medium of the ions) with either an anion
+    # state (one electron more) and/or a cation state (one electron less), using the same
+    # molecular geometry.
     # CDFT_indices: global indices and condensed Fukui functions (no grid);
     # fukui_functions: 3D Fukui functions on a grid (sets CDFT_indices to true).
     reactivity:

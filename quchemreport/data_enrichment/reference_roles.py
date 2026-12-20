@@ -1,8 +1,9 @@
 """The ground-state log used for each role of the reference (design approved by Thomas Cauchy on 20/12/2026,
 docs/decisions/2026-12-20-reference-roles.md).
 
-The YAML flag ``reference: true`` marks one log, and until 20/12/2026 that log served every use of "the
-reference". The uses need different things (Codex audit of 20/12/2026, validation/audit_codex_20261219/AUDIT.md,
+The YAML flag ``reference: true`` marks one log, and until 20/12/2026 that log served most uses of "the
+reference" (the zero-point energy of the ground state and the orbitals of the grids could already come from
+another log). The uses need different things (Codex audit of 20/12/2026, validation/audit_codex_20261219/AUDIT.md,
 findings A1 and B1):
 
 - E, energy zero of the optimized excited states (adiabatic, 0-0, state-specific absorption): a ground-state
@@ -13,11 +14,13 @@ findings A1 and B1):
 - P, the orbitals of the grids (quality_check_engine.conformity.select_reference_data);
 - G, the identity and geometry shown (the reference itself).
 
-E and M are asked here (energy_zero, ground_multiplicity), still answered by the flagged reference with the
-conditions relaxed_states._adiabatic_reason applied until 20/12/2026 (step 1, f58ccf7). The roles are to choose
+E and M are asked here (energy_zero, ground_multiplicity), still answered by the reference (marked in the YAML file
+or, without a mark, chosen by config.Config.choose_reference) with the conditions relaxed_states._adiabatic_reason
+applied until 20/12/2026 (step 1, f58ccf7): no eligibility and no disagreement check yet. The roles are to choose
 among the ground-state candidates (ground_state_candidates) with one rule (choose) and its tolerance
 (GROUND_STATE_TOLERANCE), never by the order of the YAML file: the next steps use them, role by role; Z
-(relaxed_states._ground_state_zpe) and N (reactivity.n_electron_system) since 20/12/2026.
+(relaxed_states._ground_state_zpe) and N (reactivity.n_electron_system) since 20/12/2026. Equivalent candidates of
+equal kind are still ranked by their model index, that is the order of the YAML file across files (_priority).
 """
 from typing import Callable, Optional, Sequence
 
@@ -30,9 +33,13 @@ from quchemreport.utility_services.units import EV_PER_HARTREE
 # same point: either can be used (decision D3, Thomas Cauchy, 20/12/2026; studies/2026-12-20-reference-tolerance).
 # Measured on 149 pairs of tests/data at the same geometry: the same kind of job agrees to 0 or below 1e-8
 # hartree (Gaussian 09 OPT, FREQ, TD, SP; ORCA single points among themselves); an ORCA optimization and a single
-# point differ by 5.1e-6 to 7.3e-5 hartree (0.14 to 1.98 meV; final COSX exchange integration under the tighter
-# settings of the optimization), enough to change the third decimal of an energy in eV. 1e-6 sits between the two
-# groups; any value from 1e-7 to 5e-6 splits them the same way.
+# point differ by 5.1e-6 to 7.3e-5 hartree (0.14 to 1.98 meV), enough to change the third decimal of an energy in
+# eV: the final COSX exchange integration of ORCA moves by up to 7.7e-5 hartree at one geometry and grid with the
+# SCF settings, without following their tightness (numerical noise, Slurm job 65129 of the study; once the two
+# corrections are subtracted, at most 1.3e-7 hartree of the gap is left in the test data). 1e-6 sits between the
+# two groups of SCF energies (any value from 1e-7 to 5e-6 splits them the same way). For zero-point energies, the
+# one pair of different jobs with the same scale factor (ORCA 7 acetone OPT_FREQ and FREQ, 4.06e-6 hartree) is
+# refused at 1e-6 and would be accepted from 4.1e-6.
 GROUND_STATE_TOLERANCE = 1e-6       # hartree
 GROUND_STATE_TYPES = {"opt", "freq"}
 
@@ -92,8 +99,9 @@ def n_electron_candidates(computed_data: ComputedData) -> list[int]:
 
 def _priority(computed_data: ComputedData, config_indexes: Sequence[int], i: int) -> tuple:
     """Order of preference among equivalent candidates (decision D2): the flagged log, then opt and freq in one log,
-    then opt, then freq, then a single point (role N), then the order of the steps (models are numbered in the order
-    of the steps of each log)."""
+    then opt, then freq, then a single point (role N), then the model index: the order of the steps within a log, and
+    the order of the YAML file between logs (Codex review of 20/12/2026: two equivalent logs of different files are
+    chosen by that order, which can change the log named and the data it carries, e.g. its atomic charges)."""
     # a reference chosen by quchemreport (no reference: true in the YAML file) is not a choice of the user (D4)
     flagged = (not computed_data.metadata.reference_automatic
                and config_indexes[i] == config_indexes[computed_data.metadata.ref_log_file_idx])

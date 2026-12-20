@@ -9,7 +9,8 @@
 
 ## Problem
 
-One YAML flag, `reference: true`, served every use of "the reference", and only the number of flagged logs
+One YAML flag, `reference: true`, served most uses of "the reference" (the zero-point energy of the ground
+state and the orbitals of the grids could already come from another log), and only the number of flagged logs
 was checked. The Codex audit of 20/12/2026 (finding A1) reproduced, with the Gaussian acetone logs of
 `tests/data` and the default checks: the cation single point as reference gave S1 an adiabatic energy of
 -5.471 eV and a 0-0 wavelength of -224 nm (3.964 eV and 317 nm with the optimization); the S1 optimization as
@@ -57,9 +58,14 @@ in water.
    energies. Study (149 pairs of ground-state logs at the same point in `tests/data`): the same kind of job
    agrees to 0 or below 1e-8 hartree (Gaussian 09 OPT, FREQ, TD, SP; ORCA single points among themselves);
    an ORCA optimization against single-point jobs differs by 5.1e-6 to 7.3e-5 hartree (0.14 to 1.98 meV) in
-   every ORCA folder, from the final COSX exchange integration under the tighter settings of an optimization.
-   1e-6 sits two decades above the first group and five times below the second; any value from 1e-7 to 5e-6
-   would split the observed pairs the same way.
+   every ORCA folder, almost entirely from the final COSX exchange integration (at most 1.3e-7 hartree is left
+   once the two printed corrections are subtracted): at one geometry and grid this correction moves by
+   up to 7.7e-5 hartree with the SCF settings, without following their tightness (numerical noise; job 65129 of
+   the study). 1e-6 sits two decades above the first group and five times below the second; any value from 1e-7 to 5e-6
+   would split the SCF pairs the same way. For zero-point energies, the one pair of different jobs with the same
+   scale factor (ORCA 7 acetone OPT_FREQ and FREQ, 4.06e-6 hartree, 0.11 meV) is refused at 1e-6 and would be
+   accepted from 4.1e-6 (corrected after the Codex review of 20/12/2026: this text claimed the whole interval for
+   both kinds of value).
 4. **The flag is optional** (D4). Absent: the candidates decide, and the report stops only when role G or P
    has non-equivalent candidates. Present: it must pass `check_reference_type` (else stop), it wins ties and
    disagreements, and in a role where it is not eligible the report says which log was used instead or why the
@@ -68,9 +74,80 @@ in water.
    states in water get the zero of the ground state in water instead of no value.
 6. **Traceability**: the log-file table of the PDF and the JSON say which log served which role.
 
-Commits, one kind each: (1) refactor, roles asked to `reference_roles`; (2) Z by the rule; (3) E and M per
-medium and eligibility; (4) N; (5) roles in the PDF and JSON, then the snapshot regeneration; (6) the flag
-optional; (7) manual, configuration, example.
+Commits, one kind each, in the order of the implementation: e0e1680 (science, the narrow check), 387732c
+(refactor, its documentation), f58ccf7 (refactor, roles asked to `reference_roles`), 2459cc4 (calibration, D2 and D3), f32c8a0 (science, Z by the rule), 1e843e4
+(science, N), bb0a525 (presentation, roles in the PDF and JSON), f3956eb (science, the flag optional), then the
+documentation and the snapshot regeneration; E and M per medium and eligibility (D1, D5) come last, with a real
+two-media test (gas-phase butadiene computed for it).
+
+## Addenda (20/12/2026, during the implementation)
+
+- **Role N** (Thomas Cauchy, option (b)). The N-electron system of each ion is a log of the neutral molecule in the
+  medium and at the geometry of that ion, with the same kind of total energy, chosen by D2: a ground-state
+  candidate or a **single point of the neutral molecule** (the usual way to compute ions in a solvent, Gaussian
+  h2co `SP_SMD`). Formaldehyde with a gas-phase reference and the ions in water: I = 7.180 eV (Gaussian 09 SMD)
+  and 7.506 eV (ORCA 6.1 CPCM) against the neutral molecule in water, the values of a reference in water, instead
+  of 7.129 and 7.352 eV, which mixed two media (the difference is the solvation energy of the neutral molecule). With no such log,
+  the reference, with the warning given until now. The 3D Fukui functions of an ion whose neutral molecule is not
+  the reference and is in another medium than the orbitals of the grids (role P) are not drawn, with a warning: the
+  orbitals of role P are not chosen per medium.
+- **D4** is a science change (f3956eb): without the flag, quchemreport marks one log of type opt or freq without an
+  excited-state type (`[opt, freq]` first, then `opt`, then `freq`, then the order of the file), says so in a note,
+  and stops when the ground-state logs of that charge and multiplicity are not at one geometry (nuclear repulsion
+  energy) and in one medium. A log marked this way is not a choice of the user: it does not settle a disagreement
+  of D2.
+- **Traceability** (Thomas Cauchy, option (a)). The JSON export names the log of roles E, Z and N
+  (`ground_state_file` and `ground_state_zero_point_energy_file` of each optimized state, `neutral_file` of the
+  reactivity); the PDF adds one sentence under the table of the log files only when one of them is not the
+  reference. Not covered: the ground state of a state-specific absorption computed without its relaxed
+  counterpart (`ground_state_file` is filled only with an adiabatic value), and role P, named in a note only.
+
+## Implementation status and open points (20/12/2026, after the Codex reviews)
+
+Two Codex reviews of the commits above (`validation/codex_review/284d68d..f3956eb/REVIEW.md` and the review of the
+documentation commit) checked that every science commit has tests that fail before it and pass after it, and found
+where the implementation differs from the decision above. Each open point is to be decided on its own.
+
+- Done: the narrow check (a); Z and N chosen by D2 and D3; the flag optional (D4); traceability as above.
+- Not done yet: E is still the energy of the reference, with the conditions applied until 20/12/2026 (an
+  optimization among the logs, an SCF energy, the same medium), without eligibility (convergence, imaginary modes)
+  and without the comparison of D2; D5 for E. M is the multiplicity of the reference, read without any condition.
+  Without the flag, the automatic reference therefore decides the energy zero. A reference of type `freq` alone
+  is accepted: E then refuses the adiabatic and 0-0 energies ("no optimization of the ground state"), while the
+  vertical absorption, the Stokes shift and the rates, which do not use E, are still given.
+- D2 as implemented: equivalent candidates of the same kind in different files are ranked by the order of the
+  YAML file (the model index), not only by the order of the steps within one log.
+- D4 as implemented: the stop compares the nuclear repulsion energy (relative tolerance) and the medium of the
+  ground-state logs with the charge and multiplicity of the chosen entry, not the superposition, the mirror image,
+  nor the logs of another multiplicity; it stays active when `checks.solvent` or `checks.nuclear_repulsion` is
+  off (with those checks off, two ground-state optimizations in two media stop the report until one is marked).
+- Z of the excited state as implemented: the first zero-point energy found among the logs of that state, whatever
+  their YAML types; a missing one is skipped, and a wrong scale factor or an imaginary mode on that log refuses the
+  0-0 energy even when a later log would give it.
+- Open points found by the reviews (code, one decision each): a reference whose list of types also contains `sp`
+  escapes the charge and multiplicity checks (a cation single point typed `[sp, freq]` gives acetone S1 an
+  adiabatic energy of -5.471 eV); the fallback of N to the reference is not checked for geometry or kind of
+  energy (with `checks.nuclear_repulsion: false`, acetone SPplus_startgeom gives I = 9.4358 eV against OPT) and
+  gives no warning in the same medium; the cation and the anion can be matched with neutral molecules in two
+  media, and the global indices then combine them; Z is not tied to the geometry of the energy zero when
+  `checks.nuclear_repulsion` is off; Z of the excited state as above; two candidate neutrals that disagree and
+  are both single points ask the user to mark one, which marking cannot settle (only a log of type `opt` or
+  `freq` can be marked), and the warning "no neutral in the medium" is also given when one failed another
+  condition; the spin-contamination marks of the CDFT section are given for the reference even when it did not
+  serve as neutral, and repeated for a neutral shared by both ions; two logs with the same name in two folders
+  are shown with the same name (parent folder and file), so the PDF sentence and the JSON cannot tell them apart;
+  the docstrings of `reference_roles` and of the N functions of `reactivity` lack their Returns sections.
+
+Checks recorded in `REPRISE.md` (20/12/2026): fast tests in a frozen checkout of e0e1680 (866 passed), f32c8a0
+(869) and f3956eb (883); slow tests of e0e1680 (Slurm job 65087) and f32c8a0 (65231), 28 passed each; for the
+other commits the journal records no full run in a frozen checkout (their fast tests are included in the runs of the
+later commits, which contain their code). The snapshot regeneration (job 65422, run on f3956eb) adds only the four
+role keys and `metadata.reference_automatic` to the saved values (no value changed, every report.tex identical);
+the exported JSON carries them under its own names (`ground_state_file`, `ground_state_zero_point_energy_file`,
+`neutral_file`; the automatic flag is not exported). Fast tests of the documentation commit: 883 passed; slow tests
+of the regeneration commit (job 65559), which compare the 12 reference reports: 28 passed. The snapshots do not
+cover the automatic reference nor a role sentence (every case marks its neutral reference), nor which neutral
+served which ion (both are the same log in every case): to be added with the tests of the open points.
 
 ## When to reconsider
 

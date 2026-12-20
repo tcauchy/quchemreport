@@ -184,7 +184,8 @@ def test_ions_in_water_are_compared_with_the_neutral_molecule_in_water(solver):
     """Role N, option (b) chosen by Thomas Cauchy on 20/12/2026 (docs/decisions/2026-12-20-reference-roles.md): with the
     reference in the gas phase and the ions in water, the neutral molecule in water at the same geometry (SP_SMD, SP_CPCM)
     is the N-electron system of the ions. Until then the reference was: I = 7.129 eV (G09 SMD) and 7.352 eV (ORCA CPCM), the
-    water value minus the solvation energy of the neutral molecule (docs/decisions/2026-12-04-solvent-consistency.md); now
+    water value plus the solvation energy of the neutral molecule (-0.051 and -0.154 eV;
+    docs/decisions/2026-12-04-solvent-consistency.md); now
     the ionization energy in water, as with a reference in water (IONIZATION). The Fukui grids, from the orbitals of the
     gas-phase reference, would mix the two media: not computed."""
     ref, suffix = CASES[solver][2], CASES[solver][3]

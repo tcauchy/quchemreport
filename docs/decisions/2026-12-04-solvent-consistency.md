@@ -28,15 +28,16 @@ current code (Slurm job 61647, `studies/2026-11-28-review/point_solvent/measure_
 |---|---|---|
 | I gas / water / mixed (eV) | 10.663 / 7.180 / 7.129 | 10.700 / 7.506 / 7.352 |
 | A gas / water / mixed (eV) | −2.104 / 1.139 / 1.190 | −1.912 / 1.036 / 1.190 |
-| eta water / mixed (eV) | 6.041 / 5.940 | 6.470 / 6.162 |
+| eta water / mixed (eV) | 6.041 / 5.939 | 6.470 / 6.162 |
 | condensed f+ (Mulliken) of O, gas / water / mixed | 0.276 / 0.273 / 0.362 | 0.261 / 0.242 / 0.302 |
 | Fukui grids, integral of abs(mixed − water) | 0.18 e | 0.13 e |
 | Fukui grids, integral of abs(water − gas), both consistent | 0.10 e | 0.06 to 0.09 e |
 
 - The medium of the ions matters most (I and A change by about 3.5 eV between gas and
-  water). The mixed I and A are shifted from the water values by the solvation energy of the
-  neutral molecule (−0.051 eV SMD, −0.154 eV CPCM); chi is unchanged and eta is off by
-  twice the shift.
+  water). The mixed I is shifted from the water value by the solvation energy of the
+  neutral molecule (−0.051 eV SMD, −0.154 eV CPCM), the mixed A by its opposite; chi is
+  unchanged and eta is off by twice the shift. (Sign of A corrected on 20/12/2026, Codex review:
+  the sentence said that I and A move the same way; the table was right.)
 - The condensed Fukui functions and the Fukui grids of a mixture contain the whole
   polarisation of the neutral density by the solvent. That error is larger than the solvent
   effect on the consistent Fukui functions.
@@ -85,5 +86,6 @@ includes the single points, and by `same_geometry` for the Fukui grids (review f
 ## References
 
 None: the measurements above are the evidence; the definitions of I, A and the Fukui
-functions are those of `data_enrichment.calc_orb.CDFT_Indices` and
-`data_enrichment.conceptual_dft.Fukui`.
+functions are those of `data_enrichment.conceptual_dft.CDFT_indices` and
+`data_enrichment.conceptual_dft.fukui_function` (named `calc_orb.CDFT_Indices` and
+`conceptual_dft.Fukui` on 04/12/2026).

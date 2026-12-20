@@ -90,8 +90,9 @@ theory, then chooses the reference log:
 - `run_selected_tests` runs the tests enabled in `quality_control.checks` (same formula, same
   theory, same conformer from the nuclear repulsion energy and a superposition, consistent
   charges and multiplicities, presence of a ground state optimization). A failed test stops the program;
-- `select_reference_log` takes the log file marked `reference: true` in the YAML file (exactly
-  one is required) and `reference_model_index` its first step with MO coefficients;
+- `select_reference_log` takes the log file marked `reference: true` in the YAML file (at most
+  one; without it, `config.Config.choose_reference` has marked the `[opt, freq]`, `opt` or `freq`
+  entry) and `reference_model_index` its first step with MO coefficients;
 - `select_reference_data` chooses the model used for the grid computations: the reference
   itself if it has the basis set and the MO coefficients, otherwise another log of the same
   charge, multiplicity, geometry (orientation included) and solvent that has them;

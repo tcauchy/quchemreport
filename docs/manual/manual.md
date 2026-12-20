@@ -38,7 +38,9 @@ accepted but not tested: a warning and the report say so.
 
 QuChemReport can only show what the program printed, and every picture is rebuilt from the basis
 set and the MO coefficients: **these must be printed** in the reference calculation, and in every
-calculation whose densities are drawn. All the calculations must use the same functional, with the
+calculation whose densities are drawn. When the reference has none, the pictures of the molecule use another
+ground-state calculation that has them (same charge, multiplicity, medium, geometry and orientation, a TD log
+included), named in a note; with none, the report has no orbital, MEP or Fukui pictures. All the calculations must use the same functional, with the
 same dispersion correction, the same basis set and the same solvent model (or all in the gas
 phase), with one program; QuChemReport stops otherwise.
 
@@ -99,9 +101,9 @@ both. With Gaussian, put `Freq=ReadIsotopes` in a job of its own, or in a `--Lin
 checkpoint: in one `Opt Freq=ReadIsotopes` job, Gaussian 09 reads the factor for the optimization and
 drops it in the frequency step it adds, without any message (Gaussian 16 not checked).
 
-**Not needed.** The reference need not be a separate file (the first step of an `[opt, freq]`
-file). Frequencies, single points and TD need no orbitals for their numbers; the Fukui pictures
-need those of the single points; a TD log without orbitals uses those of the reference (fine with
+**Not needed.** The reference need not be a separate file (an `[opt, freq]` file: its first step
+with MO coefficients). Frequencies, single points and TD need no orbitals for their numbers; the Fukui pictures
+need those of the single points; a TD log without orbitals uses those of the pictures (the reference, or the log of the note above; fine with
 Gaussian `guess=read`, approximate with ORCA, which redoes the SCF). Effective core potentials
 (LANL2DZ, def2 on heavy atoms, `GenECP`) and implicit solvents (PCM, SMD, CPCM) are read.
 
@@ -128,7 +130,7 @@ program: gaussian
 logfiles:
   - path: "OPT.log"        # relative to the folder where the command is run
     type: opt
-    reference: true        # exactly one, the ground state optimization (opt or freq): energy zero; molecule, orbitals, MEP
+    reference: true        # optional, at most one: the ground-state optimization (opt or freq)
   - path: "FREQ.log"
     type: freq
   - path: "TD.log"
@@ -277,7 +279,11 @@ last two sections say which and why. Values below are those of the acetone and c
   (`dipole_convention: chemistry` reverses it); for an ion it depends on that origin.
 - **Log files.** The calculations in the order of a study, with charge, multiplicity, geometry
   (optimized, or "of OPT.log") and states; then warnings on the structures: optimization not
-  converged, imaginary frequencies.
+  converged, imaginary frequencies. When a value comes from another log than the reference (the
+  zero-point energy of the ground state, the neutral molecule of ions computed in a solvent), one
+  sentence under the table names it, and so does the JSON export (not yet the ground state of a
+  state-specific absorption computed alone; the log of the orbitals, when it is not the reference, is
+  named in a note).
 - **Computational details.** Program and version, method, functional with its dispersion
   correction (`B3LYP + D3(BJ)`), basis set, DFT integration grid (Gaussian 09 does not print its
   default grid: "Gaussian 09 default"), RI approximation (`RIJCOSX`...) and auxiliary basis sets,
@@ -365,7 +371,7 @@ The values agree with Gaussian `cubegen` within 0.75 kcal/mol.
 
 ### 5.5 Reactivity: conceptual DFT
 
-From the energies of the reference (N electrons) and of the single points of the cation and anion
+From the energies of the neutral molecule (N electrons) and of the single points of the cation and anion
 at the same geometry: $A = E(N) - E(N+1)$, $I = E(N-1) - E(N)$, $\chi = (I + A)/2$, $\eta = I - A$,
 $\omega = \chi^2/2\eta$, $\Delta N = \chi/\eta$ (Parr, Szentpály, Liu 1999; note that Parr and Pearson
 1983 define $\eta = (I - A)/2$). A warning is given when $A < 0$, an anion above the neutral molecule
@@ -373,9 +379,24 @@ $\omega = \chi^2/2\eta$, $\Delta N = \chi/\eta$ (Parr, Szentpály, Liu 1999; not
 doublet: beyond 0.1 from it (bold, with a warning), the ion is spin contaminated and the indices are approximate
 (butadiene cation: 0.77 with B3LYP, 0.88 with Hartree-Fock).
 
-**Condensed Fukui functions** (`CDFT_indices`) from the Mulliken and Hirshfeld charges of the three
-logs (Yang and Mortier 1986): $f^+$, $f^-$ and the dual descriptor $f^+ - f^-$ for every atom up to
-20 atoms, otherwise the atoms whose dual descriptor departs by more than one standard deviation.
+The neutral molecule of each ion is a log of the neutral molecule (charge and multiplicity of the reference) in
+the medium of that ion, at the same geometry and orientation, with the same kind of energy: an optimization, a
+frequency job or a single point, chosen by the rule of the other roles (section 6). It is usually the reference
+itself; with ions in another medium (`checks.solvent: false`) it is the neutral single point in that medium. When
+two such logs disagree, the value is not given. When no log fits, the reference is used, with a warning when the
+media differ (formaldehyde, gas-phase reference, ions in water, Gaussian 09 SMD: I = 7.129 eV instead of 7.180 eV,
+A = 1.190 eV instead of 1.139 eV); this fallback does not check the geometry nor the kind of energy (open point).
+The 3D Fukui functions of an ion whose neutral molecule is not the reference and is in another medium than the
+orbitals of the pictures are not drawn, with a warning; the others need the usual conditions (orbitals of the three
+logs at one geometry, section 2). The cation and the anion are matched separately: with one ion in the medium of
+the reference and the other one in another medium, the hardness and the other global indices combine two media
+(to be settled).
+
+**Condensed Fukui functions** (`CDFT_indices`) from the Mulliken and Hirshfeld charges of the neutral
+molecule and the ions (Yang and Mortier 1986): $f^+$ with the anion, $f^-$ with the cation, and the dual
+descriptor $f^+ - f^-$ with both (the neutral molecule of each ion may be a different log, four logs in all),
+for every atom up to 20 atoms, otherwise the atoms whose dual descriptor departs by more than one standard
+deviation (every atom when none does or without the dual descriptor).
 **3D Fukui functions** (`fukui_functions`): finite differences of the densities, $f^+ = \rho_{N+1} -
 \rho_N$, $f^- = \rho_N - \rho_{N-1}$ (Parr and Yang 1984), and the dual descriptor (Morell et al.
 2005), from the orbitals of the three logs.
@@ -488,7 +509,13 @@ Gaussian, PBE0/6-31G(d), gas phase):
 - **0-0**: the adiabatic energy plus the difference of the harmonic zero-point energies, as the programs computed them
   (the caption gives their frequency scale factors when one is not 1). It needs the
   frequencies of both states, without any imaginary one and with the same scale factor: add a `freq_es` log at the
-  geometry of the `opt_es` log.
+  geometry of the `opt_es` log. The ground-state zero-point energy comes from a frequency log with the scale factor
+  of the excited state (two logs that do not print it count as having the same one); when two such logs differ by
+  more than 10$^{-6}$ hartree, the 0-0 energy is not given, unless one is marked `reference: true`. The zero-point
+  energy of the excited state is the first one found among the logs of that state, whatever their type (a
+  `freq_es` log is expected): a log without it is skipped, and a different scale factor or an imaginary mode on
+  that log refuses the 0-0 energy even when a later log would give it (open point of the
+  [decision record](../decisions/2026-12-20-reference-roles.md)).
   This is the energy to compare with the origin of the emission and absorption bands.
 - **Stokes shift**: vertical absorption minus vertical emission, for excited singlets. It approximates the distance
   between the maxima of the two bands.
@@ -643,7 +670,7 @@ are written in `quchemreport.log` even when the check passes. A check switched o
 | Conformer | ground-state logs (optimized excited states left out): nuclear repulsion energy within $5 \times 10^{-6}$ (relative), then RMSD $\leq$ 0.01 Å after superposition by rotation; the mirror image is named | stop | `nuclear_repulsion` (true) |
 | Charge, multiplicity | logs other than single points; all single points: stop | stop | `charge`, `multiplicity` (true) |
 | Ground state | at least one `opt` or `freq` | stop | `ground_state_optimization` (true) |
-| Reference | exactly one `reference: true`, on a log of type `opt` or `freq` without `opt_es`, `freq_es`, `td_es` or `sp_es` (the zero of the adiabatic and 0-0 energies and the N-electron energy of the ions) | stop | — |
+| Reference | at most one `reference: true`, on a log of type `opt` or `freq` without `opt_es`, `freq_es`, `td_es` or `sp_es` (the zero of the adiabatic and 0-0 energies and the N-electron energy of the ions); without it, the `[opt, freq]`, `opt` or `freq` entry, and the ground-state logs of its charge and multiplicity with one nuclear repulsion energy and one medium | stop | — |
 
 **Why these thresholds and defaults.**
 
@@ -655,9 +682,15 @@ are written in `quchemreport.log` even when the check passes. A check switched o
   conformers (out of 1094, 13 flexible molecules) that had the same nuclear repulsion energy.
   A log of the same conformer whose atoms are listed in another order is put in the order of the
   reference (atoms matched through the bonds), with a note.
+- *Reference.* With the cation single point as reference, acetone S1 had an adiabatic energy of
+  -5.471 eV and a 0-0 wavelength of -224 nm (3.964 eV and 317 nm from the optimization). Two
+  ground-state logs at the same point are equivalent within 10$^{-6}$ hartree: the same kind of job with
+  the same settings agrees below 10$^{-8}$, an ORCA optimization and a single point differ by 5 $\times$ 10$^{-6}$ to
+  7 $\times$ 10$^{-5}$ (0.14 to 1.98 meV, noise of the final COSX integration under other SCF settings)
+  ([decision record](../decisions/2026-12-20-reference-roles.md)).
 - *Medium, stop by default.* The CDFT indices and Fukui functions combine the reference with its
-  ions: formaldehyde with a gas-phase reference and ions in water has I and A shifted by the
-  solvation energy of the neutral molecule (-0.05 to -0.15 eV) and Fukui functions changed more
+  ions: formaldehyde with a gas-phase reference and ions in water has I shifted by the
+  solvation energy of the neutral molecule (-0.05 to -0.15 eV), A by its opposite, and Fukui functions changed more
   than by the solvent itself ([decision record](../decisions/2026-12-04-solvent-consistency.md)).
   A solvation model that cclib does not read (Gaussian `scrf=dipole`, ORCA `COSMORS`) gives an
   "unknown" medium and a warning: check the log.

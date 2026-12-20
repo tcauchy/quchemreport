@@ -1,5 +1,6 @@
 """Conceptual DFT: Fukui functions and dual descriptor on grids, global indices and condensed
-Fukui functions from the energies and charges of the reference and of the ions.
+Fukui functions from the energies and charges of the ions and of their N-electron system (the
+reference, or the neutral molecule in the medium of the ion: reactivity.n_electron_system).
 
 Moved from orbitals_on_grid.py, unchanged (step 8 of the review, 04/12/2026).
 """

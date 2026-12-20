@@ -14,7 +14,9 @@ total energies to subtract by hand. With R_S0 the geometry of the ground state a
 
 What is not given, and why (a value that mixes calculations is worse than none):
 
-- nothing relative to R_S0 when no ground-state log is an optimization: E_S0(R_S0) is then not a minimum at this level;
+- no adiabatic nor 0-0 energy when no ground-state log is an optimization: E_S0(R_S0) is then not a minimum at this
+  level (the vertical absorption, the Stokes shift and the rates do not use it and are still given; open point of
+  docs/decisions/2026-12-20-reference-roles.md);
 - no vertical absorption nor Stokes shift from a TD log of the other method (full TD-DFT and TDA: tests/data/gaussian/o2);
 - a Stokes shift for the excited singlets of a closed-shell molecule only: the absorption S0 -> T1 is not observed;
 - no 0-0 energy without the frequencies of both states, or with an imaginary one: the S1 of planar formaldehyde is a saddle
