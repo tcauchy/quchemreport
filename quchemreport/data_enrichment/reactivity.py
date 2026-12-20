@@ -8,6 +8,7 @@ from typing import List, Optional
 import numpy as np
 from quchemreport.data_enrichment import conceptual_dft, electron_count
 from quchemreport.data_enrichment.compute_flags import ComputeFlags
+from quchemreport.data_enrichment.reference_roles import choose, n_electron_candidates
 from quchemreport.utility_services.computed_data import ComputedData, FukuiData
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services.validated_data import ValidatedData
@@ -17,7 +18,8 @@ from quchemreport.data_enrichment.spin_contamination import spin_state
 from quchemreport.data_enrichment.section_status import mark
 
 
-def compute_CDFT_global_indices(computed_data: ComputedData, ref_data: LogData, log_SP_plus: LogData, log_SP_minus: LogData):
+def compute_CDFT_global_indices(computed_data: ComputedData, ref_data: LogData, log_SP_plus: LogData, log_SP_minus: LogData,
+                                neutral_plus: Optional[LogData] = None, neutral_minus: Optional[LogData] = None):
     
     """Conceptual DFT global indices and condensed Fukui functions of the reference.
 
@@ -44,7 +46,7 @@ def compute_CDFT_global_indices(computed_data: ComputedData, ref_data: LogData, 
     # Compute the CDFT Indices for SP Plus, Minus and Dual if the data is available 
     # Corresponding values are set to None if the necessary data are
     # not available inside data_enrichment.conceptual_dft.CDFT_indices to compute them
-    r = conceptual_dft.CDFT_indices(ref_data, log_SP_plus, log_SP_minus)
+    r = conceptual_dft.CDFT_indices(ref_data, log_SP_plus, log_SP_minus, neutral_plus, neutral_minus)
     A, I, Chi, Eta, Omega, DeltaN = r.A, r.I, r.chi, r.eta, r.omega, r.delta_n
     condensed_fplus_mulliken, condensed_fminus_mulliken, condensed_dual_mulliken = \
         r.fplus_mulliken, r.fminus_mulliken, r.dual_mulliken
@@ -187,7 +189,7 @@ def compute_fukui_functions(computed_data: ComputedData, ref_data: LogData, log_
 
 
 def ion_single_point(list_data_models: List[LogData], charges: List[int], charge: int,
-                     reference: LogData) -> Optional[LogData]:
+                     reference: LogData, warn_other_medium: bool = True) -> Optional[LogData]:
     """Log of the ion of a given charge for the CDFT indices and the Fukui functions.
 
     The conceptual DFT quantities are vertical: the ion at the geometry of the reference, in
@@ -240,11 +242,70 @@ def ion_single_point(list_data_models: List[LogData], charges: List[int], charge
         messages.note(f"{len(candidates)} logs have the charge {charge}; {chosen.metadata.log_file} "
               f"({chosen_medium}) is used for the CDFT indices and Fukui functions"
               + (" (none at the geometry of the reference)." if other_geometry else " (at the geometry of the reference)."))
-    if other_medium:
+    if other_medium and warn_other_medium:      # compute_reactivity says it after choosing the neutral (n_electron_system)
         messages.warning(f"the ion of charge {charge}, {chosen.metadata.log_file}, is in another medium "
               f"({chosen_medium}) than the reference ({medium}): the CDFT indices and Fukui functions mix "
               "the two media (quality_control.checks.solvent: false).")
     return chosen
+
+
+def n_electron_system(computed_data: ComputedData, list_data_models: List[LogData], ion: Optional[LogData],
+                      reference: LogData, name: str) -> tuple[Optional[LogData], Optional[str]]:
+    """(N-electron system of the energy and charge differences with an ion, None), or (None, why none can be used)
+    (role N of docs/decisions/2026-12-20-reference-roles.md, option (b) chosen by Thomas Cauchy on 20/12/2026).
+
+    The neutral molecule in the medium and at the geometry (orientation included) of the ion, with the same kind of
+    total energy: a ground-state optimization or frequencies, or a single point of the neutral molecule
+    (reference_roles.n_electron_candidates), chosen by reference_roles.choose (1e-6 hartree; the flagged log wins a
+    disagreement, with a note). When there is none, the reference, as before 20/12/2026: with an ion in another medium
+    (quality_control.checks.solvent: false) the difference then mixes two media, which compute_reactivity says.
+
+    Why: until 20/12/2026 the reference was the N-electron system of both ions whatever their medium. Formaldehyde,
+    Gaussian 09 PBE0/6-31G(d) SMD (tests/data/gaussian/h2co): with the reference in the gas phase and the cation in water,
+    I = 7.129 eV, while the neutral molecule in water at the same geometry (SP_SMD) gives 7.180 eV, the ionization energy
+    in water; the 0.051 eV is the solvation energy of the neutral molecule (docs/decisions/2026-12-04-solvent-consistency.md).
+
+    Parameters
+    ----------
+    computed_data : ComputedData
+    list_data_models : list of LogData
+    ion : LogData or None
+    reference : LogData
+    name : str
+        "anion" or "cation", for the messages.
+    """
+    if ion is None:
+        return reference, None
+    wavefunction = computed_data.results.wavefunction
+    method, medium = ion.results.wavefunction.total_energy_method, ion.comp_details.general.solvent
+    charge, multiplicity = reference.molecule.charge, reference.molecule.multiplicity
+    here = [i for i in n_electron_candidates(computed_data)
+            if (list_data_models[i].molecule.charge, list_data_models[i].molecule.multiplicity) == (charge, multiplicity)
+            and list_data_models[i].comp_details.general.solvent == medium and same_geometry(list_data_models[i], ion)
+            and wavefunction.total_energy_method[i] == method and wavefunction.total_molecular_energy[i] is not None]
+    if not here:
+        return reference, None
+    config_indexes = [model.metadata.config_idx for model in list_data_models]
+    chosen, reason = choose(computed_data, config_indexes, here, lambda i: wavefunction.total_molecular_energy[i],
+                            f"energy of the neutral molecule for the {name}")
+    return (list_data_models[chosen], None) if chosen is not None else (None, reason)
+
+
+def _fukui_ion(computed_data: ComputedData, ion: Optional[LogData], neutral: Optional[LogData], reference: LogData,
+               grid_model: LogData, fukui: str) -> Optional[LogData]:
+    """The ion of a Fukui grid, or None when its N-electron system is a log in another medium than the orbitals of the
+    grids (grid_model, role P): the grid would subtract the density of the neutral molecule in one medium from that of
+    the ion in another (option (b) of 20/12/2026). With the reference as N-electron system (no neutral molecule in the
+    medium of the ion), the grid is computed as before, the section marked approximate."""
+    grid_medium = grid_model.comp_details.general.solvent
+    if ion is None or neutral is reference or neutral.comp_details.general.solvent == grid_medium:
+        return ion
+    messages.warning(f"Fukui function {fukui} skipped: {ion.metadata.log_file} and the neutral molecule "
+                     f"{neutral.metadata.log_file} are in {neutral.comp_details.general.solvent}, the orbitals of the grids "
+                     f"in {grid_medium}.")
+    mark(computed_data, "fukui_functions", "unavailable", f"{fukui}: the ion and its neutral molecule are in another "
+         "medium than the orbitals of the grids", ion.metadata.log_file)
+    return None
 
 
 def compute_reactivity(computed_data: ComputedData, validated_data: ValidatedData, ref_data: LogData,
@@ -281,8 +342,20 @@ def compute_reactivity(computed_data: ComputedData, validated_data: ValidatedDat
     charge_SPm = charge_ref + 1
     charge_SPp = charge_ref - 1
     ref_log = list_data_models[validated_data.ref_log_file_idx]
-    log_SP_plus = ion_single_point(list_data_models, charges, charge_SPp, ref_log)
-    log_SP_minus = ion_single_point(list_data_models, charges, charge_SPm, ref_log)
+    log_SP_plus = ion_single_point(list_data_models, charges, charge_SPp, ref_log, warn_other_medium=False)
+    log_SP_minus = ion_single_point(list_data_models, charges, charge_SPm, ref_log, warn_other_medium=False)
+    # N-electron system of each ion, in its medium (role N, 20/12/2026); None when the candidates disagree
+    neutral_plus, reason_plus = n_electron_system(computed_data, list_data_models, log_SP_plus, ref_log, "anion")
+    neutral_minus, reason_minus = n_electron_system(computed_data, list_data_models, log_SP_minus, ref_log, "cation")
+    for reason, ion in ((reason_plus, "anion"), (reason_minus, "cation")):
+        if reason:
+            messages.warning(f"no N-electron system for the {ion}: {reason}.")
+    for log, neutral in ((log_SP_plus, neutral_plus), (log_SP_minus, neutral_minus)):
+        if log is not None and neutral is not None and log.comp_details.general.solvent != neutral.comp_details.general.solvent:
+            messages.warning(f"the ion of charge {log.molecule.charge}, {log.metadata.log_file}, is in another medium "
+                  f"({log.comp_details.general.solvent}) than the reference ({neutral.comp_details.general.solvent}), and no "
+                  "log of the neutral molecule is in its medium: the CDFT indices and Fukui functions mix the two media "
+                  "(quality_control.checks.solvent: false).")
     # Status of the sections (audit point B3): a missing ion leaves half of the indices and functions
     for flag, section in (("compute_CDFT_global_indices", "cdft_indices"),
                           ("compute_fukui_functions", "fukui_functions")):
@@ -291,8 +364,10 @@ def compute_reactivity(computed_data: ComputedData, validated_data: ValidatedDat
         for log, ion, charge in ((log_SP_plus, "anion", charge_SPp), (log_SP_minus, "cation", charge_SPm)):
             if log is None:
                 mark(computed_data, section, "unavailable", f"no single point of the {ion} (charge {charge})")
-        for log in (log_SP_plus, log_SP_minus):
-            if log is not None and log.comp_details.general.solvent != ref_log.comp_details.general.solvent:
+        for log, neutral, reason in ((log_SP_plus, neutral_plus, reason_plus), (log_SP_minus, neutral_minus, reason_minus)):
+            if reason:
+                mark(computed_data, section, "unavailable", reason)
+            elif log is not None and log.comp_details.general.solvent != neutral.comp_details.general.solvent:
                 mark(computed_data, section, "approximate", "the ion is in another medium than the reference "
                      "(quality_control.checks.solvent: false)", log.metadata.log_file)
 
@@ -302,16 +377,26 @@ def compute_reactivity(computed_data: ComputedData, validated_data: ValidatedDat
     computed_data.derived.reactivity.cation_spin = spin_state(log_SP_minus)
     for flag, section in (("compute_CDFT_global_indices", "cdft_indices"),
                           ("compute_fukui_functions", "fukui_functions")):
-        for state in (spin_state(ref_log), spin_state(log_SP_plus), spin_state(log_SP_minus)):
+        neutrals = [m for m in (neutral_plus, neutral_minus) if m is not None and m is not ref_log]
+        for state in [spin_state(m) for m in [ref_log] + neutrals] + [spin_state(log_SP_plus), spin_state(log_SP_minus)]:
             if getattr(compute_flags, flag) and state is not None and state.contaminated:
                 mark(computed_data, section, "approximate", f"spin contamination, <S^2> = {state.s2:.4f} instead of "
                      f"{state.pure_s2:.2f}", state.log_file)
 
-    # Compute CDFT global indices (energies and charges of the reference log itself)
-    if compute_flags.compute_CDFT_global_indices:
-        compute_CDFT_global_indices(computed_data, ref_log, log_SP_plus, log_SP_minus)
+    # An ion without an N-electron system (its candidates disagree) gives nothing
+    ion_plus = log_SP_plus if neutral_plus is not None else None
+    ion_minus = log_SP_minus if neutral_minus is not None else None
 
-    # Compute Fukui Functions
+    # Compute CDFT global indices (energies and charges of each ion and of its N-electron system)
+    if compute_flags.compute_CDFT_global_indices:
+        compute_CDFT_global_indices(computed_data, ref_log, ion_plus, ion_minus, neutral_plus, neutral_minus)
+
+    # Compute Fukui Functions. The density of the N-electron system on the grid is that of the orbitals of the grids
+    # (ref_data, role P, in the medium of the reference): an ion whose N-electron system is in another medium gives no
+    # Fukui grid (option (b) of 20/12/2026): the difference would combine two media
     if compute_flags.compute_fukui_functions:
-        compute_fukui_functions(computed_data, ref_data, log_SP_plus, log_SP_minus, step, precomputed_rho_opt=precomputed_rho_opt,
+        if ref_data is not None:
+            ion_plus = _fukui_ion(computed_data, ion_plus, neutral_plus, ref_log, ref_data, "f+")
+            ion_minus = _fukui_ion(computed_data, ion_minus, neutral_minus, ref_log, ref_data, "f-")
+        compute_fukui_functions(computed_data, ref_data, ion_plus, ion_minus, step, precomputed_rho_opt=precomputed_rho_opt,
                                 nproc=nproc)

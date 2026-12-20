@@ -154,3 +154,54 @@ def test_ion_in_water_for_a_reference_in_water(solver):
     assert cation.comp_details.general.solvent == water
     assert ionization == pytest.approx(IONIZATION[solver][1], abs=1e-3)
     assert "Warning" not in out
+
+
+def reactivity_of(solver, names):
+    """Conceptual DFT indices and Fukui status of a report with these logs (the first one is the reference and the model of
+    the grids), quality_control.checks.solvent off as the user must set it to combine two media; console output."""
+    from types import SimpleNamespace
+    from quchemreport.data_enrichment import compute
+    from quchemreport.data_enrichment.compute_flags import ComputeFlags
+    from quchemreport.utility_services.computed_data import init_computed_data
+    from quchemreport.utility_services.parameters import DEFAULT_NPROC
+    found = models(solver, names)
+    cd = init_computed_data(len(found))
+    cd.metadata.log_files = [m.metadata.log_file for m in found]
+    cd.metadata.ref_log_file_idx = 0
+    flags = ComputeFlags(**{k: False for k in ComputeFlags.__dataclass_fields__})
+    flags.compute_CDFT_global_indices = flags.compute_fukui_functions = True
+    validated = SimpleNamespace(charge_ref=found[0].molecule.charge, charges=[m.molecule.charge for m in found],
+                                ref_log_file_idx=0)
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        compute.extract_simple_data(found, found[0], cd)
+        reactivity.compute_reactivity(cd, validated, found[0], found, flags, 0.3, nproc=DEFAULT_NPROC)
+    return cd, out.getvalue()
+
+
+@pytest.mark.parametrize("solver", CASES)
+def test_ions_in_water_are_compared_with_the_neutral_molecule_in_water(solver):
+    """Role N, option (b) chosen by Thomas Cauchy on 20/12/2026 (docs/decisions/2026-12-20-reference-roles.md): with the
+    reference in the gas phase and the ions in water, the neutral molecule in water at the same geometry (SP_SMD, SP_CPCM)
+    is the N-electron system of the ions. Until then the reference was: I = 7.129 eV (G09 SMD) and 7.352 eV (ORCA CPCM), the
+    water value minus the solvation energy of the neutral molecule (docs/decisions/2026-12-04-solvent-consistency.md); now
+    the ionization energy in water, as with a reference in water (IONIZATION). The Fukui grids, from the orbitals of the
+    gas-phase reference, would mix the two media: not computed."""
+    ref, suffix = CASES[solver][2], CASES[solver][3]
+    cd, out = reactivity_of(solver, [ref, f"SP_{suffix}", f"SPplus_{suffix}", f"SPminus_{suffix}"])
+    assert cd.results.wavefunction.I == pytest.approx(IONIZATION[solver][1], abs=1e-3)
+    _, ionization_in_water, _ = choose_cation(solver, [f"SP_{suffix}", f"SPplus_{suffix}"])
+    assert cd.results.wavefunction.I == pytest.approx(ionization_in_water, abs=1e-9)
+    assert "mix the two media" not in out
+    assert "Fukui function f+ skipped" in out and "Fukui function f- skipped" in out
+    assert cd.derived.reactivity.fukui_functions.f_plus is None and cd.derived.reactivity.fukui_functions.f_minus is None
+
+
+@pytest.mark.parametrize("solver", CASES)
+def test_ions_in_water_without_the_neutral_molecule_in_water_mix_the_media(solver):
+    """No neutral molecule in water: the reference, as before 20/12/2026, with the warning (I = 7.129 eV for G09)."""
+    ref, suffix = CASES[solver][2], CASES[solver][3]
+    cd, out = reactivity_of(solver, [ref, f"SPplus_{suffix}", f"SPminus_{suffix}"])
+    mixed = {"gaussian": 7.129, "orca": 7.352}[solver]
+    assert cd.results.wavefunction.I == pytest.approx(mixed, abs=1e-3)
+    assert "mix the two media" in out

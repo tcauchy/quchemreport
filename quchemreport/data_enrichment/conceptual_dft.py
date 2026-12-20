@@ -4,6 +4,8 @@ Fukui functions from the energies and charges of the reference and of the ions.
 Moved from orbitals_on_grid.py, unchanged (step 8 of the review, 04/12/2026).
 """
 
+from typing import Optional
+
 import numpy as np
 from quchemreport.utility_services.units import EV_PER_HARTREE
 from quchemreport.utility_services.parameters import GRID_STEP
@@ -246,7 +248,8 @@ def CDFT_minus_indices(data_model_opt: LogData, data_model_spminus: LogData):
 
     #return I, condensed_fminus_mulliken
 
-def CDFT_indices(data_model_opt: LogData, data_model_spplus: LogData, data_model_spminus: LogData):
+def CDFT_indices(data_model_opt: LogData, data_model_spplus: LogData, data_model_spminus: LogData,
+                 neutral_plus: Optional[LogData] = None, neutral_minus: Optional[LogData] = None):
 
     """Conceptual DFT global indices and condensed Fukui functions (finite differences).
 
@@ -263,6 +266,9 @@ def CDFT_indices(data_model_opt: LogData, data_model_spplus: LogData, data_model
         Reference.
     data_model_spplus, data_model_spminus : LogData or None
         Single points with N+1 and N-1 electrons.
+    neutral_plus, neutral_minus : LogData or None
+        N-electron system of each single point, in its medium (reactivity.n_electron_system, 20/12/2026); the reference
+        when None.
 
     Returns
     -------
@@ -289,14 +295,16 @@ def CDFT_indices(data_model_opt: LogData, data_model_spplus: LogData, data_model
     condensed_fplus_mulliken = None
     condensed_fplus_hirshfeld = None
     if data_model_spplus is not None:
-      A, condensed_fplus_mulliken, condensed_fplus_hirshfeld = CDFT_plus_indices(data_model_opt, data_model_spplus)
+      A, condensed_fplus_mulliken, condensed_fplus_hirshfeld = CDFT_plus_indices(neutral_plus or data_model_opt,
+                                                                                 data_model_spplus)
     
     # Compute the CDFT Minus Indices
     I = None
     condensed_fminus_mulliken = None
     condensed_fminus_hirshfeld = None
     if data_model_spminus is not None:
-      I, condensed_fminus_mulliken, condensed_fminus_hirshfeld = CDFT_minus_indices(data_model_opt, data_model_spminus)
+      I, condensed_fminus_mulliken, condensed_fminus_hirshfeld = CDFT_minus_indices(neutral_minus or data_model_opt,
+                                                                                    data_model_spminus)
     
     
     #A, condensed_fplus_mulliken = CDFT_plus_indices(j_data_opt, j_data_spplus)

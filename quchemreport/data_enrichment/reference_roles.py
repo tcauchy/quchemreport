@@ -16,8 +16,8 @@ findings A1 and B1):
 E and M are asked here (energy_zero, ground_multiplicity), still answered by the flagged reference with the
 conditions relaxed_states._adiabatic_reason applied until 20/12/2026 (step 1, f58ccf7). The roles are to choose
 among the ground-state candidates (ground_state_candidates) with one rule (choose) and its tolerance
-(GROUND_STATE_TOLERANCE), never by the order of the YAML file: the next steps use them, role by role; Z first
-(relaxed_states._ground_state_zpe, 20/12/2026).
+(GROUND_STATE_TOLERANCE), never by the order of the YAML file: the next steps use them, role by role; Z
+(relaxed_states._ground_state_zpe) and N (reactivity.n_electron_system) since 20/12/2026.
 """
 from typing import Callable, Optional, Sequence
 
@@ -77,12 +77,26 @@ def ground_state_candidates(computed_data: ComputedData) -> list[int]:
             and charges[i] == charges[ref] and multiplicities[i] == multiplicities[ref]]
 
 
+def n_electron_candidates(computed_data: ComputedData) -> list[int]:
+    """Models that can be the N-electron system of the ions (role N): the ground-state candidates and the single points
+    (type sp, no excited-state type) with the charge and multiplicity of the reference. A single point of the neutral
+    molecule in the medium of the ions, at the reference geometry, is the usual way to compute the ions in a solvent
+    (tests/data/gaussian/h2co SP_SMD, docs/decisions/2026-12-04-solvent-consistency.md)."""
+    ref = computed_data.metadata.ref_log_file_idx
+    charges, multiplicities = computed_data.molecule.charges, computed_data.molecule.multiplicity
+    single_points = [i for i in range(len(computed_data.metadata.log_files))
+                     if "sp" in _jobs(computed_data, i) and not set(_jobs(computed_data, i)) & EXCITED_GEOMETRY_TYPES
+                     and charges[i] == charges[ref] and multiplicities[i] == multiplicities[ref]]
+    return sorted(set(ground_state_candidates(computed_data)) | set(single_points))
+
+
 def _priority(computed_data: ComputedData, config_indexes: Sequence[int], i: int) -> tuple:
     """Order of preference among equivalent candidates (decision D2): the flagged log, then opt and freq in one log,
-    then opt, then freq, then the order of the steps (models are numbered in the order of the steps of each log)."""
+    then opt, then freq, then a single point (role N), then the order of the steps (models are numbered in the order
+    of the steps of each log)."""
     flagged = config_indexes[i] == config_indexes[computed_data.metadata.ref_log_file_idx]
     jobs = set(_jobs(computed_data, i))
-    kind = 0 if GROUND_STATE_TYPES <= jobs else 1 if "opt" in jobs else 2
+    kind = 0 if GROUND_STATE_TYPES <= jobs else 1 if "opt" in jobs else 2 if "freq" in jobs else 3
     return (not flagged, kind, i)
 
 
