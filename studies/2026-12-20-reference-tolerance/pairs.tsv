@@ -1,0 +1,235 @@
+folder	log_a	log_b	charge	mult	medium	dNRE_Eh	dE_SCF_Eh	dE_SCF_meV	dZPE_Eh	imaginary
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR.log#0	LINK1_ES1_cLR.log#1	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.753e-03	47.7034		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR.log#0	LINK1_ES1_cLR_noload.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR.log#0	LINK1_ES1_cLR_noload.log#1	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR.log#0	OPT_FREQ_ES1.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	6.300e-08	0.0017		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR.log#0	OPT_FREQ_ES1.log#1	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	4.604e-05	1.2529		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR.log#0	SP_ES1_EI.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.764e-03	48.0056		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR.log#0	SP_ES1_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.753e-03	47.7051		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR.log#0	TD_ES1.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	6.300e-08	0.0017		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR.log#0	TD_ES1_EI.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	3.126e-03	85.0689		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR.log#0	TD_ES1_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	6.300e-08	0.0017		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR.log#1	LINK1_ES1_cLR_noload.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.753e-03	47.7034		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR.log#1	LINK1_ES1_cLR_noload.log#1	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.753e-03	47.7034		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR.log#1	OPT_FREQ_ES1.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.753e-03	47.7017		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR.log#1	OPT_FREQ_ES1.log#1	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.707e-03	46.4505		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR.log#1	SP_ES1_EI.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.110e-05	0.3022		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR.log#1	SP_ES1_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	6.100e-08	0.0017		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR.log#1	TD_ES1.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.753e-03	47.7017		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR.log#1	TD_ES1_EI.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.373e-03	37.3654		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR.log#1	TD_ES1_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.753e-03	47.7017		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR_noload.log#0	LINK1_ES1_cLR_noload.log#1	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR_noload.log#0	OPT_FREQ_ES1.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	6.300e-08	0.0017		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR_noload.log#0	OPT_FREQ_ES1.log#1	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	4.604e-05	1.2529		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR_noload.log#0	SP_ES1_EI.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.764e-03	48.0056		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR_noload.log#0	SP_ES1_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.753e-03	47.7051		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR_noload.log#0	TD_ES1.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	6.300e-08	0.0017		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR_noload.log#0	TD_ES1_EI.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	3.126e-03	85.0689		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR_noload.log#0	TD_ES1_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	6.300e-08	0.0017		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR_noload.log#1	OPT_FREQ_ES1.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	6.300e-08	0.0017		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR_noload.log#1	OPT_FREQ_ES1.log#1	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	4.604e-05	1.2529		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR_noload.log#1	SP_ES1_EI.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.764e-03	48.0056		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR_noload.log#1	SP_ES1_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.753e-03	47.7051		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR_noload.log#1	TD_ES1.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	6.300e-08	0.0017		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR_noload.log#1	TD_ES1_EI.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	3.126e-03	85.0689		False
+gaussian/acetaldehyde_ethanol	LINK1_ES1_cLR_noload.log#1	TD_ES1_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	6.300e-08	0.0017		False
+gaussian/acetaldehyde_ethanol	OPT_FREQ.log#0	OPT_FREQ.log#1	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetaldehyde_ethanol	OPT_FREQ.log#0	SP_save.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetaldehyde_ethanol	OPT_FREQ.log#0	TD.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetaldehyde_ethanol	OPT_FREQ.log#0	TD_EI.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	8.920e-04	24.2714		False
+gaussian/acetaldehyde_ethanol	OPT_FREQ.log#0	TD_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetaldehyde_ethanol	OPT_FREQ.log#1	SP_save.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetaldehyde_ethanol	OPT_FREQ.log#1	TD.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetaldehyde_ethanol	OPT_FREQ.log#1	TD_EI.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	8.920e-04	24.2714		False
+gaussian/acetaldehyde_ethanol	OPT_FREQ.log#1	TD_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetaldehyde_ethanol	OPT_FREQ_ES1.log#0	OPT_FREQ_ES1.log#1	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	4.598e-05	1.2512		False
+gaussian/acetaldehyde_ethanol	OPT_FREQ_ES1.log#0	SP_ES1_EI.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.764e-03	48.0039		False
+gaussian/acetaldehyde_ethanol	OPT_FREQ_ES1.log#0	SP_ES1_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.753e-03	47.7034		False
+gaussian/acetaldehyde_ethanol	OPT_FREQ_ES1.log#0	TD_ES1.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetaldehyde_ethanol	OPT_FREQ_ES1.log#0	TD_ES1_EI.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	3.126e-03	85.0671		False
+gaussian/acetaldehyde_ethanol	OPT_FREQ_ES1.log#0	TD_ES1_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetaldehyde_ethanol	OPT_FREQ_ES1.log#1	SP_ES1_EI.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.718e-03	46.7527		False
+gaussian/acetaldehyde_ethanol	OPT_FREQ_ES1.log#1	SP_ES1_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.707e-03	46.4522		False
+gaussian/acetaldehyde_ethanol	OPT_FREQ_ES1.log#1	TD_ES1.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	4.598e-05	1.2512		False
+gaussian/acetaldehyde_ethanol	OPT_FREQ_ES1.log#1	TD_ES1_EI.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	3.080e-03	83.8159		False
+gaussian/acetaldehyde_ethanol	OPT_FREQ_ES1.log#1	TD_ES1_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	4.598e-05	1.2512		False
+gaussian/acetaldehyde_ethanol	SP_ES1_EI.log#0	SP_ES1_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.104e-05	0.3005		False
+gaussian/acetaldehyde_ethanol	SP_ES1_EI.log#0	TD_ES1.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.764e-03	48.0039		False
+gaussian/acetaldehyde_ethanol	SP_ES1_EI.log#0	TD_ES1_EI.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.362e-03	37.0633		False
+gaussian/acetaldehyde_ethanol	SP_ES1_EI.log#0	TD_ES1_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.764e-03	48.0039		False
+gaussian/acetaldehyde_ethanol	SP_ES1_cLR.log#0	TD_ES1.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.753e-03	47.7034		False
+gaussian/acetaldehyde_ethanol	SP_ES1_cLR.log#0	TD_ES1_EI.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.373e-03	37.3638		False
+gaussian/acetaldehyde_ethanol	SP_ES1_cLR.log#0	TD_ES1_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	1.753e-03	47.7034		False
+gaussian/acetaldehyde_ethanol	SP_save.log#0	TD.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetaldehyde_ethanol	SP_save.log#0	TD_EI.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	8.920e-04	24.2714		False
+gaussian/acetaldehyde_ethanol	SP_save.log#0	TD_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetaldehyde_ethanol	TD.log#0	TD_EI.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	8.920e-04	24.2714		False
+gaussian/acetaldehyde_ethanol	TD.log#0	TD_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetaldehyde_ethanol	TD_EI.log#0	TD_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	8.920e-04	24.2714		False
+gaussian/acetaldehyde_ethanol	TD_ES1.log#0	TD_ES1_EI.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	3.126e-03	85.0671		False
+gaussian/acetaldehyde_ethanol	TD_ES1.log#0	TD_ES1_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetaldehyde_ethanol	TD_ES1_EI.log#0	TD_ES1_cLR.log#0	0	1	ethanol (PCM (using non-symmetric T matrix), dielectric constant 24.85)	0.00e+00	3.126e-03	85.0671		False
+gaussian/acetone	FREQ.log#0	FREQ_scaled097.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000	2.538e-03	False
+gaussian/acetone	FREQ.log#0	OPT.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetone	FREQ.log#0	OPT_noMO.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetone	FREQ.log#0	TD.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetone	FREQ.log#0	TD_T.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetone	FREQ_ES1.log#0	OPT_ES1.log#0	0	1	none (gas phase)	0.00e+00	2.207e-06	0.0601		False
+gaussian/acetone	FREQ_scaled097.log#0	OPT.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetone	FREQ_scaled097.log#0	OPT_noMO.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetone	FREQ_scaled097.log#0	TD.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetone	FREQ_scaled097.log#0	TD_T.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetone	OPT.log#0	OPT_noMO.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetone	OPT.log#0	TD.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetone	OPT.log#0	TD_T.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetone	OPT_noMO.log#0	TD.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetone	OPT_noMO.log#0	TD_T.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/acetone	TD.log#0	TD_T.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/biphenyl	OPT.log#0	OPT.log#1	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/biphenyl	OPT.log#0	TD.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/biphenyl	OPT.log#1	TD.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/biphenyl	PLANAR.log#0	PLANAR.log#1	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		True
+gaussian/biphenyl	PLANAR.log#0	TD_PLANAR.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/biphenyl	PLANAR.log#1	TD_PLANAR.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		True
+gaussian/butadiene_water	OPT.log#0	TD.log#0	0	1	water (PCM (using non-symmetric T matrix), dielectric constant 78.36)	0.00e+00	0.000e+00	0.0000		False
+gaussian/butadiene_water	OPT.log#0	TD_eq.log#0	0	1	water (PCM (using non-symmetric T matrix), dielectric constant 78.36)	0.00e+00	0.000e+00	0.0000		False
+gaussian/butadiene_water	OPT_ES1.log#0	TD_ES1.log#0	0	1	water (PCM (using non-symmetric T matrix), dielectric constant 78.36)	0.00e+00	0.000e+00	0.0000		False
+gaussian/butadiene_water	TD.log#0	TD_eq.log#0	0	1	water (PCM (using non-symmetric T matrix), dielectric constant 78.36)	0.00e+00	0.000e+00	0.0000		False
+gaussian/camphor	OPT.log#0	OPT.log#1	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/camphor	OPT.log#0	TD.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/camphor	OPT.log#1	TD.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/ch2bri	CH2BrI_iop.log#0	CH2BrI_pseudoread.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/ch3i	OPT.log#0	SP_permuted.log#0	0	1	none (gas phase)	0.00e+00	1.000e-10	0.0000		False
+gaussian/h2co	FREQ.log#0	OPT.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2co	FREQ.log#0	OPT_noMO.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2co	FREQ.log#0	TD.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2co	FREQ.log#0	TD_T.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2co	FREQ.log#0	TD_full.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2co	FREQ.log#0	TD_noMO.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2co	FREQ_ES1.log#0	OPT_ES1.log#0	0	1	none (gas phase)	0.00e+00	1.531e-05	0.4166		True
+gaussian/h2co	FREQ_ES1.log#0	OPT_FREQ_ES1.log#0	0	1	none (gas phase)	0.00e+00	1.531e-05	0.4166		True
+gaussian/h2co	FREQ_ES1.log#0	OPT_FREQ_ES1.log#1	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000	0.000e+00	True
+gaussian/h2co	OPT.log#0	OPT_noMO.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2co	OPT.log#0	TD.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2co	OPT.log#0	TD_T.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2co	OPT.log#0	TD_full.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2co	OPT.log#0	TD_noMO.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2co	OPT_ES1.log#0	OPT_FREQ_ES1.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2co	OPT_ES1.log#0	OPT_FREQ_ES1.log#1	0	1	none (gas phase)	0.00e+00	1.531e-05	0.4166		True
+gaussian/h2co	OPT_FREQ_ES1.log#0	OPT_FREQ_ES1.log#1	0	1	none (gas phase)	0.00e+00	1.531e-05	0.4166		True
+gaussian/h2co	OPT_noMO.log#0	TD.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2co	OPT_noMO.log#0	TD_T.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2co	OPT_noMO.log#0	TD_full.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2co	OPT_noMO.log#0	TD_noMO.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2co	SPplus.log#0	SPplus_permuted.log#0	1	2	none (gas phase)	0.00e+00	3.000e-09	0.0001		False
+gaussian/h2co	TD.log#0	TD_T.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2co	TD.log#0	TD_full.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2co	TD.log#0	TD_noMO.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2co	TD_T.log#0	TD_full.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2co	TD_T.log#0	TD_noMO.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2co	TD_full.log#0	TD_noMO.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2o	H2O_FREQ.log#0	H2O_OPT.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2o	H2O_FREQ.log#0	H2O_TD.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2o	H2O_FREQ.log#0	H2O_TD_T.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2o	H2O_OPT.log#0	H2O_TD.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2o	H2O_OPT.log#0	H2O_TD_T.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2o	H2O_OPT_NOpop.log#0	H2O_OPT_basis2.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/h2o	H2O_TD.log#0	H2O_TD_T.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	FREQ.log#0	FREQ_permuted.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000	0.000e+00	False
+gaussian/hcfclbr	FREQ.log#0	OPT.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	FREQ.log#0	TD.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	FREQ.log#0	TD_T.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	FREQ.log#0	TD_full.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	FREQ.log#0	TD_mirror.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	FREQ.log#0	TD_permuted.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	FREQ_permuted.log#0	OPT.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	FREQ_permuted.log#0	TD.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	FREQ_permuted.log#0	TD_T.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	FREQ_permuted.log#0	TD_full.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	FREQ_permuted.log#0	TD_mirror.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	FREQ_permuted.log#0	TD_permuted.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	OPT.log#0	TD.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	OPT.log#0	TD_T.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	OPT.log#0	TD_full.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	OPT.log#0	TD_mirror.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	OPT.log#0	TD_permuted.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	TD.log#0	TD_T.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	TD.log#0	TD_full.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	TD.log#0	TD_mirror.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	TD.log#0	TD_permuted.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	TD_T.log#0	TD_full.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	TD_T.log#0	TD_mirror.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	TD_T.log#0	TD_permuted.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	TD_full.log#0	TD_mirror.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	TD_full.log#0	TD_permuted.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcfclbr	TD_mirror.log#0	TD_permuted.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/hcn_ts	OPT_FREQ.log#0	OPT_FREQ.log#1	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		True
+gaussian/mixed	OPT_6D7F.log#0	TD_6D7F.log#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/o2	FREQ.log#0	OPT.log#0	0	3	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/o2	FREQ.log#0	TD.log#0	0	3	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/o2	OPT.log#0	TD.log#0	0	3	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+gaussian/postscf	CCSD_T.log#0	HF.log#0	0	1	none (gas phase)	0.00e+00				False
+gaussian/postscf	CCSD_T.log#0	MP2.log#0	0	1	none (gas phase)	0.00e+00				False
+gaussian/postscf	CCSD_T_plus.log#0	HF_plus.log#0	1	2	none (gas phase)	0.00e+00				False
+gaussian/postscf	CCSD_T_plus.log#0	MP2_plus.log#0	1	2	none (gas phase)	0.00e+00				False
+gaussian/postscf	CCSD_T_plus.log#0	ROHF_plus.log#0	1	2	none (gas phase)	0.00e+00				False
+gaussian/postscf	HF.log#0	MP2.log#0	0	1	none (gas phase)	0.00e+00				False
+gaussian/postscf	HF_plus.log#0	MP2_plus.log#0	1	2	none (gas phase)	0.00e+00				False
+gaussian/postscf	HF_plus.log#0	ROHF_plus.log#0	1	2	none (gas phase)	0.00e+00	4.579e-03	124.5879		False
+gaussian/postscf	MP2_plus.log#0	ROHF_plus.log#0	1	2	none (gas phase)	0.00e+00				False
+gaussian/small	NH3_plan.log#0	NH3_plan.log#1	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		True
+gaussian/solvent	SP_SMD.log#0	SP_SMD_permuted.log#0	0	1	water (SMD-IEFPCM, dielectric constant 78.36)	0.00e+00	0.000e+00	0.0000		False
+orca6/camphor	OPT_FREQ.out#0	TD.out#0	0	1	none (gas phase)	0.00e+00	4.210e-05	1.1456		False
+orca6/h2co	FREQ_ES1.out#0	OPT_ES1.out#0	0	1	none (gas phase)	0.00e+00	7.748e-06	0.2108		True
+orca6/h2co	FREQ_ES1.out#0	OPT_FREQ_ES1.out#0	0	1	none (gas phase)	0.00e+00	7.748e-06	0.2108	4.810e-06	True
+orca6/h2co	OPT_ES1.out#0	OPT_FREQ_ES1.out#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		True
+orca6/h2co	OPT_FREQ.out#0	TD.out#0	0	1	none (gas phase)	0.00e+00	7.271e-05	1.9786		False
+orca6/h2co	OPT_FREQ.out#0	TD_SOC.out#0	0	1	none (gas phase)	0.00e+00	7.271e-05	1.9786		False
+orca6/h2co	OPT_FREQ.out#0	TD_T.out#0	0	1	none (gas phase)	0.00e+00	7.271e-05	1.9786		False
+orca6/h2co	OPT_FREQ.out#0	TD_noTDA.out#0	0	1	none (gas phase)	0.00e+00	7.271e-05	1.9786		False
+orca6/h2co	TD.out#0	TD_SOC.out#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+orca6/h2co	TD.out#0	TD_T.out#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+orca6/h2co	TD.out#0	TD_noTDA.out#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+orca6/h2co	TD_SOC.out#0	TD_T.out#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+orca6/h2co	TD_SOC.out#0	TD_noTDA.out#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+orca6/h2co	TD_T.out#0	TD_noTDA.out#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+orca6/hcfclbr	OPT_FREQ.out#0	TD.out#0	0	1	none (gas phase)	0.00e+00	5.100e-06	0.1388		False
+orca6/hcfclbr	OPT_FREQ.out#0	TD_SOC.out#0	0	1	none (gas phase)	0.00e+00	5.100e-06	0.1388		False
+orca6/hcfclbr	OPT_FREQ.out#0	TD_T.out#0	0	1	none (gas phase)	0.00e+00	5.100e-06	0.1388		False
+orca6/hcfclbr	TD.out#0	TD_SOC.out#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+orca6/hcfclbr	TD.out#0	TD_T.out#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+orca6/hcfclbr	TD_SOC.out#0	TD_T.out#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+orca6/o2	OPT_FREQ.out#0	TD.out#0	0	3	none (gas phase)	0.00e+00	1.329e-05	0.3617		False
+orca6/postscf	CCSD_T.out#0	HF.out#0	0	1	none (gas phase)	0.00e+00				False
+orca6/postscf	CCSD_T.out#0	RI_MP2.out#0	0	1	none (gas phase)	0.00e+00				False
+orca6/postscf	HF.out#0	RI_MP2.out#0	0	1	none (gas phase)	0.00e+00				False
+orca7/acetone	FREQ.out#0	FREQ_scaled097.out#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000	2.509e-03	False
+orca7/acetone	FREQ.out#0	OPT_FREQ.out#0	0	1	none (gas phase)	0.00e+00	5.057e-05	1.3760	4.060e-06	False
+orca7/acetone	FREQ.out#0	OPT_FREQ_noMO.out#0	0	1	none (gas phase)	0.00e+00	5.057e-05	1.3760	4.060e-06	False
+orca7/acetone	FREQ.out#0	TD.out#0	0	1	none (gas phase)	0.00e+00	5.627e-12	0.0000		False
+orca7/acetone	FREQ.out#0	TD_SOC.out#0	0	1	none (gas phase)	0.00e+00	5.627e-12	0.0000		False
+orca7/acetone	FREQ.out#0	TD_T.out#0	0	1	none (gas phase)	0.00e+00	5.627e-12	0.0000		False
+orca7/acetone	FREQ_scaled097.out#0	OPT_FREQ.out#0	0	1	none (gas phase)	0.00e+00	5.057e-05	1.3760	2.513e-03	False
+orca7/acetone	FREQ_scaled097.out#0	OPT_FREQ_noMO.out#0	0	1	none (gas phase)	0.00e+00	5.057e-05	1.3760	2.513e-03	False
+orca7/acetone	FREQ_scaled097.out#0	TD.out#0	0	1	none (gas phase)	0.00e+00	5.627e-12	0.0000		False
+orca7/acetone	FREQ_scaled097.out#0	TD_SOC.out#0	0	1	none (gas phase)	0.00e+00	5.627e-12	0.0000		False
+orca7/acetone	FREQ_scaled097.out#0	TD_T.out#0	0	1	none (gas phase)	0.00e+00	5.627e-12	0.0000		False
+orca7/acetone	OPT_ET1.out#0	OPT_ET1_SOC.out#0	0	1	none (gas phase)	5.40e-04	2.807e-05	0.7638		False
+orca7/acetone	OPT_FREQ.out#0	OPT_FREQ_noMO.out#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000	0.000e+00	False
+orca7/acetone	OPT_FREQ.out#0	TD.out#0	0	1	none (gas phase)	0.00e+00	5.057e-05	1.3760		False
+orca7/acetone	OPT_FREQ.out#0	TD_SOC.out#0	0	1	none (gas phase)	0.00e+00	5.057e-05	1.3760		False
+orca7/acetone	OPT_FREQ.out#0	TD_T.out#0	0	1	none (gas phase)	0.00e+00	5.057e-05	1.3760		False
+orca7/acetone	OPT_FREQ_noMO.out#0	TD.out#0	0	1	none (gas phase)	0.00e+00	5.057e-05	1.3760		False
+orca7/acetone	OPT_FREQ_noMO.out#0	TD_SOC.out#0	0	1	none (gas phase)	0.00e+00	5.057e-05	1.3760		False
+orca7/acetone	OPT_FREQ_noMO.out#0	TD_T.out#0	0	1	none (gas phase)	0.00e+00	5.057e-05	1.3760		False
+orca7/acetone	TD.out#0	TD_SOC.out#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+orca7/acetone	TD.out#0	TD_T.out#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+orca7/acetone	TD_SOC.out#0	TD_T.out#0	0	1	none (gas phase)	0.00e+00	0.000e+00	0.0000		False
+orca7/butadiene_water	OPT.out#0	TD.out#0	0	1	water (CPCM, dielectric constant 80.15)	0.00e+00	1.538e-05	0.4184		False
+orca7/butadiene_water	OPT_ES1.out#0	TD_ES1.out#0	0	1	water (CPCM, dielectric constant 80.15)	0.00e+00	4.095e-06	0.1114		False
+orca7/postscf	CCSD_T.out#0	HF.out#0	0	1	none (gas phase)	0.00e+00				False
+orca7/postscf	CCSD_T.out#0	MP2.out#0	0	1	none (gas phase)	0.00e+00				False
+orca7/postscf	CCSD_T.out#0	RI_MP2.out#0	0	1	none (gas phase)	0.00e+00				False
+orca7/postscf	HF.out#0	MP2.out#0	0	1	none (gas phase)	0.00e+00				False
+orca7/postscf	HF.out#0	RI_MP2.out#0	0	1	none (gas phase)	0.00e+00				False
+orca7/postscf	MP2.out#0	RI_MP2.out#0	0	1	none (gas phase)	0.00e+00				False

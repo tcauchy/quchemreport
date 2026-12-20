@@ -48,6 +48,8 @@ Literature, with DOI and verification status.
 - [2026-12-14-basis-set-check.md](2026-12-14-basis-set-check.md): basis sets of the log files compared.
 - [2026-12-14-level-of-theory.md](2026-12-14-level-of-theory.md): level of theory of the log files compared, also
   without a functional.
+- [2026-12-20-reference-roles.md](2026-12-20-reference-roles.md): the reference chosen per role (energy zero,
+  zero-point energy, spin, ions, pictures, geometry); tolerance of equivalent ground-state logs, 1e-6 hartree.
 
 The decisions taken before 2026-12-04 are described in the code comments; moving their long
 descriptions here is a step of the review plan.
