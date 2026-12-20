@@ -53,9 +53,11 @@ Types:
 | `sp_es` | ground state at the optimized geometry of an excited state, in the solvent frozen by that state (Gaussian `NonEq=Read` or `NonEq=Load`): the vertical emission of the state-specific schemes, cLR and external iteration ([manual, section 5.8](manual/manual.md#58-optimized-excited-states-emission)). No `excited_state_number`; in one file after its TD step (Link1), the list `[td_es, sp_es]` with the number of the state |
 | `nmr` | NMR (not shown in the report yet) |
 
-The **reference** is the ground state optimization of the molecule: the molecule section, the
-orbitals, the MEP and the Fukui functions are drawn from it. It must contain the basis set and
-the MO coefficients (see [the manual, section 2](manual/manual.md#2-preparing-the-calculations)); if it does not, a log
+The **reference** is the ground state optimization of the molecule, a log of type `opt` or `freq`
+without an excited-state type (`opt_es`, `freq_es`, `td_es`, `sp_es`): the report stops otherwise,
+because its energy is the zero of the adiabatic and 0-0 energies and the N-electron energy of the
+ions. The molecule section, the orbitals, the MEP and the Fukui functions are drawn from it. It
+must contain the basis set and the MO coefficients (see [the manual, section 2](manual/manual.md#2-preparing-the-calculations)); if it does not, a log
 at the same geometry that has them is used for the pictures.
 
 ```yaml

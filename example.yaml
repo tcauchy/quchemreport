@@ -28,7 +28,9 @@ program:
 logfiles:
   - path: "examples/h2co/OPT.log"
     type: opt
-    # Reference means that it include all the information for the generation of MO pictures (basis set, MO coefficients, etc)
+    # The reference is the ground state optimization (type opt or freq, no excited-state type: the report
+    # stops otherwise): its energy is the zero of the adiabatic and 0-0 energies and the N-electron energy
+    # of the ions; the molecule, the orbitals and the MEP are drawn from it (basis set and MO coefficients).
     reference: true
   - path: "examples/h2co/FREQ.log"
     type: freq

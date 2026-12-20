@@ -128,7 +128,7 @@ program: gaussian
 logfiles:
   - path: "OPT.log"        # relative to the folder where the command is run
     type: opt
-    reference: true        # exactly one: molecule, orbitals and MEP are drawn from it
+    reference: true        # exactly one, the ground state optimization (opt or freq): energy zero; molecule, orbitals, MEP
   - path: "FREQ.log"
     type: freq
   - path: "TD.log"
@@ -643,7 +643,7 @@ are written in `quchemreport.log` even when the check passes. A check switched o
 | Conformer | ground-state logs (optimized excited states left out): nuclear repulsion energy within $5 \times 10^{-6}$ (relative), then RMSD $\leq$ 0.01 Å after superposition by rotation; the mirror image is named | stop | `nuclear_repulsion` (true) |
 | Charge, multiplicity | logs other than single points; all single points: stop | stop | `charge`, `multiplicity` (true) |
 | Ground state | at least one `opt` or `freq` | stop | `ground_state_optimization` (true) |
-| Reference | exactly one `reference: true` | stop | — |
+| Reference | exactly one `reference: true`, on a log of type `opt` or `freq` without `opt_es`, `freq_es`, `td_es` or `sp_es` (the zero of the adiabatic and 0-0 energies and the N-electron energy of the ions) | stop | — |
 
 **Why these thresholds and defaults.**
 
