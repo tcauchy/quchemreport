@@ -592,3 +592,18 @@ def test_logs_of_the_roles_of_the_reference_are_named():
     assert role_sentence(cd) == ("Logs used instead of the reference (OPT.log) for the zero-point energy of the ground state "
                                  "(0-0 energies): FREQ.log.")
     assert role_sentence(computed(ACETONE)) == ""
+
+
+def test_automatic_reference_does_not_settle_a_disagreement():
+    """Decision D4: a reference chosen by quchemreport (no reference: true) is not a choice of the user. ORCA 7.0 acetone,
+    OPT_FREQ.out and FREQ.out, zero-point energies 4.06e-6 hartree apart: with OPT_FREQ.out marked by the user it is used;
+    chosen automatically, no zero-point energy is chosen, with the spread."""
+    from quchemreport.data_enrichment import relaxed_states as rs
+    o = "orca7/acetone/"
+    cd = computed([(o + "OPT_FREQ.out", ["opt", "freq"]), (o + "FREQ.out", ["freq"])])
+    indexes = list(range(len(cd.metadata.log_files)))
+    minima, _ = rs._ground_state_minima(cd, cd.comp_details.general.solvent[0])
+    assert rs._ground_state_zpe(cd, indexes, minima, 1.0, "S1")[0] == 0
+    cd.metadata.reference_automatic = True
+    zero, reason = rs._ground_state_zpe(cd, indexes, minima, 1.0, "S1")
+    assert zero is None and "differs by 4.1e-06 hartree" in reason

@@ -39,7 +39,7 @@ class LogFile(BaseModel):
 
     ``type`` is a type or a list of types among ALLOWED_CALCULATION_TYPES (a log file with
     several steps, e.g. an optimization followed by frequencies, has a list); ``reference``
-    marks the log used as reference (exactly one); ``excited_state_number`` is required for
+    marks the log used as reference (at most one; none: Config.choose_reference); ``excited_state_number`` is required for
     optimized excited states (types ending in ``_es``, except ``sp_es``) and forbidden otherwise.
     """
     path: Path
@@ -655,3 +655,34 @@ class Config(BaseModel):
         if not v:
             raise ValueError("At least one logfile must be specified")
         return v
+
+    # True when no entry was marked reference: true and choose_reference marked one
+    _reference_automatic: bool = PrivateAttr(default=False)
+
+    @property
+    def reference_automatic(self) -> bool:
+        """Whether the reference was chosen by quchemreport (no entry marked reference: true in the YAML file)."""
+        return self._reference_automatic
+
+    @model_validator(mode="after")
+    def choose_reference(self) -> "Config":
+        """With no entry marked ``reference: true``, mark the ground-state optimization: an entry of type opt or freq
+        without an excited-state type, [opt, freq] first, then opt, then freq, then the first in the file.
+
+        Why (decision D4 of Thomas Cauchy, 20/12/2026, docs/decisions/2026-12-20-reference-roles.md): the flag is
+        optional; the logs of the energies are chosen per role (data_enrichment.reference_roles), and the reference
+        still gives the geometry shown and the orbitals of the grids. The entry is marked here, before the logs are
+        read, because the reading uses it (scanlog: atom order, logs that stop as the reference). The conformity
+        checks stop when the ground-state logs are not one molecule in one medium
+        (quality_check_engine.conformity.check_automatic_reference), so that the order of the file never decides a
+        result. An automatic choice is not a choice of the user: when two logs of a role disagree, the value is not
+        given (reference_roles.choose), where a reference marked by the user would be used."""
+        if any(entry.reference for entry in self.logfiles):
+            return self
+        ground, excited = {"opt", "freq"}, {"opt_es", "freq_es", "td_es", "sp_es"}
+        eligible = [k for k, entry in enumerate(self.logfiles) if set(entry.type) & ground and not set(entry.type) & excited]
+        if eligible:
+            kind = lambda k: 0 if ground <= set(self.logfiles[k].type) else 1 if "opt" in self.logfiles[k].type else 2
+            self.logfiles[min(eligible, key=lambda k: (kind(k), k))].reference = True
+            self._reference_automatic = True
+        return self

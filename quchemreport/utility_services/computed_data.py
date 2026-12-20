@@ -33,6 +33,8 @@ class Metadata:
     # provenance of the run (utility_services.provenance.run_provenance, set by the engine; audit
     # point B1, 06/12/2026): the report ends with it
     provenance: Optional[Any]
+    # True when no log was marked reference: true (config.Config.choose_reference, 20/12/2026)
+    reference_automatic: Optional[bool] = None
 
 
 @dataclass

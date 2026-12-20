@@ -826,8 +826,35 @@ def select_reference_log(data: ExtractedData, config: Config):
             "entry of logfiles only, the ground state optimization.")
 
     check_reference_type(config.logfiles[ref_idx[0]])
+    if config.reference_automatic:
+        entry = config.logfiles[ref_idx[0]]
+        messages.note(f"no log file is marked reference: true; {entry.path.name} (type {', '.join(entry.type)}) is the "
+                      "reference: its geometry is shown and its orbitals give the pictures. The energies are compared "
+                      "with the ground-state log of each use (reference_roles).")
     messages.info("\tReference:                                       ...  Test OK")
     return ref_idx[0]
+
+
+def check_automatic_reference(data: ExtractedData, config: Config, reference_id: int) -> None:
+    """With a reference chosen by quchemreport (no reference: true), stop when the ground-state logs (type opt or freq,
+    no excited-state type, charge and multiplicity of the reference) are not one molecule in one medium: the geometry
+    shown and the orbitals of the pictures would then depend on the order of the YAML file (decision D4, 20/12/2026).
+    With the default checks (nuclear_repulsion, solvent), they already stopped."""
+    if not config.reference_automatic:
+        return
+    models = data.list_data_models
+    ref = models[reference_id]
+    other = [m for i, m in enumerate(models)
+             if set(m.comp_details.general.job_type or []) & REFERENCE_GROUND_TYPES
+             and not set(m.comp_details.general.job_type or []) & REFERENCE_EXCLUDED_TYPES
+             and data.charges[i] == data.charges[reference_id] and data.multiplicities[i] == data.multiplicities[reference_id]
+             and (not same_nre(data.nres[i], data.nres[reference_id])
+                  or m.comp_details.general.solvent != ref.comp_details.general.solvent)]
+    if other:
+        names = ", ".join(m.metadata.log_file for m in [ref] + other)
+        raise ConformityError(
+            f"No log file is marked reference: true, and the ground-state logs {names} are not at the same geometry "
+            "or in the same medium: mark the reference (reference: true on one entry of logfiles).")
 
 
 # Types of a calculation of the optimized ground state, and types that are not: an excited state
@@ -1078,6 +1105,7 @@ def tests(list_data_models: List[LogData], config: Config):
     
     # Test references (YAML index, then index among the parsed models)
     reference_id = reference_model_index(extracted, select_reference_log(extracted, config))
+    check_automatic_reference(extracted, config, reference_id)
     
     # End of uniformity / conformity tests. 
     # At this point : we have a set of log files of a unique conformer

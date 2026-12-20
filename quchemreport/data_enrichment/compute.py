@@ -255,6 +255,7 @@ def compute_data(list_data_models: List[LogData], validated_data: ValidatedData,
     
     # Copy idx for reference logfile
     computed_data.metadata.ref_log_file_idx = validated_data.ref_log_file_idx
+    computed_data.metadata.reference_automatic = config.reference_automatic
     ref_data = validated_data.data_for_discretization
     
     # Extract and aggregate data from each log file (simple data from the reference log)

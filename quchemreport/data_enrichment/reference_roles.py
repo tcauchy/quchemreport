@@ -94,7 +94,9 @@ def _priority(computed_data: ComputedData, config_indexes: Sequence[int], i: int
     """Order of preference among equivalent candidates (decision D2): the flagged log, then opt and freq in one log,
     then opt, then freq, then a single point (role N), then the order of the steps (models are numbered in the order
     of the steps of each log)."""
-    flagged = config_indexes[i] == config_indexes[computed_data.metadata.ref_log_file_idx]
+    # a reference chosen by quchemreport (no reference: true in the YAML file) is not a choice of the user (D4)
+    flagged = (not computed_data.metadata.reference_automatic
+               and config_indexes[i] == config_indexes[computed_data.metadata.ref_log_file_idx])
     jobs = set(_jobs(computed_data, i))
     kind = 0 if GROUND_STATE_TYPES <= jobs else 1 if "opt" in jobs else 2 if "freq" in jobs else 3
     return (not flagged, kind, i)

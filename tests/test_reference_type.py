@@ -69,3 +69,39 @@ def test_reference_types(types, accepted):
     else:
         with pytest.raises(conformity.ConformityError):
             conformity.check_reference_type(logfile)
+
+
+def config_without_flag(logs, solver="gaussian"):
+    entries = [dict(path=path, type=types, **({"excited_state_number": 1} if any(t in ("opt_es", "freq_es", "td_es")
+                                                                                for t in types) else {}))
+               for path, types in logs]
+    return Config(**report_config(entries, solver))
+
+
+@pytest.mark.parametrize("logs, expected", [
+    (LOGS, 0),                                                                    # OPT (opt) before FREQ (freq)
+    ([LOGS[1], LOGS[2], LOGS[0]], 2),                                             # whatever the order: opt before freq
+    ([(A + "TD.log", ["td"]), (A + "FREQ.log", ["freq"])], 1),
+    ([("orca7/acetone/TD.out", ["td"]), ("orca7/acetone/FREQ.out", ["freq"]),
+      ("orca7/acetone/OPT_FREQ.out", ["opt", "freq"])], 2),                       # opt and freq in one log first
+])
+def test_reference_chosen_when_none_is_marked(logs, expected):
+    """Decision D4 (Thomas Cauchy, 20/12/2026; docs/decisions/2026-12-20-reference-roles.md): the flag is optional. Without
+    it, the ground-state optimization is marked: [opt, freq], then opt, then freq; the choice is flagged as automatic."""
+    cfg = config_without_flag(logs, "orca" if logs[0][0].startswith("orca") else "gaussian")
+    assert [entry.reference for entry in cfg.logfiles] == [k == expected for k in range(len(logs))]
+    assert cfg.reference_automatic
+
+
+def test_marked_reference_is_kept(models):
+    assert not config(1).reference_automatic and config(1).logfiles[1].reference
+
+
+def test_automatic_reference_is_said(models, capsys):
+    """The report says which log is the reference (a note): the one a user would mark, OPT.log."""
+    cfg = config_without_flag(LOGS)
+    with contextlib.redirect_stdout(io.StringIO()) as out:
+        validated = conformity.tests(models, cfg)
+    assert models[validated.ref_log_file_idx].metadata.config_idx == 0
+    text = out.getvalue() + capsys.readouterr().err
+    assert "no log file is marked reference: true; OPT.log (type opt) is the reference" in text
