@@ -794,7 +794,8 @@ def check_emitting_states(list_data_models: List[LogData], config: Config) -> No
 def select_reference_log(data: ExtractedData, config: Config):
     """Index, in the YAML file, of the log file marked ``reference: true``.
 
-    Stops the program if no log file, or more than one, is marked.
+    Stops the program if no log file, or more than one, is marked, or if the marked one is not a
+    calculation of the optimized ground state (check_reference_type).
 
     Parameters
     ----------
@@ -823,9 +824,51 @@ def select_reference_log(data: ExtractedData, config: Config):
         raise ConformityError(
             f"Several log files are marked as reference ({paths}). Keep reference: true on one "
             "entry of logfiles only, the ground state optimization.")
-    
+
+    check_reference_type(config.logfiles[ref_idx[0]])
     messages.info("\tReference:                                       ...  Test OK")
     return ref_idx[0]
+
+
+# Types of a calculation of the optimized ground state, and types that are not: an excited state
+# (opt_es, freq_es, td_es), or the ground state in the frozen field of an excited state at the
+# excited geometry (sp_es).
+REFERENCE_GROUND_TYPES = {"opt", "freq"}
+REFERENCE_EXCLUDED_TYPES = {"opt_es", "freq_es", "td_es", "sp_es"}
+
+
+def check_reference_type(logfile):
+    """Stop the program if the reference is not a calculation of the optimized ground state.
+
+    Why: the SCF energy of the reference is the zero of the adiabatic and 0-0 energies of the
+    optimized excited states and the N-electron energy of the ionization energy and affinity, and
+    its multiplicity decides whether a fluorescence rate is given. Until 20/12/2026 only the number
+    of references was checked (audit validation/audit_codex_20261219/AUDIT.md, finding A1, reproduced
+    with the Gaussian acetone logs of tests/data): with the cation single point SPplus as reference,
+    S1 got an adiabatic energy of -5.471 eV and a 0-0 wavelength of -224 nm instead of 3.964 eV and
+    317 nm (the shift, -9.435 eV, is the ionization energy), and no fluorescence rate (doublet
+    reference); with the S1 optimization OPT_ES1 as reference, the adiabatic energy was its own
+    vertical emission. The other checks do not catch this: charge and multiplicity are compared
+    among the logs that are not single points, and check_ground_state_presence asks for an opt or a
+    freq anywhere, not for the reference. Ground-state types (opt, freq) fix charge and multiplicity
+    to those of the other optimizations through check_charge and check_multiplicity.
+
+    This narrow rule is a first step (Thomas Cauchy, 20/12/2026); the choice of the log by
+    quchemreport for each use of the reference (energy zero per medium, ions, pictures) is planned.
+
+    Parameters
+    ----------
+    logfile : config.LogFile
+        The YAML entry marked ``reference: true``.
+    """
+    types = set(logfile.type)
+    if types & REFERENCE_GROUND_TYPES and not types & REFERENCE_EXCLUDED_TYPES:
+        return
+    raise ConformityError(
+        f"The reference ({logfile.path}, type {', '.join(logfile.type)}) is not a calculation of the "
+        "optimized ground state. Its energy is the zero of the adiabatic and 0-0 energies and the "
+        "N-electron energy of the ions: put reference: true on the ground state optimization or "
+        "frequency calculation (type opt or freq, without opt_es, freq_es, td_es or sp_es).")
 
 
 def reference_model_index(data: ExtractedData, config_reference_idx):
