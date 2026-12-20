@@ -205,3 +205,21 @@ def test_ions_in_water_without_the_neutral_molecule_in_water_mix_the_media(solve
     mixed = {"gaussian": 7.129, "orca": 7.352}[solver]
     assert cd.results.wavefunction.I == pytest.approx(mixed, abs=1e-3)
     assert "mix the two media" in out
+
+
+@pytest.mark.parametrize("solver", CASES)
+def test_neutral_molecule_of_the_ions_is_named(solver):
+    """Traceability of role N: the JSON gives the N-electron system of A and I; the PDF names it when it is not the
+    reference (option (a) of Thomas Cauchy, 20/12/2026)."""
+    from quchemreport.report_generator import export_json
+    from quchemreport.report_generator.logfiles import role_sentence
+    ref, suffix, ext = CASES[solver][2], CASES[solver][3], CASES[solver][1]
+    cd, _ = reactivity_of(solver, [ref, f"SP_{suffix}", f"SPplus_{suffix}", f"SPminus_{suffix}"])
+    neutral = f"SP_{suffix}.{ext}"
+    assert export_json.results(cd)["reactivity"]["neutral_file"] == {"electron_affinity": neutral,
+                                                                    "ionization_potential": neutral}
+    assert (f"for the neutral molecule of the electron affinity: {neutral}; neutral molecule of the ionization energy: "
+            f"{neutral}.") in role_sentence(cd)
+    cd, _ = reactivity_of(solver, [ref, "SPplus", "SPminus"])
+    assert export_json.results(cd)["reactivity"]["neutral_file"]["ionization_potential"] == f"{ref}.{ext}"
+    assert role_sentence(cd) == ""

@@ -435,6 +435,9 @@ class ReactivityDerivedData:
     # single points behind A (N+1 electrons) and I (N-1); None: no ion, or a closed shell
     anion_spin: Optional[SpinState]
     cation_spin: Optional[SpinState]
+    # N-electron system of A and of I (reactivity.n_electron_system, 20/12/2026); None: no ion, or none usable
+    anion_neutral_log_file: Optional[str] = None
+    cation_neutral_log_file: Optional[str] = None
 
 
 @dataclass
@@ -711,6 +714,9 @@ class RelaxedState:
         Excited singlets of a closed-shell molecule only.
     k_r, lifetime : float or None
         Fluorescence rate (s-1) and radiative lifetime 1 / k_r (s), refractive index 1; same states as the Stokes shift.
+    ground_state_log_file, ground_state_zpe_log_file : str or None
+        Logs of the ground-state energy (zero of the adiabatic energy) and of its zero-point energy (0-0 energy), chosen per
+        role (data_enrichment.reference_roles, 20/12/2026); None when the value is not given.
     reasons : dict
         {name of a missing value: why, in words}.
     """
@@ -731,6 +737,8 @@ class RelaxedState:
     stokes_shift: Optional[float] = None
     k_r: Optional[float] = None
     lifetime: Optional[float] = None
+    ground_state_log_file: Optional[str] = None
+    ground_state_zpe_log_file: Optional[str] = None
     reasons: Dict[str, str] = field(default_factory=dict)
 
 

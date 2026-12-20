@@ -196,6 +196,9 @@ def _reactivity(cd: ComputedData):
                                      "dual": w.condensed_dual_mulliken},
         "condensed_fukui_hirshfeld": {"f_plus": w.condensed_fplus_hirshfeld, "f_minus": w.condensed_fminus_hirshfeld,
                                       "dual": w.condensed_dual_hirshfeld},
+        # N-electron system of each difference (role N, 20/12/2026)
+        "neutral_file": {"electron_affinity": cd.derived.reactivity.anion_neutral_log_file,
+                         "ionization_potential": cd.derived.reactivity.cation_neutral_log_file},
     }
 
 
@@ -237,6 +240,8 @@ def _relaxed_states(cd: ComputedData):
                     "vertical_emission_solvent": s.emission_regime, "vertical_emission_file": s.emission_log_file,
                     "vertical_absorption_eV": s.vertical_absorption, "vertical_absorption_file": s.absorption_log_file,
                     "adiabatic_eV": s.adiabatic, "zero_zero_eV": s.zero_zero,
+                    # logs of the ground state chosen per role (20/12/2026)
+                    "ground_state_file": s.ground_state_log_file, "ground_state_zero_point_energy_file": s.ground_state_zpe_log_file,
                     "zero_zero_frequency_scale_factors": list(s.zero_zero_scale_factors) if s.zero_zero_scale_factors else None,
                     "vertical_emission_eV": s.vertical_emission,
                     "stokes_shift_eV": s.stokes_shift, "fluorescence_rate_s-1": s.k_r,

@@ -217,6 +217,7 @@ def _zero_zero(computed_data: ComputedData, config_indexes: list[int], group: li
         # the zero-point energies are those of the programs, scaled when the user asked them to (F-SCI-5, 19/12/2026):
         # the report states the factor of each log
         state.zero_zero_scale_factors = (factors[ground], factors[with_zpe])
+        state.ground_state_zpe_log_file = computed_data.metadata.log_files[ground]
     else:
         state.reasons["zero_zero"] = reason
 
@@ -266,6 +267,7 @@ def _relaxed_state(computed_data: ComputedData, config: Config, config_indexes: 
         reason = f"{state.log_file} is out of equilibrium with the solvent: give the optimization of {label} (opt_es)"
     if reason is None:
         state.adiabatic = (wavefunction.optimized_state_energy[i] - wavefunction.total_molecular_energy[zero]) * EV_PER_HARTREE
+        state.ground_state_log_file = computed_data.metadata.log_files[zero]
     else:
         state.reasons["adiabatic"] = reason
 
@@ -362,6 +364,7 @@ def _state_specific_rows(computed_data: ComputedData, config_indexes: list[int],
                 row.reasons["adiabatic"] = no_reference
             else:
                 row.adiabatic = (energy(relaxed) - ground[zero]) * EV_PER_HARTREE
+                row.ground_state_log_file = log_files[zero]
             frozen, reason = _frozen_solvent_ground_state(computed_data, config_indexes, relaxed, nre)
             if reason:
                 row.reasons["vertical_emission"] = reason

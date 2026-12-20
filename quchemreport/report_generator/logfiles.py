@@ -98,6 +98,26 @@ def logfile_rows(computed_data, config):
     return rows
 
 
+def role_sentence(computed_data) -> str:
+    """Sentence naming the logs other than the reference that played one of its roles, "" when none (decision of Thomas
+    Cauchy, 20/12/2026: only then, so that the usual report with one ground-state log is unchanged;
+    docs/decisions/2026-12-20-reference-roles.md, traceability). The JSON export always gives these files."""
+    reference = computed_data.metadata.log_files[computed_data.metadata.ref_log_file_idx]
+    roles = {}       # role -> files, in the order met
+
+    def add(role, log_file):
+        if log_file and log_file != reference and log_file not in roles.setdefault(role, []):
+            roles[role].append(log_file)
+    for state in computed_data.derived.optimized_excited_states.relaxed_states or []:
+        add("ground-state energy of the adiabatic energies", state.ground_state_log_file)
+        add("zero-point energy of the ground state (0-0 energies)", state.ground_state_zpe_log_file)
+    reactivity = computed_data.derived.reactivity
+    add("neutral molecule of the electron affinity", reactivity.anion_neutral_log_file)
+    add("neutral molecule of the ionization energy", reactivity.cation_neutral_log_file)
+    used = [f"{role}: {', '.join(files)}" for role, files in roles.items() if files]
+    return f"Logs used instead of the reference ({reference}) for the {'; '.join(used)}." if used else ""
+
+
 def fill_logfiles_details_section(doc, computed_data, config: Config):
     """First section: table of the log files grouped by kind of calculation, in the order of
     a study (JOB_SEQUENCE), with charge, multiplicity, geometry and states; then the quality
@@ -128,6 +148,10 @@ def fill_logfiles_details_section(doc, computed_data, config: Config):
                     log_table.append(NoEscape(r'\noalign{\vskip 1mm}'))   # space between kinds
                 log_table.add_row([row[0], breakable(row[1]), row[2], breakable(row[3]), row[4]])
             log_table.add_hline()
+
+        sentence = role_sentence(computed_data)
+        if sentence:
+            doc.append(NoEscape(r"\noindent{\footnotesize " + escape_latex(sentence) + r"\par}\medskip"))
 
         # Non-converged optimizations and imaginary frequencies
         warnings = quality_warnings(computed_data)

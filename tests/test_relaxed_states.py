@@ -578,3 +578,17 @@ def test_mirror_image_of_the_optimized_excited_state_stops():
         model.results.geometry.elements_3D_coords = [-v if k % 3 == 0 else v for k, v in enumerate(flat)]
     with pytest.raises(ConformityError, match="TD_ES1.log is the mirror image of that of OPT_FREQ_ES1.log"):
         conformity_check(ACETALDEHYDE, change=mirror)
+
+
+def test_logs_of_the_roles_of_the_reference_are_named():
+    """Traceability of the roles (docs/decisions/2026-12-20-reference-roles.md; option (a) of Thomas Cauchy, 20/12/2026): the
+    JSON always gives the logs of the ground-state energy and zero-point energy; the PDF names them under the table of the
+    log files only when one is not the reference."""
+    from quchemreport.report_generator.logfiles import role_sentence
+    cd = computed([(A + "OPT.log", ["opt"]), (A + "FREQ.log", ["freq"]), (A + "OPT_ES1.log", ["opt_es"]),
+                   (A + "FREQ_ES1.log", ["freq_es"])])
+    s1 = export_json.results(cd)["relaxed_excited_states"]["states"][0]
+    assert (s1["ground_state_file"], s1["ground_state_zero_point_energy_file"]) == ("OPT.log", "FREQ.log")
+    assert role_sentence(cd) == ("Logs used instead of the reference (OPT.log) for the zero-point energy of the ground state "
+                                 "(0-0 energies): FREQ.log.")
+    assert role_sentence(computed(ACETONE)) == ""

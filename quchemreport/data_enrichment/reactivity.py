@@ -375,6 +375,10 @@ def compute_reactivity(computed_data: ComputedData, validated_data: ValidatedDat
     # (audit finding F-SCI-4; the warning itself is given once per log by compute_spin_states)
     computed_data.derived.reactivity.anion_spin = spin_state(log_SP_plus)
     computed_data.derived.reactivity.cation_spin = spin_state(log_SP_minus)
+    if log_SP_plus is not None and neutral_plus is not None:
+        computed_data.derived.reactivity.anion_neutral_log_file = neutral_plus.metadata.log_file
+    if log_SP_minus is not None and neutral_minus is not None:
+        computed_data.derived.reactivity.cation_neutral_log_file = neutral_minus.metadata.log_file
     for flag, section in (("compute_CDFT_global_indices", "cdft_indices"),
                           ("compute_fukui_functions", "fukui_functions")):
         neutrals = [m for m in (neutral_plus, neutral_minus) if m is not None and m is not ref_log]
