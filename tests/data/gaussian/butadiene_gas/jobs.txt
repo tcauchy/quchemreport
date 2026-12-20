@@ -1,0 +1,4 @@
+# trans-butadiene in the gas phase, the inputs of butadiene_water without scrf: two media for decision D5 (20/12/2026)
+OPT
+TD OPT
+OPT_ES1 OPT

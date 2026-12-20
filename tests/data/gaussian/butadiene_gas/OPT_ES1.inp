@@ -1,0 +1,10 @@
+%Chk=OPT_ES1
+%NProcShared=2
+%mem=2GB
+#p PBE1PBE/6-31G(d) td=(nstates=3,root=1) opt geom=check guess=read
+
+butadiene OPT_ES1 in the gas phase (D5 study, 20/12/2026)
+
+0 1
+
+

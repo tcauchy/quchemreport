@@ -1,0 +1,10 @@
+%Chk=TD
+%NProcShared=2
+%mem=2GB
+#p PBE1PBE/6-31G(d) td=(nstates=3) geom=check guess=read
+
+butadiene TD_GS_default in the gas phase (D5 study, 20/12/2026)
+
+0 1
+
+
