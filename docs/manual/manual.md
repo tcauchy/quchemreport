@@ -63,6 +63,14 @@ ORCA in parallel (`%pal`) calls the `mpirun` of the system: when a conda environ
 provides MPICH, ORCA stops in `MPI_Init`; put `export PATH=/usr/bin:$PATH` in the job script before
 calling ORCA.
 
+**One type per step.** A file with several steps (Gaussian `--Link1--`, and the frequency step that
+Gaussian adds to an `opt freq` job) is one YAML entry with one type per step, in their order: `[opt, freq]`,
+`[opt, sp]` for an optimization then an ion. An ORCA `! Opt Freq` job is one step, typed `[opt, freq]`. Each type
+is checked against what the step contains (optimization, frequencies, excited states, read by cclib): a single
+point declared `opt` stops the report; types in another order are put in the only order that fits, with a warning,
+and the report stops when several orders or none fit. A Gaussian `opt freq` job whose frequency step was
+interrupted has one completed step: type it `opt`.
+
 **Same geometry, same orientation.** Start every calculation at the optimized geometry from the
 optimization itself: Gaussian `geom=check guess=read` from a copy of its checkpoint, ORCA
 `* xyzfile 0 1 OPT_FREQ.xyz`. The grids of every calculation are drawn with the atoms of the
@@ -169,7 +177,7 @@ resources:
 | Section | Main keys | |
 |---|---|---|
 | `program` | `gaussian` or `orca` | all the logs come from it |
-| `logfiles` | `path`, `type` (one or a list, for a multi-step file), `reference`, `excited_state_number` | |
+| `logfiles` | `path`, `type` (one, or one per step of a multi-step file, in their order; ORCA `! Opt Freq`: `[opt, freq]`), `reference`, `excited_state_number` | |
 | `quality_control.checks` | `formula`, `theory`, `nuclear_repulsion`, `charge`, `multiplicity`, `ground_state_optimization`, `solvent` (true: stop), `program_version` (false: warning) | section 6 |
 | `output` | `output_path`, `molecule_designated_name`, `layout` (`full`, or `minimal` for supporting information), `if_exists`, `export_json` | |
 | `output`, pictures | `image_size`, `image_grid_reduction(_sensitive)`, `camera_views`, `colors`, `isovalues`, `specular`, `renderer` (`vtk` or `povray`) | section 5.2 |

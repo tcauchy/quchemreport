@@ -881,9 +881,12 @@ def check_reference_type(logfile):
     vertical emission. The other checks do not catch this: charge and multiplicity are compared
     among the logs that are not single points, and check_ground_state_presence asks for an opt or a
     freq anywhere, not for the reference. Ground-state types (opt, freq) fix charge and multiplicity
-    to those of the other optimizations through check_charge and check_multiplicity, except when the
-    list of types also contains sp, which exempts the log from these checks: a cation single point
-    declared [sp, freq] or [opt, sp] still passes (Codex review of 20/12/2026, open point).
+    to those of the other optimizations through check_charge and check_multiplicity. Until 20/12/2026
+    a list of types with sp exempted every step of its file from these checks, so that a cation single
+    point declared [sp, freq] or [opt, sp] passed; since then each step gets its own type, checked
+    against what it is (scanlog.step_types), and such a declaration stops at the reading. Still open
+    (Codex review of ce581b5, finding B1): in a multi-step entry the reference model is its first step
+    with orbitals (reference_model_index), which can be the single point of an ion.
 
     This narrow rule is a first step (Thomas Cauchy, 20/12/2026); the choice of the log by
     quchemreport for each use of the reference is in data_enrichment.reference_roles (zero-point

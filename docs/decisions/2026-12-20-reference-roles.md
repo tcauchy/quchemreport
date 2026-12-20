@@ -52,7 +52,9 @@ in water.
 2. **Several candidates** (D2), never decided by the order of the YAML file. Candidates whose value (energy,
    zero-point energy) agrees within the tolerance are equivalent; the one used is chosen by a fixed priority
    (the flagged log, then `[opt, freq]` in one file, then `opt`, then `freq`, then the order of the steps
-   within one log) and named. Candidates that disagree: the value is not given, with the spread and the
+   within one log) and named. "In one file" is a property of the YAML entry: since the types are given step by
+   step (20/12/2026), the optimization step of a Gaussian `opt freq` file is typed `opt` alone and keeps that
+   rank (Codex review of ce581b5, finding F1). Candidates that disagree: the value is not given, with the spread and the
    files, unless one is flagged; then the flagged one is used and a note gives the spread.
 3. **Tolerance** (D3, calibration): **1e-6 hartree** (0.027 meV), for ground-state SCF energies and zero-point
    energies. Study (149 pairs of ground-state logs at the same point in `tests/data`): the same kind of job
@@ -130,17 +132,20 @@ where the implementation differs from the decision above. Each open point is to 
   their YAML types; a missing one is skipped, and a wrong scale factor or an imaginary mode on that log refuses the
   0-0 energy even when a later log would give it.
 - Open points from the review of 71405f4 (Codex, 20/12/2026, validation/codex_review/ef727b5..24340b3): the
-  frequency step of a Gaussian Link1 file prints "Optimization completed" (cclib optdone true) and stays a candidate
-  of E, with the energy of the optimization in every file of tests/data (it matters only when the optimization step
-  failed; the kind of each step is not known after the split); the state-specific rows (cLR, external iteration)
+  frequency step of a Gaussian Link1 file, which prints "Optimization completed" (cclib optdone true), was a
+  candidate of E (settled on 20/12/2026: each step gets its own type, checked against what it is, scanlog.step_types);
+  the state-specific rows (cLR, external iteration)
   ask E with the level of the first log of their group, not of the log of their energy, which can depend on the
   order of the YAML file when the levels differ (`checks.theory: false`); the notes of the table (regimes of the
   solvent, scale factors) and the warning of two geometries name the rows by their state only; the user
   documentation promises checks that `checks.nuclear_repulsion: false` switches off (geometry of a `td_es` log).
-- Open points found by the reviews (code, one decision each): a reference whose list of types also contains `sp`
-  escapes the charge and multiplicity checks (a cation single point typed `[sp, freq]` became the reference: until
-  role E, acetone S1 got an adiabatic energy of -5.471 eV; since, no adiabatic energy, with a misleading reason, and
-  the molecule, pictures and multiplicity of the cation); the fallback of N to the reference is not checked for geometry or kind of
+- Open points found by the reviews (code, one decision each): a reference whose list of types also contained `sp`
+  escaped the charge and multiplicity checks (a cation single point typed `[sp, freq]` became the reference: acetone
+  S1 got an adiabatic energy of -5.471 eV); settled on 20/12/2026 by the types given step by step and checked against
+  each step (scanlog.step_types: such a declaration stops), except that in a multi-step entry the reference
+  model is its first step with orbitals, which can still be an ion single point, and that a word of an ORCA
+  comment on the input line is read as an optimization keyword (Codex review of ce581b5, findings B1 and B2,
+  [science] points of their own); the fallback of N to the reference is not checked for geometry or kind of
   energy (with `checks.nuclear_repulsion: false`, acetone SPplus_startgeom gives I = 9.4358 eV against OPT) and
   gives no warning in the same medium; the cation and the anion can be matched with neutral molecules in two
   media, and the global indices then combine them; Z is not tied to the geometry of the energy zero when

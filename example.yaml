@@ -21,7 +21,9 @@ program:
   # orca 
   
 
-# type can be a single job or a list of jobs (ex: [opt, freq, td])
+# type: one type, or one type per step, in their order, for a file of several steps (Gaussian --Link1--,
+# the Freq step that Gaussian adds to an opt freq job, ORCA $new_job): [opt, freq]; an ORCA "! Opt Freq"
+# job is one step, [opt, freq] too. Each type is checked against what the step is (docs/configuration.md).
 # Paths are relative to the folder where the command is run: this example runs from the root of the
 # repository, "quchemreport -c example.yaml" (formaldehyde, Gaussian 09, PBE0/6-31G(d): the logs of
 # examples/h2co, copies of tests/data/gaussian/h2co).

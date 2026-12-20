@@ -36,7 +36,7 @@ List of the log files, one entry per file:
 | Key | Required | Meaning |
 |---|---|---|
 | `path` | yes | Path of the log file (`.log` for Gaussian, `.out` for ORCA). |
-| `type` | yes | Type of calculation, or a list of types for a file with several steps (e.g. `[opt, freq]`). |
+| `type` | yes | Type of calculation; for a file with several steps, one type per step in their order (e.g. `[opt, freq]`); for one job of several kinds, its types (ORCA `! Opt Freq`: `[opt, freq]`); see below. |
 | `reference` | no, at most one entry | `true` for the reference calculation (see below); without it, quchemreport chooses one. |
 | `excited_state_number` | for `opt_es`, `freq_es`, `td_es` (not `sp_es`) | Rank of the optimized excited state among **all** the excited states of its log, singlets and triplets together, in increasing energy (spin-orbit sublevels not counted); forbidden for the other types. It is 1 when the TD of the optimization computes one multiplicity only (Gaussian `td=(nstates=10,root=1)` for S1, `td=(triplets,...,root=1)` for T1; ORCA without `triplets true`), and 1 for T1 with ORCA `triplets true`, `iroot 1`, `irootmult triplet`, where T1 is the lowest state. When the TD computes both multiplicities, S1 comes after T1 (and often T2): its rank is 2 or more, read in the log at the final geometry (not tested yet: no such log among the test cases). A number that is not among the states of the log gives one warning, and the report has no emission part for that log. |
 
@@ -99,8 +99,19 @@ logfiles:
     excited_state_number: 1
 ```
 
-A log file with several jobs (Gaussian `--Link1--`, ORCA `$new_job`) is split into steps; all its
-steps get the type of the entry.
+A log file with several jobs (Gaussian `--Link1--`, including the frequency step that Gaussian adds to an
+`opt freq` job; ORCA `$new_job`) is split into steps, and step k gets the k-th type of the list: `[opt, freq]` for
+a Gaussian `opt freq` job, `[opt, sp]` for an optimization followed by a single point of an ion. A file of one
+step gets every type of its list, checked together (ORCA `! Opt Freq`: `[opt, freq]`); a Gaussian `opt freq` job
+whose frequency step was interrupted has one completed step, so `[opt, freq]` stops: give `opt`. Each type is
+checked against what the step is, read through cclib (its route or keywords for an optimization, its frequencies,
+its excited states): a type that the step does not have stops the report (a single point declared `opt`, a
+frequency job declared `opt`), and so does `sp` or `sp_es` on an optimization or a frequency job; a single point may
+have excited states (the TD step of a cLR file, `[td_es, sp_es]`); `nmr` is not checked. The order of the list is
+kept whenever it fits the steps, even if another order would fit too. When it does not and exactly one other order
+fits, that order is used, with a warning; when several other orders fit, or none, or when the numbers of steps
+and types differ, the report stops and gives what each step is (decision of Thomas Cauchy, 20/12/2026; until then
+every step got the whole list).
 
 ## `quality_control` (required)
 

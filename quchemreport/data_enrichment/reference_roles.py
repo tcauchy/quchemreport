@@ -254,12 +254,21 @@ def _priority(computed_data: ComputedData, config_indexes: Sequence[int], i: int
     """Order of preference among equivalent candidates (decision D2): the flagged log, then opt and freq in one log,
     then opt, then freq, then a single point (role N), then the model index: the order of the steps within a log, and
     the order of the YAML file between logs (Codex review of 20/12/2026: two equivalent logs of different files are
-    chosen by that order, which can change the log named and the data it carries, e.g. its atomic charges)."""
+    chosen by that order, which can change the log named and the data it carries, e.g. its atomic charges).
+
+    "opt and freq in one log" is a property of the file (its YAML entry), not of the step: since the types are given
+    step by step (scanlog.step_types, 20/12/2026), the optimization step of a Gaussian opt freq file has the type opt
+    alone, and it had lost its priority over a separate optimization of the same energy (Codex review of ce581b5,
+    finding F1: camphor OPT.log step 1 against a copy of it typed opt, the copy became the energy zero by the order
+    of the YAML file). config.Config.choose_reference also prefers the [opt, freq] entry."""
     # a reference chosen by quchemreport (no reference: true in the YAML file) is not a choice of the user (D4)
     flagged = (not computed_data.metadata.reference_automatic
                and config_indexes[i] == config_indexes[computed_data.metadata.ref_log_file_idx])
     jobs = set(_jobs(computed_data, i))
-    kind = 0 if GROUND_STATE_TYPES <= jobs else 1 if "opt" in jobs else 2 if "freq" in jobs else 3
+    file_jobs = set().union(*(_jobs(computed_data, j) for j in range(len(config_indexes))
+                              if config_indexes[j] == config_indexes[i]))
+    kind = 0 if jobs & GROUND_STATE_TYPES and GROUND_STATE_TYPES <= file_jobs else \
+        1 if "opt" in jobs else 2 if "freq" in jobs else 3
     return (not flagged, kind, i)
 
 

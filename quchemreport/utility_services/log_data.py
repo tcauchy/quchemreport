@@ -122,6 +122,9 @@ class Metadata(CustomModel):
     archivable_for_new_entry: bool = None
     # Index of the YAML logfiles entry this model comes from (a log file may contain several steps)
     config_idx: int = None
+    # What the step is, read through cclib (scanlog.kinds_read: "opt", "freq", "td"), to check the types of the YAML
+    # file step by step (scanlog.step_types; Thomas Cauchy, 20/12/2026)
+    kinds_read: List[str] = None
 
 
 class MoleculeConnectivity(CustomModel):

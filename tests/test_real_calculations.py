@@ -10,6 +10,7 @@ Defects found on these calculations are marked xfail (strict) until they are fix
 Run (see tests/README.md): tests/run_tests.sh all -k real_calculations
 """
 import contextlib
+import os
 import io
 import re
 
@@ -185,14 +186,23 @@ def test_functional_label():
     assert functional_label("APFD", "unidentified") == "APFD + dispersion (model not identified)"
 
 
+def _type_of(path):
+    """YAML type of a log of tests/data from its name (OPT_FREQ, OPT, else a single point): the types are checked
+    against what each step is since 20/12/2026 (scanlog.step_types), and an optimization declared sp stops."""
+    name = os.path.basename(path).upper()
+    if "OPT_FREQ" in name:
+        return ["opt", "freq"]
+    return ["opt"] if name.startswith("OPT") or "_OPT" in name else ["sp"]
+
+
 def _theory_check(paths, tmp_path, solver="gaussian"):
-    """Output of the 'theory' conformity test on SP logs, and whether it stopped the run."""
+    """Output of the 'theory' conformity test on the logs (typed by _type_of), and whether it stopped the run."""
     import yaml
     from quchemreport.config.config import Config
     from quchemreport.parser_engine.scanlog import process_logfile_list
     import quchemreport.quality_check_engine.conformity as conformity
     from tests.helpers import report_config
-    cfg = report_config([{"path": p, "type": "sp", **({"reference": True} if i == 0 else {})}
+    cfg = report_config([{"path": p, "type": _type_of(p), **({"reference": True} if i == 0 else {})}
                          for i, p in enumerate(paths)], solver=solver)
     config = Config(**yaml.safe_load(yaml.safe_dump(cfg)))
     out = io.StringIO()

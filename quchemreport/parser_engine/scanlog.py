@@ -1130,6 +1130,161 @@ def full_report(logfile, data_json, data):
     return data_model
 
 
+# Types of steps given step by step (Thomas Cauchy, 20/12/2026; validation/step_types_20261220/PLAN.md). What each
+# YAML type claims of its step, read through cclib (kinds_read): an optimization, frequencies, excited states. The
+# declaration keeps what the log cannot tell (td or td_es, sp or sp_es, ground or excited optimization); nmr is not
+# checked. Measured on the 203 logs of tests/data (census_kinds.txt of that folder): the three kinds describe every
+# step, including the Freq step that Gaussian adds by Link1 after an optimization (its own route, without opt) and
+# the first step of a Gaussian opt freq job (freq in its route, but no frequencies).
+TYPE_KINDS = {"opt": {"opt"}, "freq": {"freq"}, "td": {"td"}, "td_es": {"td"}, "opt_es": {"opt", "td"},
+              "freq_es": {"freq", "td"}, "sp": set(), "sp_es": set()}
+SINGLE_POINT_TYPES = {"sp", "sp_es"}
+
+
+def kinds_read(data: cclib.parser.data.ccData) -> list[str]:
+    """What a step is, read through cclib: "opt" when its route (Gaussian) or keywords (ORCA) ask for an optimization
+    (a word that starts or ends with opt: opt=(ts,calcfc), TightOpt, OptTS), "freq" when it has frequencies (cclib
+    vibfreqs), "td" when it has excited states (cclib etenergies); [] for a single point.
+
+    Parameters
+    ----------
+    data : cclib ccData
+        One step (split_logfile).
+
+    Returns
+    -------
+    list of str
+        "opt", "freq", "td" in that order, those read; [] for a single point.
+    """
+    words = []
+    for keyword in data.metadata.get("keywords") or []:
+        words += re.split(r"[\s/,()=]+", str(keyword).lower())
+    kinds = []
+    if any(word.startswith("opt") or word.endswith("opt") for word in words if word):
+        kinds.append("opt")
+    if getattr(data, "vibfreqs", None) is not None:
+        kinds.append("freq")
+    if getattr(data, "etenergies", None) is not None:
+        kinds.append("td")
+    return kinds
+
+
+def _fits(types: list[str], kinds: list[str]) -> bool:
+    """Whether a step whose kinds read are ``kinds`` can have the YAML types ``types``: every kind a type claims is
+    read, and a single point (sp, sp_es) is neither an optimization nor a frequency job; it may have excited states
+    (the TD of a cLR or external-iteration single point). nmr is not checked.
+
+    The two single-point types differ in the charge check (quality_check_engine.conformity.tests): sp, a single point
+    of an ion or of the neutral molecule in another medium, is exempt from the charge and multiplicity checks; sp_es,
+    the ground state in the solvent frozen by an excited state of the same molecule, is checked like the other logs."""
+    for t in types:
+        if t not in TYPE_KINDS:
+            continue
+        if not TYPE_KINDS[t] <= set(kinds) or (t in SINGLE_POINT_TYPES and {"opt", "freq"} & set(kinds)):
+            return False
+    return True
+
+
+def _orders_that_fit(types: list[str], kinds: list[list[str]], limit: int = 2) -> list[tuple[str, ...]]:
+    """Distinct orders of ``types`` whose type k fits step k (_fits), in alphabetical order; at most ``limit``.
+
+    Why: the permutations of the list were tried one by one until 21/12/2026 (Codex review of ce581b5, finding F2):
+    repeated types gave the same order many times, and 12 steps meant 479 001 600 permutations. Here a type is put
+    at step k only if it fits that step, each distinct type once per step, and the search stops at ``limit`` orders
+    (two is enough to stop the report: ambiguity); a set of remaining types that fits no end of the list is not
+    tried again from the same step.
+    """
+    remaining = {t: types.count(t) for t in sorted(set(types))}
+    found, order, dead = [], [], set()
+
+    def search(k: int) -> bool:
+        """Whether an order of the remaining types fits steps k, k+1, ...; adds the orders found."""
+        if k == len(kinds):
+            found.append(tuple(order))
+            return True
+        state = (k, tuple(remaining.values()))
+        if state in dead:
+            return False
+        any_fit = False
+        for t in remaining:
+            if remaining[t] and _fits([t], kinds[k]):
+                remaining[t] -= 1
+                order.append(t)
+                any_fit |= search(k + 1)
+                order.pop()
+                remaining[t] += 1
+                if len(found) >= limit:
+                    return True
+        if not any_fit:
+            dead.add(state)
+        return any_fit
+
+    search(0)
+    return found
+
+
+def step_types(types: list[str], kinds: list[list[str]], logfile: str) -> list[list[str]]:
+    """The YAML types of each step of a log file, checked against what each step is.
+
+    As many steps as types: step k gets type k when that order fits what is read (even if another order fits too:
+    [td, td_es] on two steps with excited states); when it does not and exactly one other order does, that order is
+    used, with a warning. One step: it gets every type, checked together (ORCA Opt Freq in one job; a Gaussian file
+    whose next steps did not terminate, so that [opt, freq] on its only completed optimization stops). The report
+    stops when the types do not fit the steps, when the YAML order does not fit and several other orders do, or when
+    the numbers of steps and types differ.
+
+    Why (Thomas Cauchy, 20/12/2026): QuChemReport was meant to type the steps in the order of the list; from 06/09/2025
+    (5ece197) to 20/12/2026 every step got the whole list, so that the Freq step of a Gaussian Link1 file was also an
+    optimization (a candidate of the energy zero, Codex review of 71405f4, finding B1), and a list with sp exempted
+    every step of its file from the charge check: a cation single point declared [opt, sp] became the reference, and
+    both steps of an optimization followed by a cation single point escaped the check. Users can give the types in
+    the wrong order: a single order that fits is taken ("si un seul ordre correspond, on inverse pour coller à ce qui
+    est détecté"), an ambiguity stops ("en cas d'ambiguïté, arrêter et demander la clarification").
+
+    Parameters
+    ----------
+    types : list of str
+        The types of the YAML entry.
+    kinds : list of list of str
+        kinds_read of each step.
+    logfile : str
+        For the messages.
+
+    Returns
+    -------
+    list of list of str
+        The types of each step.
+
+    Raises
+    ------
+    ScanlogException
+        The types do not fit the steps, or several orders fit.
+    """
+    name = os.path.basename(logfile)
+    read = "; ".join(f"step {k + 1}: {', '.join(found) or 'single point'}" for k, found in enumerate(kinds))
+    given = f"[{', '.join(types)}]"
+    if len(kinds) == 1:
+        if _fits(types, kinds[0]):
+            return [list(types)]
+        raise ScanlogException(f"'{name}' does not match its type {given} in the YAML file: read {read}. "
+                               "Give the type of what the log contains (opt, freq, td, sp, with _es for an excited "
+                               "state).")
+    if len(kinds) != len(types):
+        raise ScanlogException(f"'{name}' has {len(kinds)} steps ({read}) and {len(types)} type(s) {given} in the "
+                               "YAML file: give one type per step, in the order of the steps.")
+    if all(_fits([t], k) for t, k in zip(types, kinds)):
+        return [[t] for t in types]
+    orders = _orders_that_fit(types, kinds)
+    if len(orders) == 1:
+        messages.warning(f"'{name}': the types {given} of the YAML file do not follow its steps ({read}); "
+                         f"the order read is used: [{', '.join(orders[0])}].")
+        return [[t] for t in orders[0]]
+    why = "no order of these types fits them" if not orders else \
+        "several orders fit them, among them " + " and ".join(f"[{', '.join(o)}]" for o in orders)
+    raise ScanlogException(f"'{name}': the types {given} of the YAML file and its steps ({read}): {why}. Give the "
+                           "type of each step, in the order of the steps.")
+
+
 def logfile_to_obj(logfile):
     """Read one step file into a LogData model.
 
@@ -1152,6 +1307,7 @@ def logfile_to_obj(logfile):
     data_json = json.loads(data.writejson())
     # construct raw data object 
     data_model = full_report(logfile, data_json, data)
+    data_model.metadata.kinds_read = kinds_read(data)
     thermal = _electronic_thermal_energy(logfile)
     if thermal is not None:
         data_model.results.freq.electronic_thermal_energy = thermal
@@ -1237,8 +1393,10 @@ def quality_check_lvl2(data_model: LogData, program):
 def process_logfile(config: Config, logfile, logfile_idx, log_storage_path=""):
     """Split and read one log file of the YAML file.
 
-    Every step of the file gets the type given in the YAML file (a note is printed when
-    the file has several steps) and the index of its YAML entry (``metadata.config_idx``).
+    Each step gets its types (step_types: step k the k-th type of the YAML entry, checked against what the step
+    is, kinds_read; the only order that fits when the YAML order does not, with a warning; a file of one step
+    every type of the entry) and the index of its YAML entry (``metadata.config_idx``); a note gives the types of
+    the steps when the file has several.
 
     Parameters
     ----------
@@ -1260,7 +1418,7 @@ def process_logfile(config: Config, logfile, logfile_idx, log_storage_path=""):
     ------
     ScanlogException
         No completed calculation in the file (message naming the missing termination
-        line), or a step that cclib cannot read.
+        line), a step that cclib cannot read, or types that do not fit the steps (step_types).
     """
     program = config.program
 
@@ -1285,12 +1443,10 @@ def process_logfile(config: Config, logfile, logfile_idx, log_storage_path=""):
     data_list = []
     file_version = None     # version of the program: in the first step only for Gaussian (below)
     
-    if len(log_files) > 1:
-        messages.note(f"'{logfile}' contains {len(log_files)} steps; each one is read as a separate log "
-              f"with the type {config.logfiles[logfile_idx].type} given in the YAML file.")
+    models = []
     for step, log in enumerate(log_files):
         try:
-            data_model: LogData = logfile_to_obj(log)
+            models.append(logfile_to_obj(log))
         except ScanlogException:
             raise
         except Exception as err:
@@ -1299,12 +1455,17 @@ def process_logfile(config: Config, logfile, logfile_idx, log_storage_path=""):
                 f"Reading of '{logfile}' (step {step + 1}/{len(log_files)}) failed in cclib: "
                 f"{type(err).__name__}: {err}. Check this log file (or remove it from the YAML file)."
             ) from err
+    types = step_types(config.logfiles[logfile_idx].type, [m.metadata.kinds_read for m in models], logfile)
+    if len(log_files) > 1:
+        messages.note(f"'{logfile}' contains {len(log_files)} steps; each one is read as a separate log, with its "
+                      "type: " + ", ".join(f"step {k + 1} {', '.join(t)}" for k, t in enumerate(types)) + ".")
+    for step, data_model in enumerate(models):
         data_model.metadata.config_idx = logfile_idx
         # Name shown in the report and messages: the file given in the YAML file, not the
         # temporary step file (OPT_step_0.log), with the step for multi-step logs
         data_model.metadata.log_file = os.path.basename(logfile) + (
             f" (step {step + 1})" if len(log_files) > 1 else "")
-        data_model.comp_details.general.job_type = config.logfiles[logfile_idx].type   
+        data_model.comp_details.general.job_type = types[step]
         # Gaussian prints its version once, in the header of the first step: the default grid of the steps after a
         # Link1 is named with the version of the file. Found on 17/12/2026 by the snapshots hcn_ts and camphor_g09:
         # "Gaussian default" beside "Gaussian 09 default" was shown as a difference between the logs (same cause as

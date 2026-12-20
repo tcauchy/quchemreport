@@ -33,8 +33,20 @@ list of options`** The file given with `-c` cannot be read.
 
 **`No completed gaussian calculation found in '...': the termination marker 'Normal termination'
 is missing`** (ORCA: `Timings for individual modules:`). The calculation did not finish: look at
-the end of the log. An interrupted last step of a multi-step log only gives the warning
-`the last step of ... has no ... (interrupted job?); it is ignored`.
+the end of the log. An interrupted last step of a multi-step log gives the warning
+`the last step of ... has no ... (interrupted job?); it is ignored`; the types of the YAML file must
+then be those of the completed steps (a Gaussian `opt freq` job without its frequencies: `opt`),
+otherwise the report stops with one of the messages below.
+
+**`'...' does not match its type [...] in the YAML file: read step 1: ...`**, **`'...' has n steps (...) and m
+type(s) [...]`**, **`'...': the types [...] of the YAML file and its steps (...): ...`** A type of the YAML file is
+not what the log contains, read through cclib: an optimization (route or keywords), frequencies, excited states, or
+a single point (neither an optimization nor frequencies; it may have excited states: the TD step of a cLR file is
+`td_es`, its single point `sp_es`). Give one type per step, in the order of the steps (a Gaussian `opt freq` job has
+two steps: `[opt, freq]`); `sp` and `sp_es` are for a single point only; `nmr` is not checked ([the YAML
+configuration file](configuration.md#logfiles-required)). The order of the YAML file is kept whenever it fits. The
+warning **`the order read is used`** means that the types were given in another order than the steps, and that only
+one order fits them; the message **`several orders fit them, among them ...`** gives two of the orders that fit.
 
 **`Reading of '...' (step k/n) failed in cclib`** The log could not be read. Check
 that it is a complete output of the program declared in `program`.

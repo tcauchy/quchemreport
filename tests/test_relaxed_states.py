@@ -9,18 +9,22 @@ import gzip
 import io
 import os
 import re
+import tempfile
 from types import SimpleNamespace
 
 import pytest
 from pylatex import Section
 
+from quchemreport.config.config import Config
 from quchemreport.data_enrichment import compute, relaxed_states
+from quchemreport.parser_engine.scanlog import process_logfile_list, step_types
+from quchemreport.quality_check_engine import conformity
 from quchemreport.data_enrichment.optimized_excited_states import compute_optimized_state_energies
 from quchemreport.report_generator import export_json
 from quchemreport.report_generator.optimized_excited_states import render_relaxed_states
 from quchemreport.utility_services.computed_data import init_computed_data
 from tests.datafiles import DATA
-from tests.helpers import read_steps
+from tests.helpers import read_steps, report_config
 
 EV = 27.211386245988      # CODATA 2022
 
@@ -51,13 +55,22 @@ def final_energy(relpath):
     return last(r"FINAL SINGLE POINT ENERGY\s+(-?\d+\.\d+)", relpath)
 
 
-def computed(logs, change=None):
+def computed(logs, change=None, forced_types=False):
     """ComputedData with the relaxed states of logs, a list of (path, types); the first one is the reference, the
-    optimized state is the first of its log (none for sp_es, as in the YAML file). change(computed_data): alter the parsed values before the computation."""
+    optimized state is the first of its log (none for sp_es, as in the YAML file). change(computed_data): alter the parsed values before the computation.
+
+    The types of each step are given as the program gives them (scanlog.step_types: step k the k-th type); until
+    21/12/2026 this helper gave every step the whole list, so that the tests of the multi-step files did not follow
+    the reading of the program (Codex review of ce581b5, finding F3). The log names have no step: see
+    test_link1_file_read_from_the_yaml_file for the names of the program. forced_types: every step gets the whole list,
+    unchecked, for the tests of a guard after the reading against types that the reading now refuses."""
     models = []
     for k, (path, types) in enumerate(logs):
-        for model in read_steps(path, "gaussian" if path.startswith("gaussian") else "orca"):
-            model.comp_details.general.job_type, model.metadata.config_idx = list(types), k
+        steps = read_steps(path, "gaussian" if path.startswith("gaussian") else "orca")
+        given = [list(types)] * len(steps) if forced_types else \
+            step_types(list(types), [m.metadata.kinds_read for m in steps], path)
+        for model, step_type in zip(steps, given):
+            model.comp_details.general.job_type, model.metadata.config_idx = step_type, k
             model.metadata.log_file = os.path.basename(path)
             models.append(model)
     config = SimpleNamespace(logfiles=[SimpleNamespace(excited_state_number=1 if any("_es" in t and t != "sp_es" for t in types) else None)
@@ -259,7 +272,9 @@ def test_tda_and_full_tddft_are_not_mixed():
 
 
 def test_no_adiabatic_energy_without_an_optimized_ground_state():
-    cd = computed([(H + "OPT.log", ["sp"]), (H + "TD.log", ["td"]), (H + "OPT_ES1.log", ["opt_es"])])
+    """The ground state computed by a single point only. The optimization OPT.log stands for it, typed sp: the reading
+    refuses that type since 20/12/2026 (scanlog.step_types), so the type is forced."""
+    cd = computed([(H + "OPT.log", ["sp"]), (H + "TD.log", ["td"]), (H + "OPT_ES1.log", ["opt_es"])], forced_types=True)
     s1 = states(cd)["S1"]
     assert s1.adiabatic is None and "no optimization of the ground state" in s1.reasons["adiabatic"]
     assert s1.stokes_shift is not None
@@ -339,14 +354,15 @@ def test_ground_state_optimizations_that_disagree(caplog):
 
 
 def test_frequency_step_is_not_the_energy_zero():
-    """Decision D1 (Codex review of aad557c, finding B3): every step of a multi-step file carries the types of its YAML
-    entry, [opt, freq] for an optimization then frequencies. A step that is not an optimization (cclib optdone not
-    true) is not the energy zero. ORCA 7 acetone FREQ.out (a frequency job, optdone not set) declared [opt, freq] and
-    listed first, the case of a frequency step before the optimization: the zero is OPT_FREQ.out, 4.018975 eV, not
-    the 4.020352 eV of FREQ.out (5.06e-5 hartree apart, SCF settings)."""
+    """Decision D1 (Codex review of aad557c, finding B3): a step that is not an optimization (cclib optdone not true)
+    is not the energy zero. ORCA 7 acetone FREQ.out (a frequency job, optdone not set) declared [opt, freq] and
+    listed first: the zero is OPT_FREQ.out, 4.018975 eV, not the 4.020352 eV of FREQ.out (5.06e-5 hartree apart, SCF
+    settings). Since 20/12/2026 the reading refuses that declaration (scanlog.step_types; test_step_types
+    test_frequency_job_declared_as_an_optimization_stops) and gives the Freq step of a Gaussian opt freq job the type
+    freq alone; the guard of role E is kept, tested here with the types forced."""
     o = "orca7/acetone/"
     cd = computed([(o + "FREQ.out", ["opt", "freq"]), (o + "OPT_FREQ.out", ["opt", "freq"]), (o + "TD.out", ["td"]),
-                   (o + "OPT_ES1.out", ["opt_es"])])
+                   (o + "OPT_ES1.out", ["opt_es"])], forced_types=True)
     s1 = states(cd)["S1"]
     assert s1.ground_state_log_file == "OPT_FREQ.out"
     assert s1.adiabatic == pytest.approx((final_energy(o + "OPT_ES1.out") - final_energy(o + "OPT_FREQ.out")) * EV, abs=1e-5)
@@ -647,6 +663,41 @@ def test_link1_file_gives_each_step_its_role():
     assert "several calculations" in rows(cd)["external iteration"].reasons["vertical_emission"]
     lr = rows(cd)["linear response"]
     assert lr.emission_log_file == "TD_ES1.log" and lr.vertical_emission == pytest.approx(excitation(E_AC + "TD_ES1.log"), abs=1e-4)
+
+
+def test_link1_file_read_from_the_yaml_file():
+    """The Link1 file [td_es, sp_es] read as the program reads it: the YAML entries (Config), the types given step by
+    step (scanlog.process_logfile_list, step_types), the conformity checks, then the relaxed states; the energies from
+    the log text (Codex review of ce581b5, finding F3: no test went through the reading of the types of a multi-step
+    file with excited states)."""
+    logs = ACETALDEHYDE + CLR[:1] + [(E_AC + "LINK1_ES1_cLR.log", ["td_es", "sp_es"])]
+    entries = [{"path": path, "type": types} for path, types in logs]
+    for entry in entries:
+        if set(entry["type"]) & {"opt_es", "freq_es", "td_es"}:
+            entry["excited_state_number"] = 1
+    entries[0]["reference"] = True
+    config = Config(**report_config(entries))
+    with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+        models = process_logfile_list(config, tmp)[1]
+        validated = conformity.tests(models, config)
+        cd = init_computed_data(len(models))
+        cd.metadata.log_files = [m.metadata.log_file for m in models]
+        cd.metadata.ref_log_file_idx = validated.ref_log_file_idx
+        compute.extract_simple_data(models, models[validated.ref_log_file_idx], cd)
+        compute_optimized_state_energies(cd, models, config)
+        relaxed_states.compute_relaxed_states(cd, config, [m.metadata.config_idx for m in models])
+    assert [(m.metadata.log_file, m.comp_details.general.job_type) for m in models] == [
+        ("OPT_FREQ.log (step 1)", ["opt"]), ("OPT_FREQ.log (step 2)", ["freq"]), ("TD.log", ["td"]),
+        ("OPT_FREQ_ES1.log (step 1)", ["opt_es"]), ("OPT_FREQ_ES1.log (step 2)", ["freq_es"]), ("TD_ES1.log", ["td_es"]),
+        ("TD_cLR.log", ["td"]), ("LINK1_ES1_cLR.log (step 1)", ["td_es"]), ("LINK1_ES1_cLR.log (step 2)", ["sp_es"])]
+    link, ground = E_AC + "LINK1_ES1_cLR.log", scf(E_AC + "OPT_FREQ.log")
+    clr = rows(cd)["cLR"]
+    assert clr.adiabatic == pytest.approx((last(CORRECTED, link) - ground) * EV, abs=1e-6)
+    # the last SCF of the file is that of step 2, the ground state in the solvent frozen by S1
+    assert clr.vertical_emission == pytest.approx((last(CORRECTED, link) - scf(link)) * EV, abs=1e-6)
+    assert clr.emission_log_file == "LINK1_ES1_cLR.log (step 2)" and clr.emission_regime == "non-equilibrium"
+    lr = rows(cd)["linear response"]
+    assert lr.vertical_emission == pytest.approx(excitation(E_AC + "TD_ES1.log"), abs=1e-4)
 
 
 def test_ground_state_in_equilibrium_gives_no_emission():

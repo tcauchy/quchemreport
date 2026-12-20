@@ -136,7 +136,10 @@ are incomplete`, X being the excitation amplitudes). Leave the parts that need n
 3. `logfiles`: paths relative to the folder where the command will run; `reference: true` on the
    ground state optimization (optional, at most one: without it, the `[opt, freq]`, `opt` or `freq`
    entry is taken; mark it when several ground-state logs could serve); a multi-step log is one entry
-   with a list of types (`[opt, freq]`).
+   with one type per step, in the order of the steps (`[opt, freq]` for a Gaussian `opt freq` job, whose 2
+   "Normal termination" are its two steps); an ORCA `! Opt Freq` job is one step, `[opt, freq]` too.
+   quchemreport checks each type against the step: types given in another order than the steps are put
+   in the only order that fits, with a warning; otherwise, when they disagree, it stops.
 4. `excited_state_number` (required for `opt_es`, `freq_es` and `td_es`, forbidden otherwise, `sp_es`
    alone included; `[td_es, sp_es]` in one file takes it) is the rank of the optimized state among
    **all** the excited states of that log, singlets and triplets together, in increasing energy.
