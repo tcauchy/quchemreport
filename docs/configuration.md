@@ -61,7 +61,9 @@ optimization). The molecule section, the orbitals, the MEP and the Fukui functio
 should contain the basis set and the MO coefficients (see [the manual, section 2](manual/manual.md#2-preparing-the-calculations)), read
 from its step of type `opt` or `freq` (the first that has them when there are two, never a single point of the
 same file); if it does not, another log with them, with the same charge,
-multiplicity, medium, geometry and orientation, is used for the pictures (a note names it); without
+multiplicity, medium, geometry and orientation, and the same SCF energy within 1e-4 hartree (the same electronic
+state: not the last SCF of an external iteration, in the field of an excited state), is used for the pictures (a
+note names it); without
 one, the report has no orbital, MEP or Fukui pictures.
 
 `reference: true` is optional. Without it, quchemreport takes the entry of type `[opt, freq]`, else

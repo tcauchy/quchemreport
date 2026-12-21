@@ -39,8 +39,8 @@ accepted but not tested: a warning and the report say so.
 QuChemReport can only show what the program printed, and every picture is rebuilt from the basis
 set and the MO coefficients: **these must be printed** in the reference calculation, and in every
 calculation whose densities are drawn. When the reference has none, the pictures of the molecule use another
-ground-state calculation that has them (same charge, multiplicity, medium, geometry and orientation, a TD log
-included), named in a note; with none, the report has no orbital, MEP or Fukui pictures. All the calculations must use the same functional, with the
+ground-state calculation that has them (same charge, multiplicity, medium, geometry and orientation, and the same
+SCF energy within 10$^{-4}$ hartree, a TD log included), named in a note; with none, the report has no orbital, MEP or Fukui pictures. All the calculations must use the same functional, with the
 same dispersion correction, the same basis set and the same solvent model (or all in the gas
 phase), with one program; QuChemReport stops otherwise.
 

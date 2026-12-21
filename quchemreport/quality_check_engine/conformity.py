@@ -30,7 +30,7 @@ from quchemreport.utility_services.errors import QuchemreportError
 import numpy as np
 
 from quchemreport.utility_services.geometry import same_geometry, superposition_rmsd
-from quchemreport.utility_services.parameters import SAME_CONFORMER_RMSD
+from quchemreport.utility_services.parameters import SAME_CONFORMER_RMSD, SAME_STATE_SCF_TOLERANCE
 from quchemreport.utility_services.validated_data import ValidatedData
 from quchemreport.utility_services import messages
 from quchemreport.utility_services.naming import emitting_state_index
@@ -963,8 +963,17 @@ def select_reference_data(data: ExtractedData, reference_id):
 
     The reference itself is used when it has the MO coefficients and the basis set;
     otherwise the first other model of the same charge, multiplicity, geometry (orientation
-    included, see same_geometry) and solvent that has them. When none has them, a warning
-    is printed and the grid pictures are skipped.
+    included, see same_geometry), solvent and SCF energy (within SAME_STATE_SCF_TOLERANCE)
+    that has them; the level of theory and basis set are those of every log (check_theory).
+    When none has them, a warning is printed and the grid pictures are skipped.
+
+    Why the SCF energy (Thomas Cauchy, 21/12/2026, with finding B1 of the Codex review of
+    ce581b5): the other conditions do not make the same electronic state. The last SCF of a
+    Gaussian external iteration (TD with scrf=externaliteration) at the geometry of the
+    reference, in the same solvent, is the ground state in the reaction field of the excited
+    state: h2co in water, 1.75e-3 hartree above the optimization (tests/data/gaussian/h2co/
+    OPT_noMO_TD_EI_SP_LINK1, step 2); until then its orbitals were drawn as those of the ground
+    state. A log that fails on its energy alone is named in a note.
 
     Parameters
     ----------
@@ -983,7 +992,9 @@ def select_reference_data(data: ExtractedData, reference_id):
     solvent_ref = ref_model.comp_details.general.solvent
     package_ref = data.packages[reference_id]
 
-    def usable(i):
+    energy_ref = ref_model.results.wavefunction.total_molecular_energy
+
+    def same_state(i):
         """Whether model i has the orbitals, basis set, charge, multiplicity, geometry and solvent of the reference."""
         general = models[i].comp_details.general
         return (len(data.MO_coeff[i]) in (1, 2)
@@ -992,6 +1003,26 @@ def select_reference_data(data: ExtractedData, reference_id):
                 and data.multiplicities[i] == multiplicity_ref
                 and same_geometry(models[i], ref_model)
                 and general.solvent == solvent_ref)
+
+    def energy_gap(i):
+        """|SCF energy of model i - that of the reference| (hartree), None when one is not read."""
+        energy = models[i].results.wavefunction.total_molecular_energy
+        return None if energy is None or energy_ref is None else abs(energy - energy_ref)
+
+    def usable(i):
+        """same_state, and the same SCF energy for another model than the reference."""
+        if not same_state(i):
+            return False
+        if i == reference_id:
+            return True
+        gap = energy_gap(i)
+        if gap is None or gap > SAME_STATE_SCF_TOLERANCE:
+            messages.note(f"{models[i].metadata.log_file} has orbitals at the geometry of the reference, but its SCF energy "
+                          + ("is not read" if gap is None else f"differs by {gap:.2e} hartree")
+                          + " (another electronic state, or the solvent polarized by an excited state): its orbitals are "
+                          "not used for the pictures of the reference.")
+            return False
+        return True
 
     data_for_discretization = None
     MO_coeff_ref = []
@@ -1005,7 +1036,7 @@ def select_reference_data(data: ExtractedData, reference_id):
             ao_names_ref = models[i].comp_details.general.ao_names
             if i != reference_id:
                 messages.note(f"the reference log has no MO coefficients or basis set; the grids use "
-                      f"{models[i].metadata.log_file} (same charge, multiplicity, geometry, orientation and solvent).")
+                      f"{models[i].metadata.log_file} (same charge, multiplicity, geometry, orientation, solvent and SCF energy).")
             else:
                 messages.debug("A reference data has been selected for the discretization process:", models[i].metadata.log_file)
             break

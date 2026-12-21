@@ -96,7 +96,8 @@ theory, then chooses the reference log:
   when several are), never a single point of the same file (Codex review of ce581b5, finding B1);
 - `select_reference_data` chooses the model used for the grid computations: the reference
   itself if it has the basis set and the MO coefficients, otherwise another log of the same
-  charge, multiplicity, geometry (orientation included) and solvent that has them;
+  charge, multiplicity, geometry (orientation included), solvent and SCF energy
+  (`SAME_STATE_SCF_TOLERANCE`) that has them;
   `check_basis_and_MO_coefficients` checks that this basis set can be put on a grid.
 
 The result is a `ValidatedData` object (`utility_services/validated_data.py`).

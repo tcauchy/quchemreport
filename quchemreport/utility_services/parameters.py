@@ -7,6 +7,7 @@ defaults of YAML options and the thresholds used by several modules are written 
 (review step 3c, 29/11/2026; before, each was repeated in two to four modules): SPECTRUM_FWHM,
 SELECTION_BAND_SHARE, SELECTION_MAX_STATES, DEFAULT_NPROC, IMAGE_SIZE, ISC_WINDOW_EV,
 CHIRAL_ROTATORY_STRENGTH, CHIRAL_MIRROR_RMSD, GAUGE_DISAGREEMENT_THRESHOLD, SAME_GEOMETRY_ATOL, SAME_CONFORMER_RMSD,
+SAME_STATE_SCF_TOLERANCE,
 PRINTED_AMPLITUDE_VALUES_CUTOFF, PRINTED_AMPLITUDE_TRANSITION_DENSITY_CUTOFF, PRINT_EVERY_AMPLITUDE. DEFAULT_SURFACE_COLORS the default colours of the
 iso-surfaces (output.colors overrides them: settings.surface_colors), DEFAULT_ISOVALUES and
 ISOVALUE_TOLERANCE their iso-values (output.isovalues: settings.isovalue_rules), colors those of the dipole
@@ -97,6 +98,21 @@ SAME_GEOMETRY_ATOL = 1e-4
 # repulsion energy does not separate (1,3-butanediol, MMFF, 1.5e-6 relative) is 0.35 A apart,
 # and the mirror image of HCFClBr 1.23 A. 0.01 A is 18 times above the first and 35 below the second.
 SAME_CONFORMER_RMSD = 0.01
+# A log lends its orbitals to a reference without them (conformity.select_reference_data) only when their SCF
+# energies agree within this (hartree): same charge, multiplicity, geometry, medium and level of theory do not
+# make the same electronic state (Thomas Cauchy, 21/12/2026, with finding B1 of the Codex review of ce581b5).
+# Measured on 21/12/2026 on the 161 pairs of tests/data at the ground-state geometry with the same charge,
+# multiplicity, medium, level of theory, basis set and coordinates (studies/2026-12-21-same-state-scf): the same
+# state agrees below 6e-12 hartree in Gaussian 09 and differs by 5.1e-6 to 7.3e-5 in ORCA between an optimization
+# and a single point (noise of the final COSX integration with the SCF settings, studies/2026-12-20-reference-
+# tolerance; it does not change the orbitals); another state starts at 8.9e-4: the ground state in the reaction
+# field of an excited state (last SCF of a Gaussian external iteration: acetaldehyde in ethanol 8.9e-4, h2co in
+# water 1.75e-3), UHF against ROHF (4.6e-3). Any value from 8.5e-5 to 8.9e-4 splits them the same way; 1e-4, a round
+# value chosen by Thomas Cauchy (21/12/2026), is 1.4 times above the largest difference of the same state (and the
+# MP2 / RI-MP2 pair, 8.4e-5) and 9 times below the smallest of another state. Not reference_roles.GROUND_STATE_TOLERANCE (1e-6):
+# that one decides whether two energies are interchangeable in a value of the report; this one whether two logs
+# describe the same wavefunction.
+SAME_STATE_SCF_TOLERANCE = 1e-4
 # Rotational symmetry number of a geometry (data_enrichment.thermochemistry.geometry_symmetry_number): a proper
 # rotation is a symmetry of the molecule when it brings every atom within this distance (Angstrom) of an atom of the
 # same element. Measured on 18/12/2026 on the 26 frequency logs of tests/data (audit finding F-SCI-5,
