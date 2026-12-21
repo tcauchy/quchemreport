@@ -1,0 +1,33 @@
+%Chk=OPT_noMO_TD_EI_SP_LINK1
+%NProcShared=2
+%mem=2GB
+#p PBE1PBE/6-31G(d) opt scrf=(solvent=water)
+
+OPT in water without the orbitals, then an external iteration and the neutral at the optimized geometry (Link1; B1 SCF energy check, 21/12/2026)
+
+0 1
+C 0.000 0.000 -0.530
+O 0.000 0.000 0.680
+H 0.000 0.940 -1.120
+H 0.000 -0.940 -1.120
+
+--Link1--
+%Chk=OPT_noMO_TD_EI_SP_LINK1
+%NProcShared=2
+%mem=2GB
+#p PBE1PBE/6-31G(d) td=(nstates=3,root=1) scrf=(solvent=water,externaliteration) pop=full gfprint geom=check guess=read
+
+External iteration on S1 with the orbitals: the last SCF is the ground state in the reaction field of S1 (Link1)
+
+0 1
+
+--Link1--
+%Chk=OPT_noMO_TD_EI_SP_LINK1
+%NProcShared=2
+%mem=2GB
+#p PBE1PBE/6-31G(d) scrf=(solvent=water) pop=full gfprint geom=check
+
+Neutral single point in water with the orbitals at the geometry of the optimization (Link1)
+
+0 1
+

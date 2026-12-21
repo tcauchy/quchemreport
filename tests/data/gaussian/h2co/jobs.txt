@@ -17,3 +17,4 @@ TD_noMO OPT_noMO
 SPplus_permuted
 OPT_SPplus_LINK1
 OPT_noMO_SP_SPplus_LINK1
+OPT_noMO_TD_EI_SP_LINK1
