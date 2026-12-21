@@ -13,3 +13,6 @@ FREQ_ES1 OPT_ES1
 TD_B3LYP OPT
 SPplus_startgeom
 OPT_noMO
+# TD without guess=read (Harris guess, OPT geometry typed to 1e-6 A), with and without pop=full gfprint: MO phases of another SCF (phase point, 21/12/2026, jobs 66000 and 66007)
+TD_noread
+TD_noread_noMO

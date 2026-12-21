@@ -1,0 +1,9 @@
+! PBE0 def2-SVP
+%pal nprocs 4 end
+%maxcore 2000
+%tddft
+ tprint 1e-8
+ nroots 10
+ printlevel 3
+end
+* xyzfile 0 1 OPT_FREQ.xyz

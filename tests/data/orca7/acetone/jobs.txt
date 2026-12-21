@@ -12,3 +12,5 @@ OPT_ET1_SOC OPT_ET1
 TD_B3LYP OPT_FREQ
 SPplus_startgeom
 OPT_FREQ_noMO
+# TD without Print[ P_Basis ] / Print[ P_MOs ] (no orbitals), from the same OPT_FREQ.xyz (phase point, 21/12/2026, job 66010)
+TD_noMO OPT_FREQ

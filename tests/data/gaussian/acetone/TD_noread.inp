@@ -1,0 +1,18 @@
+%NProcShared=4
+%mem=2GB
+#p PBE1PBE/6-31G(d) pop=full gfprint td=(nstates=10) IOp(9/40=4)
+
+TD acetone, Harris guess (no guess=read), geometry of OPT.log typed (standard orientation, 1e-6 A) (as TD, with pop=full gfprint)
+
+0 1
+C     -1.285218    -0.612628     0.000001
+C      0.000000     0.184889    -0.000006
+O      0.000000     1.396745     0.000002
+C      1.285218    -0.612628     0.000001
+H     -2.141379     0.064277     0.000003
+H     -1.331954    -1.265073     0.880328
+H     -1.331961    -1.265078    -0.880322
+H      1.331955    -1.265071     0.880329
+H      1.331960    -1.265080    -0.880321
+H      2.141379     0.064277     0.000000
+
