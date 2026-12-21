@@ -110,7 +110,8 @@ checkpoint: in one `Opt Freq=ReadIsotopes` job, Gaussian 09 reads the factor for
 drops it in the frequency step it adds, without any message (Gaussian 16 not checked).
 
 **Not needed.** The reference need not be a separate file (an `[opt, freq]` file: its first step
-with MO coefficients). Frequencies, single points and TD need no orbitals for their numbers; the Fukui pictures
+with MO coefficients; in an `[opt, sp]` file, the optimization, whose orbitals may come from the neutral single point
+as in the note above). Frequencies, single points and TD need no orbitals for their numbers; the Fukui pictures
 need those of the single points; a TD log without orbitals uses those of the pictures (the reference, or the log of the note above; fine with
 Gaussian `guess=read`, approximate with ORCA, which redoes the SCF). Effective core potentials
 (LANL2DZ, def2 on heavy atoms, `GenECP`) and implicit solvents (PCM, SMD, CPCM) are read.

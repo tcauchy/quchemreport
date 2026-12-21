@@ -143,9 +143,10 @@ where the implementation differs from the decision above. Each open point is to 
   escaped the charge and multiplicity checks (a cation single point typed `[sp, freq]` became the reference: acetone
   S1 got an adiabatic energy of -5.471 eV); settled on 20/12/2026 by the types given step by step and checked against
   each step (scanlog.step_types: such a declaration stops), except that in a multi-step entry the reference
-  model is its first step with orbitals, which can still be an ion single point, and that a word of an ORCA
-  comment on the input line is read as an optimization keyword (Codex review of ce581b5, findings B1 and B2,
-  [science] points of their own); the fallback of N to the reference is not checked for geometry or kind of
+  model was its first step with orbitals, which could be an ion single point (Codex review of ce581b5, finding
+  B1; settled on 21/12/2026: the reference model is the step typed `opt` or `freq`, and its orbitals come from
+  a log of the same state, conformity.select_reference_data), and that a word of an ORCA comment on the input
+  line is read as an optimization keyword (finding B2, a [science] point of its own); the fallback of N to the reference is not checked for geometry or kind of
   energy (with `checks.nuclear_repulsion: false`, acetone SPplus_startgeom gives I = 9.4358 eV against OPT) and
   gives no warning in the same medium; the cation and the anion can be matched with neutral molecules in two
   media, and the global indices then combine them; Z is not tied to the geometry of the energy zero when

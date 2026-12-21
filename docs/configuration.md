@@ -59,7 +59,8 @@ because its energy is usually the zero of the adiabatic and 0-0 energies and the
 ions (a `freq` log alone is accepted, but then gives no adiabatic nor 0-0 energy: that zero needs an
 optimization). The molecule section, the orbitals, the MEP and the Fukui functions are drawn from it. It
 should contain the basis set and the MO coefficients (see [the manual, section 2](manual/manual.md#2-preparing-the-calculations)), read
-from its first step that has them; if it does not, another log with them, with the same charge,
+from its step of type `opt` or `freq` (the first that has them when there are two, never a single point of the
+same file); if it does not, another log with them, with the same charge,
 multiplicity, medium, geometry and orientation, is used for the pictures (a note names it); without
 one, the report has no orbital, MEP or Fukui pictures.
 

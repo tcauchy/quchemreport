@@ -677,9 +677,9 @@ class Config(BaseModel):
         and one medium (quality_check_engine.conformity.check_automatic_reference), so that the order of the file
         does not decide the reference among them; it still decides among equivalent logs (by_priority). A single
         point of an ion typed [opt, sp] or [sp, freq] stops at the reading since 20/12/2026 (scanlog.step_types);
-        in a multi-step entry the reference model is its first step with orbitals, which can still be the single
-        point of an ion (conformity.reference_model_index; Codex review of ce581b5, finding B1, open point of the
-        decision record). An automatic choice is not a choice of the user: when two logs of a role disagree, the value is not
+        in a multi-step entry the reference model is the step typed opt or freq since 21/12/2026, not its first step
+        with orbitals, which could be the single point of an ion (conformity.reference_model_index; Codex review of
+        ce581b5, finding B1). An automatic choice is not a choice of the user: when two logs of a role disagree, the value is not
         given (reference_roles.choose), where a reference marked by the user would be used."""
         if any(entry.reference for entry in self.logfiles):
             return self

@@ -1560,11 +1560,19 @@ def align_atom_order(data_list, config: Config) -> None:
     (atom_order.atom_permutation); the others are left as read, and the conformity checks judge
     them. Optimized excited states have their own geometry and are left out (the maintainer set
     them aside on 06/12/2026, audit point A2).
+
+    The atoms are put in the order of the step of the reference entry that is an optimization or a
+    frequency calculation (the step that conformity.reference_model_index takes), not of its first
+    step, which can be the single point of an ion at another geometry (Codex review of ce581b5,
+    finding B1, 21/12/2026). The steps of one file list the atoms in the same order, so this changes
+    the result only when that single point is another conformer.
     """
     ground = [m for m in data_list if not EXCITED_GEOMETRY_TYPES & set(m.comp_details.general.job_type or [])
               and m.results.geometry.elements_3D_coords is not None]
     reference_idx = next((i for i, entry in enumerate(config.logfiles) if entry.reference), None)
-    reference = next((m for m in ground if m.metadata.config_idx == reference_idx), ground[0] if ground else None)
+    of_entry = [m for m in ground if m.metadata.config_idx == reference_idx]
+    reference = next((m for m in of_entry if {"opt", "freq"} & set(m.comp_details.general.job_type or [])),
+                     of_entry[0] if of_entry else ground[0] if ground else None)
     if reference is None:
         return
     for model in ground:

@@ -92,7 +92,8 @@ theory, then chooses the reference log:
   charges and multiplicities, presence of a ground state optimization). A failed test stops the program;
 - `select_reference_log` takes the log file marked `reference: true` in the YAML file (at most
   one; without it, `config.Config.choose_reference` has marked the `[opt, freq]`, `opt` or `freq`
-  entry) and `reference_model_index` its first step with MO coefficients;
+  entry) and `reference_model_index` its step typed `opt` or `freq` (the first with MO coefficients
+  when several are), never a single point of the same file (Codex review of ce581b5, finding B1);
 - `select_reference_data` chooses the model used for the grid computations: the reference
   itself if it has the basis set and the MO coefficients, otherwise another log of the same
   charge, multiplicity, geometry (orientation included) and solvent that has them;

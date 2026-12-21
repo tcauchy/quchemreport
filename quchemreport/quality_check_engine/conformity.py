@@ -884,9 +884,10 @@ def check_reference_type(logfile):
     to those of the other optimizations through check_charge and check_multiplicity. Until 20/12/2026
     a list of types with sp exempted every step of its file from these checks, so that a cation single
     point declared [sp, freq] or [opt, sp] passed; since then each step gets its own type, checked
-    against what it is (scanlog.step_types), and such a declaration stops at the reading. Still open
-    (Codex review of ce581b5, finding B1): in a multi-step entry the reference model is its first step
-    with orbitals (reference_model_index), which can be the single point of an ion.
+    against what it is (scanlog.step_types), and such a declaration stops at the reading. In a
+    multi-step entry the reference model was its first step with orbitals, which could be the single point
+    of an ion, until 21/12/2026 (Codex review of ce581b5, finding B1): it is now the step typed opt or
+    freq (reference_model_index).
 
     This narrow rule is a first step (Thomas Cauchy, 20/12/2026); the choice of the log by
     quchemreport for each use of the reference is in data_enrichment.reference_roles (zero-point
@@ -911,8 +912,22 @@ def check_reference_type(logfile):
 def reference_model_index(data: ExtractedData, config_reference_idx):
     """Index of the reference among the parsed models.
 
-    A log file of the YAML file may give several models (one per step): the first step of
-    the reference log file that has MO coefficients is taken, otherwise its first step.
+    A log file of the YAML file may give several models (one per step): the reference is the first
+    step of the reference log file whose own types are those of the optimized ground state (opt or
+    freq, no excited-state type; REFERENCE_GROUND_TYPES), the first of them with MO coefficients when
+    one has them. The orbitals of the grids may then come from another log of the same state
+    (select_reference_data).
+
+    Why (Codex review of ce581b5, finding B1, fixed 21/12/2026 with Thomas Cauchy): until then the first
+    step with MO coefficients was taken, whatever its type, so that the single point of an ion in the
+    file of the optimization became the reference: h2co SPplus then OPT in one file, typed [sp, opt],
+    gave the formula CH2O+ and the ionization energy of the neutral (10.663 eV) as an electron
+    affinity; an ORCA acetone OPT_FREQ without orbitals followed by the cation single point, typed
+    [opt, sp], made the cation (charge +1) the reference and drew its orbitals. The identity of the
+    molecule (charge, multiplicity, geometry, energies) comes from the step that is the optimized
+    ground state; its orbitals are borrowed only from a log of the same state (Thomas Cauchy,
+    21/12/2026: "un état fondamental bien décrit avec les bons paramètres"). Test:
+    tests/test_reference_step.py.
 
     Parameters
     ----------
@@ -931,8 +946,16 @@ def reference_model_index(data: ExtractedData, config_reference_idx):
         raise ConformityError(
             f"The reference log file (entry {config_reference_idx + 1} of logfiles in the YAML file) "
             "gave no calculation that could be read: check this log file.")
-    with_mo = [i for i in steps if len(data.MO_coeff[i]) in (1, 2)]
-    return with_mo[0] if with_mo else steps[0]
+    ground = [i for i in steps if set(data.job_types[i] or []) & REFERENCE_GROUND_TYPES
+              and not set(data.job_types[i] or []) & REFERENCE_EXCLUDED_TYPES]
+    if not ground:
+        # Not reached: check_reference_type (or Config.choose_reference) asks the entry for opt or freq, and
+        # scanlog.step_types gives each of its types to a step
+        raise ConformityError(
+            f"No step of the reference log file (entry {config_reference_idx + 1} of logfiles in the YAML file) "
+            "is a calculation of the optimized ground state (type opt or freq): check its types. " + REPORT_THE_BUG)
+    with_mo = [i for i in ground if len(data.MO_coeff[i]) in (1, 2)]
+    return with_mo[0] if with_mo else ground[0]
 
 
 def select_reference_data(data: ExtractedData, reference_id):
