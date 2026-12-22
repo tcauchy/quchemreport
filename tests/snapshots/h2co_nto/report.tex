@@ -290,7 +290,7 @@ T3&B1&156&64096&0.000&0.00&0.00&0.58&99.17&0.68&H-2$\to$L (99)\\%
 \end{minipage}%%
 \caption{Electron density difference (excited state minus ground state) of the excited states. Blue: excited electron; cream: hole. Surfaces at $\pm$0.0025 e/bohr$^{3}$, or at the value enclosing 15\,\% (50\,\%) of $|f|$ when 0.0025 encloses less (more); under each picture, its iso-value and the share of $|f|$ it encloses. (Source: TD\_T.log)}%
 \end{figure}%
-Natural transition orbitals (NTO) of TD.log. The pairs are the singular vectors of the printed amplitudes X + Y (X alone when the log prints no de{-}excitation Y: TDA, default printing; Plasser et al., J. Chem. Phys. 2014, 141, 024106, doi:10.1063/1.4885819), and their weights are normalized over them; the canonical orbitals of the reference must match the TD calculation. %
+Natural transition orbitals (NTO) of TD.log. The pairs are the singular vectors of the printed amplitudes X + Y (X alone when the log prints no de{-}excitation Y: TDA, default printing; Plasser et al., J. Chem. Phys. 2014, 141, 024106, doi:10.1063/1.4885819), and their weights are normalized over them; on the orbitals printed in the TD log. %
 Completeness of the printed amplitudes, sum of the squared X minus that of the de{-}excitations Y (1 when every amplitude is printed): S1 0.999 (1 amplitude); S2 0.997 (1 amplitude); S3 0.997 (1 amplitude); S4 0.979 (2 amplitudes). %
 Amplitudes below 0.1 not printed: approximate shapes; for more resilient results print in Gaussian every amplitude with IOp(9/40=4). %
 \textbf{Warning: the printed excitation amplitudes of S4 are incomplete; their NTO weights and shapes are approximate. Rerun the excited{-}state calculation with a lower printing threshold (Gaussian: IOp(9/40=4); ORCA: tprint 1e{-}8 in the \%tddft block). }%
@@ -322,7 +322,7 @@ Amplitudes below 0.1 not printed: approximate shapes; for more resilient results
 \end{minipage}%%
 \caption{Natural transition orbitals of the excited states: hole (left) and electron (right) of each pair, with its weight. Blue{-}grey and cream show opposite orbital phases; their absolute signs are arbitrary. Surfaces at $\pm$0.05 bohr$^{-3/2}$, or at the value enclosing 30\,\% (80\,\%) of $\psi^2$ when 0.05 encloses less (more); under each picture, its iso-value and the share of $\psi^2$ it encloses. (Source: TD.log)}%
 \end{figure}%
-Natural transition orbitals (NTO) of TD\_T.log. The pairs are the singular vectors of the printed amplitudes X + Y (X alone when the log prints no de{-}excitation Y: TDA, default printing; Plasser et al., J. Chem. Phys. 2014, 141, 024106, doi:10.1063/1.4885819), and their weights are normalized over them; the canonical orbitals of the reference must match the TD calculation. %
+Natural transition orbitals (NTO) of TD\_T.log. The pairs are the singular vectors of the printed amplitudes X + Y (X alone when the log prints no de{-}excitation Y: TDA, default printing; Plasser et al., J. Chem. Phys. 2014, 141, 024106, doi:10.1063/1.4885819), and their weights are normalized over them; on the orbitals printed in the TD log. %
 Completeness of the printed amplitudes, sum of the squared X minus that of the de{-}excitations Y (1 when every amplitude is printed): T1 1.001 (1 amplitude); T2 0.994 (1 amplitude); T3 0.998 (1 amplitude). %
 Amplitudes below 0.1 not printed: approximate shapes; for more resilient results print in Gaussian every amplitude with IOp(9/40=4). %
 \begin{figure}[H]%
