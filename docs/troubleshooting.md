@@ -153,10 +153,15 @@ pictures (given in the message).
 **`no excitation amplitudes in the log for the state(s) ...`** The program did not print the
 excitations of these states: no density difference nor charge-transfer indices for them.
 
-**`NTO skipped for ...: TD and reference orbitals/geometries are incompatible`** The TD
-calculation does not use the orbitals of the reference (other geometry, orientation,
-functional, basis set...). Run the TD from the checkpoint of the reference (Gaussian
-`geom=check guess=read`) or print the orbitals in the TD calculation.
+**`...: no EDD, transition density, NTO, Lambda, d_CT or q_CT: no orbitals in the TD log: ...`** The TD log has no
+orbitals, and those of the other logs may have other signs or another order than those of its amplitudes: ORCA redoes
+the SCF of a TD; Gaussian may start it from its own guess, read a checkpoint file of another calculation, or swap two
+degenerate orbitals even with `guess=read` (O2). Print the orbitals in the TD (Gaussian `pop=full gfprint`, ORCA
+`Print[ P_Basis ] 2` and `Print[ P_MOs ] 1`). The table (energies, f, R, main excitations) and the spectra are given.
+
+**`...: the orbitals of the TD log are not at the geometry of ...`** The TD has its orbitals, at another geometry or
+orientation than the reference, whose atoms the pictures are drawn with: run the TD at the geometry of the reference
+(Gaussian `geom=check`, ORCA the `.xyz` of the optimization).
 
 **`printed X amplitudes are incomplete`** The NTO weights and shapes are approximate: with
 Gaussian, add `IOp(9/40=4)` to the TD route; with ORCA, `tprint 1e-8` in the `%tddft` block.

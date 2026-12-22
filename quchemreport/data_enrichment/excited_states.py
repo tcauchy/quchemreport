@@ -4,7 +4,7 @@ transitions, density differences, NTO, rotatory strengths in the velocity gauge)
 Moved from compute.py, unchanged (step 7 of the review, 04/12/2026).
 """
 
-from typing import List
+from typing import List, Optional, Tuple
 import numpy as np
 from quchemreport.config.config import Config
 from quchemreport.data_enrichment import spectra, transition_densities
@@ -14,7 +14,7 @@ from quchemreport.utility_services.computed_data import ComputedData, NTOState, 
 from quchemreport.utility_services.log_data import LogData
 from quchemreport.utility_services.settings import Settings
 from quchemreport.utility_services.parameters import (SPECTRUM_FWHM, SELECTION_BAND_SHARE,
-                                                       SELECTION_MAX_STATES, SAME_GEOMETRY_ATOL,
+                                                       SELECTION_MAX_STATES,
                                                        PRINTED_AMPLITUDE_VALUES_CUTOFF,
                                                        PRINTED_AMPLITUDE_TRANSITION_DENSITY_CUTOFF)
 from quchemreport.utility_services.units import NM_PER_CM
@@ -367,7 +367,8 @@ def compute_ES_absorption_and_CD_spectrum(computed_data: ComputedData, log_idx: 
                 f"of the other gauge is drawn dashed.")
 
 
-def compute_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogData, config: Config, log_idx, step, nproc):
+def compute_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: Optional[LogData], config: Config, log_idx: int,
+                                   step: float, nproc: int, refused: Optional[str] = None) -> None:
     """Electron density differences, charge-transfer indices and transition dipoles of the
     selected excited states of one TD model.
 
@@ -385,7 +386,11 @@ def compute_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
     config : Config
     log_idx : int
     step : float
+        Grid step (bohr).
     nproc : int
+        Number of threads of the grids.
+    refused : str, optional
+        Why the TD log has none (_td_orbitals).
     """
     et_energies = computed_data.results.excited_states.et_energies[log_idx]
     et_oscs = computed_data.results.excited_states.et_oscs[log_idx]
@@ -419,18 +424,13 @@ def compute_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
     messages.debug(f"Excited states selected in {computed_data.metadata.log_files[log_idx]} (selection mode "
                    f"{selection.mode}): " + (", ".join(names) or "none"))
 
-    if ref_data is None:
-        messages.warning("transitions and EDD skipped: no log file with MO coefficients for the reference.")
-        mark(computed_data, "excited_states", "unavailable", "no log file with MO coefficients for the reference",
-             computed_data.metadata.log_files[log_idx])
-        return
-
     # The dipoles only give arrows of the (optional) dipole pictures: their absence
     # (e.g. ORCA read by a cclib without our transition dipole change, README) must not stop the EDD.
-    if et_eldips_raw is None:
+    if et_eldips_raw is None and not refused:
         messages.note("no electric transition dipoles in the log (e.g. ORCA): no ELDIP arrow.")
     
-    messages.info("Calculating the electronic density differences.")
+    if not refused:
+        messages.info("Calculating the electronic density differences.")
     
     if et_rotats is None:
         et_rotats = []
@@ -469,6 +469,11 @@ def compute_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
         mark(computed_data, "excited_states", "unavailable", f"weights of the excitations without their "
              f"coefficients for the state(s) {weights_only} (ORCA without TDA)",
              computed_data.metadata.log_files[log_idx])
+    # The TD log has no orbitals of its amplitudes (_td_orbitals): no density, Lambda, d_CT or q_CT; after the warnings
+    # above on the states without signed amplitudes, which the table uses too (Codex review of 5cab15b, F2)
+    if refused:
+        mark(computed_data, "excited_states", "unavailable", refused, computed_data.metadata.log_files[log_idx])
+        return
     try:
         ES_densities, grid_X, grid_Y, grid_Z = transition_densities.ES_densities(
             ref_data, et_transitions, grid_step=step, nproc=nproc,
@@ -531,14 +536,13 @@ def compute_ES_transitions_and_EDD(computed_data: ComputedData, ref_data: LogDat
     messages.info("Computing Excited States Transitions and EDD done")
 
 
-def compute_nto_states(computed_data, log, ref_data, log_idx, config):
+def compute_nto_states(computed_data: ComputedData, log: LogData, ref_data: Optional[LogData], log_idx: int, config: Config,
+                       refused: Optional[str] = None) -> None:
     """Natural transition orbital pairs of the selected states of one TD model.
 
     Only the NTO coefficients are built here (data_enrichment.nto); their grids are
-    computed one pair at a time when the pictures are drawn. The NTO are skipped, with a
-    warning, when the orbitals of ref_data are not those of the TD calculation (atoms,
-    charge, multiplicity, geometry, functional, basis set, HOMO and orbital energies must
-    match), since the amplitudes would then be applied to other orbitals.
+    computed one pair at a time when the pictures are drawn. They use the orbitals of the TD
+    log itself (_td_orbitals): the amplitudes refer to them, signs and order included.
 
     Parameters
     ----------
@@ -546,52 +550,24 @@ def compute_nto_states(computed_data, log, ref_data, log_idx, config):
     log : LogData
         TD model.
     ref_data : LogData or None
-        Model whose orbitals are used.
+        Model whose orbitals are used: log itself (_td_orbitals), or None with refused.
     log_idx : int
     config : Config
+    refused : str, optional
+        Why the TD log has no orbitals of its amplitudes (_td_orbitals); ref_data is then None.
     """
     name = log.metadata.log_file
-    if ref_data is None or not getattr(ref_data.metadata, "discretizable", False):
-        messages.warning(f"NTO skipped for {name}: reference orbital coefficients and basis are required.")
-        mark(computed_data, "nto", "unavailable", "no orbital coefficients and basis for the reference", name)
+    # Only the orbitals of the TD itself (_td_orbitals, strict rule of 22/12/2026): until then those of the reference
+    # were used after a check of atoms, charge, multiplicity, geometry, functional, basis set, HOMO and orbital energies,
+    # which cannot see a change of sign or a swap of degenerate orbitals (studies/2026-12-21-orbital-phases)
+    if refused:
+        mark(computed_data, "nto", "unavailable", refused, name)
         return
-    ref_wf, td_wf = ref_data.results.wavefunction, log.results.wavefunction
-    if not ref_wf.MO_coefs or not ref_wf.homo_indexes:
-        messages.warning(f"NTO skipped for {name}: reference MO coefficients are missing.")
-        mark(computed_data, "nto", "unavailable", "no MO coefficients for the reference", name)
+    ref_wf = ref_data.results.wavefunction
+    if not ref_wf.homo_indexes:
+        messages.warning(f"NTO skipped for {name}: no HOMO index in the TD log.")
+        mark(computed_data, "nto", "unavailable", "no HOMO index in the TD log", name)
         return
-    # Rotation, atom order, method, spin and orbital energies must be compatible.
-    try:
-        ref_xyz = np.asarray(ref_data.results.geometry.elements_3D_coords, dtype=float)
-        td_xyz = np.asarray(log.results.geometry.elements_3D_coords, dtype=float)
-        compatible = (ref_data.molecule.atoms_Z == log.molecule.atoms_Z
-                      and ref_data.molecule.charge == log.molecule.charge
-                      and ref_data.molecule.multiplicity == log.molecule.multiplicity
-                      and ref_xyz.shape == td_xyz.shape and ref_xyz.size > 0
-                      and np.allclose(ref_xyz, td_xyz, atol=SAME_GEOMETRY_ATOL, rtol=0))
-        for attr in ("functional", "dispersion", "basis_set_md5"):
-            a, b = getattr(ref_data.comp_details.general, attr), getattr(log.comp_details.general, attr)
-            if a and b and a != b:
-                compatible = False
-        if td_wf.homo_indexes is not None and ref_wf.homo_indexes != td_wf.homo_indexes:
-            compatible = False
-        if ref_wf.MO_energies and td_wf.MO_energies:
-            if len(ref_wf.MO_energies) != len(td_wf.MO_energies):
-                compatible = False
-            else:
-                for a, b in zip(ref_wf.MO_energies, td_wf.MO_energies):
-                    count = min(len(a), len(b))
-                    if count and not np.allclose(a[:count], b[:count], atol=1e-3, rtol=0):
-                        compatible = False
-    except (TypeError, ValueError):
-        compatible = False
-    if not compatible:
-        messages.warning(f"NTO skipped for {name}: TD and reference orbitals/geometries are incompatible.")
-        mark(computed_data, "nto", "unavailable", "orbitals or geometry of the TD log incompatible with the "
-             "reference", name)
-        return
-    messages.note(f"NTO for {name}: the TD calculation is assumed to use the canonical orbitals of the "
-                  "reference, in the same order and with the same phases.")
     transitions = log.results.excited_states.et_transitions
     if not transitions:
         messages.warning(f"NTO skipped for {name}: no excitation amplitudes were parsed.")
@@ -627,7 +603,7 @@ def compute_nto_states(computed_data, log, ref_data, log_idx, config):
     computed_data.derived.excited_states.nto_reference = ref_data
 
 
-def compute_excited_states(computed_data: ComputedData, list_data_models: List[LogData], ref_data: LogData,
+def compute_excited_states(computed_data: ComputedData, list_data_models: List[LogData], ref_data: Optional[LogData],
                            config: Config, compute_flags: ComputeFlags, step: float, settings: Settings) -> None:
     
     """Spectra, transitions, density differences and NTO of every TD model (type td).
@@ -637,9 +613,11 @@ def compute_excited_states(computed_data: ComputedData, list_data_models: List[L
     computed_data : ComputedData
     list_data_models : list of LogData
     ref_data : LogData or None
+        Model whose orbitals the ground-state pictures use (conformity.select_reference_data); None when no log has them.
     config : Config
     compute_flags : ComputeFlags
     step : float
+        Grid step (bohr).
     settings : Settings
         Settings of the report: nproc, spectrum range.
     """
@@ -661,6 +639,11 @@ def compute_excited_states(computed_data: ComputedData, list_data_models: List[L
     messages.info(" Compute : Computing Excited States")
     messages.info("=================================================================")
     
+    # The reference model (opt or freq of the ground state): a TD uses its own orbitals when it has them at its geometry,
+    # no others (_td_orbitals)
+    ref_idx = computed_data.metadata.ref_log_file_idx
+    reference = list_data_models[ref_idx] if ref_idx is not None and 0 <= ref_idx < len(list_data_models) else None
+
     for log_idx,log in enumerate(list_data_models):
         log_file = log.metadata.log_file
         jobs = log.comp_details.general.job_type
@@ -668,10 +651,13 @@ def compute_excited_states(computed_data: ComputedData, list_data_models: List[L
         if 'td' not in jobs:
             continue
 
-        orbitals = _td_orbitals(log, ref_data) if (do_nto or do_transitions_and_EDD) else ref_data
+        orbitals, refused = (_td_orbitals(log, reference if reference is not None else ref_data)
+                             if (do_nto or do_transitions_and_EDD) else (None, None))
+        if refused:
+            messages.warning(f"{log_file}: no EDD, transition density, NTO, Lambda, d_CT or q_CT: {refused}.")
 
         if do_nto:
-            compute_nto_states(computed_data, log, orbitals, log_idx, config)
+            compute_nto_states(computed_data, log, orbitals, log_idx, config, refused)
         
         # External iteration (F-SCI-6, part D): the excitation energies of the log are those of its last cycle, in the solvent
         # polarized by one state, not an absorption spectrum; its absorption is a row of the relaxed-states table
@@ -695,27 +681,59 @@ def compute_excited_states(computed_data: ComputedData, list_data_models: List[L
             messages.info(f" (Source : {log_file})")
             messages.info("-----------------------------------------------------------------")
             
-            compute_ES_transitions_and_EDD(computed_data, orbitals, config, log_idx, step, settings.nproc)
+            compute_ES_transitions_and_EDD(computed_data, orbitals, config, log_idx, step, settings.nproc,
+                                           refused=refused)
 
 
-def _td_orbitals(log: LogData, ref_data: LogData):
-    """Orbitals used for the EDD and NTO of a TD model.
+def _td_orbitals(log: LogData, reference: Optional[LogData]) -> Tuple[Optional[LogData], Optional[str]]:
+    """Orbitals of the excitation amplitudes of a TD model, for its density differences, transition densities, Lambda,
+    d_CT, q_CT and NTO: those printed in the TD log itself, at the geometry of the reference; otherwise none.
 
-    The excitation amplitudes refer to the orbitals of the TD calculation itself (ORCA
-    redoes the SCF: other phases and slightly other energies than the reference), so the TD
-    model is used when it has its orbitals at the geometry of the reference, orientation
-    included (the pictures are drawn with the atoms of the reference); otherwise the
-    reference.
+    The amplitudes refer to the orbitals of the TD calculation, signs and order included: the density difference, the
+    transition density and the NTO change when an orbital changes sign, or when two degenerate orbitals are swapped or
+    combined otherwise, and the amplitudes do not; Lambda, which does not depend on the signs, does on the shapes of
+    degenerate orbitals.
+
+    Why (Thomas Cauchy, 22/12/2026, strict rule; studies/2026-12-21-orbital-phases): until then a TD log without its
+    orbitals used those of the log of the ground-state pictures, whose signs and order need not be those of the TD. ORCA
+    redoes the SCF of a TD even from the .gbw of the optimization (44 of the 86 orbitals of acetone change sign: density
+    differences off by up to 0.38, transition densities by up to 1.24, relative norms); a Gaussian TD of acetone
+    without guess=read changes the sign of 3 of its 72 orbitals (transition density of S10 off by 0.30); with guess=read
+    Gaussian still swaps the degenerate pi_g orbitals 8 and 9 of O2 (tests/data/gaussian/o2, OPT.log lines 2092-2102
+    against TD.log lines 803-813: Lambda off by up to 0.32, transition densities by 1.3 to 1.7), and the log names the
+    checkpoint file it read, not the calculation that wrote it. Each rule that kept a part of the borrowing (with
+    guess=read; Lambda alone, with a guard on degenerate orbitals and on unknown orbital energies) was found wrong in a
+    new case by three Codex reviews (21-22/12/2026); printing the orbitals in the TD is one keyword. A TD with its own
+    orbitals uses them even when no log has the orbitals of the ground-state pictures (Codex review of
+    5ac4272..e7f01e4, finding N3: it was refused then).
+
+    Parameters
+    ----------
+    log : LogData
+        TD model.
+    reference : LogData or None
+        Model whose atoms the pictures are drawn with: the reference (opt or freq of the ground state), or the model of
+        the ground-state pictures when there is no reference model; None when there is neither.
 
     Returns
     -------
-    LogData or None
+    orbitals : LogData or None
+        log when it has its orbitals at the geometry of reference; None otherwise.
+    refused : str or None
+        Why orbitals is None (for the warning and the section status); None when orbitals is log.
     """
-    if (ref_data is not None and log is not ref_data and _has_orbitals(log)
-            and getattr(log.metadata, "discretizable", False) and same_geometry(ref_data, log)):
+    general = log.comp_details.general
+    advice = ("add pop=full gfprint to the TD" if general.package == "gaussian"
+              else "add Print[ P_Basis ] 2 and Print[ P_MOs ] 1 to the TD" if general.package == "orca"
+              else "print the orbitals in the TD calculation")
+    if not (_has_orbitals(log) and getattr(log.metadata, "discretizable", False)):
+        return None, (f"no orbitals in the TD log: its amplitudes refer to the orbitals of the TD calculation, whose "
+                      f"signs and order those of another log need not share; {advice}")
+    if reference is None or log is reference or same_geometry(reference, log):
         messages.info(f"EDD and NTO from the orbitals of {log.metadata.log_file}.")
-        return log
-    return ref_data
+        return log, None
+    return None, (f"the orbitals of the TD log are not at the geometry of {reference.metadata.log_file}, whose atoms "
+                  "the pictures are drawn with")
 
 
 def _has_orbitals(model: LogData):

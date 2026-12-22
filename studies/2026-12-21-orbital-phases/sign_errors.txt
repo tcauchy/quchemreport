@@ -1,0 +1,96 @@
+
+gaussian/acetone/TD_noread.log on the orbitals of gaussian/acetone/OPT.log: SCF energies -192.926111314 / -192.926111314 hartree; 72 MOs, 3 of opposite sign [3, 22, 39], 0 with |cos| < 0.999
+  amplitudes of gaussian/acetone/TD_noread_noMO.log (no orbitals) identical to those of gaussian/acetone/TD_noread.log: True
+  S1: |Y| 0.0410; transition density error 0.025, density difference error 0.000
+  S2: |Y| 0.0120; transition density error 0.011, density difference error 0.000
+  S3: |Y| 0.0128; transition density error 0.046, density difference error 0.000
+  S4: |Y| 0.0394; transition density error 0.098, density difference error 0.001
+  S5: |Y| 0.1089; transition density error 0.028, density difference error 0.000
+  S6: |Y| 0.0171; transition density error 0.044, density difference error 0.000
+  S7: |Y| 0.0312; transition density error 0.066, density difference error 0.000
+  S8: |Y| 0.0104; transition density error 0.049, density difference error 0.000
+  S9: |Y| 0.0520; transition density error 0.069, density difference error 0.000
+  S10: |Y| 0.0187; transition density error 0.302, density difference error 0.014
+
+gaussian/acetone/TD.log on the orbitals of gaussian/acetone/OPT.log: SCF energies -192.926111314 / -192.926111314 hartree; 72 MOs, 0 of opposite sign [], 0 with |cos| < 0.999
+  S1: |Y| 0.0410; transition density error 0.000, density difference error 0.000
+  S2: |Y| 0.0120; transition density error 0.000, density difference error 0.000
+  S3: |Y| 0.0128; transition density error 0.000, density difference error 0.000
+  S4: |Y| 0.0394; transition density error 0.000, density difference error 0.000
+  S5: |Y| 0.1089; transition density error 0.000, density difference error 0.000
+  S6: |Y| 0.0171; transition density error 0.000, density difference error 0.000
+  S7: |Y| 0.0312; transition density error 0.000, density difference error 0.000
+  S8: |Y| 0.0104; transition density error 0.000, density difference error 0.000
+  S9: |Y| 0.0520; transition density error 0.000, density difference error 0.000
+  S10: |Y| 0.0187; transition density error 0.000, density difference error 0.000
+
+gaussian/h2co/TD_full.log on the orbitals of gaussian/h2co/OPT.log: SCF energies -114.368032201 / -114.368032201 hartree; 34 MOs, 0 of opposite sign [], 0 with |cos| < 0.999
+  S1: |Y| 0.0448; transition density error 0.000, density difference error 0.000
+  S2: |Y| 0.0479; transition density error 0.000, density difference error 0.000
+  S3: |Y| 0.0402; transition density error 0.000, density difference error 0.000
+  S4: |Y| 0.1243; transition density error 0.000, density difference error 0.000
+  S5: |Y| 0.0174; transition density error 0.000, density difference error 0.000
+
+gaussian/h2co/TD.log on the orbitals of gaussian/h2co/OPT.log: SCF energies -114.368032201 / -114.368032201 hartree; 34 MOs, 0 of opposite sign [], 0 with |cos| < 0.999
+  amplitudes of gaussian/h2co/TD_noMO.log (no orbitals) identical to those of gaussian/h2co/TD.log: True
+  S1: |Y| 0.0000; transition density error 0.000, density difference error 0.000
+  S2: |Y| 0.0000; transition density error 0.000, density difference error 0.000
+  S3: |Y| 0.0000; transition density error 0.000, density difference error 0.000
+  S4: |Y| 0.0000; transition density error 0.000, density difference error 0.000
+  S5: |Y| 0.0000; transition density error 0.000, density difference error 0.000
+
+gaussian/camphor/TD.log on the orbitals of gaussian/camphor/OPT.log: SCF energies -465.382598538 / -465.382598538 hartree; 197 MOs, 0 of opposite sign [], 0 with |cos| < 0.999
+  S1: |Y| 0.0393; transition density error 0.000, density difference error 0.000
+  S2: |Y| 0.0267; transition density error 0.000, density difference error 0.000
+  S3: |Y| 0.0421; transition density error 0.000, density difference error 0.000
+  S4: |Y| 0.0173; transition density error 0.000, density difference error 0.000
+  S5: |Y| 0.0181; transition density error 0.000, density difference error 0.000
+  S6: |Y| 0.0230; transition density error 0.000, density difference error 0.000
+  S7: |Y| 0.0179; transition density error 0.000, density difference error 0.000
+  S8: |Y| 0.0183; transition density error 0.000, density difference error 0.000
+  S9: |Y| 0.0225; transition density error 0.000, density difference error 0.000
+  S10: |Y| 0.0166; transition density error 0.000, density difference error 0.000
+
+orca7/acetone/TD.out on the orbitals of orca7/acetone/OPT_FREQ.out: SCF energies -192.786422344 / -192.786472912 hartree; 86 MOs, 44 of opposite sign , 0 with |cos| < 0.999
+  amplitudes of orca7/acetone/TD_noMO.out (no orbitals) identical to those of orca7/acetone/TD.out: True
+  S1: |Y| 0.0000; transition density error 0.117, density difference error 0.113
+  S2: |Y| 0.0000; transition density error 0.090, density difference error 0.082
+  S3: |Y| 0.0000; transition density error 0.261, density difference error 0.252
+  S4: |Y| 0.0000; transition density error 0.400, density difference error 0.383
+  S5: |Y| 0.0000; transition density error 0.967, density difference error 0.104
+  S6: |Y| 0.0000; transition density error 0.180, density difference error 0.137
+  S7: |Y| 0.0000; transition density error 0.090, density difference error 0.072
+  S8: |Y| 0.0000; transition density error 0.134, density difference error 0.028
+  S9: |Y| 0.0000; transition density error 1.236, density difference error 0.365
+  S10: |Y| 0.0000; transition density error 0.226, density difference error 0.069
+
+orca6/h2co/TD.out on the orbitals of orca6/h2co/OPT_FREQ.out: SCF energies -114.284009118 / -114.284081829 hartree; 38 MOs, 17 of opposite sign , 0 with |cos| < 0.999
+  S1: |Y| 0.0000; transition density error 0.000, density difference error 0.000
+  S2: |Y| 0.0000; transition density error 0.000, density difference error 0.000
+  S3: |Y| 0.0000; transition density error 0.000, density difference error 0.000
+  S4: |Y| 0.0000; transition density error 1.166, density difference error 0.000
+  S5: |Y| 0.0000; transition density error 0.000, density difference error 0.000
+
+orca6/camphor/TD.out on the orbitals of orca6/camphor/OPT_FREQ.out: SCF energies -465.052387452 / -465.052345350 hartree; 234 MOs, 129 of opposite sign , 2 with |cos| < 0.999
+  S1: |Y| 0.0000; transition density error 0.000, density difference error 0.000
+  S2: |Y| 0.0000; transition density error 0.000, density difference error 0.000
+  S3: |Y| 0.0000; transition density error 0.000, density difference error 0.000
+  S4: |Y| 0.0000; transition density error 0.000, density difference error 0.000
+  S5: |Y| 0.0000; transition density error 0.306, density difference error 0.000
+  S6: |Y| 0.0000; transition density error 0.398, density difference error 0.000
+  S7: |Y| 0.0000; transition density error 0.591, density difference error 0.000
+  S8: |Y| 0.0000; transition density error 0.639, density difference error 0.000
+  S9: |Y| 0.0000; transition density error 0.407, density difference error 0.398
+  S10: |Y| 0.0000; transition density error 0.310, density difference error 0.000
+
+orca6/hcfclbr/TD.out on the orbitals of orca6/hcfclbr/OPT_FREQ.out: SCF energies -3171.738282777 / -3171.738277677 hartree; 83 MOs, 29 of opposite sign , 0 with |cos| < 0.999
+  S1: |Y| 0.0000; transition density error 0.000, density difference error 0.000
+  S2: |Y| 0.0000; transition density error 0.000, density difference error 0.000
+  S3: |Y| 0.0000; transition density error 0.292, density difference error 0.276
+  S4: |Y| 0.0000; transition density error 0.000, density difference error 0.000
+  S5: |Y| 0.0000; transition density error 0.222, density difference error 0.000
+  S6: |Y| 0.0000; transition density error 0.207, density difference error 0.000
+  S7: |Y| 0.0000; transition density error 0.655, density difference error 0.000
+  S8: |Y| 0.0000; transition density error 1.039, density difference error 0.000
+  S9: |Y| 0.0000; transition density error 0.265, density difference error 0.000
+  S10: |Y| 0.0000; transition density error 0.671, density difference error 0.192

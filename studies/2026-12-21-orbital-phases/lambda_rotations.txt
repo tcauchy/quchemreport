@@ -1,0 +1,6 @@
+# run on the [presentation] commit just before DEGENERATE_ORBITAL_GAP (22/12/2026), 0.3 bohr grid, 4 threads
+orca6/o2/TD.out states 10 max |dLambda| 0.03200241627913314 per state [0.0142, 0.0262, 0.0239, 0.0009, 0.0017, 0.032, 0.0095, 0.0078, 0.0004, 0.0013]
+orca6/camphor/TD.out states 10 max |dLambda| 4.262018329725947e-05 per state [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+orca7/acetone/TD.out states 10 max |dLambda| 0.00010301934861406403 per state [0.0001, 0.0001, 0.0, 0.0001, 0.0001, 0.0001, 0.0001, 0.0, 0.0001, 0.0001]
+orca6/h2co/TD.out states 5 max |dLambda| 8.387395786990659e-05 per state [0.0001, 0.0001, 0.0001, 0.0, 0.0]
+orca6/hcfclbr/TD.out states 10 max |dLambda| 1.3983375598991543e-05 per state [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]

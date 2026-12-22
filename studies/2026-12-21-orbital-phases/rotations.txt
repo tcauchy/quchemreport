@@ -1,0 +1,71 @@
+pairs with orbitals on both sides: 90
+rotated orbitals: 44 not rotated: 3965
+largest gap of a rotated orbital: 2.9999998679031137e-05
+rotated orbitals per program: gaussian 18, orca6 26
+  rotated gap 3.0e-05 |cos| 0.9727 orca6/camphor/OPT_FREQ.out#1 orca6/camphor/TD.out#1 spin 0 MO 9
+  rotated gap 3.0e-05 |cos| 0.9727 orca6/camphor/OPT_FREQ.out#1 orca6/camphor/TD.out#1 spin 0 MO 10
+  rotated gap 0.0e+00 |cos| 0.9717 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 1 MO 27
+  rotated gap 0.0e+00 |cos| 0.9717 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 1 MO 26
+  rotated gap 0.0e+00 |cos| 0.9109 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 1 MO 8
+  rotated gap 0.0e+00 |cos| 0.9109 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 1 MO 9
+  rotated gap 0.0e+00 |cos| 0.8997 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 1 MO 20
+  rotated gap 0.0e+00 |cos| 0.8997 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 1 MO 19
+  rotated gap 0.0e+00 |cos| 0.8706 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 0 MO 20
+  rotated gap 0.0e+00 |cos| 0.8706 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 0 MO 19
+  rotated gap 0.0e+00 |cos| 0.8701 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 0 MO 9
+  rotated gap 0.0e+00 |cos| 0.8701 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 0 MO 8
+  rotated gap 0.0e+00 |cos| 0.7860 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 1 MO 7
+  rotated gap 0.0e+00 |cos| 0.7860 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 1 MO 6
+  rotated gap 0.0e+00 |cos| 0.5480 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 1 MO 14
+  rotated gap 0.0e+00 |cos| 0.5480 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 1 MO 13
+  rotated gap 0.0e+00 |cos| 0.5205 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 1 MO 17
+  rotated gap 0.0e+00 |cos| 0.5205 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 1 MO 16
+  rotated gap 0.0e+00 |cos| 0.3086 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 0 MO 27
+  rotated gap 0.0e+00 |cos| 0.3086 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 0 MO 26
+  rotated gap 0.0e+00 |cos| 0.2637 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 0 MO 6
+  rotated gap 0.0e+00 |cos| 0.2637 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 0 MO 5
+  rotated gap 0.0e+00 |cos| 0.1851 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 0 MO 17
+  rotated gap 0.0e+00 |cos| 0.1851 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 0 MO 16
+  rotated gap 0.0e+00 |cos| 0.0964 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 0 MO 13
+  rotated gap 0.0e+00 |cos| 0.0964 orca6/o2/OPT_FREQ.out#1 orca6/o2/TD.out#1 spin 0 MO 12
+  rotated gap 0.0e+00 |cos| 0.0000 gaussian/small/NH3_plan.log#1 gaussian/small/NH3_plan.log#2 spin 0 MO 3
+  rotated gap 0.0e+00 |cos| 0.0000 gaussian/small/NH3_plan.log#1 gaussian/small/NH3_plan.log#2 spin 0 MO 4
+  rotated gap 0.0e+00 |cos| 0.0000 gaussian/small/NH3_plan.log#1 gaussian/small/NH3_plan.log#2 spin 0 MO 20
+  rotated gap 0.0e+00 |cos| 0.0000 gaussian/small/NH3_plan.log#1 gaussian/small/NH3_plan.log#2 spin 0 MO 19
+  rotated gap 0.0e+00 |cos| 0.0000 gaussian/small/NH3_plan.log#1 gaussian/small/NH3_plan.log#2 spin 0 MO 17
+  rotated gap 0.0e+00 |cos| 0.0000 gaussian/small/NH3_plan.log#1 gaussian/small/NH3_plan.log#2 spin 0 MO 16
+  rotated gap 0.0e+00 |cos| 0.0000 gaussian/o2/OPT.log#1 gaussian/o2/TD.log#1 spin 1 MO 9
+  rotated gap 0.0e+00 |cos| 0.0000 gaussian/o2/OPT.log#1 gaussian/o2/TD.log#1 spin 1 MO 8
+  rotated gap 0.0e+00 |cos| 0.0000 gaussian/o2/OPT.log#1 gaussian/o2/TD.log#1 spin 0 MO 27
+  rotated gap 0.0e+00 |cos| 0.0000 gaussian/o2/OPT.log#1 gaussian/o2/TD.log#1 spin 0 MO 26
+  rotated gap 0.0e+00 |cos| 0.0000 gaussian/o2/OPT.log#1 gaussian/o2/TD.log#1 spin 0 MO 9
+  rotated gap 0.0e+00 |cos| 0.0000 gaussian/o2/OPT.log#1 gaussian/o2/TD.log#1 spin 0 MO 8
+  rotated gap 0.0e+00 |cos| 0.0000 gaussian/o2/FREQ.log#1 gaussian/o2/OPT.log#1 spin 1 MO 9
+  rotated gap 0.0e+00 |cos| 0.0000 gaussian/o2/FREQ.log#1 gaussian/o2/OPT.log#1 spin 1 MO 8
+  rotated gap 0.0e+00 |cos| 0.0000 gaussian/o2/FREQ.log#1 gaussian/o2/OPT.log#1 spin 0 MO 27
+  rotated gap 0.0e+00 |cos| 0.0000 gaussian/o2/FREQ.log#1 gaussian/o2/OPT.log#1 spin 0 MO 26
+  rotated gap 0.0e+00 |cos| 0.0000 gaussian/o2/FREQ.log#1 gaussian/o2/OPT.log#1 spin 0 MO 9
+  rotated gap 0.0e+00 |cos| 0.0000 gaussian/o2/FREQ.log#1 gaussian/o2/OPT.log#1 spin 0 MO 8
+smallest gaps of orbitals not rotated:
+  kept gap 0.0e+00 |cos| 1.00000 gaussian/hcfclbr/FREQ.log#1 gaussian/hcfclbr/OPT.log#1 spin 0 MO 20
+  kept gap 0.0e+00 |cos| 1.00000 gaussian/hcfclbr/FREQ.log#1 gaussian/hcfclbr/OPT.log#1 spin 0 MO 21
+  kept gap 0.0e+00 |cos| 1.00000 gaussian/hcfclbr/FREQ.log#1 gaussian/hcfclbr/TD.log#1 spin 0 MO 20
+  kept gap 0.0e+00 |cos| 1.00000 gaussian/hcfclbr/FREQ.log#1 gaussian/hcfclbr/TD.log#1 spin 0 MO 21
+  kept gap 0.0e+00 |cos| 1.00000 gaussian/hcfclbr/FREQ.log#1 gaussian/hcfclbr/TD_T.log#1 spin 0 MO 20
+  kept gap 0.0e+00 |cos| 1.00000 gaussian/hcfclbr/FREQ.log#1 gaussian/hcfclbr/TD_T.log#1 spin 0 MO 21
+  kept gap 0.0e+00 |cos| 1.00000 gaussian/hcfclbr/FREQ.log#1 gaussian/hcfclbr/TD_full.log#1 spin 0 MO 20
+  kept gap 0.0e+00 |cos| 1.00000 gaussian/hcfclbr/FREQ.log#1 gaussian/hcfclbr/TD_full.log#1 spin 0 MO 21
+  kept gap 0.0e+00 |cos| 1.00000 gaussian/hcfclbr/FREQ_permuted.log#1 gaussian/hcfclbr/TD_permuted.log#1 spin 0 MO 20
+  kept gap 0.0e+00 |cos| 1.00000 gaussian/hcfclbr/FREQ_permuted.log#1 gaussian/hcfclbr/TD_permuted.log#1 spin 0 MO 21
+  kept gap 0.0e+00 |cos| 1.00000 gaussian/hcfclbr/OPT.log#1 gaussian/hcfclbr/TD.log#1 spin 0 MO 20
+  kept gap 0.0e+00 |cos| 1.00000 gaussian/hcfclbr/OPT.log#1 gaussian/hcfclbr/TD.log#1 spin 0 MO 21
+  kept gap 0.0e+00 |cos| 1.00000 gaussian/hcfclbr/OPT.log#1 gaussian/hcfclbr/TD_T.log#1 spin 0 MO 20
+  kept gap 0.0e+00 |cos| 1.00000 gaussian/hcfclbr/OPT.log#1 gaussian/hcfclbr/TD_T.log#1 spin 0 MO 21
+  kept gap 0.0e+00 |cos| 1.00000 gaussian/hcfclbr/OPT.log#1 gaussian/hcfclbr/TD_full.log#1 spin 0 MO 20
+gap <= 1e-05: rotated 42, not rotated 136
+gap <= 2e-05: rotated 42, not rotated 136
+gap <= 5e-05: rotated 44, not rotated 154
+gap <= 1e-04: rotated 44, not rotated 198
+gap <= 2e-04: rotated 44, not rotated 260
+gap <= 5e-04: rotated 44, not rotated 326
+gap <= 1e-03: rotated 44, not rotated 370

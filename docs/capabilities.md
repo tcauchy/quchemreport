@@ -77,7 +77,8 @@ that are only approximate.
 - One molecule, one conformer per report: no Boltzmann average of conformers, no comparison of
   several molecules.
 - The pictures are rebuilt from the basis set and the molecular orbitals: they must be printed
-  (Gaussian `pop=full gfprint`; ORCA `Print[ P_Basis ] 2` and `Print[ P_MOs ] 1`).
+  (Gaussian `pop=full gfprint`; ORCA `Print[ P_Basis ] 2` and `Print[ P_MOs ] 1`). The density differences,
+  transition densities, NTO, Lambda, d_CT and q_CT of a TD need the orbitals of the TD itself (manual, section 2).
 - cclib: the release 1.8.1 cannot read ORCA 6 outputs; use its development version. Several cclib
   changes made for QuChemReport are not merged yet (effective core potentials, dispersion model,
   de-excitation amplitudes, ORCA transition and magnetic dipoles); without them some outputs are

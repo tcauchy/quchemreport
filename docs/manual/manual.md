@@ -112,8 +112,12 @@ drops it in the frequency step it adds, without any message (Gaussian 16 not che
 **Not needed.** The reference need not be a separate file (an `[opt, freq]` file: its first step
 with MO coefficients; in an `[opt, sp]` file, the optimization, whose orbitals may come from the neutral single point
 as in the note above). Frequencies, single points and TD need no orbitals for their numbers; the Fukui pictures
-need those of the single points; a TD log without orbitals uses those of the pictures (the reference, or the log of the note above; fine with
-Gaussian `guess=read`, approximate with ORCA, which redoes the SCF). Effective core potentials
+need those of the single points. The table and spectra of a TD need no orbitals; its density differences,
+transition densities, NTO, $\Lambda$, $d_{CT}$ and $q_{CT}$ need its own (Gaussian `pop=full gfprint`, ORCA
+`Print[ P_Basis ] 2` and `Print[ P_MOs ] 1` in the TD itself): the amplitudes refer to the orbitals of the TD
+calculation, whose signs and order those of another log need not share (ORCA redoes the SCF of a TD and changes the
+sign of about half of the orbitals of acetone; Gaussian, even with `guess=read`, may swap two degenerate orbitals, as
+the $\pi_g$ of O$_2$). Without them, the report gives none of these, and says what to add. Effective core potentials
 (LANL2DZ, def2 on heavy atoms, `GenECP`) and implicit solvents (PCM, SMD, CPCM) are read.
 
 Complete inputs for acetone, every type of calculation, are in
@@ -465,9 +469,8 @@ is listed, and no section of their reports is approximate.
 
 **Natural transition orbitals** (`natural_transition_orbitals.enabled`): the singular vectors of
 the printed $X + Y$ (Plasser et al. 2014, eq. 53), hole and electron of the main pairs (`max_pairs`,
-`min_weight`), with their weights normalized over all the printed amplitudes. They refer to the
-orbitals of the TD log, or of the reference after a check of geometry, spin, basis and orbital
-energies (which cannot prove the same phases: prefer a TD log with its own orbitals).
+`min_weight`), with their weights normalized over all the printed amplitudes, on the orbitals of the TD log itself
+(section 2).
 
 **Open-shell references** (e.g. triplet O$_2$): the states have the spin projection of the
 reference, named after its multiplicity, with their $\langle S^2 \rangle$, in bold when more than 0.1

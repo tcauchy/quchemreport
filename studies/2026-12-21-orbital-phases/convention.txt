@@ -1,0 +1,6 @@
+gaussian/h2co/OPT.log: 34 MOs, largest coefficient positive 1.00, sum positive 0.59
+gaussian/h2co/TD_full.log: 34 MOs, largest coefficient positive 1.00, sum positive 0.59
+gaussian/acetone/OPT.log: 72 MOs, largest coefficient positive 0.99, sum positive 0.54
+gaussian/camphor/TD.log: 197 MOs, largest coefficient positive 1.00, sum positive 0.50
+gaussian/hcfclbr/TD_permuted.log: 81 MOs, largest coefficient positive 1.00, sum positive 0.70
+orca7/acetone/TD.out: 86 MOs, largest coefficient positive 0.51, sum positive 0.50

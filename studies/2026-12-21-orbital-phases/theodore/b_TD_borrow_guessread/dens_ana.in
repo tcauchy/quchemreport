@@ -1,0 +1,11 @@
+rtype='cclib'
+rfile='../TD.log'
+cclib_mo_file='../OPT.log'
+# Fragments: 1 = C=O (C2, O3), 2 = CH3 (C1, H5-H7), 3 = CH3 (C4, H8-H10)
+at_lists=[[2,3], [1,5,6,7], [4,8,9,10]]
+Om_formula=2
+eh_pop=1
+comp_ntos=True
+jmol_orbitals=False
+molden_orbitals=False
+prop_list=['Om','POSi','POSf','POS','PR','CT','CT2','CTnt','COH','PRNTO','Z_HE','RMSeh']
