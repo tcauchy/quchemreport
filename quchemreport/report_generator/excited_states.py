@@ -259,6 +259,23 @@ def selection_note(computed_data: ComputedData, log_idx):
     return " " + escape_latex(text.strip())
 
 
+def _ct_unavailable_reasons(computed_data: ComputedData, log_idx: int, section: str) -> list:
+    """Reasons, in their order and without repeats, of the unavailable marks of a section for one log
+    (data_enrichment.section_status.mark): why the charge-transfer indices of its table are missing.
+
+    Why (Codex review of 5ac4272..b190566, finding F3d, 22/12/2026): the note said "no excitation amplitudes in the log,
+    or no MO coefficients (pop=full gfprint for Gaussian)" for every log, an ORCA one or one with its orbitals at another
+    geometry included, while the status table gave the true reason; the note now gives the same one, with the keywords of
+    the program of the log (data_enrichment.excited_states._td_orbitals)."""
+    log_file = computed_data.metadata.log_files[log_idx]
+    reasons = []
+    for s in computed_data.derived.section_status or []:
+        if (s.section == section and s.status == "unavailable" and s.log_file == log_file and s.reason
+                and s.reason not in reasons):
+            reasons.append(s.reason)
+    return reasons
+
+
 def render_excited_state_transitions_table(doc, computed_data: ComputedData, log_idx, is_optimized=False, indices=None, layout="full", title=""):
 
     """Table of the selected excited states of a model: symmetry, wavelength (nm) and
@@ -320,9 +337,10 @@ def render_excited_state_transitions_table(doc, computed_data: ComputedData, log
         indices = range(len(et_transitions))
     indices = list(indices)
 
-    # Charge-transfer indices of each state, None when not computed: no MO coefficients in the
-    # logs (no list at all), no excitation amplitudes for the state, or only their weights (ORCA
-    # without TDA). Until 04/12/2026 the table was left out when the lists were missing, and the
+    # Charge-transfer indices of each state, None when not computed: no orbitals of the TD log or orbitals at another
+    # geometry (data_enrichment.excited_states._td_orbitals: no list at all), not enough memory, no excitation
+    # amplitudes for the state, or only their weights (ORCA without TDA); the note gives the reasons recorded for this
+    # log (_ct_unavailable_reasons). Until 04/12/2026 the table was left out when the lists were missing, and the
     # rows of the states without indices were skipped, leaving a table without rows, although
     # the wavelength, f and R are read (review finding 1.3). Now every state of indices (the
     # selected states, given by render_ES_transitions in full and si reports) has its row;
@@ -442,9 +460,9 @@ def render_excited_state_transitions_table(doc, computed_data: ComputedData, log
                      + r"$\Lambda$, d$_{CT}$, q$_{CT}$ or "
                      + "density difference.")
         elif no_ct:
-            note += (r" $\Lambda$, d$_{CT}$, q$_{CT}$ " + ("(N/A) " if has_ct else "")
-                     + "not computed: no excitation amplitudes in the log, or no MO coefficients "
-                     "(pop=full gfprint for Gaussian).")
+            reasons = _ct_unavailable_reasons(computed_data, log_idx, "emission" if is_optimized else "excited_states")
+            note += (r" $\Lambda$, d$_{CT}$, q$_{CT}$ " + ("(N/A) " if has_ct else "") + "not computed"
+                     + (": " + escape_latex("; ".join(reasons)) if reasons else "") + ".")
         if not is_optimized:
             note += selection_note(computed_data, log_idx)
         es_transitions_table.add_row([MultiColumn(ncols, align=NoEscape(RAGGED + '{0.95\\textwidth}'),

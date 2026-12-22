@@ -1041,10 +1041,14 @@ def select_reference_data(data: ExtractedData, reference_id):
                 messages.debug("A reference data has been selected for the discretization process:", models[i].metadata.log_file)
             break
     if data_for_discretization is None:
+        # Keywords of the program of the reference (Codex review of 5ac4272..b190566, finding F3d, 22/12/2026: the
+        # Gaussian ones were given for ORCA too)
+        advice = ("add pop=full and gfprint to the reference calculation" if package_ref == "gaussian"
+                  else "add Print[ P_Basis ] 2 and Print[ P_MOs ] 1 to the reference calculation" if package_ref == "orca"
+                  else "print the orbitals in the reference calculation")
         messages.warning("no log file with MO coefficients and basis set matches the reference "
               "(same charge, multiplicity, solvent and cartesian coordinates, orientation included; "
-              "add pop=full and gfprint to the reference calculation): no MO, MEP or Fukui pictures (the "
-              "pictures of a TD use its own orbitals).")
+              f"{advice}): no MO, MEP or Fukui pictures (the pictures of a TD use its own orbitals).")
 
     return ReferenceData(
         package_ref=package_ref,

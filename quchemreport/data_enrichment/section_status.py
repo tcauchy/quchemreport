@@ -121,15 +121,22 @@ def _present(cd: ComputedData, section: str) -> bool:
 
 def _incomplete_amplitudes(cd: ComputedData):
     """'<log>: states k, ...' of the selected states whose printed X^2 sum to less than
-    X_NORM_COMPLETE_THRESHOLD (the criterion of the warning of the report)."""
+    X_NORM_COMPLETE_THRESHOLD (the criterion of the warning of the report), among the states with a density difference:
+    the section is approximate through them only.
+
+    Why only those (Codex review of 5ac4272..b190566, finding F3c, 22/12/2026): a TD refused for want of its orbitals
+    (excited_states._td_orbitals) has no density, but its incomplete amplitudes marked the densities of another TD,
+    complete and computed, approximate. The norms of every state stay in the JSON (amplitude_norm_printed)."""
     out = []
     es = cd.results.excited_states
     for i, transitions in enumerate(es.et_transitions):
-        if not transitions:
+        densities = cd.derived.excited_states.ES_densities[i]
+        if not transitions or densities is None:
             continue
         norms = cd.derived.excited_states.amplitude_norms[i]      # excited_states.compute_amplitude_norms
         selected = cd.derived.excited_states.selected_indices[i] or range(len(transitions))
         low = [k + 1 for k in selected if k < len(transitions) and transitions[k]
+               and k < len(densities) and densities[k] is not None
                and norms[k] is not None and norms[k] < X_NORM_COMPLETE_THRESHOLD]    # None: no coefficient
         if low:
             out.append(f"{cd.metadata.log_files[i]}: state{'s' if len(low) > 1 else ''} {', '.join(map(str, low))}")

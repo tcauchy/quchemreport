@@ -18,6 +18,7 @@ from quchemreport.utility_services.naming import emitting_state_index, spin_lett
 from quchemreport.data_enrichment.excited_states import _has_orbitals, add_dissymmetry, spectrum_fwhm
 from quchemreport.utility_services import messages
 from quchemreport.data_enrichment.section_status import mark
+from quchemreport.data_enrichment.nto import X_NORM_COMPLETE_THRESHOLD
 from quchemreport.data_enrichment.relaxed_states import emission_log, relaxed_state_groups
 
 
@@ -272,6 +273,17 @@ def compute_optimized_ES_transitions_and_EDD(computed_data: ComputedData, ref_da
 
     if ES_densities is None:
         return
+
+    # Printed amplitudes of the emitting state incomplete: its density difference, Lambda, d_CT and q_CT are approximate.
+    # Said here since 22/12/2026 (Codex review of 5ac4272..b190566, finding F3c): section_status counted the states of the
+    # emission logs, every selected one, against the section of the vertical excitations, which has no density of them.
+    norms = computed_data.derived.excited_states.amplitude_norms[log_idx]      # excited_states.compute_amplitude_norms
+    norm = norms[emi_index] if norms is not None and emi_index < len(norms) else None
+    if norm is not None and norm < X_NORM_COMPLETE_THRESHOLD:
+        mark(computed_data, "emission", "approximate",
+             f"{_emitting_state_label(computed_data, log_idx, emi_index)}: printed excitation amplitudes incomplete (sum of "
+             f"the squared X minus that of the Y {norm:.3f}, below {X_NORM_COMPLETE_THRESHOLD})",
+             computed_data.metadata.log_files[log_idx])
 
     # Extract the calculated values of the tozer_lambda, d_CT, Q_CT
     # Using ES_densities[0] instead of the index of the transition as ES_densities only contain the transition of index emi_index here

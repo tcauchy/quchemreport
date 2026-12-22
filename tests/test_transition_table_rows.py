@@ -61,7 +61,8 @@ def test_full_report_without_mo_coefficients_keeps_the_rows():
     rows = absorption_rows(report.tex)
     assert rows is not None and len(rows) == 5                  # no table before
     assert "hole-electron overlap" not in report.tex             # columns hidden
-    assert "not computed: no excitation amplitudes in the log, or no MO coefficients" in report.tex
+    # the reason recorded for the log, with the keywords of its program (Codex review of 5ac4272..b190566, F3d)
+    assert "not computed: no orbitals in the TD log" in report.tex and "add pop=full gfprint to the TD." in report.tex
 
 
 def test_report_without_tda_does_not_stop():
@@ -93,7 +94,7 @@ def test_full_report_without_amplitudes_keeps_the_rows():
                          {"path": _td_without_amplitudes(), "type": "td"}], **NO_MAP)
     assert report.returncode == 0, report.output[-2000:]
     assert len(absorption_rows(report.tex)) == 5                 # 0 rows before
-    assert "not computed: no excitation amplitudes in the log" in report.tex
+    assert "not computed: no excitation amplitudes for the state(s) {[}1, 2, 3, 4, 5{]}." in report.tex
 
 
 @pytest.mark.parametrize("layout, rows", [("full", 3), ("minimal", 3)])
