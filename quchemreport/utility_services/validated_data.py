@@ -10,9 +10,10 @@ class ValidatedData:
 
     ``job_types``, ``charges``: per parsed model; ``nres_noES``: nuclear repulsion energies
     without the optimized excited states; ``charge_ref``: charge of the reference;
-    ``discret_proc``: whether grid computations are possible; ``ref_log_file_idx``: index of
-    the reference model; ``data_for_discretization``: model used for the grids (None if no
-    log has the basis set and the MO coefficients).
+    ``discret_proc``: whether the grid computations of the reference (MO, MEP, Fukui) are possible;
+    ``ref_log_file_idx``: index of the reference model; ``data_for_discretization``: model used for
+    those grids (None if no log has the basis set and the MO coefficients; a TD uses its own
+    orbitals, data_enrichment.excited_states._td_orbitals).
     """
     job_types: List[List[str]]
     nres_noES: List[float]

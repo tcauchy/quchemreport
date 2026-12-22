@@ -1043,7 +1043,8 @@ def select_reference_data(data: ExtractedData, reference_id):
     if data_for_discretization is None:
         messages.warning("no log file with MO coefficients and basis set matches the reference "
               "(same charge, multiplicity, solvent and cartesian coordinates, orientation included; "
-              "add pop=full and gfprint to the reference calculation): no MO, MEP, Fukui or EDD pictures.")
+              "add pop=full and gfprint to the reference calculation): no MO, MEP or Fukui pictures (the "
+              "pictures of a TD use its own orbitals).")
 
     return ReferenceData(
         package_ref=package_ref,
@@ -1070,7 +1071,8 @@ def check_basis_and_MO_coefficients(reference_data: ReferenceData):
     Returns
     -------
     discret_proc : bool
-        True when the grid computations can be done.
+        True when the grid computations of the reference (MO, MEP, Fukui) can be done; a TD uses its own orbitals
+        (data_enrichment.excited_states._td_orbitals).
     mo_viz_done : bool
         Always False here (flag of the MO pictures, set later).
     """
@@ -1083,12 +1085,12 @@ def check_basis_and_MO_coefficients(reference_data: ReferenceData):
     # Test on Basis set and MO coefficients to ensure that the discretization process is doable
     # Than tests if basis set is cartesian or spherical or mixed
     if (len(set(reference_data.basis_sets_ref))) == 0 or (len(reference_data.MO_coeff_ref)) == 0 :
-        messages.warning("no log file has its basis set and MO coefficients (pop=full gfprint with "
-                         "Gaussian; Print[ P_Basis ] 2 and Print[ P_MOs ] 1 with ORCA): no MO and EDD "
-                         "pictures.")
+        messages.warning("no log file of the reference has its basis set and MO coefficients (pop=full gfprint "
+                         "with Gaussian; Print[ P_Basis ] 2 and Print[ P_MOs ] 1 with ORCA): no MO pictures (those "
+                         "of a TD use its own orbitals).")
         discret_proc = False
     elif (len(set(reference_data.basis_sets_ref))) != 0 and (len(reference_data.MO_coeff_ref)) != 0:
-        messages.debug("MO coefficients and basis sets detected. MO and EDD pictures can be generated." )
+        messages.debug("MO coefficients and basis sets detected. MO pictures can be generated." )
         # Basis set names for D and F orbitals
         ao = []
         for i, orbitals in enumerate(reference_data.ao_names_ref) :
