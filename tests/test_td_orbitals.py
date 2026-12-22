@@ -196,7 +196,7 @@ def test_td_without_orbitals_keeps_the_warnings_on_its_amplitudes():
     assert nothing_from_orbitals(cd, 1)
 
 
-def test_nto_pairs_of_each_td_on_its_own_basis_set():
+def test_nto_pairs_of_each_td_on_its_own_basis_set(monkeypatch):
     """Codex review of 0153917..11df907, finding N4: one NTO reference for every TD, the last TD's, drew the pairs of an
     earlier TD with another basis set. Real logs gaussian/mixed: OPT_6D7F (reference) and two TDs, TD_6D7F (60 basis
     functions) and SP_5D10F (a TD, 62); the geometry of SP_5D10F aligned on the reference in memory (synthetic: a TD
@@ -237,3 +237,85 @@ def test_nto_pairs_of_each_td_on_its_own_basis_set():
         orbitals_on_grid.nto_picture_grid(es.nto_references[i], pair, IMAGES, 2)
     nto_isovalues(cd, IMAGES, nproc=2)
     assert all(pair.isovalues for i in (1, 2) for state in es.nto_pairs[i] for pair in state.pairs)
+    # The second consumer of the model of each TD, the loop of the NTO pictures (generate_visualization.
+    # output_nto_images), with the real grids and the drawing left out (T1 of the Codex review of 5ac4272..b190566):
+    # each pair evaluated on the model of its own TD, and drawn with its atoms
+    from quchemreport.visualization_engine import generate_visualization
+    grids, drawn = [], []
+    real_grid = orbitals_on_grid.nto_picture_grid
+
+    def grid(ref, pair, images, nproc):
+        grids.append(ref)
+        return real_grid(ref, pair, images, nproc)
+
+    def draw(data, x, y, z, coords, *args, **kwargs):
+        drawn.append(coords)
+        return {}
+    monkeypatch.setattr(generate_visualization.orbitals_on_grid, "nto_picture_grid", grid)
+    monkeypatch.setattr(generate_visualization.wavefunction, "viz_MO", draw)
+    cd.metadata.output_dir = ""
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        generate_visualization.output_nto_images(cd, SimpleNamespace(images=IMAGES, nproc=2))
+    counts = [sum(len(state.pairs) for state in es.nto_pairs[i]) for i in (1, 2)]
+    assert grids == [models[1]] * counts[0] + [models[2]] * counts[1]
+    assert drawn == [models[1].results.geometry.elements_3D_coords] * counts[0] \
+        + [models[2].results.geometry.elements_3D_coords] * counts[1]
+
+
+def turned(name):
+    """change(models) of the report path: the coordinates of the model of log name turned by 90 degrees about z
+    (synthetic, as the probe of the Codex review of 5ac4272..b190566: a TD with its real orbitals and amplitudes in
+    another orientation than the reference; the checks accept it, a superimposable conformer)."""
+    def change(models):
+        (model,) = [m for m in models if m.metadata.log_file == name]
+        xyz = np.asarray(model.results.geometry.elements_3D_coords).reshape(-1, 3)
+        model.results.geometry.elements_3D_coords = (xyz @ np.array([[0, 1, 0], [-1, 0, 0], [0, 0, 1]])).reshape(-1).tolist()
+    return change
+
+
+def test_td_with_its_orbitals_at_another_geometry_gets_nothing_from_orbitals():
+    """T1 of the Codex review of 5ac4272..b190566: h2co TD_full (real orbitals, every amplitude) in another orientation
+    than the reference gets no density difference, NTO, Lambda, d_CT or q_CT, whatever the order of the YAML entries
+    and whether a log has the orbitals of the ground-state pictures (OPT_noMO: none); its selected states, energy rows
+    and absorption spectrum, which need no orbitals, are kept (report path, JSON rows)."""
+    from quchemreport.report_generator import export_json
+    from tests.test_td_status_notes import computed
+    h = "gaussian/h2co/"
+    td = {"path": h + "TD_full.log", "type": "td"}
+    for entries in ([{"path": h + "OPT.log", "type": "opt", "reference": True}, td],
+                    [td, {"path": h + "OPT.log", "type": "opt", "reference": True}],
+                    [{"path": h + "OPT_noMO.log", "type": "opt", "reference": True}, td]):
+        cd, _ = computed(entries, change=turned("TD_full.log"))
+        i = cd.metadata.log_files.index("TD_full.log")
+        reference = cd.metadata.log_files[cd.metadata.ref_log_file_idx]
+        assert nothing_from_orbitals(cd, i), entries
+        es = cd.derived.excited_states
+        assert es.absorption_spectrum[i] is not None and es.selected_indices[i]
+        rows = export_json._excited_states(cd, i)
+        assert len(rows) == 5 and all(r["energy_cm1"] and r["oscillator_strength"] is not None for r in rows)
+        assert all(r[key] is None for r in rows for key in ("lambda", "d_ct_pm", "q_ct_e"))
+        reason = f"the orbitals of the TD log are not at the geometry of {reference}"
+        for section in ("excited_states", "nto"):
+            assert ("unavailable", "TD_full.log") in [r[:2] for r in status(cd, section) if reason in r[2]], entries
+
+
+def test_mixed_report_json():
+    """T1 of the Codex review of 5ac4272..b190566: h2co OPT_noMO (reference, no orbitals), TD_full (its own orbitals)
+    and TD_noMO (none), the JSON export: the charge-transfer indices of TD_full and none of TD_noMO, the energies of
+    both; the status rows say computed beside the refusal of TD_noMO, and nothing approximate (F3c)."""
+    from quchemreport.report_generator import export_json
+    from tests.test_td_status_notes import computed
+    h = "gaussian/h2co/"
+    cd, _ = computed([{"path": h + "OPT_noMO.log", "type": "opt", "reference": True},
+                      {"path": h + "TD_full.log", "type": "td"}, {"path": h + "TD_noMO.log", "type": "td"}])
+    data = export_json.results(cd)
+    logs = {entry["file"]: entry for entry in data["logs"]}
+    full, refused = logs["TD_full.log"]["excited_states"], logs["TD_noMO.log"]["excited_states"]
+    assert len(full) == len(refused) == 5 and all(r["energy_cm1"] for r in full + refused)
+    assert all(r[key] is not None for r in full if r["selected"] for key in ("lambda", "d_ct_pm", "q_ct_e"))
+    assert all(r[key] is None for r in refused for key in ("lambda", "d_ct_pm", "q_ct_e"))
+    rows = [(s["section"], s["status"], s["log_file"]) for s in data["section_status"]
+            if s["section"] in ("excited_states", "nto")]
+    assert ("excited_states", "computed", None) in rows and ("nto", "computed", None) in rows
+    assert ("excited_states", "unavailable", "TD_noMO.log") in rows and ("nto", "unavailable", "TD_noMO.log") in rows
+    assert not [r for r in rows if r[1] == "approximate"]
