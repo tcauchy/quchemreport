@@ -40,8 +40,10 @@ Why Gaussian keeps signs that ORCA does not (`convention.py`, `ties.py`): in eve
 coefficient of each orbital is positive (h2co, camphor, HCFClBr: all orbitals; acetone: all but MO 37, a tie), in ORCA
 about half (0.51). An observation on these logs, not a documented rule of Gaussian (to be confirmed). When two
 coefficients have the same size and opposite signs (symmetry), the noise of the SCF decides: 2 such orbitals in h2co,
-15 in acetone, 17 of 30 per spin in O2, 0 in camphor and HCFClBr. An SCF that reads orbitals (`guess=read`) keeps their
-signs (0 changes above); one that starts from its own guess may not (acetone `TD_noread`, 3 changes, 2 of them tied).
+15 in acetone, 17 of 30 per spin in O2, 0 in camphor and HCFClBr. In the comparisons of the table above, the SCF that read orbitals
+(`guess=read`: acetone and camphor `TD`) kept their signs (0 changes); one that starts from its own guess may not (acetone
+`TD_noread`, 3 changes, 2 of them tied). This is what was measured, not a property of `guess=read`: Gaussian `o2/TD.log`,
+with `guess=read`, swaps two degenerate orbitals (finding N1 below, 22/12/2026).
 
 TheoDORE 3.2.1 (master 746f855; Omega matrix, fragments C=O / CH3 / CH3, `Om_formula=2`; X only, its convention for a
 full TD-DFT; inputs and tables in `theodore/`): the same numbers for acetone `TD` with its own orbitals (a), `TD` on
@@ -67,7 +69,8 @@ digits of the coefficients) and 1.0e-4 (ORCA acetone).
 
 Rejected:
 
-- The SCF energy alone: it proves the state, not the signs (acetone `TD_noread`: same energy to 1e-9 hartree, 3
+- The SCF energy alone: it proves the state (premise of 21/12/2026, superseded: equal SCF energies prove neither the
+  same orbitals nor, alone, the same electronic state), not the signs (acetone `TD_noread`: same energy to 1e-9 hartree, 3
   orbitals of the opposite sign; ORCA: 44 of 86).
 - `guess=read` alone (first version of the commit): it does not prove the same state (an external iteration reads the
   ground state and ends 8.9e-4 to 1.75e-3 hartree above it), nor that the lending log has the signs read. Codex review
@@ -80,8 +83,9 @@ Rejected:
 
 Limits:
 
-- Which checkpoint file the TD read is not in the log: a TD that read the checkpoint of an unrelated calculation of the
-  same state, started from its own guess, is not detected.
+- Where the checkpoint file the TD read came from is not in the log (Gaussian prints its name, `o2/TD.log` line 227:
+  "Initial guess from the checkpoint file: "TD.chk"", not the calculation that wrote it): a TD that read the checkpoint
+  of an unrelated calculation of the same state, started from its own guess, is not detected.
 - A `Guess=Read` set in the `Default.Route` file of a site is not in the log: such a TD is refused (the message says to
   write it in the route).
 - The convention of Gaussian is an observation on Gaussian 09 D.01 logs; Gaussian 16 was not checked.
@@ -99,7 +103,7 @@ Claude: its probe rerun with the same output, the logs read) found two counterex
   to 0.32, transition densities by 1.3 to 1.7, density differences by up to 1.37 (relative norms on the grid). The same
   swap is in the [calibration] data below: 18 of the 44 rotated orbitals are in Gaussian pairs, all at a gap of 0, which
   this README and the [calibration] commit first said were all ORCA (`rotations.txt` printed only 15 of the 44 rows).
-- **B1, kept from the first review: which checkpoint file the TD read, and where it came from, is not in the log.**
+- **B1, kept from the first review: where the checkpoint file the TD read came from is not in the log.**
   Gaussian prints the name of the file ("TD.chk"), not the calculation that wrote it; a checkpoint copied from an
   unrelated SCF of the same state gives other signs (acetone S10: transition density off by 0.85), and the report
   cannot tell.
@@ -175,4 +179,6 @@ Rejected: Lambda alone from the orbitals of a log of the same state, right withi
 
 Every TD of the snapshot cases has its own orbitals at the geometry of the reference: no report of the snapshots
 changes. A report with a TD without orbitals loses the density differences, transition densities, NTO, Lambda, d_CT and
-q_CT of that TD, whatever the program; its table (energies, f, R, main excitations) and spectra stay.
+q_CT of that TD, whatever the program; what needs no orbitals stays when the log has it: its table (energies, f, R;
+main excitations from signed amplitudes, not with ORCA without TDA) and spectra (not for the last cycle of an external
+iteration).

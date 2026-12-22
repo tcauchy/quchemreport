@@ -235,6 +235,9 @@ output:
       # Disabling any of the outputs below will only hide them from the final report.
       # The grids are computed for transitions (Lambda, d_CT, q_CT) or electron_density_difference; the
       # pictures (density difference, transition density and dipole) only for electron_density_difference.
+      # The grids and the NTO need the orbitals of the TD log itself, at the geometry of the reference:
+      # Gaussian pop=full gfprint geom=check; ORCA Print[ P_Basis ] 2 and Print[ P_MOs ] 1 in %output, and the
+      # .xyz of the optimization. Without them the TD has its table and spectra only.
       transitions: true
       absorption_spectrum: true
       CD_spectrum: true

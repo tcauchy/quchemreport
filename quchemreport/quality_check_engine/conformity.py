@@ -12,8 +12,10 @@ differ, log file by log file, and what to change, and stops the program (Conform
 by cli.py).
 
 The reference log (``reference: true`` in the YAML file, or without it the entry chosen by
-config.Config.choose_reference) is then checked, with the model used for the grid computations
-(MO, MEP, Fukui, EDD): it must have the basis set and the MO coefficients. The result is a ValidatedData object.
+config.Config.choose_reference) is then checked, with the model whose orbitals the grids of the ground state use
+(MO, MEP, Fukui; select_reference_data): it must have the basis set and the MO coefficients, or the pictures of the
+ground state are skipped. A TD uses only its own orbitals (data_enrichment.excited_states._td_orbitals). The result
+is a ValidatedData object.
 
 Optimized excited states (types opt_es, freq_es) have another geometry and are left out of the
 ground-state geometry test; the calculations at their geometry (td_es, sp_es) must be at the geometry of
@@ -959,13 +961,14 @@ def reference_model_index(data: ExtractedData, config_reference_idx):
 
 
 def select_reference_data(data: ExtractedData, reference_id):
-    """Choose the model used for the grid computations (MO, MEP, Fukui, EDD).
+    """Choose the model whose orbitals the grids of the ground state use (MO, MEP, Fukui; a TD uses its own,
+    data_enrichment.excited_states._td_orbitals).
 
     The reference itself is used when it has the MO coefficients and the basis set;
     otherwise the first other model of the same charge, multiplicity, geometry (orientation
     included, see same_geometry), solvent and SCF energy (within SAME_STATE_SCF_TOLERANCE)
     that has them; the level of theory and basis set are those of every log (check_theory).
-    When none has them, a warning is printed and the grid pictures are skipped.
+    When none has them, a warning is printed and the pictures of the ground state are skipped.
 
     Why the SCF energy (Thomas Cauchy, 21/12/2026, with finding B1 of the Codex review of
     ce581b5): the other conditions do not make the same electronic state. The last SCF of a

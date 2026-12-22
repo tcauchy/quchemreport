@@ -130,11 +130,12 @@ exited with status 0; until 06/12/2026 the message started with `engine error:`.
 
 ## An output is missing
 
-**`no log file with MO coefficients and basis set matches the reference ... no MO, MEP, Fukui or
-EDD pictures`** The reference, and every log at its geometry, lack the orbitals: add
-`pop=full gfprint` (Gaussian) or `Print[ P_Basis ] 2` and `Print[ P_MOs ] 1` (ORCA)
-([the manual, section 2](manual/manual.md#2-preparing-the-calculations)). The logs must have the same geometry in the same
-orientation.
+**`no log file with MO coefficients and basis set matches the reference ... no MO, MEP or Fukui
+pictures (the pictures of a TD use its own orbitals)`** Neither the reference nor any log of the same ground state
+at its geometry has the orbitals: add `pop=full gfprint` (Gaussian) or `Print[ P_Basis ] 2` and `Print[ P_MOs ] 1`
+(ORCA) to the reference ([the manual, section 2](manual/manual.md#2-preparing-the-calculations)), at the same geometry
+in the same orientation. A TD that prints its own orbitals still gets its density differences and NTO. (Until
+22/12/2026 the message ended "no MO, MEP, Fukui or EDD pictures".)
 
 **`MO data of ... could not be read`** The orbitals of this log are incomplete; its pictures are
 skipped.
@@ -157,7 +158,9 @@ excitations of these states: no density difference nor charge-transfer indices f
 orbitals, and those of the other logs may have other signs or another order than those of its amplitudes: ORCA redoes
 the SCF of a TD; Gaussian may start it from its own guess, read a checkpoint file of another calculation, or swap two
 degenerate orbitals even with `guess=read` (O2). Print the orbitals in the TD (Gaussian `pop=full gfprint`, ORCA
-`Print[ P_Basis ] 2` and `Print[ P_MOs ] 1`). The table (energies, f, R, main excitations) and the spectra are given.
+`Print[ P_Basis ] 2` and `Print[ P_MOs ] 1`). What needs no orbitals is still given when the log has it: the table
+(energies, f, R; the main excitations need signed amplitudes, which ORCA without TDA does not print) and the spectra
+(none for the last cycle of an external iteration).
 
 **`...: the orbitals of the TD log are not at the geometry of ...`** The TD has its orbitals, at another geometry or
 orientation than the reference, whose atoms the pictures are drawn with: run the TD at the geometry of the reference

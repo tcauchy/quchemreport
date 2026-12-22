@@ -84,9 +84,9 @@ CHIRAL_MIRROR_RMSD = 0.015
 # and approved by Thomas Cauchy (14-15/12/2026) as the first round value above 6.7 %.
 GAUGE_DISAGREEMENT_THRESHOLD = 0.10
 # Two models have the same geometry for the grids (the grids of one are drawn with the atoms of
-# the other, and a TD log is used with the orbitals of the reference) when no coordinate differs
-# by more than this (Angstrom, same orientation): utility_services.geometry.same_geometry
-# and compute (TD logs read with the reference orbitals). The geometry tables of the report use
+# the other: a single point of the Fukui functions, or a TD, whose own orbitals are used only at the geometry of
+# the reference) when no coordinate differs by more than this (Angstrom, same orientation):
+# utility_services.geometry.same_geometry, data_enrichment.excited_states._td_orbitals. The geometry tables of the report use
 # a looser tolerance, generate_report.SAME_GEOMETRY_TOL (5e-4 A: they print 4 decimals), for
 # another purpose: not repeating a table that would print the same numbers.
 SAME_GEOMETRY_ATOL = 1e-4

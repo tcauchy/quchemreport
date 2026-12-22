@@ -50,7 +50,8 @@ phase), with one program; QuChemReport stops otherwise.
 | thermochemistry, IR, check of the minimum | frequencies (`freq`, or `[opt, freq]` in one file) | `freq geom=check guess=read` | `! Opt Freq` |
 | conceptual DFT indices, condensed Fukui functions | cation and anion at the optimized geometry (`sp`, one entry each) | `geom=check`, charge and multiplicity `1 2` / `-1 2` | `* xyzfile 1 2 OPT_FREQ.xyz` / `-1 2` |
 | 3D Fukui functions, dual descriptor | the same, with their orbitals | `pop=full gfprint` | `Print[ P_MOs ]` |
-| absorption spectrum, transitions, density differences, NTO, $\Lambda$, $d_{CT}$, $q_{CT}$ | vertical excited states (`td`) | `td=(nstates=10)`; triplets: `td=(triplets,nstates=10)` | `%tddft nroots 10 end`; triplets: `triplets true` |
+| absorption spectrum, transitions | vertical excited states (`td`) | `td=(nstates=10)`; triplets: `td=(triplets,nstates=10)` | `%tddft nroots 10 end`; triplets: `triplets true` |
+| density differences, transition densities, NTO, $\Lambda$, $d_{CT}$, $q_{CT}$ | the same, with its own orbitals, at the geometry of the reference | `pop=full gfprint geom=check` | `Print[ P_Basis ] 2 Print[ P_MOs ] 1`, `* xyzfile 0 1 OPT_FREQ.xyz` |
 | exact density differences, NTO and transition densities | the same, with every amplitude printed | `IOp(9/40=4)` | `tprint 1e-8` |
 | CD spectrum, $g$ | the same, chiral molecule | (printed by default) | (printed by default) |
 | emission and CPL spectra, emission density difference | optimized excited state (`opt_es` + `excited_state_number`) | `td=(nstates=10,root=1) opt` | `iroot 1` (`irootmult triplet` for T1) with `Opt` |
@@ -74,8 +75,11 @@ interrupted has one completed step: type it `opt`.
 **Same geometry, same orientation.** Start every calculation at the optimized geometry from the
 optimization itself: Gaussian `geom=check guess=read` from a copy of its checkpoint, ORCA
 `* xyzfile 0 1 OPT_FREQ.xyz`. The grids of every calculation are drawn with the atoms of the
-reference: a calculation in another orientation, or with other orbitals, loses its pictures (NTO,
-Fukui), with a warning.
+reference: a calculation in another orientation loses its pictures, with a warning (the 3D Fukui functions of
+the single points; the density differences, transition densities, NTO, $\Lambda$, $d_{CT}$ and $q_{CT}$ of a TD,
+which also needs its own orbitals, see "Not needed" below). The emission density difference of an optimized excited
+state is drawn at its own geometry when its log prints its orbitals; otherwise with the orbitals and atoms of the
+reference, approximate (section 5.8).
 
 **Excitation amplitudes.** The density differences, transition densities and NTO are built from
 the excitation amplitudes printed in the log. By default the programs print only the large ones
@@ -722,8 +726,9 @@ message says what is missing):
 - `excited_state_number` not among the states of its log: no emission part for that log;
 - printed amplitudes incomplete or missing (ORCA `tda false`): densities flagged approximate, or
   left out (5.6);
-- a log in another orientation, or whose orbitals do not match the reference: its Fukui functions
-  or NTO are left out;
+- a single point in another orientation than the reference: its Fukui functions are left out;
+- a TD without its own orbitals, or with them at another geometry or orientation than the reference: its density
+  differences, transition densities, NTO, $\Lambda$, $d_{CT}$ and $q_{CT}$ are left out, its table and spectra kept;
 - $A < 0$, spin contamination of the ions or of the reference (5.5); of the states of an open-shell reference, in bold (5.6);
 - not enough memory for a grid (MEP, density differences): the part is left out, with its status.
 
