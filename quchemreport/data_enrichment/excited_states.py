@@ -600,7 +600,7 @@ def compute_nto_states(computed_data: ComputedData, log: LogData, ref_data: Opti
             messages.warning(f"NTO skipped for {name}, state {i + 1}: {exc}")
             mark(computed_data, "nto", "unavailable", f"state {i + 1}: {exc}", name)
     computed_data.derived.excited_states.nto_pairs[log_idx] = states
-    computed_data.derived.excited_states.nto_reference = ref_data
+    computed_data.derived.excited_states.nto_references[log_idx] = ref_data
 
 
 def compute_excited_states(computed_data: ComputedData, list_data_models: List[LogData], ref_data: Optional[LogData],

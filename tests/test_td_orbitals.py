@@ -194,3 +194,46 @@ def test_td_without_orbitals_keeps_the_warnings_on_its_amplitudes():
     assert any("Print[ P_MOs ] 1" in r for r in reasons)
     assert any("weights of the excitations without their coefficients" in r for r in reasons)
     assert nothing_from_orbitals(cd, 1)
+
+
+def test_nto_pairs_of_each_td_on_its_own_basis_set():
+    """Codex review of 0153917..11df907, finding N4: one NTO reference for every TD, the last TD's, drew the pairs of an
+    earlier TD with another basis set. Real logs gaussian/mixed: OPT_6D7F (reference) and two TDs, TD_6D7F (60 basis
+    functions) and SP_5D10F (a TD, 62); the geometry of SP_5D10F aligned on the reference in memory (synthetic: a TD
+    at the optimized geometry with the other basis set), theory checks off. Before 22/12/2026 the grid of the pairs of
+    TD_6D7F stopped: "NTO coefficients do not match the reference basis"."""
+    from quchemreport.data_enrichment import orbitals_on_grid
+    from quchemreport.data_enrichment.isovalues import nto_isovalues
+    from tests.test_isovalues import IMAGES
+
+    def aligned(models):
+        geometry, reference = models[2].results.geometry, models[0].results.geometry
+        geometry.elements_3D_coords = reference.elements_3D_coords
+        geometry.nuclear_repulsion_energy_from_xyz = reference.nuclear_repulsion_energy_from_xyz
+    m = "gaussian/mixed/"
+    entries = [{"path": m + "OPT_6D7F.log", "type": "opt", "reference": True},
+               {"path": m + "TD_6D7F.log", "type": "td"}, {"path": m + "SP_5D10F.log", "type": "td"}]
+    config = Config(**report_config(entries, **{"quality_control.checks.theory": False}))
+    out = io.StringIO()
+    with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+        models = process_logfile_list(config, tmp)[1]
+        aligned(models)
+        result = conformity.tests(models, config)
+        cd = init_computed_data(len(models))
+        cd.metadata.log_files = [x.metadata.log_file for x in models]
+        cd.metadata.ref_log_file_idx = result.ref_log_file_idx
+        flags = ComputeFlags(compute_ES_absorption_spectrum=False, compute_ES_CD_spectrum=False,
+                             compute_ES_transitions_and_EDD=False)
+        compute.extract_simple_data(models, models[result.ref_log_file_idx], cd)
+        compute_excited_states(cd, models, result.data_for_discretization, config, flags, STEP,
+                               SimpleNamespace(spectra=SimpleNamespace(range_cm=None), nproc=4))
+    es = cd.derived.excited_states
+    assert es.nto_references == [None, models[1], models[2]]
+    assert [x.comp_details.general.basis_set_size for x in models[1:]] == [60, 62]
+    for i in (1, 2):
+        assert es.nto_pairs[i]
+        pair = es.nto_pairs[i][0].pairs[0]
+        assert len(pair.hole) == models[i].comp_details.general.basis_set_size
+        orbitals_on_grid.nto_picture_grid(es.nto_references[i], pair, IMAGES, 2)
+    nto_isovalues(cd, IMAGES, nproc=2)
+    assert all(pair.isovalues for i in (1, 2) for state in es.nto_pairs[i] for pair in state.pairs)

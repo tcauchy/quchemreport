@@ -285,7 +285,7 @@ def test_nto_grid_evaluated_again_is_identical_and_isovalues_are_its_own():
     model, state = _h2co_nto()
     assert len(state.pairs) >= 1
     cd = init_computed_data(1)
-    cd.derived.excited_states.nto_reference = model
+    cd.derived.excited_states.nto_references[0] = model
     cd.derived.excited_states.nto_pairs[0] = [state]
     nto_isovalues(cd, IMAGES, nproc=2)
     for pair in state.pairs:
@@ -304,6 +304,6 @@ def test_nto_pictures_drawn_conditions():
     from quchemreport.data_enrichment.isovalues import nto_pictures_drawn
     cd = init_computed_data(1)
     assert not nto_pictures_drawn(cd, ComputeFlags())                               # no reference
-    cd.derived.excited_states.nto_reference = object()
+    cd.derived.excited_states.nto_references[0] = object()
     assert nto_pictures_drawn(cd, ComputeFlags())
     assert not nto_pictures_drawn(cd, ComputeFlags(compute_ES_NTO=False))

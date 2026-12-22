@@ -728,9 +728,10 @@ def output_nto_images(computed_data: ComputedData, settings: Settings) -> dict:
     not kept, why there). Call only when isovalues.nto_pictures_drawn is true.
     """
     drawn = {}
-    ref = computed_data.derived.excited_states.nto_reference
     images = settings.images
     for log_idx, states in enumerate(computed_data.derived.excited_states.nto_pairs):
+        # the model of this TD (one per TD since 22/12/2026, Codex review of 0153917..11df907, N4)
+        ref = computed_data.derived.excited_states.nto_references[log_idx]
         et_sym = computed_data.results.excited_states.et_sym[log_idx]
         for state in states or []:
             # file img-log<i+1>-NTO-S<n>-pair<p> (T<n> for a triplet), as in the report

@@ -178,10 +178,11 @@ def picture_isovalues(computed_data: ComputedData, compute_flags, images: ImageS
 
 def nto_pictures_drawn(computed_data: ComputedData, compute_flags) -> bool:
     """The NTO pictures are drawn (generate_visualization.output_nto_images): NTO switched on
-    (output.include.excited_states.natural_transition_orbitals) and a reference for their orbitals
+    (output.include.excited_states.natural_transition_orbitals) and a reference for the orbitals of a TD
     (until 10/12/2026 also a verbosity with pictures: text, removed). The one test of both stages, so
     that the iso-values are computed for exactly the pictures drawn."""
-    return bool(compute_flags.compute_ES_NTO) and computed_data.derived.excited_states.nto_reference is not None
+    return bool(compute_flags.compute_ES_NTO) and any(
+        ref is not None for ref in computed_data.derived.excited_states.nto_references or [])
 
 
 def nto_isovalues(computed_data: ComputedData, images: ImageSettings, nproc: int) -> None:
@@ -193,8 +194,8 @@ def nto_isovalues(computed_data: ComputedData, images: ImageSettings, nproc: int
     when nto_pictures_drawn is true.
     """
     excited = computed_data.derived.excited_states
-    for states in excited.nto_pairs:
+    for states, reference in zip(excited.nto_pairs, excited.nto_references):
         for state in states or []:
             for pair in state.pairs:
-                values, *_ = orbitals_on_grid.nto_picture_grid(excited.nto_reference, pair, images, nproc)
+                values, *_ = orbitals_on_grid.nto_picture_grid(reference, pair, images, nproc)
                 pair.isovalues = tuple(isovalue(v, "NTO", images.isovalues["NTO"]) for v in values)

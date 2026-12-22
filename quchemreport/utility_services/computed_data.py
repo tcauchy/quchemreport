@@ -578,7 +578,10 @@ class ExcitedStatesDerivedData:
     absorption and CD spectra, NTO pairs.
     """
     nto_pairs: List[Optional[List[NTOState]]]
-    nto_reference: Optional[Any]
+    # per model: the model whose basis set, orbitals and atoms the NTO pairs of that TD are drawn with (the TD itself,
+    # excited_states._td_orbitals); one value for every TD until 22/12/2026, the last TD's, whose basis set could differ
+    # from that of the coefficients of the pairs of an earlier TD (Codex review of 0153917..11df907, finding N4)
+    nto_references: List[Optional[Any]]
     # selected states (selection.mode relevant): {state index (0-based): [reasons, in words]}, and the
     # indices of the states that the cap (max_selected_states) left out (state_selection; typed on
     # 08/12/2026, audit point E2)
